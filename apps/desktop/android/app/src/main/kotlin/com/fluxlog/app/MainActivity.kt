@@ -10,10 +10,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.fluxlog.app/notify"
@@ -21,6 +23,16 @@ class MainActivity : FlutterActivity() {
     private val notificationChannelId = FluxLogNotifications.CHANNEL_ID
     private val notificationId = 5801
     private var pendingPermissionResult: MethodChannel.Result? = null
+
+    // B82-Q：扫码配对深链通道。名称必须与 Dart 侧
+    // `kDeepLinkChannelName` 逐字一致。
+    private val deepLinkChannelName = "com.fluxlog.app/deeplink"
+
+    // B88 W2：安卓在线升级。Flutter 侧下好 APK 后只能给出文件路径，把它交给
+    // 系统安装器必须由原生做（file:// 在 Android 7+ 会被 FileUriExposedException
+    // 挡住，得先用 FileProvider 换成 content://）。名称必须与 Dart 侧
+    // `kAppUpdateChannelName` 逐字一致。
+    private val updateChannelName = "fluxlog/app_update"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -33,6 +45,78 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // 冷启动：Dart 首帧后主动来问一次初始深链（没有就是 null）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deepLinkChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getInitialLink" -> result.success(intent?.data?.toString())
+                    else -> result.notImplemented()
+                }
+            }
+        // B88 W2：拉起系统安装界面（同一实例内，与上面两个通道并列）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updateChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "installApk" -> handleInstallApk(call, result)
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    // 热启动：App 已存在时系统复用当前 Activity（launchMode=singleTop），
+    // 扫码产生的新 Intent 从这里进来。必须先 super + setIntent，
+    // 否则随后 getIntent() 拿到的仍是启动时那个旧 Intent。
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val url = intent.data?.toString() ?: return
+        val messenger = flutterEngine?.dartExecutor?.binaryMessenger ?: return
+        MethodChannel(messenger, deepLinkChannelName).invokeMethod("onDeepLink", url)
+    }
+
+    // B88 W2：把缓存目录里的 APK 交给系统安装界面。
+    //
+    // 返回一律是 `{ok, error}` 字典而不是抛异常 —— Dart 侧只需要一个
+    // 布尔判定，错误码留给自己排查（日志里带路径）。
+    private fun handleInstallApk(call: MethodCall, result: MethodChannel.Result) {
+        val path = call.argument<String>("path")
+        val mimeType = call.argument<String>("mimeType")
+            ?: "application/vnd.android.package-archive"
+        if (path.isNullOrBlank()) {
+            result.success(mapOf("ok" to false, "error" to "bad_args"))
+            return
+        }
+        val file = File(path)
+        if (!file.exists()) {
+            Log.w(LOG_TAG, "安装包不存在：$path")
+            result.success(mapOf("ok" to false, "error" to "file-not-found"))
+            return
+        }
+        val uri = try {
+            FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        } catch (e: Exception) {
+            // 路径不在 file_paths.xml 登记范围内时这里会抛 IllegalArgumentException。
+            Log.w(LOG_TAG, "FileProvider 取 URI 失败：$path", e)
+            result.success(mapOf("ok" to false, "error" to "bad_args"))
+            return
+        }
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (intent.resolveActivity(packageManager) == null) {
+            Log.w(LOG_TAG, "没有可处理 APK 的安装器")
+            result.success(mapOf("ok" to false, "error" to "no-installer"))
+            return
+        }
+        try {
+            startActivity(intent)
+            result.success(mapOf("ok" to true))
+        } catch (e: Exception) {
+            Log.w(LOG_TAG, "拉起安装界面失败", e)
+            result.success(mapOf("ok" to false, "error" to "intent-failed"))
+        }
     }
 
     private fun handleInit(result: MethodChannel.Result) {

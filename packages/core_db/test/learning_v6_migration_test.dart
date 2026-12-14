@@ -69,8 +69,8 @@ const String languageCategoryId = 'lcat-seed-language';
 
 void main() {
   group('schema v6 · 版本与列定义', () {
-    test('currentSchemaVersion = 11', () {
-      expect(currentSchemaVersion, 11);
+    test('currentSchemaVersion = 12', () {
+      expect(currentSchemaVersion, 12);
     });
 
     test('空库：learning_material = v5 的 10 列 + v6 新增的 4 列（逐列签名）', () async {
@@ -176,7 +176,7 @@ void main() {
       );
       expect(after.signatures.sublist(0, 10), v5MaterialColumnSignatures);
       expect(after.signatures.sublist(10), v6MaterialColumnSignatures);
-      expect(after.userVersion, 11, reason: 'user_version 必须落 11');
+      expect(after.userVersion, 12, reason: 'user_version 必须落 12');
 
       // 行数不变。
       expect(after.rows, hasLength(2), reason: '加列不许丢行也不许加行');
@@ -318,7 +318,7 @@ void main() {
 
       expect(first.signatures.length, 14);
       expect(second.signatures, first.signatures, reason: '第二次打开不许改结构');
-      expect(second.userVersion, 11);
+      expect(second.userVersion, 12);
       expect(second.rows, hasLength(3), reason: '第二次打开不许丢行/加行');
       expect(
         second.rows.map((r) => r['source_url']).toList(),

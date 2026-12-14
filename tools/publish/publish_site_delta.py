@@ -13,6 +13,18 @@ download.php on both levels needs no change: it scans the directory for
 fluxlog-Setup_<v>_x64-setup.exe and redirects to the highest version it
 finds, so dropping the new file in is enough.
 
+B88 (2026-12-14) adds the Android channel:
+
+    version.json                                   (root manifest, now also
+                                                    carries platforms.android-arm64)
+    study/software/version.json                    (same bytes as root copy)
+    study/software/fluxlog-Setup_<v>_x64-setup.exe (Windows package)
+    study/software/fluxlog-android_<v>_arm64.apk    (Android arm64 package)
+
+The APK is published as a plain file under study/software/ and is referenced
+from version.json -> platforms['android-arm64'].url. That single URL is what
+the in-app Android updater reads, so the app needs no second manifest.
+
 Both version.json copies are written from ONE byte string, because
 reports/b53-site-version-check.py requires them to be byte-identical.
 
@@ -25,6 +37,15 @@ Usage:
         --version 1.2.17 \
         --notes tools/publish/release-notes-1.2.17.txt \
         [--dry-run]
+
+    # B88: Windows package + Android APK + an extra site file (e.g. the
+    # install page that must carry the APK download link).
+    python tools/publish/publish_site_delta.py \
+        --release-exe release/fluxlog-Setup-1.2.22.exe \
+        --apk release/fluxlog-android-1.2.22-arm64.apk \
+        --version 1.2.22 \
+        --notes tools/publish/release-notes-1.2.22.txt \
+        --extra study/software/index.html=E:/path/to/index.html
 
 Exit codes: 0 = published, 1 = failed, 2 = staged only (--dry-run).
 """
@@ -83,19 +104,38 @@ def fix_version_label(notes, version):
     return re.sub(r'FluxLog\s+v[0-9][0-9.]*', 'FluxLog v%s' % version, notes, count=1)
 
 
-def build_manifest(old_doc, version, sha256, nbytes, pub_date, notes):
+def build_manifest(old_doc, version, sha256, nbytes, pub_date, notes, apk=None):
     old_version = old_doc.get('version', '')
     old_history = list(old_doc.get('history') or [])
-    history = []
-    if old_version:
-        history.append({
+    # B88 (2026-12-14): a dry run advances the staged manifest to the new
+    # version before the live run starts, so the live run must not push that
+    # same version into the history a second time. Drop every history entry
+    # that already carries the version being published, and only prepend the
+    # previous version when it actually differs. This makes the script
+    # idempotent: re-running it for the same version never duplicates.
+    history = [h for h in old_history if h.get('version') != version]
+    if old_version and old_version != version:
+        history.insert(0, {
             'version': old_version,
             'pub_date': old_doc.get('pub_date', ''),
             'notes': fix_version_label(old_doc.get('notes', ''), old_version),
             'bytes': old_doc.get('bytes'),
             'sha256': (old_doc.get('sha256') or '').lower(),
         })
-    history.extend(old_history)
+    platforms = {
+        'windows-x86_64': {
+            'url': '%s/study/software/fluxlog-Setup_%s_x64-setup.exe'
+                   % (PUBLIC_BASE, version),
+            'signature': '',
+        },
+    }
+    if apk:
+        platforms['android-arm64'] = {
+            'url': '%s/study/software/%s' % (PUBLIC_BASE, apk['name']),
+            'bytes': apk['bytes'],
+            'sha256': apk['sha256'],
+            'signature': '',
+        }
     return {
         'version': version,
         'sha256': sha256,
@@ -103,13 +143,7 @@ def build_manifest(old_doc, version, sha256, nbytes, pub_date, notes):
         'pub_date': pub_date,
         'release_url': PUBLIC_BASE + '/study/software/',
         'notes': notes,
-        'platforms': {
-            'windows-x86_64': {
-                'url': '%s/study/software/fluxlog-Setup_%s_x64-setup.exe'
-                       % (PUBLIC_BASE, version),
-                'signature': '',
-            }
-        },
+        'platforms': platforms,
         'history': history,
     }
 
@@ -164,6 +198,10 @@ def main():
     ap.add_argument('--release-exe', required=True)
     ap.add_argument('--version', required=True)
     ap.add_argument('--notes', required=True)
+    ap.add_argument('--apk', default='',
+                    help='Android arm64 APK to publish alongside the Windows package.')
+    ap.add_argument('--extra', action='append', default=[],
+                    help='Extra site file to upload: <remote-rel-path>=<local-path>.')
     ap.add_argument('--staging', default=STAGING_DEFAULT)
     ap.add_argument('--config', default=SFTP_CONFIG_PATH)
     ap.add_argument('--remote-base', default=REMOTE_BASE)
@@ -187,6 +225,20 @@ def main():
     print('  bytes  : %d' % nbytes)
     print('  sha256 : %s' % sha)
 
+    apk_info = None
+    if args.apk:
+        if not os.path.isfile(args.apk):
+            print('[ERR] apk missing: %s' % args.apk)
+            sys.exit(1)
+        apk_info = {
+            'name': 'fluxlog-android_%s_arm64.apk' % args.version,
+            'bytes': os.path.getsize(args.apk),
+            'sha256': sha256_of(args.apk),
+        }
+        print('  apk    : %s' % args.apk)
+        print('  apk    : %s  %d B  sha256=%s'
+              % (apk_info['name'], apk_info['bytes'], apk_info['sha256']))
+
     root_vj = os.path.join(staging, 'version.json')
     soft_vj = os.path.join(staging, 'study', 'software', 'version.json')
     with open(root_vj, 'r', encoding='utf-8') as f:
@@ -198,7 +250,8 @@ def main():
 
     pub_date = datetime.datetime.now(datetime.timezone.utc).strftime(
         '%Y-%m-%dT%H:%M:%SZ')
-    doc = build_manifest(old_doc, args.version, sha, nbytes, pub_date, notes)
+    doc = build_manifest(old_doc, args.version, sha, nbytes, pub_date, notes,
+                         apk=apk_info)
     blob = (json.dumps(doc, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
     print('=== [2/4] stage locally ===')
@@ -215,6 +268,29 @@ def main():
     shutil.copy2(args.release_exe, staged_exe)
     print('  %s  %d B' % (exe_name, os.path.getsize(staged_exe)))
 
+    pairs = [
+        (root_vj, 'version.json'),
+        (soft_vj, 'study/software/version.json'),
+        (staged_exe, 'study/software/' + exe_name),
+    ]
+
+    if apk_info:
+        staged_apk = os.path.join(staging, 'study', 'software', apk_info['name'])
+        shutil.copy2(args.apk, staged_apk)
+        print('  %s  %d B' % (apk_info['name'], os.path.getsize(staged_apk)))
+        pairs.append((staged_apk, 'study/software/' + apk_info['name']))
+
+    for item in args.extra:
+        if '=' not in item:
+            print('[ERR] --extra expects <remote-rel-path>=<local-path>: %s' % item)
+            sys.exit(1)
+        rel, local = item.split('=', 1)
+        if not os.path.isfile(local):
+            print('[ERR] extra file missing: %s' % local)
+            sys.exit(1)
+        pairs.append((local, rel.replace('\\', '/')))
+        print('  extra %s  <- %s  %d B' % (rel, local, os.path.getsize(local)))
+
     if not args.no_archive:
         old_name = 'fluxlog-Setup_%s_x64-setup.exe' % old_doc.get('version', '')
         old_path = os.path.join(staging, 'study', 'software', old_name)
@@ -224,12 +300,16 @@ def main():
             archived = old_path + '.superseded-' + stamp
             os.rename(old_path, archived)
             print('  archived outgoing: %s' % os.path.basename(archived))
+        if apk_info and old_doc.get('version') and old_doc.get('version') != args.version:
+            old_apk = os.path.join(
+                staging, 'study', 'software',
+                'fluxlog-android_%s_arm64.apk' % old_doc.get('version', ''))
+            if os.path.isfile(old_apk):
+                stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+                archived_apk = old_apk + '.superseded-' + stamp
+                os.rename(old_apk, archived_apk)
+                print('  archived outgoing apk: %s' % os.path.basename(archived_apk))
 
-    pairs = [
-        (root_vj, 'version.json'),
-        (soft_vj, 'study/software/version.json'),
-        (staged_exe, 'study/software/' + exe_name),
-    ]
     if args.dry_run:
         print('=== [3/4] dry run: not uploading ===')
         for _local, rel in pairs:
@@ -249,6 +329,9 @@ def main():
     print('    %s/version.json?_=%d' % (PUBLIC_BASE, int(datetime.datetime.now().timestamp())))
     print('    %s/study/software/version.json?_=%d'
           % (PUBLIC_BASE, int(datetime.datetime.now().timestamp())))
+    if apk_info:
+        print('    %s/study/software/%s'
+              % (PUBLIC_BASE, apk_info['name']))
     print('[DONE] %s published' % args.version)
     return 0
 

@@ -8,6 +8,15 @@
          schedule 会降级为 setAndAllowWhileIdle 并如实返回 exact=false。 -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <!-- B82 L1a：局域网发现应答端要在 Android 上收 UDP 41337 多播/广播。
+         CHANGE_WIFI_MULTICAST_STATE 用于拿 WifiManager.MulticastLock 才能收到多播；
+         ACCESS_WIFI_STATE 用于读 Wi-Fi 状态/锁本身。仅声明，运行时行为未经真机验证。 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <!-- B88 W2：在线升级要拉起系统安装界面。Android 8+ 必须由用户显式授予
+         「安装未知应用」权限，这里只声明能力，实际授权在系统安装界面里由用户完成。
+         不声明这行时 startActivity 会被系统直接拒（INSTALL_FAILED_PERMISSION_DENIED）。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -33,6 +42,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- B82-Q：手机扫码配对。系统相机扫到 fluxlog://pair?... 时用本应用打开。
+                 launchMode 保持 singleTop：App 已在前台/后台时复用当前实例，
+                 新 Intent 经 MainActivity.onNewIntent 送进 Dart。
+                 这条 filter 与上面的 MAIN/LAUNCHER 并列，互不影响启动方式。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fluxlog" android:host="pair" />
+            </intent-filter>
         </activity>
         <!-- B79 W4：AlarmManager 到点后发本地提醒通知。不导出，只接受本应用
              PendingIntent 触发的广播（系统代本应用投递，所以非导出也能收到）。
@@ -40,6 +59,19 @@
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false"/>
+        <!-- B88 W2：把下载到缓存目录的 APK 开成 content:// 交给系统安装器。
+             Android 7+ 直接交 file:// 会抛 FileUriExposedException。
+             authorities 必须与 MainActivity 里的 `$packageName.fileprovider` 逐字一致；
+             不做 exported，只靠 FLAG_GRANT_READ_URI_PERMISSION 临时授权。 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -55,6 +87,13 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- B88 W2：Android 11+ 的包可见性会让 `resolveActivity` 对看不见的
+             安装器假性返回 null（会被误判成「没有安装器」）。显式声明要看
+             APK 的 VIEW 意图，MainActivity.handleInstallApk 才能正确判定。 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="application/vnd.android.package-archive"/>
         </intent>
     </queries>
 </manifest>

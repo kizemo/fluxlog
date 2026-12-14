@@ -84,9 +84,8 @@ const List<ShellNavItem> kShellNavItems = <ShellNavItem>[
   ShellNavItem(id: 'learning', label: '学习'),
   ShellNavItem(id: 'calendar', label: '日历'),
   ShellNavItem(id: 'mood', label: '心态'),
-  // 口径（B69 W3-C1）：新增第 10 项「同步」（id `sync`），排在最末，
-  // 不吃 `Ctrl+N`（快捷键仍只覆盖 digit1…9 的既有 9 项）。
-  ShellNavItem(id: 'sync', label: '同步'),
+  // 口径（B76 W1-C2）：「同步」不再占独立导航项，页面并入设置页的
+  // `sync` 标签（旧 id `sync` 仍可路由，落成设置页 + 同步标签）。
 ];
 
 /// 运行时构建 9 项主导航（文案走 l10n）。
@@ -105,7 +104,6 @@ List<ShellNavItem> shellNavItemsFor(AppLocalizations t) => <ShellNavItem>[
   ShellNavItem(id: 'learning', label: t.shellNavLearning),
   ShellNavItem(id: 'calendar', label: t.shellNavCalendar),
   ShellNavItem(id: 'mood', label: t.shellNavMood),
-  ShellNavItem(id: 'sync', label: t.shellNavSync),
 ];
 
 /// 导航项图标表（B42 / C7）：id → Material 图标。
@@ -124,8 +122,6 @@ const Map<String, IconData> kShellNavIcons = <String, IconData>{
   'learning': Icons.school,
   'calendar': Icons.calendar_month,
   'mood': Icons.self_improvement,
-  // B69 W3-C1：同步项图标，与上面 9 个值互不相同。
-  'sync': Icons.sync_alt,
 };
 
 /// 取导航项图标；未登记的 id 退化为 [Icons.circle_outlined]（不抛异常）。

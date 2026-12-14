@@ -21,6 +21,8 @@
 //   普通数字开头的句子。
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_scope.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 
@@ -399,6 +401,8 @@ class LearningMarkdownView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
+    // B87 W5：图片替代文本兜底「图片 / Image」属界面文案，走当前语言。
+    final AppLocalizations l10n = L10nScope.of(context);
     final TextStyle base = TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
@@ -429,7 +433,7 @@ class LearningMarkdownView extends StatelessWidget {
             padding: EdgeInsets.only(
               top: i == 0 ? 0 : _blockTopGap(blocks[i - 1], blocks[i]),
             ),
-            child: _buildBlock(t, base, strong, code, blocks[i]),
+            child: _buildBlock(t, base, strong, code, blocks[i], l10n),
           ),
       ],
     );
@@ -441,6 +445,7 @@ class LearningMarkdownView extends StatelessWidget {
     TextStyle strong,
     TextStyle code,
     LearningMarkdownBlock block,
+    AppLocalizations l10n,
   ) {
     switch (block.kind) {
       case LearningMarkdownBlockKind.heading:
@@ -556,7 +561,7 @@ class LearningMarkdownView extends StatelessWidget {
           ),
         );
       case LearningMarkdownBlockKind.image:
-        return _inset(_buildImage(t, base, block));
+        return _inset(_buildImage(t, base, block, l10n));
     }
   }
 
@@ -605,6 +610,7 @@ class LearningMarkdownView extends StatelessWidget {
     ThemeTokens t,
     TextStyle base,
     LearningMarkdownBlock block,
+    AppLocalizations l10n,
   ) {
     final String? url = block.imageUrl;
     final Uri? parsed = url == null ? null : Uri.tryParse(url);
@@ -612,7 +618,7 @@ class LearningMarkdownView extends StatelessWidget {
         parsed != null && (parsed.scheme == 'http' || parsed.scheme == 'https');
     final String label = block.imageAlt.isNotEmpty
         ? block.imageAlt
-        : (url == null || url.isEmpty ? '图片' : url);
+        : (url == null || url.isEmpty ? l10n.learningImageAlt : url);
     final TextStyle labelStyle = base.copyWith(color: t.meta);
     if (!remote) {
       // 解析不出可用的远程地址 ⇒ 只显示可见替代文本，不摆一张必然加载失败的图。

@@ -45,4 +45,63 @@ class AppTokens {
 
   /// 刻度尺 · 半点刻度长度（原型 `.ax-half{width:3px}`）。
   static const double axisTickHalf = 3;
+
+  // --- 月历脊线 · 方案 A「脊线格」（`design-demos\calendar-2026-12-14`） ---
+  // 脊线是**图形语言**，尺寸跟着批准稿走：四段等宽小竖条，段宽 4、段高 11、
+  // 段距 4、圆角 1。只在这里写一次像素，控件里一律引用本组常量。
+
+  /// 脊线单段宽。
+  static const double calendarSpineWidth = 4;
+
+  /// 脊线单段高。
+  static const double calendarSpineHeight = 11;
+
+  /// 脊线段与段之间的间距。
+  static const double calendarSpineGap = 4;
+
+  /// 脊线单段圆角。
+  static const double calendarSpineRadius = 1;
+
+  /// 日号行与其下**第一段**（赭石批注线或脊线）之间的竖直间距。
+  ///
+  /// 设计稿里赭石批注线紧贴日号下方（表示「这天有缺口」），所以这一档
+  /// 管的是「日号 → 批注线」；当天没有缺口时，它就是「日号 → 脊线」。
+  static const double calendarStackGap = 3;
+
+  /// 赭石批注线与脊线之间的竖直间距。
+  static const double calendarGapLineGap = 2;
+
+  /// 赭石批注线宽（「有记录但没闭合」）。
+  static const double calendarGapLineWidth = 18;
+
+  /// 赭石批注线高。
+  static const double calendarGapLineHeight = 2;
+
+  /// 图例 · 「未记录」描边方块的边长。
+  ///
+  /// 图例要画出与格子里**同一种**描边，方框太小就看不出是描边而不是
+  /// 一块实心色块。
+  static const double calendarLegendBoxSize = 10;
+
+  /// 图例 · 相邻两项之间的间距。
+  static const double calendarLegendGap = 8;
+
+  /// 日历页右栏的**最小**宽度。
+  ///
+  /// 并列版式下右栏不会窄于这个值：再窄下去键值行的读数会贴到标签上，
+  /// 缺口清单的日期行也要折两次。
+  static const double calendarRailMinWidth = 240;
+
+  /// 日历页右栏的**最大**宽度（批准稿 `.rail` 的 300px）。
+  ///
+  /// 正文宽度富余时右栏也不跟着变胖：读数行拉成一条稀疏长行反而更难
+  /// 扫（B87-W4 之前的堆叠版就是这个毛病：770px 宽的行中间空出一大片）。
+  static const double calendarRailMaxWidth = 300;
+
+  /// 日历网格单列的最小列距。
+  ///
+  /// 并列的**前提**是网格还算得开：7 列 × 60px = 420px 是格子里脊线
+  /// （28px）与今天墨环还能留住的最小宽度。正文宽度算不出这个列距时就
+  /// 堆叠，不把网格压扁去换一个「看起来并排」的版式。
+  static const double calendarCellMinPitch = 60;
 }

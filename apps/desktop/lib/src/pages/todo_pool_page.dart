@@ -393,9 +393,21 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
     );
   }
 
+  /// 表头单元：**只许一行**。
+  ///
+  /// 列宽是定值（见文件末尾 `_wImportant` 等），英文标签（`Importance` /
+  /// `Urgency`）比中文长，任意字体下都可能超过列宽。不给 `maxLines` 时
+  /// Flutter 会按列宽折行 ⇒ 单词被拦腰拆成 `Importanc` / `e` 两行。
+  /// 这里显式压成一行：装得下就整词显示，装不下就整行省略号，永不留半截折行。
   Widget _headCell(String label) {
     final t = context.tokens;
-    return Text(label, style: _bodyStyle(tokens: t, size: 11.5, color: t.meta));
+    return Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: _bodyStyle(tokens: t, size: 11.5, color: t.meta),
+    );
   }
 
   Widget _fixed(double width, Widget child) {
@@ -700,10 +712,11 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
 /// 「完成」列只装一枚勾选框 / 一个 ✅，窄到不抢标题的宽度。
 const double _wDone = 34;
 
-/// 「重要性 / 紧急性」两列（C9 定 64）：装得下「不重要」三字（12px 字号）
-/// 与表头「重要性」（11.5px），又不抢标题列的宽度。
-const double _wImportant = 64;
-const double _wUrgent = 64;
+/// 「重要性 / 紧急性」两列：装得下中文「不重要」三字（12px 字号）与表头
+/// 「重要性」（11.5px），也要装得下英文表头整词 `Importance` / `Urgency`
+/// （11.5px 下约 66–72px）⇒ 由 C9 的 64 放到 80，仍不抢标题列的宽度。
+const double _wImportant = 80;
+const double _wUrgent = 80;
 const double _wDue = 96;
 
 /// 动作列宽：装得下「加入主页计划」+「删除」两枚 dense 按钮（C11 要求 ≥132）。

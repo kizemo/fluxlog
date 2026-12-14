@@ -249,6 +249,9 @@ abstract class LearningL10n {
   /// 空态：课程还没有分节。
   String get learningStudyEmpty;
 
+  /// 正文图片的替代文本兜底（没有 alt 且解析不出 URL 时显示）。
+  String get learningImageAlt;
+
   /// 空态：没有进行中的学习计划。
   String get learningStudyNoPlan;
 
@@ -495,6 +498,9 @@ mixin LearningZhL10n implements LearningL10n {
   String get learningStudyEmpty => '这门课还没有分节';
 
   @override
+  String get learningImageAlt => '图片';
+
+  @override
   String get learningStudyNoPlan => '还没有进行中的学习计划';
 
   @override
@@ -736,6 +742,9 @@ mixin LearningEnL10n implements LearningL10n {
 
   @override
   String get learningStudyEmpty => 'This course has no sections yet';
+
+  @override
+  String get learningImageAlt => 'Image';
 
   @override
   String get learningStudyNoPlan => 'No active study plan';

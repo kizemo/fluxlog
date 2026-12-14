@@ -535,7 +535,9 @@ void main() {
       await harness.mountHost(tester);
       await _settle(tester);
 
-      expect(kShellNavItems, hasLength(10), reason: 'B42 起导航 9 项，B69 起 10 项');
+      // B76：同步并入设置页后，左栏回到 9 项（B42 的 9 项 + B41 的习惯，
+      // B69 曾加到 10 项的「同步」已撤下）。
+      expect(kShellNavItems, hasLength(9), reason: 'B42 起导航 9 项；B76 起「同步」并入设置');
       // 今日页自带「习惯」小节，全局 `find.text` 会命中多处 ⇒ 限定在导航条内。
       final Finder navHabit = find.descendant(
         of: find.byType(NavRail),

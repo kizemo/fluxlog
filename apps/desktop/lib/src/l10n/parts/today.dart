@@ -264,6 +264,15 @@ abstract class TodayL10n {
 
   /// 心态页近 30 天曲线空态。
   String get moodPageCurveEmpty;
+
+  /// 心态页日曲线标题。
+  String get moodPageCurveDailyTitle;
+
+  /// 心态页周曲线标题。
+  String get moodPageCurveWeeklyTitle;
+
+  /// 站会条目 note 兜底：昨天没留下复盘结果。
+  String get todayStandupNotClosed;
 }
 
 /// 今日面板文案：简体中文（逐字对齐旧字面量）。
@@ -534,6 +543,15 @@ mixin TodayZhL10n implements TodayL10n {
 
   @override
   String get moodPageCurveEmpty => '近 30 天还没有心态记录';
+
+  @override
+  String get moodPageCurveDailyTitle => '每日心态走势';
+
+  @override
+  String get moodPageCurveWeeklyTitle => '每周心态走势';
+
+  @override
+  String get todayStandupNotClosed => '昨天未收口';
 }
 
 /// 今日面板文案：English。
@@ -753,4 +771,13 @@ mixin TodayEnL10n implements TodayL10n {
 
   @override
   String get moodPageCurveEmpty => 'No mood entries in the last 30 days';
+
+  @override
+  String get moodPageCurveDailyTitle => 'Daily mood trend';
+
+  @override
+  String get moodPageCurveWeeklyTitle => 'Weekly mood trend';
+
+  @override
+  String get todayStandupNotClosed => 'Not closed yesterday';
 }

@@ -10,6 +10,65 @@ final class PlanItemStat {
   final bool hasResultNote;
 }
 
+/// 四通道闭合位：计划 · 回填 · 复盘 · 心态。
+///
+/// 为什么收成一个类型而不是四个散装 getter：日历格的脊线要「哪几段闭合了」，
+/// 当日闭环统计要「闭了几段」，两处各写一遍判定，就会在「回填的分母是
+/// `planDone` 而不是 `planTotal`」「`0/0` 不算 100%」这类细节上走偏。
+/// 判定只在这里写一次，两边都从它取位。
+final class ChannelClosures {
+  /// 创建四通道闭合位。
+  const ChannelClosures({
+    required this.plan,
+    required this.backfill,
+    required this.review,
+    required this.mood,
+  });
+
+  /// 计划段：当天有计划，且全部完成。
+  final bool plan;
+
+  /// 回填段：当天有完成条目，且完成的全回填了。
+  ///
+  /// `planDone == 0` 时**不算**闭合 —— 0/0 不是 100%，与
+  /// [DayStats.backfillRate] 的 `null` 口径一致。
+  final bool backfill;
+
+  /// 复盘段：`day_log` 的三个复盘字段任一非空白。
+  final bool review;
+
+  /// 心态段：八维打过分，或显式标记了「今天没打分」。
+  final bool mood;
+
+  /// 按「计划 · 回填 · 复盘 · 心态」的**固定顺序**取四位。
+  ///
+  /// 顺序即脊线四段的从左到右顺序，界面不得另排。
+  List<bool> get bits => <bool>[plan, backfill, review, mood];
+
+  /// 闭合段数（0–4）。
+  int get count =>
+      (plan ? 1 : 0) +
+      (backfill ? 1 : 0) +
+      (review ? 1 : 0) +
+      (mood ? 1 : 0);
+
+  /// 四段全闭。
+  bool get sealed => count == 4;
+
+  /// 一位都没闭（用于「无记录 / 什么都没做」的默认值）。
+  static const ChannelClosures none = ChannelClosures(
+    plan: false,
+    backfill: false,
+    review: false,
+    mood: false,
+  );
+
+  @override
+  String toString() =>
+      'ChannelClosures(plan: $plan, backfill: $backfill, '
+      'review: $review, mood: $mood)';
+}
+
 /// 一天的闭环统计（spec §G-1 的**唯一口径实现处**）。
 ///
 /// 口径：
@@ -43,6 +102,17 @@ final class DayStats {
 
   /// 未完成数。
   int get planPending => planTotal - planDone;
+
+  /// 四通道闭合位（唯一口径，见 [ChannelClosures]）。
+  ChannelClosures get channels => ChannelClosures(
+    plan: planTotal > 0 && planDone == planTotal,
+    backfill: planDone > 0 && backfilled == planDone,
+    review: reviewDone,
+    mood: moodDone,
+  );
+
+  /// 闭合段数（0–4）。
+  int get closedChannels => channels.count;
 
   /// 回填率；分母为 0 时返回 null（显示 `—`，**不算 100%**）。
   double? get backfillRate {

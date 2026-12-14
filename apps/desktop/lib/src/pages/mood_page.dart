@@ -8,6 +8,7 @@ import '../providers.dart';
 import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/mood_section.dart';
 
 /// 心态页（B43 / C7，B44 / 意见 1）。
 ///
@@ -84,19 +85,21 @@ class MoodPage extends ConsumerWidget {
           const SizedBox(height: AppTokens.gapCard),
           _MoodCurveSection(
             period: MoodPeriod.day,
-            title: '每日心态走势',
+            title: t.moodPageCurveDailyTitle,
             curveKey: 'mood-page-curve-daily',
             history: history,
             emptyLabel: t.moodPageCurveEmpty,
+            t: t,
             tokens: tokens,
           ),
           const SizedBox(height: AppTokens.gapCard),
           _MoodCurveSection(
             period: MoodPeriod.week,
-            title: '每周心态走势',
+            title: t.moodPageCurveWeeklyTitle,
             curveKey: 'mood-page-curve-weekly',
             history: history,
             emptyLabel: t.moodPageCurveEmpty,
+            t: t,
             tokens: tokens,
           ),
         ],
@@ -136,11 +139,11 @@ class _MoodBody extends ConsumerWidget {
       children: <Widget>[
         _GroupHeader(text: t.moodPageDailyGroup, tokens: tokens),
         const SizedBox(height: 8),
-        _DimensionGrid(defs: daily, summary: summary, tokens: tokens),
+        _DimensionGrid(defs: daily, summary: summary, t: t, tokens: tokens),
         const SizedBox(height: AppTokens.gapSec),
         _GroupHeader(text: t.moodPageWeeklyGroup, tokens: tokens),
         const SizedBox(height: 8),
-        _DimensionGrid(defs: weekly, summary: summary, tokens: tokens),
+        _DimensionGrid(defs: weekly, summary: summary, t: t, tokens: tokens),
         const SizedBox(height: AppTokens.gapSec),
         Row(
           children: <Widget>[
@@ -203,11 +206,13 @@ class _DimensionGrid extends StatelessWidget {
   const _DimensionGrid({
     required this.defs,
     required this.summary,
+    required this.t,
     required this.tokens,
   });
 
   final List<MoodDimensionDef> defs;
   final MoodSummary summary;
+  final AppLocalizations t;
   final ThemeTokens tokens;
 
   @override
@@ -220,6 +225,7 @@ class _DimensionGrid extends StatelessWidget {
           _DimensionCard(
             def: def,
             score: summary.scores[def.primary],
+            t: t,
             tokens: tokens,
           ),
       ],
@@ -232,11 +238,13 @@ class _DimensionCard extends StatelessWidget {
   const _DimensionCard({
     required this.def,
     required this.score,
+    required this.t,
     required this.tokens,
   });
 
   final MoodDimensionDef def;
   final int? score;
+  final AppLocalizations t;
   final ThemeTokens tokens;
 
   @override
@@ -259,7 +267,7 @@ class _DimensionCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  def.label,
+                  moodDimensionLabel(def, t),
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
@@ -299,7 +307,7 @@ class _DimensionCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            def.description,
+            moodDimensionDesc(def, t),
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
@@ -326,6 +334,7 @@ class _MoodCurveSection extends StatelessWidget {
     required this.curveKey,
     required this.history,
     required this.emptyLabel,
+    required this.t,
     required this.tokens,
   });
 
@@ -334,6 +343,7 @@ class _MoodCurveSection extends StatelessWidget {
   final String curveKey;
   final AsyncValue<MoodDimensionHistory> history;
   final String emptyLabel;
+  final AppLocalizations t;
   final ThemeTokens tokens;
 
   @override
@@ -367,6 +377,7 @@ class _MoodCurveSection extends StatelessWidget {
             final List<MoodCurveSeries> series = _seriesFor(
               period: period,
               points: points,
+              t: t,
               tokens: tokens,
             );
             return Column(
@@ -470,6 +481,7 @@ class _CurveLegend extends StatelessWidget {
 List<MoodCurveSeries> _seriesFor({
   required MoodPeriod period,
   required List<MoodDimensionPoint> points,
+  required AppLocalizations t,
   required ThemeTokens tokens,
 }) {
   final Map<String, Color> palette = moodCurvePalette(tokens);
@@ -478,7 +490,7 @@ List<MoodCurveSeries> _seriesFor({
       if (def.period == period)
         MoodCurveSeries(
           dimensionKey: def.key,
-          label: def.label,
+          label: moodDimensionLabel(def, t),
           color: palette[def.key] ?? tokens.accent,
           values: <double?>[
             for (final MoodDimensionPoint point in points) point.scoreOf(def.key),

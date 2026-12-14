@@ -7,6 +7,8 @@ import 'pairing.dart';
 import 'peer_store.dart';
 import 'protocol.dart';
 import 'transport.dart';
+import 'transport_base.dart';
+import 'webdav_transport.dart';
 
 /// SQL fragment listing the synced tables.
 ///
@@ -52,6 +54,7 @@ class RemoteApplyResult {
     this.applied = 0,
     this.conflicts = 0,
     this.skipped = 0,
+    this.pullCeiling,
   });
 
   /// Number of writes performed: `1` per inserted row, plus one per field
@@ -67,6 +70,16 @@ class RemoteApplyResult {
   /// Number of entries ignored: unknown table, unknown op, empty entity id, or
   /// a delete for a row this device never had.
   final int skipped;
+
+  /// Highest pull cursor this batch may advance to, or `null` when it may
+  /// advance to the newest op it carried.
+  ///
+  /// Set to the position immediately before the oldest op that produced an
+  /// undecided conflict. The row watermark and the pull cursor are two halves
+  /// of the same "already consumed" guard: a cursor that moved past such an op
+  /// would stop the peer from ever sending that version again, so the armed
+  /// remote value could never be applied once the user picks it.
+  final SyncCursor? pullCeiling;
 
   @override
   String toString() =>
@@ -289,6 +302,10 @@ class SyncEngine {
     required this.oplogWriter,
     required this.peerStore,
     SyncClient? client,
+    this.transportFactory,
+    this.webDavCredentials,
+    this.localMachineCode = '',
+    this.localMachineCodeResolver,
   }) : _client = client ?? SyncClient();
 
   /// Database holding `oplog`, the synced tables and the v10 tables.
@@ -301,10 +318,49 @@ class SyncEngine {
   final PeerStore peerStore;
 
   final SyncClient _client;
+
+  /// Injected carrier factory; `null` means [createSyncTransport].
+  ///
+  /// This is the only seam a test needs: the engine itself never branches on
+  /// `peer.transport` beyond building the transport here.
+  final SyncTransportFactory? transportFactory;
+
+  /// Password provider of the WebDAV channel. The engine never stores or
+  /// logs the value it returns.
+  final WebDavCredentialProvider? webDavCredentials;
+
+  /// This device's machine code, needed by the WebDAV carrier to name its own
+  /// subtree. Ignored by the LAN carrier.
+  final String localMachineCode;
+
+  /// Late binder for [localMachineCode], used when the machine code is only
+  /// known once the local device id has been resolved (the desktop app derives
+  /// it from the device id at runtime).
+  ///
+  /// [localMachineCode] wins when it is non-empty; this callback is consulted
+  /// only when it is empty. It must never return credential material.
+  final Future<String> Function()? localMachineCodeResolver;
+
   final Map<String, _TableShape> _shapes = <String, _TableShape>{};
 
   /// This device's identifier, generated on first use.
   Future<String> localDeviceId() => oplogWriter.resolveDeviceId();
+
+  /// Resolves the machine code the WebDAV carrier uses to name our subtree.
+  ///
+  /// Precedence: an explicit [localMachineCode] wins, then
+  /// [localMachineCodeResolver], then the empty string (the carrier then
+  /// refuses instead of silently writing into a nameless directory).
+  Future<String> resolveLocalMachineCode() async {
+    if (localMachineCode.isNotEmpty) {
+      return localMachineCode;
+    }
+    final Future<String> Function()? resolver = localMachineCodeResolver;
+    if (resolver == null) {
+      return '';
+    }
+    return resolver();
+  }
 
   /// Reads local ops strictly after [from], oldest first.
   ///
@@ -365,9 +421,19 @@ class SyncEngine {
   ///   only built later from the older payload.
   /// * **A replayed op is a silent no-op.** Each row remembers the highest
   ///   `(lamport, device_id)` already consumed in `sync_state`
-  ///   ([_appliedVersionPrefix]); anything at or below that watermark has
-  ///   already been folded in, is skipped, and — critically — never counts as
-  ///   a conflict.
+  ///   ([_appliedVersionPrefix]); a op of that very device at or below the
+  ///   watermark has already been folded in, is skipped, and — critically —
+  ///   never counts as a conflict. Lamport counters are per device, so a
+  ///   watermark written by device X says nothing about device Y: comparing
+  ///   across devices would let one stale counter swallow another device's
+  ///   whole history.
+  ///
+  /// A field disagreement is settled by the row's own clock, not by the Lamport
+  /// pair that orders the stream (see [_compareWriteStamps]): the newer
+  /// `updated_at` wins, the writing device id breaks a same-millisecond tie, and
+  /// a field whose stamp is older is simply left alone. Only a row that still
+  /// has an unsynced local write becomes a conflict box entry — that is the one
+  /// case where overwriting would destroy a change the user made here.
   ///
   /// The whole batch runs in one transaction: a failure leaves the database
   /// exactly as it was, so the cursor is never advanced past unapplied ops.
@@ -388,6 +454,12 @@ class SyncEngine {
       int conflicts = 0;
       int skipped = 0;
       int maxLamport = 0;
+      SyncCursor? ceiling;
+
+      // Rows that still carry an undecided conflict from this peer. Their
+      // versions were *seen* but never `settled`, so they must keep being
+      // re-evaluated instead of being swallowed by the watermark below.
+      final Set<String> undecided = await _undecidedConflictKeys(peerId);
 
       for (final SyncOp op in ordered) {
         if (op.lamport > maxLamport) {
@@ -400,22 +472,53 @@ class SyncEngine {
           continue;
         }
 
-        final _Version remote = _Version(op.lamport, op.deviceId);
-        final _Version? consumed = await _readAppliedVersion(
+        final _TableShape shape = await _tableShape(op.entityTable);
+        Map<String, Object?>? local = await _selectRow(
           op.entityTable,
           op.entityId,
         );
-        if (consumed != null && remote.compareTo(consumed) <= 0) {
-          // Already folded in by an earlier (or this same) batch: replaying it
-          // must not touch the row and must not invent a conflict.
-          continue;
+
+        // The remote id may name a row this device never saw: the peer
+        // created it under its own primary key. The table's own unique key
+        // still names the very same row, so the op is redirected onto it
+        // instead of inserting a duplicate the unique constraint rejects.
+        String rowId = op.entityId;
+        if (local == null) {
+          final Map<String, Object?>? matched = await _resolveNaturalKeyRow(
+            shape,
+            op,
+          );
+          if (matched != null) {
+            final String matchedId = _asString(matched['id']);
+            if (matchedId.isNotEmpty) {
+              local = matched;
+              rowId = matchedId;
+            }
+          }
         }
 
-        final _TableShape shape = await _tableShape(op.entityTable);
-        final Map<String, Object?>? local = await _selectRow(
-          op.entityTable,
-          op.entityId,
-        );
+        // A version this row already folded in is not replayed: touching the
+        // row again would resurrect a settled disagreement. The exception is a
+        // row whose conflict is still undecided — that version was *seen* but
+        // never settled, so it is re-evaluated every round until the user
+        // decides, and only then does it become consumed.
+        final _Version remote = _Version(op.lamport, op.deviceId);
+        final String opKey = _conflictKey(op.entityTable, op.entityId);
+        final String rowKey = _conflictKey(op.entityTable, rowId);
+        if (!undecided.contains(opKey) && !undecided.contains(rowKey)) {
+          final _Version? consumed = await _readAppliedVersion(
+            op.entityTable,
+            op.entityId,
+          );
+          // Lamport counters are per device, so a watermark written by device X
+          // says nothing about device Y: comparing across devices would let one
+          // stale counter swallow another device's whole history.
+          if (consumed != null &&
+              consumed.deviceId == remote.deviceId &&
+              remote.compareTo(consumed) <= 0) {
+            continue;
+          }
+        }
 
         final _WriteOutcome outcome;
         if (local == null) {
@@ -425,18 +528,32 @@ class SyncEngine {
             peerId: peerId,
           );
         } else {
-          final _Version localVersion = await _localVersion(
+          // The Lamport pair orders the *stream*, not the row: a device that
+          // consumed a far-ahead counter would never let a later write of the
+          // peer that produced it win. The row's own clock decides instead,
+          // and only an unsynced local write turns a disagreement into a
+          // conflict the user has to settle.
+          final bool pendingLocalWrite = await _hasPendingLocalWrite(
             op.entityTable,
-            op.entityId,
+            <String>{op.entityId, rowId},
           );
-          final int order = remote.compareTo(localVersion);
+          final int order = pendingLocalWrite
+              ? -1
+              : _compareWriteStamps(
+                  remoteAt: op.createdAt,
+                  remoteDeviceId: op.deviceId,
+                  localAt: _asInt(local['updated_at']),
+                  localDeviceId: _asString(local['origin_device_id']),
+                );
           if (op.op == 'delete') {
             outcome = await _applyDelete(
               shape: shape,
               op: op,
               peerId: peerId,
               local: local,
+              rowId: rowId,
               order: order,
+              pendingLocalWrite: pendingLocalWrite,
             );
           } else {
             outcome = await _mergeUpsert(
@@ -444,7 +561,9 @@ class SyncEngine {
               op: op,
               peerId: peerId,
               local: local,
+              rowId: rowId,
               order: order,
+              pendingLocalWrite: pendingLocalWrite,
             );
           }
         }
@@ -452,6 +571,20 @@ class SyncEngine {
         applied += outcome.applied;
         conflicts += outcome.conflicts;
         skipped += outcome.skipped;
+
+        if (outcome.conflicts > 0) {
+          // Still undecided after this round, so the following ops of the same
+          // row must be examined too instead of trusting the watermark.
+          undecided.add(rowKey);
+          undecided.add(opKey);
+          // Hold the pull cursor before this op as well: the watermark alone
+          // would let a replayed batch re-evaluate the row, but a cursor that
+          // moved past the op stops the peer from sending it again at all.
+          final SyncCursor before = _cursorBefore(remote);
+          if (ceiling == null || _isBeforeCursor(before, ceiling)) {
+            ceiling = before;
+          }
+        }
 
         // A skipped op changed nothing, so the watermark must stay where it
         // was: a later batch may still carry the create that makes it usable.
@@ -467,8 +600,34 @@ class SyncEngine {
         applied: applied,
         conflicts: conflicts,
         skipped: skipped,
+        pullCeiling: ceiling,
       );
     });
+  }
+
+  /// Builds the carrier for [peer].
+  ///
+  /// An injected [SyncTransportFactory] wins; otherwise [createSyncTransport]
+  /// picks the implementation from `peer.transport`. The injected [SyncClient]
+  /// is handed to the LAN carrier so an existing fake keeps working unchanged.
+  SyncTransport _transportForTransport(
+    SyncPeerRow peer, {
+    required String deviceId,
+    required String machineCode,
+    required Uint8List sessionKey,
+  }) {
+    final SyncTransportFactory? injected = transportFactory;
+    if (injected != null) {
+      return injected(peer);
+    }
+    return createSyncTransport(
+      peer,
+      webDavCredentials: webDavCredentials,
+      localDeviceId: deviceId,
+      localMachineCode: machineCode,
+      sessionKey: sessionKey,
+      lanClient: _client,
+    );
   }
 
   /// Runs one full round trip with [peer]: push, apply, advance cursor, ack.
@@ -482,7 +641,9 @@ class SyncEngine {
   }) async {
     final String host = peer.lastHost;
     final int port = peer.lastPort;
-    if (host.isEmpty || port <= 0) {
+    // host/port only describe the LAN channel; a WebDAV peer is addressed by
+    // its `endpoint`, so the check stays scoped to `'lan'` rows.
+    if (peer.transport == 'lan' && (host.isEmpty || port <= 0)) {
       throw SyncRunException(
         SyncErrorCodes.badRequest,
         'peer "${peer.id}" has no known address; pair or rediscover first',
@@ -490,21 +651,32 @@ class SyncEngine {
     }
     final Uint8List sessionKey = await sessionKeyFromPeer(peer);
     final String deviceId = await localDeviceId();
+    final String machineCode = await resolveLocalMachineCode();
     final List<SyncOp> outgoing = await collectUnsentOps(limit: limit);
     final SyncResult result;
     try {
-      result = await _client.sync(
-        host: host,
-        port: port,
-        sessionKey: sessionKey,
-        cursor: peer.pullCursor,
-        ops: outgoing,
+      // The carrier is chosen here and nowhere else: an unknown `transport`
+      // value throws instead of falling back to the LAN channel, and the
+      // channel failure is reported like any other sync failure.
+      final SyncTransport transport = _transportForTransport(
+        peer,
         deviceId: deviceId,
+        machineCode: machineCode,
+        sessionKey: sessionKey,
       );
+      result = await transport.sync(cursor: peer.pullCursor, ops: outgoing);
     } on SyncTransportException catch (error) {
       throw SyncRunException(
         SyncErrorCodes.internalError,
         'sync with peer "${peer.id}" failed: ${error.message}',
+      );
+    } on SyncChannelException catch (error) {
+      // Channel failures carry no credential material; keep the kind and the
+      // diagnostic text so a WebDAV 401 is not reported as a generic error.
+      throw SyncRunException(
+        SyncErrorCodes.internalError,
+        'sync with peer "${peer.id}" failed (${error.kind.name}): '
+        '${error.message}',
       );
     }
     if (!result.ok) {
@@ -518,12 +690,18 @@ class SyncEngine {
       peerId: peer.id,
       ops: result.ops,
     );
-    final SyncCursor pulled = _newestCursor(peer.pullCursor, result.ops);
+    final SyncCursor pulled = _holdPullCursor(
+      _newestCursor(peer.pullCursor, result.ops),
+      applied.pullCeiling,
+    );
     if (pulled.lamport != peer.pullCursor.lamport ||
         pulled.deviceId != peer.pullCursor.deviceId) {
       await peerStore.savePullCursor(peer.id, pulled);
     }
-    await markSyncedUpTo(result.cursor);
+    // Only the peer's own consumption watermark may clear `synced`: the pull
+    // cursor describes *this* device's progress through the peer's stream, and
+    // marking our ops with it would acknowledge writes the peer never received.
+    await markSyncedUpTo(result.peerAckCursor);
     await peerStore.markSynced(
       peer.id,
       host: host,
@@ -537,7 +715,7 @@ class SyncEngine {
       skipped: applied.skipped,
       pulled: result.ops.length,
       pushed: outgoing.length,
-      cursor: result.cursor,
+      cursor: result.peerAckCursor,
     );
   }
 
@@ -560,7 +738,10 @@ class SyncEngine {
     if (callerDeviceId.isNotEmpty) {
       final SyncPeerRow? peer = await peerStore.findById(callerDeviceId);
       if (peer != null) {
-        consumed = _newestCursor(peer.pullCursor, request.ops);
+        consumed = _holdPullCursor(
+          _newestCursor(peer.pullCursor, request.ops),
+          applied.pullCeiling,
+        );
         if (consumed.lamport != peer.pullCursor.lamport ||
             consumed.deviceId != peer.pullCursor.deviceId) {
           await peerStore.savePullCursor(callerDeviceId, consumed);
@@ -680,10 +861,60 @@ class SyncEngine {
         .toList(growable: false);
   }
 
+  /// Rows of [peerId] that still carry an undecided conflict.
+  ///
+  /// Each element is a `"<table>|<row id>"` key (see [_conflictKey]). A
+  /// tombstoned conflict is *not* filtered out: the row still owns the
+  /// disagreement and keeps being re-evaluated until the user settles it.
+  ///
+  /// Reading the conflict box instead of remembering a flag is what lets a
+  /// database written by an older build heal itself: the next sync round query
+  /// returns the rows that were already swallowed and re-evaluates them.
+  Future<Set<String>> _undecidedConflictKeys(String peerId) async {
+    if (peerId.isEmpty) {
+      return <String>{};
+    }
+    final List<QueryRow> rows = await db.customSelect(
+      'SELECT entity_table, entity_id FROM sync_conflict '
+      'WHERE peer_id = ?1 AND resolved = 0',
+      variables: <Variable<Object>>[Variable<String>(peerId)],
+      readsFrom: <ResultSetImplementation>{db.syncConflict},
+    ).get();
+    return <String>{
+      for (final QueryRow row in rows)
+        _conflictKey(
+          _asString(row.data['entity_table']),
+          _asString(row.data['entity_id']),
+        ),
+    };
+  }
+
+  /// Whether [existing] already parks the very disagreement [entry] describes.
+  bool _sameConflict(SyncConflictData existing, SyncConflictEntry entry) {
+    return existing.peerId == entry.peerId &&
+        existing.entityTable == entry.entityTable &&
+        existing.entityId == entry.entityId &&
+        existing.fieldName == entry.fieldName &&
+        existing.localValue == _encodeValue(entry.localValue) &&
+        existing.remoteValue == _encodeValue(entry.remoteValue) &&
+        existing.localUpdatedAt == entry.localUpdatedAt &&
+        existing.remoteUpdatedAt == entry.remoteUpdatedAt &&
+        existing.localDeviceId == entry.localDeviceId &&
+        existing.remoteDeviceId == entry.remoteDeviceId;
+  }
+
   Future<void> _writeConflict(SyncConflictEntry entry) async {
     final SyncConflictData? existing = await (db.select(db.syncConflict)
           ..where((SyncConflict t) => t.id.equals(entry.id)))
         .getSingleOrNull();
+    if (existing != null &&
+        existing.resolved == 0 &&
+        _sameConflict(existing, entry)) {
+      // The same disagreement is already waiting for the user. An undecided
+      // conflict is re-evaluated every round, so rewriting the entry would only
+      // inflate `rev`/`updated_at` without telling anybody anything new.
+      return;
+    }
     final int now = nowMillis();
     final String deviceId = await localDeviceId();
     await db.into(db.syncConflict).insertOnConflictUpdate(
@@ -709,12 +940,19 @@ class SyncEngine {
         );
   }
 
+  /// Merges a remote upsert into the local row it belongs to.
+  ///
+  /// [rowId] is the primary key of the local row, which is not always the
+  /// remote op's entity id: a natural key lookup can redirect the op onto a
+  /// row this device created under its own id.
   Future<_WriteOutcome> _mergeUpsert({
     required _TableShape shape,
     required SyncOp op,
     required String peerId,
     required Map<String, Object?> local,
+    required String rowId,
     required int order,
+    required bool pendingLocalWrite,
   }) async {
     final int localUpdatedAt = _asInt(local['updated_at']);
     final String localDeviceId = _asString(local['origin_device_id']);
@@ -738,12 +976,15 @@ class SyncEngine {
         changed[column] = remoteValue;
         continue;
       }
-      if (order < 0) {
+      // A stamp that merely loses is settled history: the local value stays and
+      // the user is not asked. Only an unsynced local write — a change no peer
+      // has received yet — must not be dropped silently.
+      if (order < 0 && pendingLocalWrite) {
         await _writeConflict(
           SyncConflictEntry(
             peerId: peerId,
             entityTable: op.entityTable,
-            entityId: op.entityId,
+            entityId: rowId,
             fieldName: column,
             localValue: localValue,
             remoteValue: remoteValue,
@@ -767,16 +1008,23 @@ class SyncEngine {
         remoteUpdatedAt > localUpdatedAt ? remoteUpdatedAt : localUpdatedAt;
     changed['updated_at'] = mergedUpdatedAt;
     changed['origin_device_id'] = op.deviceId;
-    await _updateRow(shape, op.entityId, changed, bumpRevision: true);
+    await _updateRow(shape, rowId, changed, bumpRevision: true);
     return _WriteOutcome(applied: changed.length - 2, conflicts: conflicts);
   }
 
+  /// Writes the tombstone of a remote delete onto the local row.
+  ///
+  /// [rowId] is the primary key of the local row: a delete that carries the
+  /// table's unique key is redirected onto the row that key names, so the
+  /// tombstone lands on the existing row instead of a duplicate.
   Future<_WriteOutcome> _applyDelete({
     required _TableShape shape,
     required SyncOp op,
     required String peerId,
     required Map<String, Object?> local,
+    required String rowId,
     required int order,
+    required bool pendingLocalWrite,
   }) async {
     if (!shape.hasColumn('deleted_at')) {
       return const _WriteOutcome(skipped: 1);
@@ -790,11 +1038,15 @@ class SyncEngine {
     final int localUpdatedAt = _asInt(local['updated_at']);
     final String localDeviceId = _asString(local['origin_device_id']);
     if (order < 0) {
+      if (!pendingLocalWrite) {
+        // A stale delete loses to a newer local row: keep the row, stay quiet.
+        return const _WriteOutcome();
+      }
       await _writeConflict(
         SyncConflictEntry(
           peerId: peerId,
           entityTable: op.entityTable,
-          entityId: op.entityId,
+          entityId: rowId,
           fieldName: 'deleted_at',
           localValue: localDeletedAt,
           remoteValue: remoteDeletedAt,
@@ -812,7 +1064,7 @@ class SyncEngine {
 
     await _updateRow(
       shape,
-      op.entityId,
+      rowId,
       <String, Object?>{
         'deleted_at': remoteDeletedAt,
         'updated_at': remoteDeletedAt > localUpdatedAt
@@ -907,9 +1159,10 @@ class SyncEngine {
         : const _WriteOutcome(skipped: 1);
   }
 
+  /// Rewrites one row, addressed by its own primary key.
   Future<void> _updateRow(
     _TableShape shape,
-    String entityId,
+    String rowId,
     Map<String, Object?> values, {
     required bool bumpRevision,
   }) async {
@@ -923,7 +1176,7 @@ class SyncEngine {
     if (bumpRevision && shape.hasColumn('rev')) {
       assignments.add('"rev" = "rev" + 1');
     }
-    variables.add(Variable<String>(entityId));
+    variables.add(Variable<String>(rowId));
     await db.customUpdate(
       'UPDATE "${shape.name}" SET ${assignments.join(', ')} '
       'WHERE "id" = ?${variables.length}',
@@ -968,37 +1221,41 @@ class SyncEngine {
         );
   }
 
-  /// Highest version the target row currently reflects.
+  /// Whether `table`/[identities] still carries a local write the peer has not
+  /// acknowledged.
   ///
-  /// Remote ops never enter `oplog`, so the watermark alone cannot order two
-  /// remote writes of the same row; the newest local `oplog` entry fills that
-  /// gap for rows this device wrote itself.
-  Future<_Version> _localVersion(String table, String id) async {
-    _Version best = const _Version(0, '');
-    final _Version? applied = await _readAppliedVersion(table, id);
-    if (applied != null) {
-      best = applied;
+  /// This is the only case that may block a remote write. An `oplog` row with
+  /// `synced = 0` is a change the user made here and that no peer has received
+  /// yet, so dropping it silently would lose data; that disagreement belongs in
+  /// the conflict box. Anything already acknowledged is settled history and
+  /// must never resurrect as a conflict — the reason the per-row watermark is
+  /// *not* used as a row version, only as a replay guard.
+  ///
+  /// [identities] holds both the remote entity id and the local row id, because
+  /// a natural key lookup can redirect an op onto a row this device created.
+  Future<bool> _hasPendingLocalWrite(
+    String table,
+    Set<String> identities,
+  ) async {
+    final List<String> keys =
+        identities.where((String id) => id.isNotEmpty).toList(growable: false);
+    if (keys.isEmpty) {
+      return false;
     }
+    final List<String> placeholders = <String>[
+      for (int index = 0; index < keys.length; index++) '?${index + 2}',
+    ];
     final List<QueryRow> rows = await db.customSelect(
-      'SELECT "lamport", "device_id" FROM "oplog" '
-      'WHERE "entity_table" = ?1 AND "entity_id" = ?2 '
-      'ORDER BY "lamport" DESC, "device_id" DESC LIMIT 1',
+      'SELECT 1 AS "pending" FROM "oplog" '
+      'WHERE "synced" = 0 AND "entity_table" = ?1 '
+      'AND "entity_id" IN (${placeholders.join(', ')}) LIMIT 1',
       variables: <Variable<Object>>[
         Variable<String>(table),
-        Variable<String>(id),
+        for (final String key in keys) Variable<String>(key),
       ],
       readsFrom: <ResultSetImplementation>{db.oplog},
     ).get();
-    if (rows.isNotEmpty) {
-      final _Version latest = _Version(
-        _asInt(rows.first.data['lamport']),
-        _asString(rows.first.data['device_id']),
-      );
-      if (latest.compareTo(best) > 0) {
-        best = latest;
-      }
-    }
-    return best;
+    return rows.isNotEmpty;
   }
 
   Future<void> _raiseLamport(int candidate) async {
@@ -1065,9 +1322,103 @@ class SyncEngine {
         ),
       );
     }
-    final _TableShape shape = _TableShape(table, columns);
+    final List<List<String>> naturalKeys = await _readNaturalKeys(table);
+    final _TableShape shape = _TableShape(table, columns, naturalKeys);
     _shapes[table] = shape;
     return shape;
+  }
+
+  /// Reads the unique keys of `table` that are not its primary key.
+  ///
+  /// The keys come from the live schema (`PRAGMA index_list`), so the engine
+  /// never hardcodes a table name: every table carrying an extra unique
+  /// constraint gets the same treatment. A key that mentions a column the
+  /// engine owns is skipped — that would name the row, not identify it.
+  Future<List<List<String>>> _readNaturalKeys(String table) async {
+    final List<QueryRow> indexRows =
+        await db.customSelect('PRAGMA index_list("$table")').get();
+    final List<List<String>> keys = <List<String>>[];
+    for (final QueryRow index in indexRows) {
+      if (_asInt(index.data['unique']) != 1) {
+        continue;
+      }
+      if (_asString(index.data['origin']) == 'pk') {
+        continue;
+      }
+      if (_asInt(index.data['partial']) != 0) {
+        continue;
+      }
+      final String indexName = _asString(index.data['name']);
+      if (indexName.isEmpty) {
+        continue;
+      }
+      final List<QueryRow> infoRows =
+          await db.customSelect('PRAGMA index_info("$indexName")').get();
+      final List<String> columns = <String>[];
+      for (final QueryRow info in infoRows) {
+        final String column = _asString(info.data['name']);
+        if (column.isEmpty) {
+          continue;
+        }
+        columns.add(column);
+      }
+      if (columns.isEmpty) {
+        continue;
+      }
+      if (columns.any(_engineOwnedPayloadFields.contains)) {
+        continue;
+      }
+      keys.add(columns);
+    }
+    return keys;
+  }
+
+  /// Finds the local row a remote op belongs to, through the table's natural
+  /// keys.
+  ///
+  /// A peer that created the row on its own device carries a primary key this
+  /// device has never seen, while the unique key still names the very same
+  /// row. Matching on that key redirects the op onto the local row instead of
+  /// inserting a duplicate the unique constraint would reject. Only a key the
+  /// op's payload carries completely can identify a row, and an ambiguous
+  /// match is refused: guessing would merge two different rows.
+  Future<Map<String, Object?>?> _resolveNaturalKeyRow(
+    _TableShape shape,
+    SyncOp op,
+  ) async {
+    for (final List<String> key in shape.naturalKeys) {
+      final List<Object?> values = <Object?>[];
+      bool complete = true;
+      for (final String column in key) {
+        final Object? value = op.payload[column];
+        if (value == null) {
+          complete = false;
+          break;
+        }
+        values.add(value);
+      }
+      if (!complete) {
+        continue;
+      }
+      final List<String> clauses = <String>[];
+      final List<Variable<Object>> variables = <Variable<Object>>[];
+      for (int index = 0; index < key.length; index++) {
+        clauses.add('"${key[index]}" = ?${index + 1}');
+        variables.add(Variable<Object>(_bindValue(values[index])));
+      }
+      final List<QueryRow> rows = await db.customSelect(
+        'SELECT * FROM "${shape.name}" WHERE ${clauses.join(' AND ')} LIMIT 2',
+        variables: variables,
+        readsFrom: <ResultSetImplementation>{_tableFor(shape.name)},
+      ).get();
+      if (rows.length == 1) {
+        return rows.first.data;
+      }
+      if (rows.length > 1) {
+        return null;
+      }
+    }
+    return null;
   }
 
   TableInfo<Table, dynamic> _tableFor(String name) {
@@ -1093,12 +1444,52 @@ SyncCursor _newestCursor(SyncCursor base, List<SyncOp> ops) {
   return newest;
 }
 
+/// Key of one row in the "undecided conflict" set: table plus row id.
+String _conflictKey(String table, String id) => '$table|$id';
+
+/// Cursor that sits immediately before [version].
+///
+/// A cursor is exclusive (`lamport > ?1 OR (lamport = ?1 AND device_id > ?2)`),
+/// so dropping the device id of a non-empty one is enough to have the peer send
+/// that very op again; the empty device id sorts before every real one.
+SyncCursor _cursorBefore(_Version version) {
+  if (version.deviceId.isEmpty) {
+    return SyncCursor(
+      lamport: version.lamport > 0 ? version.lamport - 1 : 0,
+      deviceId: '',
+    );
+  }
+  return SyncCursor(lamport: version.lamport, deviceId: '');
+}
+
+/// Whether [a] comes strictly before [b] in `(lamport, device_id)` order.
+bool _isBeforeCursor(SyncCursor a, SyncCursor b) {
+  if (a.lamport != b.lamport) {
+    return a.lamport < b.lamport;
+  }
+  return a.deviceId.compareTo(b.deviceId) < 0;
+}
+
+/// Holds [pulled] back to [ceiling] when an undecided conflict must be resent.
+///
+/// Never moves the cursor forward and never moves it below the position of the
+/// oldest conflicting op: the point of lowering it is exactly that the peer
+/// starts over at that op.
+SyncCursor _holdPullCursor(SyncCursor pulled, SyncCursor? ceiling) {
+  if (ceiling == null) {
+    return pulled;
+  }
+  return _isBeforeCursor(ceiling, pulled) ? ceiling : pulled;
+}
+
 /// A totally ordered version: the oplog `(lamport, deviceId)` pair.
 ///
-/// Wall-clock timestamps are only per-device monotonic, so they cannot order
-/// two devices' concurrent writes. The Lamport counter gives the causal order
-/// and the device id breaks ties deterministically, which makes every peer
-/// converge on the same winner regardless of the order ops arrive in.
+/// This orders the **stream**, not the rows: it tells whether an op has already
+/// been folded in ([_appliedVersionPrefix]) and how to sort a batch so a field
+/// diff never arrives before the create it belongs to. It deliberately does
+/// *not* decide who wins a row, because a Lamport counter pulled from a peer can
+/// sit far above a later write of that peer's own device — see
+/// [_compareWriteStamps] for the rule that does decide it.
 class _Version implements Comparable<_Version> {
   const _Version(this.lamport, this.deviceId);
 
@@ -1150,6 +1541,29 @@ int _compareOpOrder(SyncOp a, SyncOp b) {
     return byDevice;
   }
   return a.createdAt.compareTo(b.createdAt);
+}
+
+/// Orders two writes of the same row by the row's own clock.
+///
+/// Lamport counters cannot order concurrent writes of one row: they are only
+/// comparable along a causal chain, so a device that pulled a far-ahead counter
+/// would shadow every later write of the peer that produced it, forever. The
+/// row's `updated_at` (milliseconds) is the "last writer wins" clock the user
+/// actually experiences, and the writing device id breaks an exact tie of the
+/// same millisecond so both ends deterministically pick the same winner.
+///
+/// Returns `1` when the remote write is the newer one, `-1` when the local one
+/// is, and `0` when both stamps name the very same write.
+int _compareWriteStamps({
+  required int remoteAt,
+  required String remoteDeviceId,
+  required int localAt,
+  required String localDeviceId,
+}) {
+  if (remoteAt != localAt) {
+    return remoteAt > localAt ? 1 : -1;
+  }
+  return remoteDeviceId.compareTo(localDeviceId);
 }
 
 /// Whether two column values are the same once written to SQLite.
@@ -1273,10 +1687,13 @@ class _TableColumn {
 }
 
 class _TableShape {
-  _TableShape(this.name, this.columns);
+  _TableShape(this.name, this.columns, this.naturalKeys);
 
   final String name;
   final List<_TableColumn> columns;
+
+  /// Unique keys of the table that are not the primary key.
+  final List<List<String>> naturalKeys;
 
   bool hasColumn(String column) {
     for (final _TableColumn candidate in columns) {

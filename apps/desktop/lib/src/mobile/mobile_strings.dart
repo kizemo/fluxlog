@@ -1013,10 +1013,38 @@ extension MobileSyncStrings on AppLocalizations {
       ? 'Scan failed. Check that Wi-Fi is on and try again.'
       : '扫描失败。请确认 Wi-Fi 已打开后再试。';
 
+  /// 扫描失败：本机发现端口被占用（B82-L1b）。
+  String get mobileSyncScanPortInUse => _en
+      ? 'The discovery port is in use, so the scan cannot start.'
+      : '发现端口被占用，无法开始扫描。';
+
+  /// 扫描失败：广播被系统拦下（B82-L1b）。
+  String get mobileSyncScanBroadcastBlocked => _en
+      ? 'The system blocked broadcast sending; check the network and firewall.'
+      : '系统阻止了广播发送，请检查网络与防火墙。';
+
+  /// 扫描失败：探测包没发出去（B82-L1b）。
+  String get mobileSyncScanSendFailed => _en
+      ? 'The probe could not be sent; check the network connection.'
+      : '探测包没有发出去，请检查网络连接。';
+
   /// 扫描结果为空。
   String get mobileSyncScanEmpty => _en
       ? 'No desktop found. Make sure it is running and on the same Wi-Fi.'
       : '没有发现电脑。请确认电脑端已启动并在同一 Wi-Fi 下。';
+
+  /// 扫描结果带 `httpPort == 0` 的设备（只可被发现，不提供直连）。
+  String get mobileSyncDiscoveryOnly => _en
+      ? 'Discoverable only; direct pairing is not supported.'
+      : '该设备仅可被发现，不支持直连配对。';
+
+  /// 本机发现应答端没起来（UDP 41337 被占 / 多播被系统挡掉）。
+  ///
+  /// 与 [mobileSyncScanFailed] 分开：扫描失败说的是「找不到电脑」，
+  /// 这条说的是「别人也找不到我」，两者能采取的动作不同。
+  String get mobileSyncDiscoveryUnavailable => _en
+      ? 'LAN discovery is unavailable; other devices cannot see this one.'
+      : '局域网发现不可用，其它设备看不到本机。';
 
   /// 设备行：机器码 + 地址。
   String mobileSyncDeviceLine(String code, String address) =>
@@ -1069,6 +1097,51 @@ extension MobileSyncStrings on AppLocalizations {
   String get mobileSyncPairFailed =>
       _en ? 'Pairing failed. Try again.' : '配对失败，请重试。';
 
+  /// WebDAV 通道区标题（B81-W7：跨网络同步）。
+  String get mobileSyncWebDavTitle =>
+      _en ? 'WebDAV (other networks)' : 'WebDAV 通道（跨网络）';
+
+  /// WebDAV 通道说明：说清哪些落库、哪些只在内存。
+  String get mobileSyncWebDavHint => _en
+      ? 'For pairing when both devices are not on the same network: the server '
+          'URL and account name are saved, both passwords stay in memory only '
+          'and are asked again after a restart. The peer machine code comes '
+          'from the field above.'
+      : '两台设备不在同一网络时用这条通道：服务器地址与账号名会保存，'
+          '两个口令只留在内存、重启后需要重新输入；对端机器码就是上面那一栏。';
+
+  String get mobileSyncWebDavEndpointLabel =>
+      _en ? 'WebDAV server URL' : 'WebDAV 服务器地址';
+
+  String get mobileSyncWebDavUserLabel => _en ? 'Account' : '账号名';
+
+  String get mobileSyncWebDavPasswordLabel =>
+      _en ? 'Account password (not saved)' : '账号口令（不落库）';
+
+  String get mobileSyncWebDavPairPasswordLabel =>
+      _en ? 'Pairing password' : '配对口令';
+
+  String get mobileSyncWebDavPair => _en ? 'Pair over WebDAV' : '用 WebDAV 配对';
+
+  String get mobileSyncWebDavPairing =>
+      _en ? 'Pairing…' : '正在配对…';
+
+  String get mobileSyncWebDavPaired => _en
+      ? 'Paired — pick the device below and sync.'
+      : '配对成功，选中下面的设备就能同步了。';
+
+  String get mobileSyncWebDavPairPasswordMissing => _en
+      ? 'Enter the pairing password set on the other device.'
+      : '请填写对方设备上设置的配对口令。';
+
+  String get mobileSyncWebDavBadEndpoint => _en
+      ? 'The server URL must start with http:// or https://.'
+      : '服务器地址要以 http:// 或 https:// 开头。';
+
+  String get mobileSyncWebDavPairFailed => _en
+      ? 'Pairing failed. Check the server URL, account and passwords.'
+      : '配对失败，请检查服务器地址、账号与口令。';
+
   /// 已配对设备区标题。
   String get mobileSyncPeersTitle =>
       _en ? 'Paired desktops' : '已配对的电脑';
@@ -1107,4 +1180,97 @@ extension MobileSyncStrings on AppLocalizations {
   String get mobileSyncSyncFailed => _en
       ? 'Sync failed. The desktop may be offline; try again later.'
       : '同步失败。电脑可能已离线，请稍后再试。';
+
+  // --- B82-Q 手机扫码配对 ---------------------------------------------------
+
+  /// 扫码确认框标题。
+  String get mobileSyncQrTitle => _en ? 'Pair by QR code' : '扫码配对';
+
+  /// 配对区的扫码引导（手机端自己看不到码，所以指路到电脑端）。
+  String get mobileSyncQrScanHint => _en
+      ? 'Tap "Show pairing QR code" on the desktop, then scan it with your '
+          'phone camera to pair without a passphrase.'
+      : '在电脑的「同步」页点「生成配对二维码」，用手机相机扫码即可免口令配对。';
+
+  /// 扫码确认框正文（不带插值，避免往 `byMethod` 里加条目）。
+  String get mobileSyncQrConfirmBody => _en
+      ? 'This code will pair the desktop without a passphrase and start '
+          'syncing immediately.'
+      : '确认后将免口令配对该电脑，并立即开始一次同步。';
+
+  /// 扫码确认框 · 确认。
+  String get mobileSyncQrConfirmOk => _en ? 'Pair now' : '立即配对';
+
+  /// 扫码确认框 · 取消。
+  String get mobileSyncQrCancel => _en ? 'Cancel' : '取消';
+
+  /// 二维码内容非法或已过期。
+  String get mobileSyncQrInvalid => _en
+      ? 'That QR code is invalid or expired. Generate a new one on the desktop.'
+      : '二维码内容无效或已过期，请在电脑上重新生成。';
+
+  /// 扫码配对落库失败。
+  String get mobileSyncQrFailed => _en
+      ? 'Pairing from the QR code failed. Try again or use machine code + '
+          'passphrase.'
+      : '扫码配对失败，请稍后再试，或改用机器码 + 口令。';
+}
+
+// =============================================================================
+// B88 W2 · 安卓在线升级文案
+// =============================================================================
+// 单独一个扩展而不是往 `MobileStrings` / `MobileSyncStrings` 里塞：那两个已经
+// 很胖，且本组文案只服务「更多 → 检查更新」这一条链路。私有成员不跨扩展可见，
+// 所以这里自带一份 `_updateEn`。
+// =============================================================================
+
+extension MobileUpdateStrings on AppLocalizations {
+  bool get _updateEn => language == AppLanguage.en;
+
+  /// 「更多」页版本更新分区标题。
+  String get updateSectionTitle => _updateEn ? 'Updates' : '版本更新';
+
+  /// 当前版本（带版本号）。
+  String updateCurrentVersion(String version) =>
+      _updateEn ? 'Current version $version' : '当前版本 $version';
+
+  /// 检查更新按钮。
+  String get updateCheck => _updateEn ? 'Check for updates' : '检查更新';
+
+  /// 检查中（按钮忙碌态）。
+  String get updateChecking => _updateEn ? 'Checking…' : '正在检查更新…';
+
+  /// 已是最新版本。
+  String get updateUpToDate =>
+      _updateEn ? 'You are on the latest version' : '已是最新版本';
+
+  /// 发现新版本（带版本号）。
+  String updateNewVersion(String version) =>
+      _updateEn ? 'New version $version' : '发现新版本 $version';
+
+  /// 下载并安装按钮。
+  String get updateDownload => _updateEn ? 'Download and install' : '下载并安装';
+
+  /// 下载中。
+  String get updateDownloading => _updateEn ? 'Downloading…' : '正在下载…';
+
+  /// 下载进度（百分比）。
+  String updateProgress(int percent) =>
+      _updateEn ? '$percent% downloaded' : '已下载 $percent%';
+
+  /// 正在拉起系统安装界面。
+  String get updateInstalling =>
+      _updateEn ? 'Opening the installer…' : '正在打开安装界面…';
+
+  /// 下载失败。
+  String get updateDownloadFailed =>
+      _updateEn ? 'Download failed. Please try again later.' : '下载失败，请稍后重试';
+
+  /// 无法拉起安装界面。
+  String get updateInstallFailed => _updateEn
+      ? 'Could not open the installer. Install the package manually.'
+      : '无法打开安装界面，请手动安装';
+
+  /// 稍后。
+  String get updateLater => _updateEn ? 'Later' : '稍后';
 }

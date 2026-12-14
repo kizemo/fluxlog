@@ -156,6 +156,18 @@ abstract class ShellL10n {
   String get syncScanEmpty;
   String get syncScanTimeout;
   String get syncScanFailed;
+
+  /// 发现端口绑不上（`DiscoveryFailureKind.bindFailed`）。
+  String get syncScanPortInUse;
+
+  /// 广播被系统 / 驱动 / 网卡拒绝（`DiscoveryFailureKind.broadcastDisabled`）。
+  String get syncScanBroadcastBlocked;
+
+  /// 探测包根本发不出去（`DiscoveryFailureKind.sendFailed`）。
+  String get syncScanSendFailed;
+
+  String get syncDiscoveryOnly;
+  String get syncDiscoveryUnavailable;
   String get syncAddressLabel;
   String get syncPairAction;
   String get syncPairTitle;
@@ -207,6 +219,161 @@ abstract class ShellL10n {
 
   /// 概览条加载态。
   String get syncOverviewLoading;
+
+  // --- B82-Q 手机扫码配对 ---------------------------------------------------
+
+  /// 出码按钮文案（桌面端）。
+  String get syncQrAction;
+
+  /// 二维码弹窗标题。
+  String get syncQrTitle;
+
+  /// 扫码提示（手机端）。
+  String get syncQrHint;
+
+  /// 二维码泄露警告：码等同于配对权限。
+  String get syncQrWarning;
+
+  /// 没有可用局域网地址。
+  String get syncQrNoLan;
+
+  /// 多网卡时的下拉标签。
+  String get syncQrLanLabel;
+
+  /// 二维码有效期说明。
+  String get syncQrExpires;
+
+  /// 服务端未启动 / 没有口令时不能出码。
+  String get syncQrNeedServer;
+
+  /// 同步通道分段：局域网。
+  String get syncChannelLan;
+
+  /// 同步通道分段：WebDAV。
+  String get syncChannelWebDav;
+
+  /// WebDAV 服务器配置卡标题。
+  String get syncSectionWebDavServer;
+
+  /// WebDAV 配置区的「帮助」按钮（B84）。
+  String get syncWebDavHelp;
+
+  /// 帮助对话框标题。
+  String get syncWebDavHelpTitle;
+
+  /// 帮助对话框导语（三栏填完先保存再测试）。
+  String get syncWebDavHelpIntro;
+
+  /// 帮助：服务器地址一栏怎么填。
+  String get syncWebDavHelpEndpoint;
+
+  /// 帮助：账号一栏怎么填。
+  String get syncWebDavHelpUser;
+
+  /// 帮助：密码一栏怎么填（应用密码，不是登录密码）。
+  String get syncWebDavHelpPassword;
+
+  /// 帮助：坚果云入口的引导句。
+  String get syncWebDavHelpJianguoyun;
+
+  /// 帮助：可点击的坚果云官网链接文案。
+  String get syncWebDavHelpLink;
+
+  /// 帮助：附图的说明（坚果云取应用密码的路径）。
+  String get syncWebDavHelpImageCaption;
+
+  /// WebDAV 根地址字段标签。
+  String get syncWebDavEndpointLabel;
+
+  /// WebDAV 用户名字段标签。
+  String get syncWebDavUserLabel;
+
+  /// WebDAV 口令字段标签。
+  String get syncWebDavPasswordLabel;
+
+  /// 口令不落盘说明。
+  String get syncWebDavPasswordNote;
+
+  /// 保存配置按钮。
+  String get syncWebDavSave;
+
+  /// 配置已保存。
+  String get syncWebDavSaved;
+
+  /// 配置保存失败。
+  String get syncWebDavSaveFailed;
+
+  /// 根地址格式不合法。
+  String get syncWebDavBadEndpoint;
+
+  /// 测试连接按钮。
+  String get syncWebDavTest;
+
+  /// 正在测试连接。
+  String get syncWebDavTesting;
+
+  /// 测试连接成功。
+  String get syncWebDavTestOk;
+
+  /// WebDAV 设备卡标题。
+  String get syncSectionWebDavDevices;
+
+  /// 扫描服务器按钮。
+  String get syncWebDavScanServer;
+
+  /// 手动输入机器码按钮。
+  String get syncWebDavManualEntry;
+
+  /// 扫描结果为空。
+  String get syncWebDavScanEmpty;
+
+  /// 机器码字段标签。
+  String get syncWebDavPeerCodeLabel;
+
+  /// 缺少机器码。
+  String get syncWebDavNeedMachineCode;
+
+  /// 选用扫描到的设备。
+  String get syncWebDavUsePeer;
+
+  /// 401 未授权。
+  String get syncWebDavUnauthorized;
+
+  /// 403 禁止访问。
+  String get syncWebDavForbidden;
+
+  /// 404 路径不存在。
+  String get syncWebDavNotFound;
+
+  /// 507 空间不足。
+  String get syncWebDavInsufficientStorage;
+
+  /// 请求超时。
+  String get syncWebDavTimeout;
+
+  /// 无法连接。
+  String get syncWebDavUnreachable;
+
+  /// 协议错误。
+  String get syncWebDavProtocol;
+
+  /// 配对口令字段标签。
+  String get syncWebDavPairPasswordLabel;
+
+  /// 配对口令不落盘说明。
+  String get syncWebDavPairPasswordNote;
+
+  /// 发起配对按钮。
+  String get syncWebDavPair;
+
+  /// 正在配对。
+  String get syncWebDavPairing;
+
+  /// 配对成功、可以同步了。
+  String get syncWebDavPaired;
+
+  /// 缺少配对口令。
+  String get syncWebDavPairPasswordMissing;
 }
 
 /// 应用外壳文案：简体中文。
@@ -353,6 +520,16 @@ mixin ShellZhL10n implements ShellL10n {
   @override
   String get syncScanFailed => '扫描失败';
   @override
+  String get syncScanPortInUse => '发现端口被占用，无法开始局域网发现';
+  @override
+  String get syncScanBroadcastBlocked => '系统阻止了广播发送，请检查网络与防火墙设置';
+  @override
+  String get syncScanSendFailed => '探测包发送失败，请检查网络连接';
+  @override
+  String get syncDiscoveryOnly => '该设备仅支持被发现，请用 WebDAV 同步';
+  @override
+  String get syncDiscoveryUnavailable => '局域网发现不可用';
+  @override
   String get syncAddressLabel => '地址';
   @override
   String get syncPairAction => '配对';
@@ -450,6 +627,162 @@ mixin ShellZhL10n implements ShellL10n {
 
   @override
   String get syncOverviewLoading => '正在读取同步状态…';
+
+  @override
+  String get syncQrAction => '生成配对二维码';
+
+  @override
+  String get syncQrTitle => '手机扫码配对';
+
+  @override
+  String get syncQrHint => '用手机相机扫这个码，确认后即可免口令配对并立即同步。';
+
+  @override
+  String get syncQrWarning => '二维码等同于把配对权限交给对方，请勿截图外传。';
+
+  @override
+  String get syncQrNoLan => '未找到局域网 IP，请检查网络连接。';
+
+  @override
+  String get syncQrLanLabel => '出码地址';
+
+  @override
+  String get syncQrExpires => '二维码 10 分钟内有效，过期请重新生成。';
+
+  @override
+  String get syncQrNeedServer => '请先启动本机服务端并设置口令。';
+
+  @override
+  String get syncChannelLan => '局域网';
+
+  @override
+  String get syncChannelWebDav => 'WebDAV 云盘';
+
+  @override
+  String get syncSectionWebDavServer => 'WebDAV 服务器';
+
+  @override
+  String get syncWebDavHelp => '帮助';
+
+  @override
+  String get syncWebDavHelpTitle => 'WebDAV 怎么填';
+
+  @override
+  String get syncWebDavHelpIntro => '任一款支持 WebDAV 的网盘都能做中转：三栏填完点「保存」，再点「测试连接」。';
+
+  @override
+  String get syncWebDavHelpEndpoint =>
+      '服务器地址：网盘给你的 WebDAV 目录地址，要写到远端目录这一级，例如 https://dav.jianguoyun.com/dav/FluxLog/';
+
+  @override
+  String get syncWebDavHelpUser => '账号：网盘的登录邮箱（坚果云就是注册邮箱）。';
+
+  @override
+  String get syncWebDavHelpPassword =>
+      '密码：网盘生成的「应用密码」，不是登录密码 —— 登录密码永远不会通过。';
+
+  @override
+  String get syncWebDavHelpJianguoyun => '还没有网盘？坚果云免费版就够用（每月 1 GB 上传）：';
+
+  @override
+  String get syncWebDavHelpLink => '打开坚果云官网 https://www.jianguoyun.com/';
+
+  @override
+  String get syncWebDavHelpImageCaption => '坚果云：账户信息 → 安全选项 → 添加应用密码';
+
+  @override
+  String get syncWebDavEndpointLabel => '根地址';
+
+  @override
+  String get syncWebDavUserLabel => '用户名';
+
+  @override
+  String get syncWebDavPasswordLabel => '口令';
+
+  @override
+  String get syncWebDavPasswordNote =>
+      '口令只留在内存，不会写入本地数据库；重启后需要重新输入。';
+
+  @override
+  String get syncWebDavSave => '保存配置';
+
+  @override
+  String get syncWebDavSaved => '配置已保存，但还没和对方配对，现在还不能同步。';
+
+  @override
+  String get syncWebDavSaveFailed => '配置保存失败，请重试。';
+
+  @override
+  String get syncWebDavBadEndpoint => '根地址需要以 http 或 https 开头，且不能包含账号密码。';
+
+  @override
+  String get syncWebDavTest => '测试连接';
+
+  @override
+  String get syncWebDavTesting => '正在测试连接…';
+
+  @override
+  String get syncWebDavTestOk => '连接成功，服务器可读写。';
+
+  @override
+  String get syncSectionWebDavDevices => 'WebDAV 设备';
+
+  @override
+  String get syncWebDavScanServer => '扫描服务器';
+
+  @override
+  String get syncWebDavManualEntry => '手动输入机器码';
+
+  @override
+  String get syncWebDavScanEmpty => '服务器上还没有别的设备。';
+
+  @override
+  String get syncWebDavPeerCodeLabel => '对方机器码';
+
+  @override
+  String get syncWebDavNeedMachineCode => '请填写对方机器码，或先扫描服务器。';
+
+  @override
+  String get syncWebDavUsePeer => '选用';
+
+  @override
+  String get syncWebDavUnauthorized => '服务器拒绝了这个用户名或口令（401）。';
+
+  @override
+  String get syncWebDavForbidden => '账号没有访问该目录的权限（403）。';
+
+  @override
+  String get syncWebDavNotFound => '服务器上没有这个目录（404）。';
+
+  @override
+  String get syncWebDavInsufficientStorage => '服务器剩余空间不足（507）。';
+
+  @override
+  String get syncWebDavTimeout => '连接服务器超时，请检查网络。';
+
+  @override
+  String get syncWebDavUnreachable => '连不上服务器，请检查地址与网络。';
+
+  @override
+  String get syncWebDavProtocol => '服务器返回的内容不符合 WebDAV 协议。';
+
+  @override
+  String get syncWebDavPairPasswordLabel => '配对口令';
+
+  @override
+  String get syncWebDavPairPasswordNote => '配对口令只用于这一次握手，不会写入本地数据库。';
+
+  @override
+  String get syncWebDavPair => '与该设备配对';
+
+  @override
+  String get syncWebDavPairing => '正在配对…';
+
+  @override
+  String get syncWebDavPaired => '配对成功，可以开始同步了。';
+
+  @override
+  String get syncWebDavPairPasswordMissing => '请填写这台设备上设置的配对口令。';
 }
 
 /// 应用外壳文案：English。
@@ -597,6 +930,20 @@ mixin ShellEnL10n implements ShellL10n {
   @override
   String get syncScanFailed => 'Scan failed';
   @override
+  String get syncScanPortInUse =>
+      'The discovery port is in use, so LAN discovery cannot start';
+  @override
+  String get syncScanBroadcastBlocked =>
+      'The system blocked broadcast sending; check the network and firewall';
+  @override
+  String get syncScanSendFailed =>
+      'The discovery probe could not be sent; check the network connection';
+  @override
+  String get syncDiscoveryOnly =>
+      'This device can only be discovered; sync via WebDAV';
+  @override
+  String get syncDiscoveryUnavailable => 'LAN discovery is unavailable';
+  @override
   String get syncAddressLabel => 'Address';
   @override
   String get syncPairAction => 'Pair';
@@ -695,4 +1042,179 @@ mixin ShellEnL10n implements ShellL10n {
 
   @override
   String get syncOverviewLoading => 'Reading sync status…';
+
+  @override
+  String get syncQrAction => 'Show pairing QR code';
+
+  @override
+  String get syncQrTitle => 'Pair by QR code';
+
+  @override
+  String get syncQrHint =>
+      'Scan this code with your phone camera to pair without a passphrase '
+      'and sync right away.';
+
+  @override
+  String get syncQrWarning =>
+      'This QR code grants pairing access — do not screenshot or share it.';
+
+  @override
+  String get syncQrNoLan =>
+      'No LAN address found — check your network connection.';
+
+  @override
+  String get syncQrLanLabel => 'QR address';
+
+  @override
+  String get syncQrExpires => 'Valid for 10 minutes. Generate a new code after.';
+
+  @override
+  String get syncQrNeedServer =>
+      'Start the local server and set a passphrase first.';
+
+  @override
+  String get syncChannelLan => 'Local network';
+
+  @override
+  String get syncChannelWebDav => 'WebDAV';
+
+  @override
+  String get syncSectionWebDavServer => 'WebDAV server';
+
+  @override
+  String get syncWebDavHelp => 'Help';
+
+  @override
+  String get syncWebDavHelpTitle => 'How to fill in WebDAV';
+
+  @override
+  String get syncWebDavHelpIntro =>
+      'Any WebDAV-capable cloud drive works as the relay: fill the three fields, tap Save, then tap Test connection.';
+
+  @override
+  String get syncWebDavHelpEndpoint =>
+      'Server URL: the WebDAV address your provider gives you, ending at the remote folder, e.g. https://dav.jianguoyun.com/dav/FluxLog/';
+
+  @override
+  String get syncWebDavHelpUser =>
+      'Account: the email you sign in with (for Jianguoyun, your registered email).';
+
+  @override
+  String get syncWebDavHelpPassword =>
+      'Password: the app password your provider generates, not your login password.';
+
+  @override
+  String get syncWebDavHelpJianguoyun =>
+      'No cloud drive yet? The free Jianguoyun plan is enough (1 GB uploads per month):';
+
+  @override
+  String get syncWebDavHelpLink => 'Open Jianguoyun https://www.jianguoyun.com/';
+
+  @override
+  String get syncWebDavHelpImageCaption =>
+      'Jianguoyun: Account info → Security → Add app password';
+
+  @override
+  String get syncWebDavEndpointLabel => 'Root URL';
+
+  @override
+  String get syncWebDavUserLabel => 'User name';
+
+  @override
+  String get syncWebDavPasswordLabel => 'Password';
+
+  @override
+  String get syncWebDavPasswordNote =>
+      'The password stays in memory and is never written to the local database; you will need to enter it again after a restart.';
+
+  @override
+  String get syncWebDavSave => 'Save settings';
+
+  @override
+  String get syncWebDavSaved =>
+      'Settings saved — but this device is not paired yet, so syncing is not available.';
+
+  @override
+  String get syncWebDavSaveFailed => 'Could not save the settings — try again.';
+
+  @override
+  String get syncWebDavBadEndpoint =>
+      'The root URL must start with http or https and contain no credentials.';
+
+  @override
+  String get syncWebDavTest => 'Test connection';
+
+  @override
+  String get syncWebDavTesting => 'Testing the connection…';
+
+  @override
+  String get syncWebDavTestOk => 'Connected — the server is readable and writable.';
+
+  @override
+  String get syncSectionWebDavDevices => 'WebDAV devices';
+
+  @override
+  String get syncWebDavScanServer => 'Scan server';
+
+  @override
+  String get syncWebDavManualEntry => 'Enter machine code';
+
+  @override
+  String get syncWebDavScanEmpty => 'No other devices on this server yet.';
+
+  @override
+  String get syncWebDavPeerCodeLabel => 'Peer machine code';
+
+  @override
+  String get syncWebDavNeedMachineCode =>
+      'Enter the peer machine code, or scan the server first.';
+
+  @override
+  String get syncWebDavUsePeer => 'Use';
+
+  @override
+  String get syncWebDavUnauthorized =>
+      'The server rejected this user name or password (401).';
+
+  @override
+  String get syncWebDavForbidden => 'This account may not open that folder (403).';
+
+  @override
+  String get syncWebDavNotFound =>
+      'That folder does not exist on the server (404).';
+
+  @override
+  String get syncWebDavInsufficientStorage =>
+      'The server is out of storage space (507).';
+
+  @override
+  String get syncWebDavTimeout => 'The connection timed out — check your network.';
+
+  @override
+  String get syncWebDavUnreachable =>
+      'Cannot reach the server — check the address and network.';
+
+  @override
+  String get syncWebDavProtocol =>
+      'The server returned something that is not valid WebDAV.';
+
+  @override
+  String get syncWebDavPairPasswordLabel => 'Pairing password';
+
+  @override
+  String get syncWebDavPairPasswordNote =>
+      'The pairing password is only used for this handshake and is never written to the local database.';
+
+  @override
+  String get syncWebDavPair => 'Pair with this device';
+
+  @override
+  String get syncWebDavPairing => 'Pairing…';
+
+  @override
+  String get syncWebDavPaired => 'Paired — you can sync now.';
+
+  @override
+  String get syncWebDavPairPasswordMissing =>
+      'Enter the pairing password set on that device.';
 }

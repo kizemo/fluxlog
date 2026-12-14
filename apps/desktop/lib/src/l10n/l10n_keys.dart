@@ -906,6 +906,98 @@ abstract final class L10nKeys {
   /// 插值方法：日期标题（`yyyy-MM-dd` → 当前语言的日期标题）。
   static const String calendarDateTitle = 'calendar-date-title';
 
+  /// 插值方法：月历格的无障碍标签（日期 + 闭环段数）。
+  static const String calendarCellSemantics = 'calendar-cell-semantics';
+
+  /// 格子状态词：四段全闭。
+  static const String calendarStateSealed = 'calendar-state-sealed';
+
+  /// 格子状态词：有记录但没闭满。
+  static const String calendarStateGap = 'calendar-state-gap';
+
+  /// 格子状态词：完全未记录。
+  static const String calendarStateUnrecorded = 'calendar-state-unrecorded';
+
+  /// 格子状态词：未来日。
+  static const String calendarStateFuture = 'calendar-state-future';
+
+  /// 格子状态词：补白格（不属于本月）。
+  static const String calendarStateOtherMonth = 'calendar-state-other-month';
+
+  /// 插值方法：月度小结行（已过 / 完全闭合 / 缺口 / 未记录 四项计数）。
+  static const String calendarMonthSummary = 'calendar-month-summary';
+
+  /// 插值方法：图例 · 脊线四位（接四位通道名）。
+  static const String calendarLegendSpine = 'calendar-legend-spine';
+
+  /// 插值方法：月历格的无障碍标签（日期 + 状态 + 闭环段数）。
+  static const String calendarCellStateSemantics =
+      'calendar-cell-state-semantics';
+
+  /// 右栏第一段标题：本月。
+  static const String calendarRailTitleMonth = 'calendar-rail-title-month';
+
+  /// 右栏第二段标题：要补的。
+  static const String calendarRailTitleTodo = 'calendar-rail-title-todo';
+
+  /// 右栏第三段标题：图例。
+  static const String calendarRailTitleLegend = 'calendar-rail-title-legend';
+
+  /// 右栏第一段键值行标签：有记录未闭合。
+  static const String calendarRailLabelGap = 'calendar-rail-label-gap';
+
+  /// 右栏第一段键值行标签：最长连续。
+  static const String calendarRailLabelStreak = 'calendar-rail-label-streak';
+
+  /// 右栏大字闭合率的单位说明。
+  static const String calendarRailRateUnit = 'calendar-rail-rate-unit';
+
+  /// 右栏第二段缺口原因：整天没记。
+  static const String calendarRailReasonNothing = 'calendar-rail-reason-nothing';
+
+  /// 右栏第三段形状名：脊线实心。
+  static const String calendarRailShapeFilled = 'calendar-rail-shape-filled';
+
+  /// 右栏第三段形状名：脊线留白。
+  static const String calendarRailShapeEmpty = 'calendar-rail-shape-empty';
+
+  /// 右栏第三段形状名：赭石批注线。
+  static const String calendarRailShapeGapLine = 'calendar-rail-shape-gap-line';
+
+  /// 右栏第三段形状名：墨环。
+  static const String calendarRailShapeToday = 'calendar-rail-shape-today';
+
+  /// 右栏第三段含义列：已填。
+  static const String calendarRailMeaningFilled = 'calendar-rail-meaning-filled';
+
+  /// 右栏第三段含义列：未填。
+  static const String calendarRailMeaningEmpty = 'calendar-rail-meaning-empty';
+
+  /// 右栏第二段动作：补录这天。
+  static const String calendarRailActionFill = 'calendar-rail-action-fill';
+
+  /// 右栏第二段动作：补写复盘。
+  static const String calendarRailActionReview = 'calendar-rail-action-review';
+
+  /// 右栏第二段空态：本月没有缺口。
+  static const String calendarRailNoGaps = 'calendar-rail-no-gaps';
+
+  /// 插值方法：右栏的天数读数（`6` → `6 天`）。
+  static const String calendarRailDays = 'calendar-rail-days';
+
+  /// 插值方法：右栏的缺口日期读数（`2026-12-04` → `12 月 4 日`）。
+  static const String calendarRailGapDate = 'calendar-rail-gap-date';
+
+  /// 插值方法：右栏的缺通道说明（`缺复盘与心态`）。
+  static const String calendarRailMissingChannels =
+      'calendar-rail-missing-channels';
+
+  /// 插值方法：右栏的计划读数（当天计划总数与完成数）。
+  static const String calendarRailDetailPlans = 'calendar-rail-detail-plans';
+
+  /// 插值方法：右栏超出上限时的收尾读数（`还有 8 天`）。
+  static const String calendarRailMoreDays = 'calendar-rail-more-days';
+
   // ---------------------------------------------------------------------------
   // 方格时间轴（parts\timeline.dart，46 条：34 条 getter + 12 条插值方法）
   // ---------------------------------------------------------------------------
@@ -2817,6 +2909,22 @@ abstract final class L10nKeys {
   static const String moodPageCurveEmpty = 'mood-page-curve-empty';
 
   // ---------------------------------------------------------------------------
+  // B87 第五批（W5）：英文态漏译补齐新增 4 条
+  // ---------------------------------------------------------------------------
+
+  /// 心态页日曲线标题。
+  static const String moodPageCurveDailyTitle = 'mood-page-curve-daily-title';
+
+  /// 心态页周曲线标题。
+  static const String moodPageCurveWeeklyTitle = 'mood-page-curve-weekly-title';
+
+  /// 站会条目 note 兜底：昨天没留下复盘结果。
+  static const String todayStandupNotClosed = 'today-standup-not-closed';
+
+  /// 正文图片的替代文本兜底。
+  static const String learningImageAlt = 'learning-image-alt';
+
+  // ---------------------------------------------------------------------------
   // B43：右栏已完成分组 + 拖出删除（C3 / C5，Worker C 引用）
   // ---------------------------------------------------------------------------
 
@@ -3307,6 +3415,29 @@ abstract final class L10nKeys {
     'calendarTomorrow': calendarTomorrow,
     'calendarThisWeek': calendarThisWeek,
     'calendarNoDeadline': calendarNoDeadline,
+    // 月视图小结行 / 图例 / 格子状态词 5 条（方案 A 脊线格补齐）
+    'calendarStateSealed': calendarStateSealed,
+    'calendarStateGap': calendarStateGap,
+    'calendarStateUnrecorded': calendarStateUnrecorded,
+    'calendarStateFuture': calendarStateFuture,
+    'calendarStateOtherMonth': calendarStateOtherMonth,
+    // 日历页右栏 15 条（B87 第三批：右栏三段文案）
+    'calendarRailTitleMonth': calendarRailTitleMonth,
+    'calendarRailTitleTodo': calendarRailTitleTodo,
+    'calendarRailTitleLegend': calendarRailTitleLegend,
+    'calendarRailLabelGap': calendarRailLabelGap,
+    'calendarRailLabelStreak': calendarRailLabelStreak,
+    'calendarRailRateUnit': calendarRailRateUnit,
+    'calendarRailReasonNothing': calendarRailReasonNothing,
+    'calendarRailShapeFilled': calendarRailShapeFilled,
+    'calendarRailShapeEmpty': calendarRailShapeEmpty,
+    'calendarRailShapeGapLine': calendarRailShapeGapLine,
+    'calendarRailShapeToday': calendarRailShapeToday,
+    'calendarRailMeaningFilled': calendarRailMeaningFilled,
+    'calendarRailMeaningEmpty': calendarRailMeaningEmpty,
+    'calendarRailActionFill': calendarRailActionFill,
+    'calendarRailActionReview': calendarRailActionReview,
+    'calendarRailNoGaps': calendarRailNoGaps,
     // common 13 条（Task 63 轮二）
     'commonTitle': commonTitle,
     'commonSave': commonSave,
@@ -3660,6 +3791,10 @@ abstract final class L10nKeys {
     'moodPageNote': moodPageNote,
     'moodPageRecent30': moodPageRecent30,
     'moodPageCurveEmpty': moodPageCurveEmpty,
+    'moodPageCurveDailyTitle': moodPageCurveDailyTitle,
+    'moodPageCurveWeeklyTitle': moodPageCurveWeeklyTitle,
+    'todayStandupNotClosed': todayStandupNotClosed,
+    'learningImageAlt': learningImageAlt,
 
     // B43：右栏已完成分组 + 拖出删除（C3 / C5）
     'todoRailGroupDone': todoRailGroupDone,
@@ -3689,6 +3824,11 @@ abstract final class L10nKeys {
     'syncScanEmpty': syncScanEmpty,
     'syncScanTimeout': syncScanTimeout,
     'syncScanFailed': syncScanFailed,
+    'syncScanPortInUse': syncScanPortInUse,
+    'syncScanBroadcastBlocked': syncScanBroadcastBlocked,
+    'syncScanSendFailed': syncScanSendFailed,
+    'syncDiscoveryOnly': syncDiscoveryOnly,
+    'syncDiscoveryUnavailable': syncDiscoveryUnavailable,
     'syncAddressLabel': syncAddressLabel,
     'syncPairAction': syncPairAction,
     'syncPairTitle': syncPairTitle,
@@ -3743,6 +3883,57 @@ abstract final class L10nKeys {
     'syncOverviewReady': syncOverviewReady,
     'syncOverviewNotSet': syncOverviewNotSet,
     'syncOverviewLoading': syncOverviewLoading,
+    'syncQrAction': syncQrAction,
+    'syncQrTitle': syncQrTitle,
+    'syncQrHint': syncQrHint,
+    'syncQrWarning': syncQrWarning,
+    'syncQrNoLan': syncQrNoLan,
+    'syncQrLanLabel': syncQrLanLabel,
+    'syncQrExpires': syncQrExpires,
+    'syncQrNeedServer': syncQrNeedServer,
+    'syncChannelLan': syncChannelLan,
+    'syncChannelWebDav': syncChannelWebDav,
+    'syncSectionWebDavServer': syncSectionWebDavServer,
+    'syncWebDavHelp': syncWebDavHelp,
+    'syncWebDavHelpTitle': syncWebDavHelpTitle,
+    'syncWebDavHelpIntro': syncWebDavHelpIntro,
+    'syncWebDavHelpEndpoint': syncWebDavHelpEndpoint,
+    'syncWebDavHelpUser': syncWebDavHelpUser,
+    'syncWebDavHelpPassword': syncWebDavHelpPassword,
+    'syncWebDavHelpJianguoyun': syncWebDavHelpJianguoyun,
+    'syncWebDavHelpLink': syncWebDavHelpLink,
+    'syncWebDavHelpImageCaption': syncWebDavHelpImageCaption,
+    'syncWebDavEndpointLabel': syncWebDavEndpointLabel,
+    'syncWebDavUserLabel': syncWebDavUserLabel,
+    'syncWebDavPasswordLabel': syncWebDavPasswordLabel,
+    'syncWebDavPasswordNote': syncWebDavPasswordNote,
+    'syncWebDavSave': syncWebDavSave,
+    'syncWebDavSaved': syncWebDavSaved,
+    'syncWebDavSaveFailed': syncWebDavSaveFailed,
+    'syncWebDavBadEndpoint': syncWebDavBadEndpoint,
+    'syncWebDavTest': syncWebDavTest,
+    'syncWebDavTesting': syncWebDavTesting,
+    'syncWebDavTestOk': syncWebDavTestOk,
+    'syncSectionWebDavDevices': syncSectionWebDavDevices,
+    'syncWebDavScanServer': syncWebDavScanServer,
+    'syncWebDavManualEntry': syncWebDavManualEntry,
+    'syncWebDavScanEmpty': syncWebDavScanEmpty,
+    'syncWebDavPeerCodeLabel': syncWebDavPeerCodeLabel,
+    'syncWebDavNeedMachineCode': syncWebDavNeedMachineCode,
+    'syncWebDavUsePeer': syncWebDavUsePeer,
+    'syncWebDavUnauthorized': syncWebDavUnauthorized,
+    'syncWebDavForbidden': syncWebDavForbidden,
+    'syncWebDavNotFound': syncWebDavNotFound,
+    'syncWebDavInsufficientStorage': syncWebDavInsufficientStorage,
+    'syncWebDavTimeout': syncWebDavTimeout,
+    'syncWebDavUnreachable': syncWebDavUnreachable,
+    'syncWebDavProtocol': syncWebDavProtocol,
+    'syncWebDavPairPasswordLabel': syncWebDavPairPasswordLabel,
+    'syncWebDavPairPasswordNote': syncWebDavPairPasswordNote,
+    'syncWebDavPair': syncWebDavPair,
+    'syncWebDavPairing': syncWebDavPairing,
+    'syncWebDavPaired': syncWebDavPaired,
+    'syncWebDavPairPasswordMissing': syncWebDavPairPasswordMissing,
   };
 
   /// 列表型 getter 名 → 键（6 条；`byGetter` 只收 String getter）。
@@ -3758,7 +3949,7 @@ abstract final class L10nKeys {
     'goalPositionStrengthTags': goalPositionStrengthTags,
   };
 
-  /// 插值方法名 → 键（59 条）。
+  /// 插值方法名 → 键（77 条）。
   static const Map<String, String> byMethod = <String, String>{
     'hoursCount': domainHoursCount,
     'minutesCount': domainMinutesCount,
@@ -3766,6 +3957,17 @@ abstract final class L10nKeys {
     'moodScoreLabel': domainMoodScoreLabel,
     'calendarMonthLabel': calendarMonthLabel,
     'calendarDateTitle': calendarDateTitle,
+    'calendarCellSemantics': calendarCellSemantics,
+    // 月视图小结行 / 图例 / 格子状态标签（方案 A 脊线格补齐）
+    'calendarMonthSummary': calendarMonthSummary,
+    'calendarLegendSpine': calendarLegendSpine,
+    'calendarCellStateSemantics': calendarCellStateSemantics,
+    // 日历页右栏 5 条（B87 第三批：右栏读数与插值）
+    'calendarRailDays': calendarRailDays,
+    'calendarRailGapDate': calendarRailGapDate,
+    'calendarRailMissingChannels': calendarRailMissingChannels,
+    'calendarRailDetailPlans': calendarRailDetailPlans,
+    'calendarRailMoreDays': calendarRailMoreDays,
     // timeline 12 条（Task 63 轮二）
     'timelineSlotMenuTitle': timelineSlotMenuTitle,
     'timelineRangeTitle': timelineRangeTitle,
@@ -3866,6 +4068,11 @@ abstract final class L10nKeys {
   static const String syncScanEmpty = 'sync-scan-empty';
   static const String syncScanTimeout = 'sync-scan-timeout';
   static const String syncScanFailed = 'sync-scan-failed';
+  static const String syncScanPortInUse = 'sync-scan-port-in-use';
+  static const String syncScanBroadcastBlocked = 'sync-scan-broadcast-blocked';
+  static const String syncScanSendFailed = 'sync-scan-send-failed';
+  static const String syncDiscoveryOnly = 'sync-discovery-only';
+  static const String syncDiscoveryUnavailable = 'sync-discovery-unavailable';
   static const String syncAddressLabel = 'sync-address-label';
   static const String syncPairAction = 'sync-pair-action';
   static const String syncPairTitle = 'sync-pair-title';
@@ -3926,4 +4133,64 @@ abstract final class L10nKeys {
   static const String syncOverviewReady = 'sync-overview-ready';
   static const String syncOverviewNotSet = 'sync-overview-not-set';
   static const String syncOverviewLoading = 'sync-overview-loading';
+
+  // --- B82-Q 手机扫码配对 ---
+  static const String syncQrAction = 'sync-qr-action';
+  static const String syncQrTitle = 'sync-qr-title';
+  static const String syncQrHint = 'sync-qr-hint';
+  static const String syncQrWarning = 'sync-qr-warning';
+  static const String syncQrNoLan = 'sync-qr-no-lan';
+  static const String syncQrLanLabel = 'sync-qr-lan-label';
+  static const String syncQrExpires = 'sync-qr-expires';
+  static const String syncQrNeedServer = 'sync-qr-need-server';
+
+  // --- B81 WebDAV 通道 ---
+  static const String syncChannelLan = 'sync-channel-lan';
+  static const String syncChannelWebDav = 'sync-channel-webdav';
+  static const String syncSectionWebDavServer = 'sync-section-webdav-server';
+  static const String syncWebDavHelp = 'sync-webdav-help';
+  static const String syncWebDavHelpTitle = 'sync-webdav-help-title';
+  static const String syncWebDavHelpIntro = 'sync-webdav-help-intro';
+  static const String syncWebDavHelpEndpoint = 'sync-webdav-help-endpoint';
+  static const String syncWebDavHelpUser = 'sync-webdav-help-user';
+  static const String syncWebDavHelpPassword = 'sync-webdav-help-password';
+  static const String syncWebDavHelpJianguoyun = 'sync-webdav-help-jianguoyun';
+  static const String syncWebDavHelpLink = 'sync-webdav-help-link';
+  static const String syncWebDavHelpImageCaption =
+      'sync-webdav-help-image-caption';
+  static const String syncWebDavEndpointLabel = 'sync-webdav-endpoint-label';
+  static const String syncWebDavUserLabel = 'sync-webdav-user-label';
+  static const String syncWebDavPasswordLabel = 'sync-webdav-password-label';
+  static const String syncWebDavPasswordNote = 'sync-webdav-password-note';
+  static const String syncWebDavSave = 'sync-webdav-save';
+  static const String syncWebDavSaved = 'sync-webdav-saved';
+  static const String syncWebDavSaveFailed = 'sync-webdav-save-failed';
+  static const String syncWebDavBadEndpoint = 'sync-webdav-bad-endpoint';
+  static const String syncWebDavTest = 'sync-webdav-test';
+  static const String syncWebDavTesting = 'sync-webdav-testing';
+  static const String syncWebDavTestOk = 'sync-webdav-test-ok';
+  static const String syncSectionWebDavDevices = 'sync-section-webdav-devices';
+  static const String syncWebDavScanServer = 'sync-webdav-scan-server';
+  static const String syncWebDavManualEntry = 'sync-webdav-manual-entry';
+  static const String syncWebDavScanEmpty = 'sync-webdav-scan-empty';
+  static const String syncWebDavPeerCodeLabel = 'sync-webdav-peer-code-label';
+  static const String syncWebDavNeedMachineCode = 'sync-webdav-need-machine-code';
+  static const String syncWebDavUsePeer = 'sync-webdav-use-peer';
+  static const String syncWebDavUnauthorized = 'sync-webdav-unauthorized';
+  static const String syncWebDavForbidden = 'sync-webdav-forbidden';
+  static const String syncWebDavNotFound = 'sync-webdav-not-found';
+  static const String
+  syncWebDavInsufficientStorage = 'sync-webdav-insufficient-storage';
+  static const String syncWebDavTimeout = 'sync-webdav-timeout';
+  static const String syncWebDavUnreachable = 'sync-webdav-unreachable';
+  static const String syncWebDavProtocol = 'sync-webdav-protocol';
+  static const String syncWebDavPairPasswordLabel =
+      'sync-webdav-pair-password-label';
+  static const String syncWebDavPairPasswordNote =
+      'sync-webdav-pair-password-note';
+  static const String syncWebDavPair = 'sync-webdav-pair';
+  static const String syncWebDavPairing = 'sync-webdav-pairing';
+  static const String syncWebDavPaired = 'sync-webdav-paired';
+  static const String syncWebDavPairPasswordMissing =
+      'sync-webdav-pair-password-missing';
 }

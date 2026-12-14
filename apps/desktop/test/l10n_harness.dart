@@ -4,7 +4,7 @@
 // 为什么这些放在 test\ 而不是 lib\：它只为测试服务，进 lib 就是又造一层生产代码
 // 里的转发（本项目明令不要 `AppStrings.xxx => t.xxx` 那种壳）。
 //
-// `l10nAccessors` 是**测试数据**：把 853 条 getter 一条一条列成「键 → 取值闭包」
+// `l10nAccessors` 是**测试数据**：把 858 条 getter 一条一条列成「键 → 取值闭包」
 // （列表型 6 条在 `l10nListAccessors`）。
 // 有了它，测试才能不看 getter 名地遍历全部文案（校验非空、校验中英不同、校验
 // 键数与条数一致）。新增 getter 时两侧都要加一行 —— 少了就会在
@@ -24,7 +24,7 @@ import 'package:fluxlog/src/l10n/l10n_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 853 条 String getter 的访问器表：键 → 在当前语言下取该条文案。
+/// 858 条 String getter 的访问器表：键 → 在当前语言下取该条文案。
 final Map<String, String Function(AppLocalizations)>
 l10nAccessors = <String, String Function(AppLocalizations)>{
   // 设置页 53 条
@@ -172,6 +172,13 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.syncScanEmpty: (AppLocalizations t) => t.syncScanEmpty,
   L10nKeys.syncScanTimeout: (AppLocalizations t) => t.syncScanTimeout,
   L10nKeys.syncScanFailed: (AppLocalizations t) => t.syncScanFailed,
+  L10nKeys.syncScanPortInUse: (AppLocalizations t) => t.syncScanPortInUse,
+  L10nKeys.syncScanBroadcastBlocked: (AppLocalizations t) =>
+      t.syncScanBroadcastBlocked,
+  L10nKeys.syncScanSendFailed: (AppLocalizations t) => t.syncScanSendFailed,
+  L10nKeys.syncDiscoveryOnly: (AppLocalizations t) => t.syncDiscoveryOnly,
+  L10nKeys.syncDiscoveryUnavailable: (AppLocalizations t) =>
+      t.syncDiscoveryUnavailable,
   L10nKeys.syncAddressLabel: (AppLocalizations t) => t.syncAddressLabel,
   L10nKeys.syncPairAction: (AppLocalizations t) => t.syncPairAction,
   L10nKeys.syncPairTitle: (AppLocalizations t) => t.syncPairTitle,
@@ -223,6 +230,78 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.syncOverviewReady: (AppLocalizations t) => t.syncOverviewReady,
   L10nKeys.syncOverviewNotSet: (AppLocalizations t) => t.syncOverviewNotSet,
   L10nKeys.syncOverviewLoading: (AppLocalizations t) => t.syncOverviewLoading,
+  // B82-Q 手机扫码配对 8 条
+  L10nKeys.syncQrAction: (AppLocalizations t) => t.syncQrAction,
+  L10nKeys.syncQrTitle: (AppLocalizations t) => t.syncQrTitle,
+  L10nKeys.syncQrHint: (AppLocalizations t) => t.syncQrHint,
+  L10nKeys.syncQrWarning: (AppLocalizations t) => t.syncQrWarning,
+  L10nKeys.syncQrNoLan: (AppLocalizations t) => t.syncQrNoLan,
+  L10nKeys.syncQrLanLabel: (AppLocalizations t) => t.syncQrLanLabel,
+  L10nKeys.syncQrExpires: (AppLocalizations t) => t.syncQrExpires,
+  L10nKeys.syncQrNeedServer: (AppLocalizations t) => t.syncQrNeedServer,
+  // B81 WebDAV 通道 28 条
+  L10nKeys.syncChannelLan: (AppLocalizations t) => t.syncChannelLan,
+  L10nKeys.syncChannelWebDav: (AppLocalizations t) => t.syncChannelWebDav,
+  L10nKeys.syncSectionWebDavServer: (AppLocalizations t) =>
+      t.syncSectionWebDavServer,
+  L10nKeys.syncWebDavHelp: (AppLocalizations t) => t.syncWebDavHelp,
+  L10nKeys.syncWebDavHelpTitle: (AppLocalizations t) => t.syncWebDavHelpTitle,
+  L10nKeys.syncWebDavHelpIntro: (AppLocalizations t) => t.syncWebDavHelpIntro,
+  L10nKeys.syncWebDavHelpEndpoint: (AppLocalizations t) =>
+      t.syncWebDavHelpEndpoint,
+  L10nKeys.syncWebDavHelpUser: (AppLocalizations t) => t.syncWebDavHelpUser,
+  L10nKeys.syncWebDavHelpPassword: (AppLocalizations t) =>
+      t.syncWebDavHelpPassword,
+  L10nKeys.syncWebDavHelpJianguoyun: (AppLocalizations t) =>
+      t.syncWebDavHelpJianguoyun,
+  L10nKeys.syncWebDavHelpLink: (AppLocalizations t) => t.syncWebDavHelpLink,
+  L10nKeys.syncWebDavHelpImageCaption: (AppLocalizations t) =>
+      t.syncWebDavHelpImageCaption,
+  L10nKeys.syncWebDavEndpointLabel: (AppLocalizations t) =>
+      t.syncWebDavEndpointLabel,
+  L10nKeys.syncWebDavUserLabel: (AppLocalizations t) => t.syncWebDavUserLabel,
+  L10nKeys.syncWebDavPasswordLabel: (AppLocalizations t) =>
+      t.syncWebDavPasswordLabel,
+  L10nKeys.syncWebDavPasswordNote: (AppLocalizations t) =>
+      t.syncWebDavPasswordNote,
+  L10nKeys.syncWebDavSave: (AppLocalizations t) => t.syncWebDavSave,
+  L10nKeys.syncWebDavSaved: (AppLocalizations t) => t.syncWebDavSaved,
+  L10nKeys.syncWebDavSaveFailed: (AppLocalizations t) => t.syncWebDavSaveFailed,
+  L10nKeys.syncWebDavBadEndpoint: (AppLocalizations t) =>
+      t.syncWebDavBadEndpoint,
+  L10nKeys.syncWebDavTest: (AppLocalizations t) => t.syncWebDavTest,
+  L10nKeys.syncWebDavTesting: (AppLocalizations t) => t.syncWebDavTesting,
+  L10nKeys.syncWebDavTestOk: (AppLocalizations t) => t.syncWebDavTestOk,
+  L10nKeys.syncSectionWebDavDevices: (AppLocalizations t) =>
+      t.syncSectionWebDavDevices,
+  L10nKeys.syncWebDavScanServer: (AppLocalizations t) => t.syncWebDavScanServer,
+  L10nKeys.syncWebDavManualEntry: (AppLocalizations t) =>
+      t.syncWebDavManualEntry,
+  L10nKeys.syncWebDavScanEmpty: (AppLocalizations t) => t.syncWebDavScanEmpty,
+  L10nKeys.syncWebDavPeerCodeLabel: (AppLocalizations t) =>
+      t.syncWebDavPeerCodeLabel,
+  L10nKeys.syncWebDavNeedMachineCode: (AppLocalizations t) =>
+      t.syncWebDavNeedMachineCode,
+  L10nKeys.syncWebDavUsePeer: (AppLocalizations t) => t.syncWebDavUsePeer,
+  L10nKeys.syncWebDavUnauthorized: (AppLocalizations t) =>
+      t.syncWebDavUnauthorized,
+  L10nKeys.syncWebDavForbidden: (AppLocalizations t) => t.syncWebDavForbidden,
+  L10nKeys.syncWebDavNotFound: (AppLocalizations t) => t.syncWebDavNotFound,
+  L10nKeys.syncWebDavInsufficientStorage: (AppLocalizations t) =>
+      t.syncWebDavInsufficientStorage,
+  L10nKeys.syncWebDavTimeout: (AppLocalizations t) => t.syncWebDavTimeout,
+  L10nKeys.syncWebDavUnreachable: (AppLocalizations t) =>
+      t.syncWebDavUnreachable,
+  L10nKeys.syncWebDavProtocol: (AppLocalizations t) => t.syncWebDavProtocol,
+  L10nKeys.syncWebDavPairPasswordLabel: (AppLocalizations t) =>
+      t.syncWebDavPairPasswordLabel,
+  L10nKeys.syncWebDavPairPasswordNote: (AppLocalizations t) =>
+      t.syncWebDavPairPasswordNote,
+  L10nKeys.syncWebDavPair: (AppLocalizations t) => t.syncWebDavPair,
+  L10nKeys.syncWebDavPairing: (AppLocalizations t) => t.syncWebDavPairing,
+  L10nKeys.syncWebDavPaired: (AppLocalizations t) => t.syncWebDavPaired,
+  L10nKeys.syncWebDavPairPasswordMissing: (AppLocalizations t) =>
+      t.syncWebDavPairPasswordMissing,
   // 目标页 25 条（Task 65 UI 半批 B1：页壳 / 周视图 / 草稿滚动区）
   L10nKeys.goalsTitle: (AppLocalizations t) => t.goalsTitle,
   L10nKeys.goalsTabWeek: (AppLocalizations t) => t.goalsTabWeek,
@@ -758,6 +837,46 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.calendarTomorrow: (AppLocalizations t) => t.calendarTomorrow,
   L10nKeys.calendarThisWeek: (AppLocalizations t) => t.calendarThisWeek,
   L10nKeys.calendarNoDeadline: (AppLocalizations t) => t.calendarNoDeadline,
+  // 月视图小结行 / 图例 / 格子状态词 5 条（方案 A 脊线格补齐）
+  L10nKeys.calendarStateSealed: (AppLocalizations t) => t.calendarStateSealed,
+  L10nKeys.calendarStateGap: (AppLocalizations t) => t.calendarStateGap,
+  L10nKeys.calendarStateUnrecorded: (AppLocalizations t) =>
+      t.calendarStateUnrecorded,
+  L10nKeys.calendarStateFuture: (AppLocalizations t) => t.calendarStateFuture,
+  L10nKeys.calendarStateOtherMonth: (AppLocalizations t) =>
+      t.calendarStateOtherMonth,
+  // 日历页右栏 16 条（B87 第三批）
+  L10nKeys.calendarRailTitleMonth: (AppLocalizations t) =>
+      t.calendarRailTitleMonth,
+  L10nKeys.calendarRailTitleTodo: (AppLocalizations t) =>
+      t.calendarRailTitleTodo,
+  L10nKeys.calendarRailTitleLegend: (AppLocalizations t) =>
+      t.calendarRailTitleLegend,
+  L10nKeys.calendarRailLabelGap: (AppLocalizations t) =>
+      t.calendarRailLabelGap,
+  L10nKeys.calendarRailLabelStreak: (AppLocalizations t) =>
+      t.calendarRailLabelStreak,
+  L10nKeys.calendarRailRateUnit: (AppLocalizations t) =>
+      t.calendarRailRateUnit,
+  L10nKeys.calendarRailReasonNothing: (AppLocalizations t) =>
+      t.calendarRailReasonNothing,
+  L10nKeys.calendarRailShapeFilled: (AppLocalizations t) =>
+      t.calendarRailShapeFilled,
+  L10nKeys.calendarRailShapeEmpty: (AppLocalizations t) =>
+      t.calendarRailShapeEmpty,
+  L10nKeys.calendarRailShapeGapLine: (AppLocalizations t) =>
+      t.calendarRailShapeGapLine,
+  L10nKeys.calendarRailShapeToday: (AppLocalizations t) =>
+      t.calendarRailShapeToday,
+  L10nKeys.calendarRailMeaningFilled: (AppLocalizations t) =>
+      t.calendarRailMeaningFilled,
+  L10nKeys.calendarRailMeaningEmpty: (AppLocalizations t) =>
+      t.calendarRailMeaningEmpty,
+  L10nKeys.calendarRailActionFill: (AppLocalizations t) =>
+      t.calendarRailActionFill,
+  L10nKeys.calendarRailActionReview: (AppLocalizations t) =>
+      t.calendarRailActionReview,
+  L10nKeys.calendarRailNoGaps: (AppLocalizations t) => t.calendarRailNoGaps,
   // common 13 条（Task 63 轮二）
   L10nKeys.commonTitle: (AppLocalizations t) => t.commonTitle,
   L10nKeys.commonSave: (AppLocalizations t) => t.commonSave,
@@ -1277,6 +1396,13 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.moodPageNote: (AppLocalizations t) => t.moodPageNote,
   L10nKeys.moodPageRecent30: (AppLocalizations t) => t.moodPageRecent30,
   L10nKeys.moodPageCurveEmpty: (AppLocalizations t) => t.moodPageCurveEmpty,
+  L10nKeys.moodPageCurveDailyTitle: (AppLocalizations t) =>
+      t.moodPageCurveDailyTitle,
+  L10nKeys.moodPageCurveWeeklyTitle: (AppLocalizations t) =>
+      t.moodPageCurveWeeklyTitle,
+  L10nKeys.todayStandupNotClosed: (AppLocalizations t) =>
+      t.todayStandupNotClosed,
+  L10nKeys.learningImageAlt: (AppLocalizations t) => t.learningImageAlt,
   L10nKeys.todoRailGroupDone: (AppLocalizations t) => t.todoRailGroupDone,
   L10nKeys.planItemDeletedNotice: (AppLocalizations t) =>
       t.planItemDeletedNotice,

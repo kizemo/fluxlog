@@ -54,8 +54,15 @@ export 'learning_split.dart';
 /// schema v11 = v10 + `reminder` 的 2 列（notify_pc / notify_mobile，
 ///             `INTEGER NOT NULL DEFAULT 0`，纯加列，追加在 `rev` 之后；
 ///             迁移路径**不加** CHECK —— SQLite 不能 ALTER 追加约束）。
+/// schema v12 = v11 + **重建 `sync_peer`**：`transport` 的 CHECK 放宽为
+///             ('lan','webdav')、UNIQUE 由 (machine_code) 改为
+///             (machine_code, transport) 并**换约束名**为
+///             sync_peer_machine_code_transport_unique；同时追加 4 列
+///             （endpoint / remote_user 为 `TEXT NOT NULL DEFAULT ''`，
+///             remote_secret / remote_secret_salt 为可空 BLOB）。
+///             表级约束改不动 ⇒ 只能「建临时表 → 拷数据 → 换名」。
 /// 改动结构 = 版本号 +1 + 迁移分支，不允许原地改既有表的定义。
-const int currentSchemaVersion = 11;
+const int currentSchemaVersion = 12;
 
 /// v2 新增的 schema 实体（两张表 + 各自的索引）。
 ///
@@ -156,6 +163,18 @@ const Set<String> schemaV9ColumnNames = <String>{'origin_ref'};
 /// 升级路径只补列；两条 CHECK 只存在于新建库路径（见 `tables.dart` 的
 /// `Reminder.customConstraints`）。
 const Set<String> schemaV11ColumnNames = <String>{'notify_pc', 'notify_mobile'};
+
+/// v12 增量列：`sync_peer` 的 WebDAV 通道三件套 + 密文盐（**顺序即物理列序**，
+/// 追加在 `rev` 之后）。
+///
+/// 这 4 列与 v12 的 CHECK/UNIQUE 放宽一起落地，因此升级路径**必须重建表**
+/// （表级约束 SQLite 改不动），见 `_rebuildSyncPeerForV12`。
+const Set<String> schemaV12ColumnNames = <String>{
+  'endpoint',
+  'remote_user',
+  'remote_secret',
+  'remote_secret_salt',
+};
 
 /// v10 增量：新增 `sync_peer` / `sync_conflict` 两张本机表（纯新增表）。
 ///
@@ -271,6 +290,11 @@ MigrationStrategy buildMigrationStrategy({
       if (from < 11 && to >= 11) {
         // 纯加列：给 `reminder` 补 2 列（ALTER TABLE ADD COLUMN，不加 CHECK）。
         await _addReminderNotifyColumns(m);
+        upgraded = true;
+      }
+      if (from < 12 && to >= 12) {
+        // **重建表**：`sync_peer` 的 CHECK/UNIQUE 放宽 + 补 4 列。
+        await _rebuildSyncPeerForV12(m);
         upgraded = true;
       }
       if (!upgraded) {
@@ -433,6 +457,45 @@ Future<void> _addReminderNotifyColumns(Migrator m) async {
 Future<Set<String>> _existingColumnNames(Migrator m, String table) async {
   final rows = await m.database.customSelect('PRAGMA table_info("$table")').get();
   return rows.map((r) => r.data['name']! as String).toSet();
+}
+
+// -----------------------------------------------------------------------------
+// v12 · 重建 sync_peer（CHECK/UNIQUE 放宽 + WebDAV 4 列）
+// -----------------------------------------------------------------------------
+
+/// v12 增量：**重建** `sync_peer`。
+///
+/// 为什么必须重建：`transport` 的 CHECK 与 `(machine_code, transport)` 的
+/// UNIQUE 都是**表级约束**，SQLite 不支持 ALTER 追加/修改（见文件头），
+/// 唯一通路是「建临时表 → 拷数据 → 换名」。
+///
+/// 为什么只传 `newColumns`：本仓 drift（2.35）的 `TableMigration` 没有
+/// `newConstraints` 参数 —— 但临时表的 DDL 由 `SyncPeer` 的定义**完整渲染**
+/// （`alterTable` 内部 `createTable(table.createAlias(...))`），放宽后的
+/// CHECK 取值集合与新约束名 `sync_peer_machine_code_transport_unique`
+/// 天然生效，无需也不可另外声明。
+///
+/// 纪律：
+///   · **老行原样保留** —— 4 个新列不参与 `INSERT ... SELECT`，由 DDL 默认值
+///     填充（endpoint / remote_user = ''，两个 BLOB = NULL）；老行的
+///     transport 拷过来仍是 'lan'。
+///   · **索引不丢** —— `alterTable` 从 `sqlite_master` 抓取
+///     `idx_sync_peer_machine` 的建索引 SQL，换名后原样重建。
+///   · **幂等** —— 4 列已存在（夹具按当前 schema 建库再把 user_version 改小）
+///     ⇒ 直接返回，不重复重建。
+Future<void> _rebuildSyncPeerForV12(Migrator m) async {
+  final table = _schemaTable(m, 'sync_peer');
+  final existing = await _existingColumnNames(m, 'sync_peer');
+  final List<GeneratedColumn> newColumns = [
+    for (final column in table.$columns)
+      if (schemaV12ColumnNames.contains(column.$name) &&
+          !existing.contains(column.$name))
+        column,
+  ];
+  if (newColumns.isEmpty) {
+    return;
+  }
+  await m.alterTable(TableMigration(table, newColumns: newColumns));
 }
 
 // -----------------------------------------------------------------------------

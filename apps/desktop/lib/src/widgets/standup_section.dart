@@ -141,9 +141,9 @@ class _Block extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(entry.title, style: theme.textTheme.bodyMedium),
-                        if (entry.note.isNotEmpty)
+                        if (standupNoteText(entry, l10n).isNotEmpty)
                           Text(
-                            entry.note,
+                            standupNoteText(entry, l10n),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -184,6 +184,22 @@ class _Block extends StatelessWidget {
     final abc = entry.priorityAbc;
     return abc == null ? '' : AbcStyle.of(abc).label;
   }
+}
+
+/// 站会条目第二行的说明文案（B87 W5 从包层搬到渲染层）。
+///
+/// 包层（`core_data`）只出事实：`carriedOverDays` 与原始 `resultNote`；
+/// 「已顺延 N 天」「昨天未收口」这类界面文案在这里按语言组出来。
+/// 只有**真正的顺延条目**（`StandupSource.carriedOver`）才会补「昨天未收口」——
+/// 亮点 / 今日优先的空备注必须保持空，否则中文态会多出原文没有的一行。
+String standupNoteText(StandupEntry entry, AppLocalizations l10n) {
+  if (entry.carriedOverDays > 0) {
+    return l10n.deferredDays(entry.carriedOverDays);
+  }
+  if (entry.source == StandupSource.carriedOver && entry.note.trim().isEmpty) {
+    return l10n.todayStandupNotClosed;
+  }
+  return entry.note;
 }
 
 class _MiniTag extends StatelessWidget {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- B88 W2：在线升级下载的 APK 落在应用缓存目录（`getTemporaryDirectory()` 下的
+     `fluxlog_updates/`），FileProvider 只允许把这里登记过的路径开成 content://。
+     只开缓存目录，不开内部数据目录 / 外部存储，避免多暴露可写面。 -->
+<paths>
+    <cache-path name="cache" path="." />
+    <external-cache-path name="ext_cache" path="." />
+</paths>

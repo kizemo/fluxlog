@@ -287,9 +287,8 @@ void main() {
     // 已完成行不再给「加入计划」；删除仍在（B40 C10 / C14）。
     expect(find.byKey(ValueKey<String>('todo-plan-$todoId')), findsNothing);
     expect(find.byKey(ValueKey<String>('todo-delete-$todoId')), findsOneWidget);
-    // B43 需求 ④：已完成的待办**不再从右栏消失**，而是挪进「已完成」分组
-    // （分组标题 `rail-todo-group-done` + 只读行 `rail-todo-done-<id>`）。
-    // 未完成列表里的那一行（`rail-todo-<id>`）必须消失。
+    // B76 需求 ①：已完成的待办**整条从右栏消失**。B43 的「已完成」分组
+    // （标题 `rail-todo-group-done` + 只读行 `rail-todo-done-<id>`）已整体移除。
     expect(
       find.byKey(ValueKey<String>('rail-todo-$todoId')),
       findsNothing,
@@ -297,13 +296,15 @@ void main() {
     );
     expect(
       find.byKey(const ValueKey<String>('rail-todo-group-done')),
-      findsOneWidget,
+      findsNothing,
+      reason: '右栏不再有「已完成」分组标题',
     );
     expect(
       find.byKey(ValueKey<String>('rail-todo-done-$todoId')),
-      findsOneWidget,
+      findsNothing,
+      reason: '右栏不再有已完成行',
     );
-    expect(railText, findsOneWidget, reason: '已完成行仍在右栏，只是换了分组');
+    expect(railText, findsNothing, reason: '已完成行不再出现在右栏');
 
     final row = (await tester.runAsync(
       () => harness.repos.todo.listWithDone(),

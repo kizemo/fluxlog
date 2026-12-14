@@ -220,6 +220,7 @@ class PairResponse {
     required this.machineCode,
     required this.salt,
     this.protocolVersion = _defaultProtocolVersion,
+    this.webdav,
   })  : ok = true,
         error = null;
 
@@ -229,7 +230,8 @@ class PairResponse {
         deviceId = null,
         machineCode = null,
         salt = null,
-        protocolVersion = _defaultProtocolVersion;
+        protocolVersion = _defaultProtocolVersion,
+        webdav = null;
 
   /// Reads a pairing reply from decoded JSON.
   factory PairResponse.fromJson(Map<String, Object?> json) {
@@ -240,6 +242,7 @@ class PairResponse {
       salt: json['salt'] as String?,
       protocolVersion: json['protocolVersion'] as int?,
       error: json['error'] as String?,
+      webdav: _asMap(json['webdav']),
     );
   }
 
@@ -250,6 +253,7 @@ class PairResponse {
     this.salt,
     this.protocolVersion,
     this.error,
+    this.webdav,
   });
 
   /// Whether pairing succeeded.
@@ -270,6 +274,14 @@ class PairResponse {
   /// Reason code when [ok] is `false`.
   final String? error;
 
+  /// Sealed WebDAV seed of the accepting device, when it has one.
+  ///
+  /// The object is an AES-256-GCM payload sealed with the session key both
+  /// sides derive from `salt`, so the plain text never crosses the wire.
+  /// Absent (`null`) simply means "the peer has no WebDAV configuration" —
+  /// older builds never set it and must keep pairing successfully.
+  final Map<String, Object?>? webdav;
+
   /// Serializes this reply to its wire form (omits absent fields).
   Map<String, Object?> toJson() {
     return <String, Object?>{
@@ -279,6 +291,52 @@ class PairResponse {
       if (salt != null) 'salt': salt,
       if (protocolVersion != null) 'protocolVersion': protocolVersion,
       if (error != null) 'error': error,
+      if (webdav != null) 'webdav': webdav,
+    };
+  }
+}
+
+/// Body of the post-pairing seed delivery sub-request.
+///
+/// It is posted to [pairPath] **after** a successful pairing, with no
+/// `password` key: the only thing that authenticates it is whether
+/// [webdav] can be opened with the session key that pairing just established.
+/// A body of this shape is therefore never a plain-text channel.
+class PairSeedDelivery {
+  /// Creates a delivery body.
+  const PairSeedDelivery({
+    required this.deviceId,
+    required this.nonce,
+    required this.machineCode,
+    required this.webdav,
+  });
+
+  /// Protocol version of the sender.
+  static const int version = _defaultProtocolVersion;
+
+  /// Stable device identifier of the caller.
+  final String deviceId;
+
+  /// Random hex nonce, kept for symmetry with [PairRequest].
+  final String nonce;
+
+  /// Machine code of the receiving device.
+  ///
+  /// The server validates it before anything else, exactly like [PairRequest];
+  /// omitting it would make every delivery fail the machine-code gate.
+  final String machineCode;
+
+  /// Sealed [WebDavSeed] payload.
+  final Map<String, Object?> webdav;
+
+  /// Serializes this body to its wire form.
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      'v': version,
+      'deviceId': deviceId,
+      'nonce': nonce,
+      'machineCode': machineCode,
+      'webdav': webdav,
     };
   }
 }
@@ -579,6 +637,16 @@ String _asString(Object? value) {
     return value;
   }
   return '';
+}
+
+Map<String, Object?>? _asMap(Object? value) {
+  if (value is! Map) {
+    return null;
+  }
+  return value.map(
+    (Object? key, Object? entry) =>
+        MapEntry<String, Object?>(key.toString(), entry),
+  );
 }
 
 Map<String, Object?> _asStringMap(Object? value) {

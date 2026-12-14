@@ -106,30 +106,14 @@ class TodoRailPanel extends ConsumerWidget {
           );
         }
       }
-      // B43 · C3：右栏新增「已完成」分组。数据源是 `todoPoolWithDoneProvider`
-      // （`todoPoolProvider` 只给 `open`，勾完就从上面那段消失）；只列
-      // `status='done'` 的行，标题 + 完成标记，只读、不可拖。
-      final List<Todo> doneTodos = <Todo>[
-        for (final Todo todo
-            in ref.watch(todoPoolWithDoneProvider).value ?? const <Todo>[])
-          if (todo.status == TodoStatus.done) todo,
-      ];
-      final List<Widget> doneGroup = <Widget>[
-        if (doneTodos.isNotEmpty)
-          _DoneGroupHeader(label: l10n.todoRailGroupDone),
-        for (final Todo todo in doneTodos)
-          _DoneEntry(
-            key: ValueKey<String>('rail-todo-done-${todo.id}'),
-            label: todo.title,
-            dueText: _dueTextOf(todo.dueDate, dueLabel),
-          ),
-      ];
+      // 口径（B76 W1-C1）：右栏只列未完成待办。
+      // 已完成的行不再出现在这里（此前 B43 · C3 的「已完成」分组已整体移除，
+      // 含其专用数据源 `todoPoolWithDoneProvider` 的订阅与两枚私有 widget）。
       rows = <Widget>[
         if (todos.isEmpty)
           _RailNote(text: l10n.timelineTodoEmpty)
         else
           ...grouped,
-        ...doneGroup,
       ];
     }
 
@@ -220,81 +204,6 @@ class _RailEntry {
   /// 由 [TodoRailPanel.build] 用 l10n 拼好后下传：本组子 widget 都不依赖
   /// l10n（与 `slottedLabel` 的既有约定相同）。
   final String dueText;
-}
-
-/// 「已完成」分组标题（B43 · C3）。
-///
-/// 与 [_TodoGroupHeader] 同样不碰 l10n：文案由调用方拼好下传，
-/// 保持本组子 widget 全部与语言无关（既有约定）。
-class _DoneGroupHeader extends StatelessWidget {
-  const _DoneGroupHeader({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeTokens t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Text(
-        label,
-        key: const ValueKey<String>('rail-todo-group-done'),
-        maxLines: 1,
-        style: _monoStyle(size: 10.5, color: t.faint),
-      ),
-    );
-  }
-}
-
-/// 「已完成」分组里的一行：`✓` + 标题（+ 截止日期）。
-///
-/// 只读：已完成待办不再是拖入方格的来源（要重排得先取消完成）。
-///
-/// `✓` 用 `RichText` 而非 `Text`：与 `day_grid.dart` 同一条理由 ——
-/// 既有 `find.text('✓')` 的精确计数不能被这一处悄悄改掉。
-class _DoneEntry extends StatelessWidget {
-  const _DoneEntry({super.key, required this.label, this.dueText = ''});
-
-  final String label;
-
-  /// 截止日期文案；空串 = 不显示。
-  final String dueText;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeTokens t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: <Widget>[
-          RichText(
-            textDirection: TextDirection.ltr,
-            text: TextSpan(
-              text: '✓',
-              style: _monoStyle(size: 11.5, color: t.faint),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: _bodyStyle(size: 12.5, color: t.faint),
-            ),
-          ),
-          if (dueText.isNotEmpty) ...<Widget>[
-            const SizedBox(width: 6),
-            Text(
-              dueText,
-              maxLines: 1,
-              style: _monoStyle(size: 10.5, color: t.faint),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 /// 单条 `Draggable<String>`（前导 `○` + 标题）。

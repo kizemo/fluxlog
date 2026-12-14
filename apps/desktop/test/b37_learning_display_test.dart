@@ -11,7 +11,7 @@
 //            动作仍是 `setPlanStatus(done)`（点完计划行消失）、窄栏 240 不溢出；
 //  T4（2 例）分类标签行距：相邻标签 `dy` 差 ≥ 旧按钮高 + 4、标题→首标签 6→10、
 //            指示条仍 3px；
-//  T5（1 例）版本 `1.2.21+19`：常量三项 + pubspec 逐字 + `lib/` 下无 `1.2.2` 残留。
+//  T5（1 例）版本 `1.2.22+20`：常量三项 + pubspec 逐字 + `lib/` 下无 `1.2.2` 残留。
 //
 // B38 同步（`docs/b38-plan.md` D-38-i，规格变更非弱化）：T1a 标题尺度改 22/18/15.5，
 //  T1b 引用内边距 12→24，T1c 块间距按 D-38-c 等式表，T2b 左边界 32→26、正文宽
@@ -160,15 +160,19 @@ Future<void> _pumpMarkdown(
   double width = 800,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: _theme(),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: width,
-              child: LearningMarkdownView(blocks: parseLearningMarkdown(doc)),
+    // B87 W5：正文视图现在经 L10nScope 取图片 alt 文案。生产环境由 app.dart 的
+    // 根 widget 挂 scope，这里补同一条前提（默认中文态，渲染结果与改前逐字一致）。
+    l10nScope(
+      MaterialApp(
+        theme: _theme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: LearningMarkdownView(blocks: parseLearningMarkdown(doc)),
+              ),
             ),
           ),
         ),
@@ -625,22 +629,22 @@ void main() {
     });
   });
 
-  group('B37 W1 T5 · 版本 1.2.21+19（D-37-g）', () {
+  group('B37 W1 T5 · 版本 1.2.22+20（D-37-g）', () {
     test('::B37-T5:: 常量三项 + pubspec 逐字一致，lib 下无 1.2.2 残留', () {
       // B43 抬版 1.2.7+8 → 1.2.8+9（docs\b43-plan.md §216 / §334 由 A 组统一改），
-      // Task 46 / D-46-g 再抬 1.2.8+9（构建号不动）；B49 出包前抬版 1.2.13+10；B50 出包前抬版 1.2.14+11；B52 出包前抬版 1.2.15+12；B66 出包前抬版 1.2.16+13；B74 出包前抬版 1.2.19+16；B75 抬构建号 1.2.19+17（关于页并入设置标签，营销号不变）；本轮抬版 1.2.21+19（营销号 1.2.20→1.2.21，构建号 18→19）；
+      // Task 46 / D-46-g 再抬 1.2.8+9（构建号不动）；B49 出包前抬版 1.2.13+10；B50 出包前抬版 1.2.14+11；B52 出包前抬版 1.2.15+12；B66 出包前抬版 1.2.16+13；B74 出包前抬版 1.2.19+16；B75 抬构建号 1.2.19+17（关于页并入设置标签，营销号不变）；B88 抬版 1.2.22+20（营销号 1.2.21→1.2.22，构建号 19→20）；
       // 断言跟着盘上真实值同步；`lib/` 下无 `1.2.2` 残留的检查保留，
-      // 但改为精确版本 token（`1.2.2` 后面不许紧跟数字），否则 `1.2.21` 会被误判为残留。
-      expect(kAppVersion, '1.2.21');
-      expect(kAppBuildNumber, '19');
-      expect(kAppVersionFull, '1.2.21+19');
+      // 但改为精确版本 token（`1.2.2` 后面不许紧跟数字），否则 `1.2.22` 会被误判为残留。
+      expect(kAppVersion, '1.2.22');
+      expect(kAppBuildNumber, '20');
+      expect(kAppVersionFull, '1.2.22+20');
 
       final Directory root = _packageRoot();
       final String pubspec = File('${root.path}/pubspec.yaml').readAsStringSync();
       expect(
-        RegExp(r'^version:\s*1\.2\.21\+19\s*$', multiLine: true).hasMatch(pubspec),
+        RegExp(r'^version:\s*1\.2\.22\+20\s*$', multiLine: true).hasMatch(pubspec),
         isTrue,
-        reason: 'pubspec.yaml 的 version 行必须逐字是 `version: 1.2.21+19`',
+        reason: 'pubspec.yaml 的 version 行必须逐字是 `version: 1.2.22+20`',
       );
 
       final List<String> stale = <String>[];

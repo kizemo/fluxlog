@@ -7,6 +7,10 @@
 //    over an in-memory database + FluxLogRepositories, covering three synced
 //    tables (day_log / plan_item / todo), and assert the local oplog grows by
 //    exactly one row per write with the expected entity_table.
+// 3. Point a WebDavTransport at the same unreachable address and assert the
+//    sync surfaces a classified failure instead of hanging or silently
+//    reporting success. Bad samples: ok=true, or a raw transport exception
+//    with no readable kind.
 //
 // Output contract (parsed by tools/gates/g7_offline_usable.ps1):
 //   G7_NET_FAILED=0|1
@@ -14,6 +18,10 @@
 //   G7_NET_HANG_BUDGET_MS=<n>
 //   G7_OPLOG_TOTAL=<n>
 //   G7_ENTITIES=<csv>
+//   G7_WEBDAV_OFFLINE_THREW=0|1
+//   G7_WEBDAV_OFFLINE_KIND=<kind|(none)>
+//   G7_WEBDAV_OFFLINE_ERROR=<type|(none)>
+//   G7_WEBDAV_OFFLINE_ELAPSED_MS=<n>
 //   G7_VIOLATION=<detail>        (zero or more lines)
 //   G7_VIOLATION_COUNT=<n>
 //   G7_DART_FATAL=<detail>       (fatal path only)
@@ -21,6 +29,7 @@
 // Exit codes: 0 = no violations, 1 = violations, 2 = fatal.
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:core_data/core_data.dart';
 import 'package:core_db/core_db.dart';
@@ -280,6 +289,9 @@ Future<void> main(List<String> args) async {
     stdout.writeln('G7_UI_TEXTS_DESKTOP=${desktop.texts}');
     stdout.writeln('G7_UI_TEXTS_MOBILE=${mobile.texts}');
 
+    // ---- Step 3: the WebDAV channel must fail loudly, not silently. ----
+    await _webdavOfflineFailure();
+
     stdout.writeln('G7_VIOLATION_COUNT=${_violations.length}');
     await db.close();
     exit(_violations.isEmpty ? 0 : 1);
@@ -292,6 +304,67 @@ Future<void> main(List<String> args) async {
       // best effort
     }
     exit(2);
+  }
+}
+
+/// Step 3: with the network unreachable, a WebDAV sync attempt must surface a
+/// classified, readable failure and must not hang past the gate budget.
+Future<void> _webdavOfflineFailure() async {
+  final Stopwatch watch = Stopwatch()..start();
+  final WebDavTransport transport = WebDavTransport(
+    rootUri: Uri.parse('http://$unreachableHost:$unreachablePort/dav/'),
+    deviceId: 'g7-offline-device',
+    machineCode: 'g7me',
+    peerMachineCode: 'g7peer',
+    sessionKey: Uint8List.fromList(
+      List<int>.generate(32, (int index) => index + 1),
+    ),
+    displayName: 'G7 offline',
+    timeout: const Duration(milliseconds: 1200),
+  );
+  bool threw = false;
+  String kind = '';
+  String error = '';
+  try {
+    await transport.sync(
+      cursor: SyncCursor.empty,
+      ops: <SyncOp>[
+        SyncOp(
+          entityTable: 'note',
+          entityId: 'g7-offline-1',
+          op: 'upsert',
+          payload: <String, Object?>{'title': 'g7 offline'},
+          lamport: 1,
+          deviceId: 'g7-offline-device',
+          createdAt: 1700000000001,
+        ),
+      ],
+    );
+  } on SyncChannelException catch (exception) {
+    threw = true;
+    kind = exception.kind.name;
+    error = exception.runtimeType.toString();
+  } on Object catch (exception) {
+    threw = true;
+    error = exception.runtimeType.toString();
+  } finally {
+    transport.close();
+  }
+  watch.stop();
+  final int elapsedMs = watch.elapsedMilliseconds;
+  stdout.writeln('G7_WEBDAV_OFFLINE_THREW=${threw ? 1 : 0}');
+  stdout.writeln('G7_WEBDAV_OFFLINE_KIND=${kind.isEmpty ? '(none)' : kind}');
+  stdout.writeln('G7_WEBDAV_OFFLINE_ERROR=${error.isEmpty ? '(none)' : error}');
+  stdout.writeln('G7_WEBDAV_OFFLINE_ELAPSED_MS=$elapsedMs');
+  if (!threw) {
+    _violate('webdav_offline_sync_silently_succeeded');
+  } else if (error != 'SyncChannelException' ||
+      (kind != SyncErrorKind.unreachable.name &&
+          kind != SyncErrorKind.timeout.name)) {
+    _violate('webdav_offline_failure_unreadable=kind:$kind,error:$error');
+  }
+  if (elapsedMs > netHangBudgetMs) {
+    _violate('webdav_offline_hang_ms=$elapsedMs');
   }
 }
 

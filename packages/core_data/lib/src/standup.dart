@@ -289,9 +289,9 @@ abstract final class StandupBuilder {
           source: StandupSource.carriedOver,
           quadrant: row.quadrant,
           priorityAbc: row.priorityAbc,
-          note: row.carriedOverDays > 0
-              ? '已顺延 ${row.carriedOverDays} 天'
-              : (row.resultNote.trim().isEmpty ? '昨天未收口' : row.resultNote),
+          // B87 W5：包层不再烤中文。顺延说明与「昨天未收口」都属界面文案，
+          // 由渲染层按 `carriedOverDays` / `note` 组出来；这里只出事实数据。
+          note: row.resultNote,
           carriedOverDays: row.carriedOverDays,
         ),
       );

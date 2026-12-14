@@ -1686,7 +1686,7 @@ class SyncPeer extends Table {
   /// 对端显示名；空串 = 用户未命名。
   TextColumn get displayName => text().withDefault(const Constant(''))();
 
-  /// 对端机器码（配对时核对用；全库唯一）。
+  /// 对端机器码（配对时核对用；与 [transport] 一起唯一）。
   TextColumn get machineCode => text()();
 
   /// 配对口令的派生摘要（**不存明文口令**）。
@@ -1695,7 +1695,7 @@ class SyncPeer extends Table {
   /// 配对时生成的随机 salt（与 [secretHash] 一起校验）。
   TextColumn get secretSalt => text()();
 
-  /// 传输方式；目前只允许 'lan'。
+  /// 传输方式；v12 起允许 'lan' / 'webdav'。
   TextColumn get transport => text().withDefault(const Constant('lan'))();
 
   /// 最近一次成功连接的 host；空串 = 从未连过。
@@ -1728,11 +1728,32 @@ class SyncPeer extends Table {
   /// 本地修订号。
   IntColumn get rev => integer().withDefault(const Constant(1))();
 
-  /// 具名约束（v10 新增）：机器码全库唯一 + 传输方式目前只允许 lan。
+  /// WebDAV 根 URL（schema v12 新增）；空串 = 该对端未配置 WebDAV 通道。
+  TextColumn get endpoint => text().withDefault(const Constant(''))();
+
+  /// WebDAV 账号（schema v12 新增）；空串 = 未配置。
+  TextColumn get remoteUser => text().withDefault(const Constant(''))();
+
+  /// WebDAV 账号口令的密文（schema v12 新增，可空）；NULL = 未配置。
+  ///
+  /// **不存明文**：密文与 [remoteSecretSalt] 一起由平台密钥派生解出。
+  BlobColumn get remoteSecret => blob().nullable()();
+
+  /// 口令密文派生用的盐（schema v12 新增，可空）；NULL = 未配置。
+  BlobColumn get remoteSecretSalt => blob().nullable()();
+
+  /// 具名约束（v10 新增，v12 放宽）：机器码 + 传输方式唯一 + 传输方式枚举。
+  ///
+  /// v12 把 UNIQUE 从 `(machine_code)` 放宽为 `(machine_code, transport)`
+  /// —— 同一台机器在 LAN 与 WebDAV 各有一条对端记录；配套**换新约束名**，
+  /// 旧名 `sync_peer_machine_code_unique` 不再存在（否则 v11 升级库与
+  /// 新建库的结构不一致）。
   @override
   List<String> get customConstraints => const [
-    'CONSTRAINT sync_peer_machine_code_unique UNIQUE (machine_code)',
-    "CONSTRAINT sync_peer_transport_check CHECK (transport IN ('lan'))",
+    'CONSTRAINT sync_peer_machine_code_transport_unique '
+        'UNIQUE (machine_code, transport)',
+    "CONSTRAINT sync_peer_transport_check "
+        "CHECK (transport IN ('lan','webdav'))",
   ];
 }
 

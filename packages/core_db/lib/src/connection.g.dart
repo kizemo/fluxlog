@@ -17766,6 +17766,54 @@ class $SyncPeerTable extends SyncPeer
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _endpointMeta = const VerificationMeta(
+    'endpoint',
+  );
+  @override
+  late final GeneratedColumn<String> endpoint = GeneratedColumn<String>(
+    'endpoint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _remoteUserMeta = const VerificationMeta(
+    'remoteUser',
+  );
+  @override
+  late final GeneratedColumn<String> remoteUser = GeneratedColumn<String>(
+    'remote_user',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _remoteSecretMeta = const VerificationMeta(
+    'remoteSecret',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> remoteSecret =
+      GeneratedColumn<Uint8List>(
+        'remote_secret',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _remoteSecretSaltMeta = const VerificationMeta(
+    'remoteSecretSalt',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> remoteSecretSalt =
+      GeneratedColumn<Uint8List>(
+        'remote_secret_salt',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -17784,6 +17832,10 @@ class $SyncPeerTable extends SyncPeer
     deletedAt,
     originDeviceId,
     rev,
+    endpoint,
+    remoteUser,
+    remoteSecret,
+    remoteSecretSalt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -17922,6 +17974,36 @@ class $SyncPeerTable extends SyncPeer
         rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
       );
     }
+    if (data.containsKey('endpoint')) {
+      context.handle(
+        _endpointMeta,
+        endpoint.isAcceptableOrUnknown(data['endpoint']!, _endpointMeta),
+      );
+    }
+    if (data.containsKey('remote_user')) {
+      context.handle(
+        _remoteUserMeta,
+        remoteUser.isAcceptableOrUnknown(data['remote_user']!, _remoteUserMeta),
+      );
+    }
+    if (data.containsKey('remote_secret')) {
+      context.handle(
+        _remoteSecretMeta,
+        remoteSecret.isAcceptableOrUnknown(
+          data['remote_secret']!,
+          _remoteSecretMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remote_secret_salt')) {
+      context.handle(
+        _remoteSecretSaltMeta,
+        remoteSecretSalt.isAcceptableOrUnknown(
+          data['remote_secret_salt']!,
+          _remoteSecretSaltMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -17995,6 +18077,22 @@ class $SyncPeerTable extends SyncPeer
         DriftSqlType.int,
         data['${effectivePrefix}rev'],
       )!,
+      endpoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}endpoint'],
+      )!,
+      remoteUser: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_user'],
+      )!,
+      remoteSecret: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}remote_secret'],
+      ),
+      remoteSecretSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}remote_secret_salt'],
+      ),
     );
   }
 
@@ -18011,7 +18109,7 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
   /// 对端显示名；空串 = 用户未命名。
   final String displayName;
 
-  /// 对端机器码（配对时核对用；全库唯一）。
+  /// 对端机器码（配对时核对用；与 [transport] 一起唯一）。
   final String machineCode;
 
   /// 配对口令的派生摘要（**不存明文口令**）。
@@ -18020,7 +18118,7 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
   /// 配对时生成的随机 salt（与 [secretHash] 一起校验）。
   final String secretSalt;
 
-  /// 传输方式；目前只允许 'lan'。
+  /// 传输方式；v12 起允许 'lan' / 'webdav'。
   final String transport;
 
   /// 最近一次成功连接的 host；空串 = 从未连过。
@@ -18052,6 +18150,20 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
 
   /// 本地修订号。
   final int rev;
+
+  /// WebDAV 根 URL（schema v12 新增）；空串 = 该对端未配置 WebDAV 通道。
+  final String endpoint;
+
+  /// WebDAV 账号（schema v12 新增）；空串 = 未配置。
+  final String remoteUser;
+
+  /// WebDAV 账号口令的密文（schema v12 新增，可空）；NULL = 未配置。
+  ///
+  /// **不存明文**：密文与 [remoteSecretSalt] 一起由平台密钥派生解出。
+  final Uint8List? remoteSecret;
+
+  /// 口令密文派生用的盐（schema v12 新增，可空）；NULL = 未配置。
+  final Uint8List? remoteSecretSalt;
   const SyncPeerData({
     required this.id,
     required this.displayName,
@@ -18069,6 +18181,10 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
     this.deletedAt,
     required this.originDeviceId,
     required this.rev,
+    required this.endpoint,
+    required this.remoteUser,
+    this.remoteSecret,
+    this.remoteSecretSalt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -18091,6 +18207,14 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
     }
     map['origin_device_id'] = Variable<String>(originDeviceId);
     map['rev'] = Variable<int>(rev);
+    map['endpoint'] = Variable<String>(endpoint);
+    map['remote_user'] = Variable<String>(remoteUser);
+    if (!nullToAbsent || remoteSecret != null) {
+      map['remote_secret'] = Variable<Uint8List>(remoteSecret);
+    }
+    if (!nullToAbsent || remoteSecretSalt != null) {
+      map['remote_secret_salt'] = Variable<Uint8List>(remoteSecretSalt);
+    }
     return map;
   }
 
@@ -18114,6 +18238,14 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
           : Value(deletedAt),
       originDeviceId: Value(originDeviceId),
       rev: Value(rev),
+      endpoint: Value(endpoint),
+      remoteUser: Value(remoteUser),
+      remoteSecret: remoteSecret == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteSecret),
+      remoteSecretSalt: remoteSecretSalt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteSecretSalt),
     );
   }
 
@@ -18139,6 +18271,12 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       originDeviceId: serializer.fromJson<String>(json['originDeviceId']),
       rev: serializer.fromJson<int>(json['rev']),
+      endpoint: serializer.fromJson<String>(json['endpoint']),
+      remoteUser: serializer.fromJson<String>(json['remoteUser']),
+      remoteSecret: serializer.fromJson<Uint8List?>(json['remoteSecret']),
+      remoteSecretSalt: serializer.fromJson<Uint8List?>(
+        json['remoteSecretSalt'],
+      ),
     );
   }
   @override
@@ -18161,6 +18299,10 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'originDeviceId': serializer.toJson<String>(originDeviceId),
       'rev': serializer.toJson<int>(rev),
+      'endpoint': serializer.toJson<String>(endpoint),
+      'remoteUser': serializer.toJson<String>(remoteUser),
+      'remoteSecret': serializer.toJson<Uint8List?>(remoteSecret),
+      'remoteSecretSalt': serializer.toJson<Uint8List?>(remoteSecretSalt),
     };
   }
 
@@ -18181,6 +18323,10 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
     Value<int?> deletedAt = const Value.absent(),
     String? originDeviceId,
     int? rev,
+    String? endpoint,
+    String? remoteUser,
+    Value<Uint8List?> remoteSecret = const Value.absent(),
+    Value<Uint8List?> remoteSecretSalt = const Value.absent(),
   }) => SyncPeerData(
     id: id ?? this.id,
     displayName: displayName ?? this.displayName,
@@ -18198,6 +18344,12 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     originDeviceId: originDeviceId ?? this.originDeviceId,
     rev: rev ?? this.rev,
+    endpoint: endpoint ?? this.endpoint,
+    remoteUser: remoteUser ?? this.remoteUser,
+    remoteSecret: remoteSecret.present ? remoteSecret.value : this.remoteSecret,
+    remoteSecretSalt: remoteSecretSalt.present
+        ? remoteSecretSalt.value
+        : this.remoteSecretSalt,
   );
   SyncPeerData copyWithCompanion(SyncPeerCompanion data) {
     return SyncPeerData(
@@ -18233,6 +18385,16 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
           ? data.originDeviceId.value
           : this.originDeviceId,
       rev: data.rev.present ? data.rev.value : this.rev,
+      endpoint: data.endpoint.present ? data.endpoint.value : this.endpoint,
+      remoteUser: data.remoteUser.present
+          ? data.remoteUser.value
+          : this.remoteUser,
+      remoteSecret: data.remoteSecret.present
+          ? data.remoteSecret.value
+          : this.remoteSecret,
+      remoteSecretSalt: data.remoteSecretSalt.present
+          ? data.remoteSecretSalt.value
+          : this.remoteSecretSalt,
     );
   }
 
@@ -18254,7 +18416,11 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('originDeviceId: $originDeviceId, ')
-          ..write('rev: $rev')
+          ..write('rev: $rev, ')
+          ..write('endpoint: $endpoint, ')
+          ..write('remoteUser: $remoteUser, ')
+          ..write('remoteSecret: $remoteSecret, ')
+          ..write('remoteSecretSalt: $remoteSecretSalt')
           ..write(')'))
         .toString();
   }
@@ -18277,6 +18443,10 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
     deletedAt,
     originDeviceId,
     rev,
+    endpoint,
+    remoteUser,
+    $driftBlobEquality.hash(remoteSecret),
+    $driftBlobEquality.hash(remoteSecretSalt),
   );
   @override
   bool operator ==(Object other) =>
@@ -18297,7 +18467,14 @@ class SyncPeerData extends DataClass implements Insertable<SyncPeerData> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.originDeviceId == this.originDeviceId &&
-          other.rev == this.rev);
+          other.rev == this.rev &&
+          other.endpoint == this.endpoint &&
+          other.remoteUser == this.remoteUser &&
+          $driftBlobEquality.equals(other.remoteSecret, this.remoteSecret) &&
+          $driftBlobEquality.equals(
+            other.remoteSecretSalt,
+            this.remoteSecretSalt,
+          ));
 }
 
 class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
@@ -18317,6 +18494,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
   final Value<int?> deletedAt;
   final Value<String> originDeviceId;
   final Value<int> rev;
+  final Value<String> endpoint;
+  final Value<String> remoteUser;
+  final Value<Uint8List?> remoteSecret;
+  final Value<Uint8List?> remoteSecretSalt;
   final Value<int> rowid;
   const SyncPeerCompanion({
     this.id = const Value.absent(),
@@ -18335,6 +18516,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
     this.deletedAt = const Value.absent(),
     this.originDeviceId = const Value.absent(),
     this.rev = const Value.absent(),
+    this.endpoint = const Value.absent(),
+    this.remoteUser = const Value.absent(),
+    this.remoteSecret = const Value.absent(),
+    this.remoteSecretSalt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncPeerCompanion.insert({
@@ -18354,6 +18539,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
     this.deletedAt = const Value.absent(),
     required String originDeviceId,
     this.rev = const Value.absent(),
+    this.endpoint = const Value.absent(),
+    this.remoteUser = const Value.absent(),
+    this.remoteSecret = const Value.absent(),
+    this.remoteSecretSalt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        machineCode = Value(machineCode),
@@ -18379,6 +18568,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
     Expression<int>? deletedAt,
     Expression<String>? originDeviceId,
     Expression<int>? rev,
+    Expression<String>? endpoint,
+    Expression<String>? remoteUser,
+    Expression<Uint8List>? remoteSecret,
+    Expression<Uint8List>? remoteSecretSalt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -18398,6 +18591,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (originDeviceId != null) 'origin_device_id': originDeviceId,
       if (rev != null) 'rev': rev,
+      if (endpoint != null) 'endpoint': endpoint,
+      if (remoteUser != null) 'remote_user': remoteUser,
+      if (remoteSecret != null) 'remote_secret': remoteSecret,
+      if (remoteSecretSalt != null) 'remote_secret_salt': remoteSecretSalt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -18419,6 +18616,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
     Value<int?>? deletedAt,
     Value<String>? originDeviceId,
     Value<int>? rev,
+    Value<String>? endpoint,
+    Value<String>? remoteUser,
+    Value<Uint8List?>? remoteSecret,
+    Value<Uint8List?>? remoteSecretSalt,
     Value<int>? rowid,
   }) {
     return SyncPeerCompanion(
@@ -18438,6 +18639,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
       deletedAt: deletedAt ?? this.deletedAt,
       originDeviceId: originDeviceId ?? this.originDeviceId,
       rev: rev ?? this.rev,
+      endpoint: endpoint ?? this.endpoint,
+      remoteUser: remoteUser ?? this.remoteUser,
+      remoteSecret: remoteSecret ?? this.remoteSecret,
+      remoteSecretSalt: remoteSecretSalt ?? this.remoteSecretSalt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -18493,6 +18698,18 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
     if (rev.present) {
       map['rev'] = Variable<int>(rev.value);
     }
+    if (endpoint.present) {
+      map['endpoint'] = Variable<String>(endpoint.value);
+    }
+    if (remoteUser.present) {
+      map['remote_user'] = Variable<String>(remoteUser.value);
+    }
+    if (remoteSecret.present) {
+      map['remote_secret'] = Variable<Uint8List>(remoteSecret.value);
+    }
+    if (remoteSecretSalt.present) {
+      map['remote_secret_salt'] = Variable<Uint8List>(remoteSecretSalt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -18518,6 +18735,10 @@ class SyncPeerCompanion extends UpdateCompanion<SyncPeerData> {
           ..write('deletedAt: $deletedAt, ')
           ..write('originDeviceId: $originDeviceId, ')
           ..write('rev: $rev, ')
+          ..write('endpoint: $endpoint, ')
+          ..write('remoteUser: $remoteUser, ')
+          ..write('remoteSecret: $remoteSecret, ')
+          ..write('remoteSecretSalt: $remoteSecretSalt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -30068,6 +30289,10 @@ typedef $$SyncPeerTableCreateCompanionBuilder = SyncPeerCompanion Function({
   Value<int?> deletedAt,
   required String originDeviceId,
   Value<int> rev,
+  Value<String> endpoint,
+  Value<String> remoteUser,
+  Value<Uint8List?> remoteSecret,
+  Value<Uint8List?> remoteSecretSalt,
   Value<int> rowid,
 });
 typedef $$SyncPeerTableUpdateCompanionBuilder = SyncPeerCompanion Function({
@@ -30087,6 +30312,10 @@ typedef $$SyncPeerTableUpdateCompanionBuilder = SyncPeerCompanion Function({
   Value<int?> deletedAt,
   Value<String> originDeviceId,
   Value<int> rev,
+  Value<String> endpoint,
+  Value<String> remoteUser,
+  Value<Uint8List?> remoteSecret,
+  Value<Uint8List?> remoteSecretSalt,
   Value<int> rowid,
 });
 
@@ -30176,6 +30405,26 @@ class $$SyncPeerTableFilterComposer
 
   ColumnFilters<int> get rev => $composableBuilder(
     column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endpoint => $composableBuilder(
+    column: $table.endpoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteUser => $composableBuilder(
+    column: $table.remoteUser,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get remoteSecret => $composableBuilder(
+    column: $table.remoteSecret,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get remoteSecretSalt => $composableBuilder(
+    column: $table.remoteSecretSalt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -30268,6 +30517,26 @@ class $$SyncPeerTableOrderingComposer
     column: $table.rev,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get endpoint => $composableBuilder(
+    column: $table.endpoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteUser => $composableBuilder(
+    column: $table.remoteUser,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get remoteSecret => $composableBuilder(
+    column: $table.remoteSecret,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get remoteSecretSalt => $composableBuilder(
+    column: $table.remoteSecretSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncPeerTableAnnotationComposer
@@ -30342,6 +30611,24 @@ class $$SyncPeerTableAnnotationComposer
 
   GeneratedColumn<int> get rev =>
       $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get endpoint =>
+      $composableBuilder(column: $table.endpoint, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteUser => $composableBuilder(
+    column: $table.remoteUser,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get remoteSecret => $composableBuilder(
+    column: $table.remoteSecret,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get remoteSecretSalt => $composableBuilder(
+    column: $table.remoteSecretSalt,
+    builder: (column) => column,
+  );
 }
 
 class $$SyncPeerTableTableManager
@@ -30391,6 +30678,10 @@ class $$SyncPeerTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> originDeviceId = const Value.absent(),
                 Value<int> rev = const Value.absent(),
+                Value<String> endpoint = const Value.absent(),
+                Value<String> remoteUser = const Value.absent(),
+                Value<Uint8List?> remoteSecret = const Value.absent(),
+                Value<Uint8List?> remoteSecretSalt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncPeerCompanion(
                 id: id,
@@ -30409,6 +30700,10 @@ class $$SyncPeerTableTableManager
                 deletedAt: deletedAt,
                 originDeviceId: originDeviceId,
                 rev: rev,
+                endpoint: endpoint,
+                remoteUser: remoteUser,
+                remoteSecret: remoteSecret,
+                remoteSecretSalt: remoteSecretSalt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -30429,6 +30724,10 @@ class $$SyncPeerTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String originDeviceId,
                 Value<int> rev = const Value.absent(),
+                Value<String> endpoint = const Value.absent(),
+                Value<String> remoteUser = const Value.absent(),
+                Value<Uint8List?> remoteSecret = const Value.absent(),
+                Value<Uint8List?> remoteSecretSalt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncPeerCompanion.insert(
                 id: id,
@@ -30447,6 +30746,10 @@ class $$SyncPeerTableTableManager
                 deletedAt: deletedAt,
                 originDeviceId: originDeviceId,
                 rev: rev,
+                endpoint: endpoint,
+                remoteUser: remoteUser,
+                remoteSecret: remoteSecret,
+                remoteSecretSalt: remoteSecretSalt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

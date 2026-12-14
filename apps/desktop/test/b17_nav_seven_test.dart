@@ -58,7 +58,6 @@ const List<String> _ids = <String>[
   'learning',
   'calendar',
   'mood',
-  'sync',
 ];
 const List<String> _zhLabels = <String>[
   '日志',
@@ -70,7 +69,6 @@ const List<String> _zhLabels = <String>[
   '学习',
   '日历',
   '心态',
-  '同步',
 ];
 
 /// 内存真库 + 真仓储 + 固定今天（与 `nav_shortcut_test.dart` 同一形状）。
@@ -190,9 +188,9 @@ Future<void> _pumpRail(
 }
 
 void main() {
-  group('导航扩展到 10 项（B42 九项 + B69 同步）', () {
-    test('常量十项逐字序，「习惯」的 id 是 habit_manager 而不是旧的 habits', () {
-      expect(kShellNavItems.length, 10, reason: 'B69 起导航是 10 项（新增「同步」）');
+  group('导航九项（B42 九项；B76 撤下「同步」）', () {
+    test('常量九项逐字序，「习惯」的 id 是 habit_manager 而不是旧的 habits', () {
+      expect(kShellNavItems.length, 9, reason: 'B76 起导航是 9 项（「同步」并入设置）');
       expect(
         kShellNavItems.map((ShellNavItem i) => i.id).toList(growable: false),
         _ids,
@@ -210,14 +208,17 @@ void main() {
       expect(kShellNavItems[7].label, '日历');
       expect(kShellNavItems[8].id, 'mood');
       expect(kShellNavItems[8].label, '心态');
-      expect(kShellNavItems.last.id, 'sync');
-      expect(kShellNavItems.last.label, '同步');
+      expect(
+        kShellNavItems.map((ShellNavItem i) => i.id),
+        isNot(contains('sync')),
+        reason: 'B76：「同步」并入设置页标签，不再是导航项',
+      );
       expect(kShellNavItems.first.label, '日志');
     });
 
     test('运行期清单 zh/en 同 id 同序；学习管理中文/英文都不是旧值', () {
       final List<ShellNavItem> zh = shellNavItemsFor(AppLocalizations.zh);
-      expect(zh.length, 10);
+      expect(zh.length, 9, reason: 'B76 起九项（「同步」并入设置）');
       expect(zh.map((ShellNavItem i) => i.id).toList(growable: false), _ids);
       expect(
         zh.map((ShellNavItem i) => i.label).toList(growable: false),
@@ -228,7 +229,7 @@ void main() {
       expect(zh[6].label, '学习');
 
       final List<ShellNavItem> en = shellNavItemsFor(AppLocalizations.en);
-      expect(en.length, 10);
+      expect(en.length, 9, reason: 'B76 起九项（「同步」并入设置）');
       expect(
         en.map((ShellNavItem i) => i.id).toList(growable: false),
         _ids,
@@ -247,7 +248,7 @@ void main() {
       );
     });
 
-    testWidgets('竖排渲染 10 项：习惯在第 3 位、学习在第 7 位，无 01–10 序号', (
+    testWidgets('竖排渲染 9 项：习惯在第 3 位、学习在第 7 位，无 01–10 序号', (
       WidgetTester tester,
     ) async {
       await _pumpRail(tester);
@@ -277,7 +278,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('英文态竖排 10 项且第 3 项是 Habits', (
+    testWidgets('英文态竖排 9 项且第 3 项是 Habits', (
       WidgetTester tester,
     ) async {
       await _pumpRail(tester, language: AppLanguage.en);

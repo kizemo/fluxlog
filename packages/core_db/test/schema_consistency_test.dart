@@ -41,6 +41,17 @@ const Map<String, List<String>> _schemaV4AllowedColumnAdditions =
       'plan_item': <String>['origin_ref'],
       // v11：reminder 的两通道开关列（追加在 rev 之后）。
       'reminder': <String>['notify_pc', 'notify_mobile'],
+      // v12：sync_peer 的 WebDAV 4 列（追加在 rev 之后）。
+      //
+      // 惰性登记：本用例只遍历 schema_v1.sql 的 14 张表，而 sync_peer 是 v10
+      // 新增表，故这一项**永不命中**；登记它只为把「v12 增量列」的意图留档。
+      // sync_peer 的结构等价由 `b81_webdav_schema_test.dart` 直接断言。
+      'sync_peer': <String>[
+        'endpoint',
+        'remote_user',
+        'remote_secret',
+        'remote_secret_salt',
+      ],
     };
 
 /// v11 相对 schema_v1.sql 多出来的**具名约束**：表名 → 约束名。
@@ -54,6 +65,12 @@ const Map<String, Set<String>> _schemaV11AllowedNamedConstraintAdditions =
         'reminder_notify_pc_check',
         'reminder_notify_mobile_check',
       },
+      // v12：sync_peer 的 UNIQUE 换新名（旧的 sync_peer_machine_code_unique
+      // 在 v12 里已不存在）。
+      //
+      // 惰性登记，理由同列白名单：本用例只遍历 schema_v1.sql 的 14 张表，
+      // sync_peer 不在其中，故这一项永不命中。
+      'sync_peer': <String>{'sync_peer_machine_code_transport_unique'},
     };
 
 void main() {

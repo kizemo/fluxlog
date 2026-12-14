@@ -231,13 +231,14 @@ void main() {
     );
   });
 
-  testWidgets('十项都可点：「学习」「心态」「同步」也有真实落点', (WidgetTester tester) async {
+  testWidgets('九项都可点：「学习」「心态」也有真实落点', (WidgetTester tester) async {
     final List<String> tapped = <String>[];
     await _pumpNav(tester, onSelected: tapped.add);
 
-    // 十项全部启用 ⇒ 10 个可点项各一个 InkWell；
-    // 「设置」沉底成齿轮 ⇒ 再加 1 个 InkWell，共 11 个可点元素。
-    expect(find.byType(InkWell), findsNWidgets(11));
+    // 九项全部启用 ⇒ 9 个可点项各一个 InkWell；
+    // 「设置」沉底成齿轮 ⇒ 再加 1 个 InkWell，共 10 个可点元素。
+    // B76 起「同步」不再是导航项（已并入设置页的「同步」标签）⇒ 10 → 9。
+    expect(find.byType(InkWell), findsNWidgets(10));
 
     await tester.tap(find.text('待办'));
     await tester.pump();

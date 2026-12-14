@@ -146,7 +146,9 @@ class _HabitCheckRow extends StatelessWidget {
       detail = t.mobileHabitsCountValue(
         _formatNumber(current),
         _formatNumber(target),
-        habit.targetUnit,
+        // B87 W5：落库单位固定存中文「次」，显示层按当前语言映射；
+        // 其它单位（分钟 / 页 / 公里 …）是用户自填的自由文本，原样透出。
+        habit.targetUnit == '次' ? t.commonUnitTimes : habit.targetUnit,
       );
     } else {
       detail = checked ? t.mobileHabitsChecked : t.mobileHabitsUnchecked;

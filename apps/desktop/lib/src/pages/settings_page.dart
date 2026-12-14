@@ -14,6 +14,8 @@ import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
 import 'about_page.dart';
+// B76：「同步」并入设置标签 —— 这里直接复用同步页本体，不改它的公共 API。
+import 'sync_page.dart';
 
 /// 设置页：`kShellNavItems` 里「设置」项的真实落点（B1 / B2）。
 ///
@@ -49,13 +51,17 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  /// 六个标签的 id，顺序即标签栏呈现顺序（B75）。
+  /// 七个标签的 id，顺序即标签栏呈现顺序（B75 / B76：新增 `sync`）。
+  ///
+  /// `sync` 插在 `snapshots` 与 `about` 之间 —— 两者都是「数据进出本机」的
+  /// 语义，放一起更顺手；`about` 仍压在最末。
   static const List<String> kTabIds = <String>[
     'appearance',
     'system',
     'plan',
     'other',
     'snapshots',
+    'sync',
     'about',
   ];
 
@@ -545,6 +551,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => _selectTab('snapshots'),
               ),
               _ChoiceChip(
+                chipKey: const ValueKey<String>('settings-tab-sync'),
+                label: t.syncTitle,
+                selected: _tab == 'sync',
+                onTap: () => _selectTab('sync'),
+              ),
+              _ChoiceChip(
                 chipKey: const ValueKey<String>('settings-tab-about'),
                 label: t.aboutTitle,
                 selected: _tab == 'about',
@@ -920,6 +932,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
 
+            const SizedBox(height: AppTokens.gapCard),
+          ],
+
+          // ---------------- 同步（B76：从独立导航项并入设置标签） ----------------
+          // 同步页本体原样复用：`SyncPage` 的公共 API 与全部既有 key 一字不动，
+          // 只是宿主从「壳内独立页面」换成「设置页的一个标签」⇒ 左导航不再需要
+          // 独立的「同步」项，而旧导航 id `sync` 仍落在这里（见 `app.dart`）。
+          if (_tab == 'sync') ...<Widget>[
+            const SyncPage(),
             const SizedBox(height: AppTokens.gapCard),
           ],
 

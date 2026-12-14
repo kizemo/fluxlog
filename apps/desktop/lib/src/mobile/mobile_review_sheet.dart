@@ -381,9 +381,9 @@ class _StandupBlock extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(entry.title, style: theme.textTheme.bodyMedium),
-                        if (entry.note.isNotEmpty)
+                        if (_standupNoteText(entry, l10n).isNotEmpty)
                           Text(
-                            entry.note,
+                            _standupNoteText(entry, l10n),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -417,6 +417,21 @@ class _StandupBlock extends StatelessWidget {
       };
     }
     return entry.priorityAbc?.code;
+  }
+
+  /// 站会条目第二行的说明文案（B87 W5，与桌面 `standup_section.dart` 同口径）。
+  ///
+  /// 移动端不 import 桌面插件，故此处保留一份同义实现；两处的输入都只是
+  /// `StandupEntry` 的事实字段，不会各自漂移出不同文案。
+  static String _standupNoteText(StandupEntry entry, AppLocalizations l10n) {
+    if (entry.carriedOverDays > 0) {
+      return l10n.deferredDays(entry.carriedOverDays);
+    }
+    if (entry.source == StandupSource.carriedOver &&
+        entry.note.trim().isEmpty) {
+      return l10n.todayStandupNotClosed;
+    }
+    return entry.note;
   }
 }
 

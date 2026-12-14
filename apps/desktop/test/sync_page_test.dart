@@ -103,20 +103,22 @@ void main() {
     'sync-overview-conflicts',
   ];
 
-  group('T3 导航第 10 项「同步」', () {
-    test('zh/en 末项都是 sync，标签随语言变化', () {
+  group('T3 左导航不再有独立「同步」项（B76 并入设置页）', () {
+    test('zh/en 都是 9 项、都不含 sync，sync 的图标退化为退化值', () {
       final List<ShellNavItem> zh = shellNavItemsFor(AppLocalizations.zh);
       final List<ShellNavItem> en = shellNavItemsFor(AppLocalizations.en);
 
-      expect(zh.length, 10);
-      expect(en.length, 10);
-      expect(zh.last.id, 'sync');
-      expect(en.last.id, 'sync');
-      expect(zh.last.label, AppLocalizations.zh.shellNavSync);
-      expect(en.last.label, AppLocalizations.en.shellNavSync);
+      expect(zh.length, 9);
+      expect(en.length, 9);
+      expect(zh.map((ShellNavItem i) => i.id), isNot(contains('sync')));
+      expect(en.map((ShellNavItem i) => i.id), isNot(contains('sync')));
+      expect(zh.last.id, 'mood');
+      expect(en.last.id, 'mood');
       expect(zh.last.label, isNot(en.last.label));
-      expect(zh.last.enabled, isTrue);
-      expect(shellNavIconFor('sync'), isNot(Icons.circle_outlined));
+      // 同步页自己的标题仍在 l10n 里 —— 设置页的 `sync` 标签就用它当标签名。
+      expect(AppLocalizations.zh.syncTitle.trim(), isNotEmpty);
+      expect(AppLocalizations.en.syncTitle.trim(), isNotEmpty);
+      expect(shellNavIconFor('sync'), Icons.circle_outlined);
     });
 
     test('同步页标题与副标题双态都非空', () {

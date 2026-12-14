@@ -3,10 +3,16 @@
 // ==== 做什么 / 判据 ====
 // 做什么：验证 UDP 局域网发现——responder 起在同机回环，client 广播/回环探测，
 //         以及「没人在线」与「同一设备重复应答」两条负控。
+//         B82-L0 追加：把「扫描失败的原因」编码出来——失败类别纯函数
+//         classifyDiscoveryFailure、带 kind 的 DiscoveryException、以及
+//         responder 绑定被占端口时的 bindFailed。
 // 判据：
 //   红 = 有 responder 时发现不到设备 / 字段缺失 / 无 responder 时抛异常而不是
-//        返回空列表 / 同一 deviceId 的三条应答没有按 deviceId 去重。
-//   绿 = 发现 1 台以上且字段齐全；无 responder 返回空列表；重复应答收敛为 1 条。
+//        返回空列表 / 同一 deviceId 的三条应答没有按 deviceId 去重 /
+//        classifyDiscoveryFailure 把失败判成「无失败」或优先级错乱 /
+//        失败异常不带 kind / 绑定被占端口时没报 bindFailed。
+//   绿 = 发现 1 台以上且字段齐全；无 responder 返回空列表；重复应答收敛为 1 条；
+//        三类失败各自命中且 bind > broadcast > send；旧签名异常仍可构造。
 // ==== 判据结束 ====
 
 import 'dart:async';
@@ -150,4 +156,129 @@ void main() {
       fake.close();
     }
   });
+
+  // ---- B82-L0: failure classification -------------------------------------
+
+  test('classifyDiscoveryFailure names each kind of dead scan', () {
+    expect(
+      classifyDiscoveryFailure(broadcastOk: true, sendFailures: 0, bindOk: false),
+      DiscoveryFailureKind.bindFailed,
+    );
+    expect(
+      classifyDiscoveryFailure(broadcastOk: false, sendFailures: 0, bindOk: true),
+      DiscoveryFailureKind.broadcastDisabled,
+    );
+    expect(
+      classifyDiscoveryFailure(broadcastOk: true, sendFailures: 1, bindOk: true),
+      DiscoveryFailureKind.sendFailed,
+    );
+  });
+
+  test('classifyDiscoveryFailure keeps bind ahead of broadcast and send', () {
+    expect(
+      classifyDiscoveryFailure(
+        broadcastOk: false,
+        sendFailures: 3,
+        bindOk: false,
+      ),
+      DiscoveryFailureKind.bindFailed,
+    );
+    expect(
+      classifyDiscoveryFailure(
+        broadcastOk: false,
+        sendFailures: 2,
+        bindOk: true,
+      ),
+      DiscoveryFailureKind.broadcastDisabled,
+    );
+  });
+
+  test('classifyDiscoveryFailure reports no failure when probes went out', () {
+    expect(
+      classifyDiscoveryFailure(broadcastOk: true, sendFailures: 0, bindOk: true),
+      isNull,
+    );
+  });
+
+  test('a silent network yields an empty list, not a failure kind', () async {
+    // Reserve a port, then release it: nothing listens there any more, so the
+    // probes reach nobody. This is the contrast case against the failing scans
+    // above — the probe left the host, so the result must stay an empty list.
+    final RawDatagramSocket quiet = await RawDatagramSocket.bind(
+      InternetAddress.anyIPv4,
+      0,
+    );
+    final int port = quiet.port;
+    quiet.close();
+
+    final List<DiscoveredDevice> found = await discoverLanDevices(
+      discoveryPort: port,
+      timeout: const Duration(milliseconds: 400),
+    );
+
+    expect(found, isEmpty);
+    expect(
+      classifyDiscoveryFailure(broadcastOk: true, sendFailures: 0, bindOk: true),
+      isNull,
+      reason: 'nobody answering must never be encoded as a failure kind',
+    );
+  });
+
+  test('an exception built with the legacy signature carries no kind', () {
+    final DiscoveryException legacy = DiscoveryException('boom');
+    expect(legacy.message, 'boom');
+    expect(legacy.cause, isNull);
+    expect(legacy.kind, isNull);
+    expect(legacy.toString(), 'DiscoveryException: boom');
+
+    const SocketException cause = SocketException('denied');
+    final DiscoveryException withCause = DiscoveryException('boom', cause);
+    expect(withCause.cause, same(cause));
+    expect(withCause.kind, isNull);
+  });
+
+  test('an exception exposes the failure kind it was built with', () {
+    final DiscoveryException failure = DiscoveryException(
+      'no broadcast',
+      null,
+      DiscoveryFailureKind.broadcastDisabled,
+    );
+
+    expect(failure.kind, DiscoveryFailureKind.broadcastDisabled);
+    expect(
+      failure.toString(),
+      'DiscoveryException(broadcastDisabled): no broadcast',
+    );
+  });
+
+  test('a responder reports a taken discovery port as a bind failure', () async {
+    final RawDatagramSocket occupied = await RawDatagramSocket.bind(
+      InternetAddress.anyIPv4,
+      0,
+      reuseAddress: false,
+    );
+    responder = DiscoveryResponder(
+      deviceId: 'dev-busy',
+      machineCode: generateMachineCode('dev-busy', utf8.encode('salt')),
+      displayName: 'Busy',
+      httpPort: 41338,
+      port: occupied.port,
+    );
+    try {
+      await expectLater(
+        responder!.start(),
+        throwsA(
+          isA<DiscoveryException>().having(
+            (DiscoveryException error) => error.kind,
+            'kind',
+            DiscoveryFailureKind.bindFailed,
+          ),
+        ),
+      );
+      expect(responder!.isRunning, isFalse);
+    } finally {
+      occupied.close();
+    }
+  });
+
 }

@@ -24,12 +24,12 @@ import 'package:test/test.dart';
 const String _seedPlanItemId = 'pi-v8-legacy-1';
 
 void main() {
-  test('版本常量 = 11，v9 只登记 plan_item.origin_ref', () {
-    expect(currentSchemaVersion, 11);
+  test('版本常量 = 12，v9 只登记 plan_item.origin_ref', () {
+    expect(currentSchemaVersion, 12);
     expect(schemaV9ColumnNames, <String>{'origin_ref'});
   });
 
-  test('空库：user_version = 11，plan_item 末列是 origin_ref（可空 TEXT）', () async {
+  test('空库：user_version = 12，plan_item 末列是 origin_ref（可空 TEXT）', () async {
     final FluxLogDatabase db = openInMemoryFluxLogDatabase();
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
@@ -47,7 +47,7 @@ void main() {
 
     final int version = (await db.customSelect('PRAGMA user_version').getSingle())
         .data['user_version']! as int;
-    expect(version, 11);
+    expect(version, 12);
   });
 
   test('v8 库升级到 v9：补齐 origin_ref，老行原样保留且新列为 NULL', () async {
@@ -64,7 +64,7 @@ void main() {
         (await upgraded.customSelect('PRAGMA user_version').getSingle())
                 .data['user_version']!
             as int;
-    expect(version, 11, reason: '升级后 user_version 必须落到 11');
+    expect(version, 12, reason: '升级后 user_version 必须落到 12');
 
     final List<Map<String, Object?>> info = await upgraded
         .customSelect("PRAGMA table_info('plan_item')")
@@ -109,7 +109,7 @@ void main() {
     expect(
       (await again.customSelect('PRAGMA user_version').getSingle())
           .data['user_version'],
-      11,
+      12,
     );
   });
 }

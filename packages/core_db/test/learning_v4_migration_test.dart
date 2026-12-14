@@ -111,7 +111,7 @@ void main() {
     });
 
     test('版本常量 = 11（v4 槽位已被 project_milestone.start_date 占用）', () {
-      expect(currentSchemaVersion, 11);
+      expect(currentSchemaVersion, 12);
     });
 
     test('五张表都在，且列 / 类型 / 可空性 / 默认值 / 主键逐列符合 §3.2', () async {

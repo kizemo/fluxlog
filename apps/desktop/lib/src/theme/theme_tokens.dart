@@ -63,6 +63,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     required this.gridSectionNoon,
     required this.gridSectionEvening,
     required this.shadowTint,
+    required this.calendarWash1,
+    required this.calendarWash2,
+    required this.calendarWash3,
+    required this.calendarWash4,
   });
 
   // --- 别名承载常量 ---
@@ -217,6 +221,28 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
   /// 深色 `#0D0A07`（暖近黑）。
   final Color shadowTint;
 
+  // --- 月历脊线 · 四档洗底（方案 A「脊线格」） ---
+  //
+  // 为什么是**四个命名档**而不是「一层 inkWash 按比例调 alpha」：脊线把一天
+  // 拆成四个独立通道，底色要表达的也是「今天闭了几段」（0–4），刻度是离散的
+  // 0/1/2/3/4，连续 alpha 既对不齐刻度，又会在相邻两档之间糊成一片。四个
+  // 落值让「闭 2 段」和「闭 3 段」是两档能分辨的纸色，而不是 0.5 与 0.75
+  // 的不透明度。
+  //
+  // 闭合数 0 → **不铺底**（不存在 `calendarWash0`），空格保持纸色。
+
+  /// 月历洗底 · 闭 1 段。
+  final Color calendarWash1;
+
+  /// 月历洗底 · 闭 2 段。
+  final Color calendarWash2;
+
+  /// 月历洗底 · 闭 3 段。
+  final Color calendarWash3;
+
+  /// 月历洗底 · 闭 4 段（四段全闭）。
+  final Color calendarWash4;
+
   /// 浅色档 token（**逐字等于改造前的 `AppTokens.*`**，渲染零变化）。
   static const ThemeTokens light = ThemeTokens(
     paper: LightPalette.paper,
@@ -253,6 +279,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     gridSectionNoon: LightPalette.gridSectionNoon,
     gridSectionEvening: LightPalette.gridSectionEvening,
     shadowTint: LightPalette.shadowTint,
+    calendarWash1: LightPalette.calendarWash1,
+    calendarWash2: LightPalette.calendarWash2,
+    calendarWash3: LightPalette.calendarWash3,
+    calendarWash4: LightPalette.calendarWash4,
   );
 
   /// 深色档 token（暖墨深褐，设计文档 §4 全表）。
@@ -291,6 +321,11 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     gridSectionNoon: _darkPaper,
     gridSectionEvening: _darkCard,
     shadowTint: Color(0xFF0D0A07),
+    // 深色档的「洗」= 提亮：档位越高越亮，四档逐级抬升（不是把浅色 hex 搬过来）。
+    calendarWash1: Color(0xFF221E1A),
+    calendarWash2: Color(0xFF292420),
+    calendarWash3: Color(0xFF312B25),
+    calendarWash4: Color(0xFF3A332B),
   );
 
   /// 按配色档派生的浅色 token。
@@ -317,6 +352,11 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       hairSoft: const Color(0xFFE7ECDF),
       hairStrong: const Color(0xFF8A927F),
       shadowTint: const Color(0xFF232B1C),
+      // 浅绿档的洗底留在同一色相里（暖绿灰），四档逐级加深。
+      calendarWash1: const Color(0xFFEFF2E9),
+      calendarWash2: const Color(0xFFE7EBE0),
+      calendarWash3: const Color(0xFFDDE3D6),
+      calendarWash4: const Color(0xFFD2D9C9),
       slotPlan: const Color(0xFFF0F3EA),
       slotDone: const Color(0xFFE8EAE2),
       slotBackfill: const Color(0xFFF1F4E9),
@@ -350,6 +390,11 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       hairSoft: const Color(0xFFE5EBF2),
       hairStrong: const Color(0xFF8792A0),
       shadowTint: const Color(0xFF1E2A38),
+      // 浅蓝档的洗底（冷灰蓝），四档逐级加深。
+      calendarWash1: const Color(0xFFECF1F6),
+      calendarWash2: const Color(0xFFE4EAF1),
+      calendarWash3: const Color(0xFFDAE1EA),
+      calendarWash4: const Color(0xFFCFD7E2),
       slotPlan: const Color(0xFFEEF2F7),
       slotDone: const Color(0xFFE6E9EE),
       slotBackfill: const Color(0xFFEFF3F8),
@@ -387,6 +432,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       hairSoft: const Color(0xFF262C20),
       hairStrong: const Color(0xFF7C8870),
       shadowTint: const Color(0xFF0A0C07),
+      calendarWash1: const Color(0xFF1E2318),
+      calendarWash2: const Color(0xFF252B1E),
+      calendarWash3: const Color(0xFF2C3325),
+      calendarWash4: const Color(0xFF343B2C),
       slotPlan: const Color(0xFF1F2418),
       slotDone: const Color(0xFF363A32),
       slotBackfill: const Color(0xFF232A1B),
@@ -409,6 +458,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       hairSoft: const Color(0xFF232830),
       hairStrong: const Color(0xFF75808C),
       shadowTint: const Color(0xFF07090B),
+      calendarWash1: const Color(0xFF1A1E24),
+      calendarWash2: const Color(0xFF21262D),
+      calendarWash3: const Color(0xFF282E36),
+      calendarWash4: const Color(0xFF30373F),
       slotPlan: const Color(0xFF1B2026),
       slotDone: const Color(0xFF33373C),
       slotBackfill: const Color(0xFF1E242B),
@@ -465,6 +518,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     Color? gridSectionNoon,
     Color? gridSectionEvening,
     Color? shadowTint,
+    Color? calendarWash1,
+    Color? calendarWash2,
+    Color? calendarWash3,
+    Color? calendarWash4,
   }) {
     return ThemeTokens(
       paper: paper ?? this.paper,
@@ -501,6 +558,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       gridSectionNoon: gridSectionNoon ?? this.gridSectionNoon,
       gridSectionEvening: gridSectionEvening ?? this.gridSectionEvening,
       shadowTint: shadowTint ?? this.shadowTint,
+      calendarWash1: calendarWash1 ?? this.calendarWash1,
+      calendarWash2: calendarWash2 ?? this.calendarWash2,
+      calendarWash3: calendarWash3 ?? this.calendarWash3,
+      calendarWash4: calendarWash4 ?? this.calendarWash4,
     );
   }
 
@@ -565,6 +626,14 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
           Color.lerp(gridSectionEvening, other.gridSectionEvening, t) ??
           gridSectionEvening,
       shadowTint: Color.lerp(shadowTint, other.shadowTint, t) ?? shadowTint,
+      calendarWash1:
+          Color.lerp(calendarWash1, other.calendarWash1, t) ?? calendarWash1,
+      calendarWash2:
+          Color.lerp(calendarWash2, other.calendarWash2, t) ?? calendarWash2,
+      calendarWash3:
+          Color.lerp(calendarWash3, other.calendarWash3, t) ?? calendarWash3,
+      calendarWash4:
+          Color.lerp(calendarWash4, other.calendarWash4, t) ?? calendarWash4,
     );
   }
 }
@@ -701,4 +770,22 @@ abstract final class LightPalette {
 
   /// 硬投影色。
   static const Color shadowTint = Color(0xFF322B23);
+
+  // --- 月历脊线 · 四档洗底（方案 A） ---
+  //
+  // 浅色档四档都是「纸色往墨里走一步」的中间值，不是 inkWash 调 alpha：
+  // 相邻两档亮度差约 0.06–0.09，肉眼能分出「闭 2 段」与「闭 3 段」；
+  // 最浅一档（[calendarWash1]）对 [paper] 仍有 1.05:1，浅到不抢日号。
+
+  /// 月历洗底 · 闭 1 段。
+  static const Color calendarWash1 = Color(0xFFF1EEE8);
+
+  /// 月历洗底 · 闭 2 段。
+  static const Color calendarWash2 = Color(0xFFEAE6DD);
+
+  /// 月历洗底 · 闭 3 段。
+  static const Color calendarWash3 = Color(0xFFE1DCD1);
+
+  /// 月历洗底 · 闭 4 段。
+  static const Color calendarWash4 = Color(0xFFD6D0C3);
 }

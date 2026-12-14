@@ -242,7 +242,9 @@ void main() {
         brief.blockers.map((e) => e.source).toSet(),
         <StandupSource>{StandupSource.carriedOver},
       );
-      expect(brief.blockers.first.note, '昨天未收口');
+      // B87 W5：包层不再烤中文；「昨天未收口」由渲染层按 note 为空组出来。
+      expect(brief.blockers.first.note, isEmpty);
+      expect(brief.blockers.first.carriedOverDays, 0);
     });
 
     test('Q2 / Q4 未收口且未达顺延天数时不计入', () {
@@ -264,7 +266,9 @@ void main() {
         ],
       );
       expect(brief.blockers.map((e) => e.title), <String>['顺延两天']);
-      expect(brief.blockers.single.note, '已顺延 2 天');
+      // B87 W5：顺延天数只出在 `carriedOverDays` 上，「已顺延 N 天」由渲染层拼。
+      expect(brief.blockers.single.carriedOverDays, 2);
+      expect(brief.blockers.single.note, isEmpty);
     });
 
     test('blockerCarryOverDays = 0 时完全不按顺延判定', () {

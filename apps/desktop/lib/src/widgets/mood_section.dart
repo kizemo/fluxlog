@@ -334,7 +334,7 @@ class _MoodDimensionRow extends StatelessWidget {
     final rated = score != null;
     final evidence = <String>[
       for (final dimension in definition.supporting)
-        '${_legacyLabel(dimension, t)} ${rawScores[dimension] ?? t.moodUnrated}',
+        '${moodLegacyLabel(dimension, t)} ${rawScores[dimension] ?? t.moodUnrated}',
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -346,7 +346,7 @@ class _MoodDimensionRow extends StatelessWidget {
               SizedBox(
                 width: 92,
                 child: Text(
-                  _dimensionLabel(definition, t),
+                  moodDimensionLabel(definition, t),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: rated ? null : theme.colorScheme.onSurfaceVariant,
                   ),
@@ -396,7 +396,7 @@ class _MoodDimensionRow extends StatelessWidget {
             ],
           ),
           Text(
-            _dimensionDesc(definition, t),
+            moodDimensionDesc(definition, t),
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -416,7 +416,7 @@ class _MoodDimensionRow extends StatelessWidget {
 }
 
 /// 5 个新维度的显示名（按落库 `key` 取，不按中文 label 匹配）。
-String _dimensionLabel(MoodDimensionDef definition, AppLocalizations t) {
+String moodDimensionLabel(MoodDimensionDef definition, AppLocalizations t) {
   switch (definition.key) {
     case 'fulfillment':
       return t.moodDimFulfillmentLabel;
@@ -434,7 +434,7 @@ String _dimensionLabel(MoodDimensionDef definition, AppLocalizations t) {
 }
 
 /// 5 个新维度的说明文案（同上，按 `key` 取）。
-String _dimensionDesc(MoodDimensionDef definition, AppLocalizations t) {
+String moodDimensionDesc(MoodDimensionDef definition, AppLocalizations t) {
   switch (definition.key) {
     case 'fulfillment':
       return t.moodDimFulfillmentDesc;
@@ -452,7 +452,7 @@ String _dimensionDesc(MoodDimensionDef definition, AppLocalizations t) {
 }
 
 /// 8 个 legacy 维度的显示名（佐证行用；枚举名稳定，不受文案变动影响）。
-String _legacyLabel(MoodDimension dimension, AppLocalizations t) {
+String moodLegacyLabel(MoodDimension dimension, AppLocalizations t) {
   switch (dimension) {
     case MoodDimension.diligent:
       return t.moodLegacyDiligent;

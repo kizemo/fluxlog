@@ -22,3 +22,4 @@ export 'src/support.dart';
 export 'src/calendar.dart';
 export 'src/day_stats.dart';
 export 'src/calendar_summary.dart';
+export 'src/webdav_config.dart';

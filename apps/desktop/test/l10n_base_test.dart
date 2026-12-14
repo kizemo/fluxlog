@@ -24,9 +24,13 @@ import 'l10n_harness.dart';
 
 void main() {
   group('键表结构', () {
-    test('853 条 getter 全部登记在对照表里', () {
-      expect(L10nKeys.byGetter.length, 853);
-      expect(l10nAccessors.length, 853);
+    test('934 条 getter 全部登记在对照表里', () {
+      // B76：同步页并入设置 + WebDAV 帮助弹框新增 9 条 getter（900 → 909）。
+      // 方案 A 脊线格补齐：格子状态词 5 条（909 → 914）。
+      // B87 第三批：日历页右栏文案 16 条（914 → 930）。
+      // B87 第五批：英文态漏译补齐 4 条（930 → 934）。
+      expect(L10nKeys.byGetter.length, 934);
+      expect(l10nAccessors.length, 934);
       // `byGetter` 是「getter 名 → 键」，访问器表是「键 → 取值」，所以这里比
       // 的是 `byGetter` 的**值**集合（都是 kebab 键）。
       expect(l10nAccessors.keys.toSet(), L10nKeys.byGetter.values.toSet());
@@ -41,8 +45,8 @@ void main() {
       );
     });
 
-    test('68 条插值方法登记在方法表里', () {
-      expect(L10nKeys.byMethod.length, 68);
+    test('77 条插值方法登记在方法表里', () {
+      expect(L10nKeys.byMethod.length, 77);
       expect(L10nKeys.byMethod.keys.toSet(), <String>{
         // 既有 6 条（domain 4 + calendar 2）
         'hoursCount',
@@ -51,6 +55,18 @@ void main() {
         'moodScoreLabel',
         'calendarMonthLabel',
         'calendarDateTitle',
+        // 日历格无障碍标签（方案 A 脊线格：徽标文字退出后接管可读性）
+        'calendarCellSemantics',
+        // 月视图小结行 / 图例 / 格子状态标签（方案 A 脊线格补齐）
+        'calendarMonthSummary',
+        'calendarLegendSpine',
+        'calendarCellStateSemantics',
+        // 日历页右栏 5 条（B87 第三批：右栏读数与插值）
+        'calendarRailDays',
+        'calendarRailGapDate',
+        'calendarRailMissingChannels',
+        'calendarRailDetailPlans',
+        'calendarRailMoreDays',
         // timeline 12 条
         'timelineSlotMenuTitle',
         'timelineRangeTitle',
@@ -125,13 +141,13 @@ void main() {
       });
     });
 
-    test('全部键值不重复（853 + 6 + 68 = 927）', () {
+    test('全部键值不重复（934 + 6 + 77 = 1017）', () {
       final Set<String> all = <String>{
         ...L10nKeys.byGetter.values,
         ...L10nKeys.byListGetter.values,
         ...L10nKeys.byMethod.values,
       };
-      expect(all.length, 927);
+      expect(all.length, 1017);
     });
 
     test('键一律 kebab-case（小写字母数字，单横线分隔）', () {

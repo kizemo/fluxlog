@@ -161,6 +161,8 @@ void main() {
       'settings-tab-plan',
       'settings-tab-other',
       'settings-tab-snapshots',
+      // B76：同步标签（同步页并入设置后新增）。
+      'settings-tab-sync',
       'settings-tab-about',
     ]) {
       expect(find.byKey(_key(key)), findsOneWidget, reason: '缺少标签 $key');

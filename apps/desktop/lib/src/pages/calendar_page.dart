@@ -9,6 +9,7 @@ import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
 import '../widgets/calendar_month_view.dart';
+import '../widgets/calendar_side_rail.dart';
 import '../widgets/date_bar.dart';
 
 /// 日历页：进入任意一天的唯一入口（B 版「墨径 · 账页流」）。
@@ -56,101 +57,151 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final density = _densityOf(theme);
     final AppLocalizations l10n = _l10nOf(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        const DateBar(),
-        const SizedBox(height: AppTokens.gapCard),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    l10n.calendarPageTitle,
-                    style: TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontFamilyFallback: AppFonts.displayFallback,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                      color: t.ink,
+    // 整页可滚：窄视口下右栏会落到网格下方，页面高度可能超过视口高度。
+    // 生产环境里 `LedgerPaper` 本身就是滚动容器，这层在无界高度下按内容
+    // 收缩、版式不变；测试里视口有界，这层把溢出变成滚动。
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const DateBar(),
+          const SizedBox(height: AppTokens.gapCard),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      l10n.calendarPageTitle,
+                      style: TextStyle(
+                        fontFamily: AppFonts.display,
+                        fontFamilyFallback: AppFonts.displayFallback,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                        color: t.ink,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.calendarMonthLabel(_month),
-                    style: TextStyle(
-                      fontFamily: AppFonts.mono,
-                      fontFamilyFallback: AppFonts.monoFallback,
-                      fontSize: density.labelSize,
-                      color: t.meta,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.calendarMonthLabel(_month),
+                      style: TextStyle(
+                        fontFamily: AppFonts.mono,
+                        fontFamilyFallback: AppFonts.monoFallback,
+                        fontSize: density.labelSize,
+                        color: t.meta,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppTokens.gapCard),
+              _HeaderButton(
+                key: const ValueKey<String>('calendar-prev-month'),
+                tooltip: l10n.calendarPrevMonth,
+                icon: Icons.chevron_left,
+                onPressed: () => _shiftMonth(-1),
+              ),
+              SizedBox(width: density.calendarCellPadV),
+              _HeaderButton(
+                key: const ValueKey<String>('calendar-next-month'),
+                tooltip: l10n.calendarNextMonth,
+                icon: Icons.chevron_right,
+                onPressed: () => _shiftMonth(1),
+              ),
+              const SizedBox(width: AppTokens.gapCard),
+              _HeaderButton(
+                key: const ValueKey<String>('calendar-today-button'),
+                label: l10n.calendarToday,
+                onPressed: _goToday,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.gapCard),
+          summary.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
               ),
             ),
-            const SizedBox(width: AppTokens.gapCard),
-            _HeaderButton(
-              key: const ValueKey<String>('calendar-prev-month'),
-              tooltip: l10n.calendarPrevMonth,
-              icon: Icons.chevron_left,
-              onPressed: () => _shiftMonth(-1),
-            ),
-            SizedBox(width: density.calendarCellPadV),
-            _HeaderButton(
-              key: const ValueKey<String>('calendar-next-month'),
-              tooltip: l10n.calendarNextMonth,
-              icon: Icons.chevron_right,
-              onPressed: () => _shiftMonth(1),
-            ),
-            const SizedBox(width: AppTokens.gapCard),
-            _HeaderButton(
-              key: const ValueKey<String>('calendar-today-button'),
-              label: l10n.calendarToday,
-              onPressed: _goToday,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppTokens.gapCard),
-        summary.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+            error: (error, stack) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: SelectableText(
+                '$error',
+                style: TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontFamilyFallback: AppFonts.bodyFallback,
+                  fontSize: 12.5,
+                  color: t.accentInk,
+                ),
               ),
             ),
-          ),
-          error: (error, stack) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: SelectableText(
-              '$error',
-              style: TextStyle(
-                fontFamily: AppFonts.body,
-                fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 12.5,
-                color: t.accentInk,
-              ),
+            data: (data) => LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final Widget grid = CalendarMonthView(
+                  month: _month,
+                  days: data.days,
+                  today: today,
+                  onPickDay: _pickDay,
+                );
+                // 右栏的数据还是 `calendarMonthProvider` 已经取回来的逐日摘要：
+                // 不新增任何查询，口径也全部取自月视图那份 `CalendarMonthTally`。
+                final Widget rail = CalendarSideRail(
+                  key: const ValueKey<String>('calendar-side-rail'),
+                  days: data.days,
+                  month: _month,
+                  onPickDay: _pickDay,
+                );
+                // 版式按**真实正文宽度**算，不按视口断点：壳把正文封顶在
+                // `LedgerPaper.standardMaxWidth`（770）/ `wideMaxWidth`（860），
+                // 写死视口断点会让并列分支永远不可达（B87-W4 的问题）。
+                // 规则：先给网格留够最小列距，剩下的给右栏；右栏夹在
+                // [240, 300] 里。算不下 ⇒ 堆叠，不把网格压扁。
+                final double available =
+                    constraints.maxWidth - AppTokens.gapCard;
+                final double minGrid =
+                    7 * AppTokens.calendarCellMinPitch; // 420
+                if (available - AppTokens.calendarRailMinWidth < minGrid) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      grid,
+                      const SizedBox(height: AppTokens.gapCard),
+                      rail,
+                    ],
+                  );
+                }
+                final double railWidth = (available - minGrid)
+                    .clamp(
+                      AppTokens.calendarRailMinWidth,
+                      AppTokens.calendarRailMaxWidth,
+                    )
+                    .toDouble();
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(child: grid),
+                    const SizedBox(width: AppTokens.gapCard),
+                    SizedBox(width: railWidth, child: rail),
+                  ],
+                );
+              },
             ),
           ),
-          data: (data) => CalendarMonthView(
-            month: _month,
-            days: data.days,
-            today: today,
-            onPickDay: _pickDay,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

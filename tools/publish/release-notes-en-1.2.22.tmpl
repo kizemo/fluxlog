@@ -1,0 +1,32 @@
+## Packages
+
+| Asset | Size | SHA256 |
+|---|---|---|
+| `fluxlog-Setup-1.2.22.exe` (Windows x86_64 installer) | {{EXE_BYTES}} B | `{{EXE_SHA256}}` |
+| `fluxlog-android-1.2.22-arm64.apk` (Android arm64-v8a) | {{APK_BYTES}} B | `{{APK_SHA256}}` |
+
+Site mirror: https://www.aiec.fun/fluxlog/
+
+## Added
+
+- **In-app update for Android.** The Android build now checks `version.json` on the site automatically a few seconds after launch, and also exposes a manual "Check for updates" action in the More tab. When a newer version is published, the app downloads the APK into its own cache directory, verifies both the byte count and the SHA-256 digest against the manifest, and then hands the file to the system installer through a `MethodChannel` bridge backed by a `FileProvider`. A progress bar reports the download state. The update manifest is the single source of truth: the `platforms['android-arm64']` entry of `https://www.aiec.fun/fluxlog/version.json`.
+- **Android APK published on the site.** The arm64-v8a package is now mirrored at `study/software/fluxlog-android_1.2.22_arm64.apk`, and the download page plus the site home page both expose a direct APK download button with the digest and file size.
+
+## Changed
+
+- **Calendar restyle.** The month view uses a new "spine" cell layout in which the four channels (plan, backfill, review, mood) can be counted cell by cell, and the side rail now sits next to the grid instead of stacking below it. The layout is computed from the real body width instead of a hard-coded viewport breakpoint, so the English labels no longer wrap.
+- **English UI leftovers cleared.** Six code-level translation gaps are fixed: mood chart titles, stand-up notes (now assembled in the render layer, with `core_data` emitting structure only), the learning image alt text, the mobile habit unit, the to-do pool table headers (`Importance` / `Urgency` now stay on one line instead of breaking mid-word), and the learning plan title in the right rail, which no longer collapses to one character per line.
+- The todo pool data cells keep their previous wrapping behaviour; only the headers were changed.
+- Version bumped to `1.2.22+20`.
+
+## Notes
+
+- The Android package is a single arm64-v8a architecture build, which covers the vast majority of Android phones.
+- In-app updating needs the phone to be able to reach `www.aiec.fun`. The last step always goes through the system install screen, because Android does not allow silent installs.
+
+## Verification
+
+- Desktop test suite 1856 tests; `flutter analyze` verbatim `No issues found!`.
+- Full gate: `VIOLATIONS=0`, `OUT_OF_SET=0`, `PS1_ASCII_VIOLATIONS=0`.
+- 16 new unit tests cover the update service (manifest parsing, version comparison, download integrity checks, progress reporting).
+- Not verified on this round: the Android in-app update flow was not exercised on a physical device, because no device was connected to `adb` while this build was produced.

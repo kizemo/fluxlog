@@ -25,20 +25,20 @@ void main() {
     'learning': Icons.school,
     'calendar': Icons.calendar_month,
     'mood': Icons.self_improvement,
-    'sync': Icons.sync_alt,
+    // B76：`sync` 不再是导航项，也不再登记图标（该项并入设置页标签）。
   };
 
   group('B42 · C7 导航图标表', () {
-    test('10 个导航 id 全部登记图标，且值两两不同', () {
+    test('9 个导航 id 全部登记图标，且值两两不同', () {
       expect(
         kShellNavIcons.length,
-        10,
-        reason: 'B69 导航 10 项，每项都要有一枚图标',
+        9,
+        reason: 'B76 导航回到 9 项，每项都要有一枚图标',
       );
       expect(
         kShellNavItems.length,
-        10,
-        reason: 'kShellNavItems 也必须同步到 10 项',
+        9,
+        reason: 'kShellNavItems 也必须同步到 9 项',
       );
 
       // 每项都能查到自己的键。
@@ -50,12 +50,12 @@ void main() {
         );
       }
 
-      // 不重复：10 项图标值去重后仍是 10 个。
+      // 不重复：9 项图标值去重后仍是 9 个。
       final Set<IconData> distinct = kShellNavIcons.values.toSet();
       expect(
         distinct.length,
-        10,
-        reason: '10 项图标必须互不重复（语义对应各自导航项）',
+        9,
+        reason: '9 项图标必须互不重复（语义对应各自导航项）',
       );
 
       // 没有任何一项落到退化值上。
@@ -83,14 +83,14 @@ void main() {
       expect(shellNavIconFor(''), Icons.circle_outlined);
     });
 
-    test('「心态」是第 9 项、图标 self_improvement；「同步」是第 10 项', () {
-      expect(kShellNavItems.length, 10);
+    test('「心态」是第 9 项（末项）、图标 self_improvement；sync 已不是导航项', () {
+      expect(kShellNavItems.length, 9);
       expect(kShellNavItems[8].id, 'mood');
       expect(kShellNavItems[8].label, '心态');
       expect(shellNavIconFor(kShellNavItems[8].id), Icons.self_improvement);
-      expect(kShellNavItems.last.id, 'sync');
-      expect(kShellNavItems.last.label, '同步');
-      expect(shellNavIconFor(kShellNavItems.last.id), Icons.sync_alt);
+      // B76：`sync` 撤出导航 ⇒ 常量清单末项不再是它，图标也退化为退化值。
+      expect(kShellNavItems.map((ShellNavItem i) => i.id), isNot(contains('sync')));
+      expect(shellNavIconFor('sync'), Icons.circle_outlined);
       // 与第 8 项「日历」的图标不同。
       expect(
         shellNavIconFor('mood'),
@@ -181,7 +181,7 @@ void main() {
         );
       }
 
-      expect(lefts, hasLength(10));
+      expect(lefts, hasLength(9));
       for (final double left in lefts) {
         expect(
           (left - lefts.first).abs(),

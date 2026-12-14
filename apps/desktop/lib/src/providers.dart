@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'app_version.dart';
 import 'data/goal_store.dart';
 import 'l10n/app_localizations.dart';
+import 'sync/webdav_session.dart';
 import 'theme/density_profile.dart';
 import 'theme/theme_tokens.dart';
 import 'widgets/timeline/slot_state.dart';
@@ -56,12 +57,37 @@ final pairingServiceProvider = Provider<PairingService>(
 );
 
 /// 同步引擎（拉取 / 推送 / 冲突箱）。
-final syncEngineProvider = Provider<SyncEngine>(
-  (ref) => SyncEngine(
+///
+/// 两条通道由引擎按 `peer.transport` 分流：
+/// - `webDavCredentials` 现问 [webDavSessionProvider] 的内存态口令（口令永不
+///   落库，所以引擎不可能从数据库里读到它）；
+/// - `localMachineCodeResolver` 在每次同步时把「本机设备 ID ⇒ 机器码」现算
+///   一次，避免在 Provider 构造期就做异步身份解析（见派工书 §2.5 方案 A）。
+final syncEngineProvider = Provider<SyncEngine>((ref) {
+  final WebDavSession session = ref.watch(webDavSessionProvider);
+  final OplogWriter writer = ref.watch(oplogWriterProvider);
+  return SyncEngine(
     db: ref.watch(databaseProvider),
-    oplogWriter: ref.watch(oplogWriterProvider),
+    oplogWriter: writer,
     peerStore: ref.watch(peerStoreProvider),
-  ),
+    webDavCredentials: () async => session.credentials,
+    localMachineCodeResolver: () async {
+      final String deviceId = await writer.resolveDeviceId();
+      return generateMachineCode(deviceId, utf8.encode(deviceId));
+    },
+  );
+});
+
+/// WebDAV 通道的内存态凭据（地址 / 账号名 / 口令 / 本机机器码）。
+///
+/// 单例：页面写、引擎读，二者必须看向同一个实例，否则引擎问到的永远是空口令。
+final webDavSessionProvider = Provider<WebDavSession>((ref) => WebDavSession());
+
+/// WebDAV 非密配置仓储（`sync_state` 上的 endpoint / 账号名）。
+///
+/// 口令不在这里 —— 见 [webDavSessionProvider]。
+final webDavConfigStoreProvider = Provider<WebDavConfigStore>(
+  (ref) => WebDavConfigStore(ref.watch(databaseProvider)),
 );
 
 /// 局域网扫描函数的签名；测试里 override 成固定返回，避免真的发广播。
@@ -182,29 +208,35 @@ final priorityDisplayModeProvider = FutureProvider<PriorityDisplayMode>(
   (ref) => ref.watch(repositoriesProvider).settings.priorityDisplayMode(),
 );
 
+/// 当天复盘是否有内容（`good` / `improve` / `learning` 任一非空白）。
+///
+/// 抽成顶层私有函数是为了让「当日统计」与「月历摘要」共用**同一处**判定：
+/// 两处各写一份，就迟早会在「只有空白也填了换行」这类边界上分叉。
+bool _hasReview(DayLogData? log) =>
+    log != null &&
+    (log.good.trim().isNotEmpty ||
+        log.improve.trim().isNotEmpty ||
+        log.learning.trim().isNotEmpty);
+
+/// 当天心态是否已处理（「今天没打分」或八维里任一维打了分）。
+bool _hasMood(DayLogData? log) =>
+    log != null &&
+    (log.moodFailed == 1 ||
+        log.mood1 != null ||
+        log.mood2 != null ||
+        log.mood3 != null ||
+        log.mood4 != null ||
+        log.mood5 != null ||
+        log.mood6 != null ||
+        log.mood7 != null ||
+        log.mood8 != null);
+
 /// 当日闭环统计（闭环环口径唯一实现处）。
 final dayStatsProvider = Provider<DayStats>((ref) {
   final items =
       ref.watch(planItemsProvider).whenOrNull(data: (rows) => rows) ??
       const <PlanItemData>[];
   final log = ref.watch(dayLogProvider).whenOrNull(data: (row) => row);
-
-  final hasReview =
-      log != null &&
-      (log.good.trim().isNotEmpty ||
-          log.improve.trim().isNotEmpty ||
-          log.learning.trim().isNotEmpty);
-  final hasMood =
-      log != null &&
-      (log.moodFailed == 1 ||
-          log.mood1 != null ||
-          log.mood2 != null ||
-          log.mood3 != null ||
-          log.mood4 != null ||
-          log.mood5 != null ||
-          log.mood6 != null ||
-          log.mood7 != null ||
-          log.mood8 != null);
 
   return computeDayStats(
     items: items.map(
@@ -213,8 +245,8 @@ final dayStatsProvider = Provider<DayStats>((ref) {
         hasResultNote: item.resultNote.trim().isNotEmpty,
       ),
     ),
-    hasReview: hasReview,
-    hasMood: hasMood,
+    hasReview: _hasReview(log),
+    hasMood: _hasMood(log),
   );
 });
 
@@ -257,10 +289,19 @@ final calendarMonthProvider =
       planDone:
           summary.planDone + (item.status == PlanStatus.done.code ? 1 : 0),
       planTotal: summary.planTotal + 1,
+      // 回填只数「已完成且写了结果」的条目：回填的分母是 planDone，
+      // 未完成条目没有结果可回填。
+      backfilled:
+          summary.backfilled +
+          (item.status == PlanStatus.done.code &&
+                  item.resultNote.trim().isNotEmpty
+              ? 1
+              : 0),
       habitDone: summary.habitDone,
       habitTotal: summary.habitTotal,
       moodAverage: summary.moodAverage,
       moodFailed: summary.moodFailed,
+      reviewDone: summary.reviewDone,
       future: summary.future,
     );
   }
@@ -274,12 +315,14 @@ final calendarMonthProvider =
       date: checkin.date,
       planDone: summary.planDone,
       planTotal: summary.planTotal,
+      backfilled: summary.backfilled,
           habitDone:
               summary.habitDone +
           (checkin.status == CheckinStatus.done.code ? 1 : 0),
       habitTotal: summary.habitTotal,
       moodAverage: summary.moodAverage,
       moodFailed: summary.moodFailed,
+      reviewDone: summary.reviewDone,
       future: summary.future,
     );
   }
@@ -303,12 +346,15 @@ final calendarMonthProvider =
       date: log.date,
       planDone: summary.planDone,
       planTotal: summary.planTotal,
+      backfilled: summary.backfilled,
       habitDone: summary.habitDone,
       habitTotal: summary.habitTotal,
       moodAverage: scores.isEmpty
           ? null
           : scores.reduce((a, b) => a + b) / scores.length,
       moodFailed: log.moodFailed == 1,
+      // 复盘的「已处理」判定与当日统计共用 [_hasReview]，两处不会分叉。
+      reviewDone: _hasReview(log),
       future: summary.future,
     );
   }
@@ -330,10 +376,12 @@ final calendarMonthProvider =
         date: date,
         planDone: summary.planDone,
         planTotal: summary.planTotal,
+        backfilled: summary.backfilled,
         habitDone: summary.habitDone,
         habitTotal: summary.habitTotal + 1,
         moodAverage: summary.moodAverage,
         moodFailed: summary.moodFailed,
+        reviewDone: summary.reviewDone,
         future: summary.future,
       );
     }

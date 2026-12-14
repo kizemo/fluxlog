@@ -18,3 +18,6 @@ export 'src/pairing.dart';
 export 'src/peer_store.dart';
 export 'src/protocol.dart';
 export 'src/transport.dart';
+export 'src/transport_base.dart';
+export 'src/webdav_seed.dart';
+export 'src/webdav_transport.dart';

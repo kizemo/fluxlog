@@ -8,7 +8,7 @@
 name: fluxlog
 description: "FluxLog：面向高绩效人士的每日知行闭环桌面应用。"
 publish_to: 'none'
-version: 1.2.21+19
+version: 1.2.22+20
 
 environment:
   sdk: ^3.13.0
@@ -35,6 +35,9 @@ dependencies:
   flutter_riverpod: ^3.0.0
   path: ^1.9.0
   path_provider: ^2.1.5
+  # B82-Q：手机扫码配对。桌面端只负责把 fluxlog://pair 链接渲染成二维码，
+  # 不参与扫码；二维码内容是明文会话密钥，禁止落盘/进日志。
+  qr_flutter: ^4.1.0
   window_manager: ^0.6.0
   tray_manager: ^0.8.3
 
@@ -66,6 +69,9 @@ flutter:
     # 学习资料讲义（B43）：源文件 docs/learning/actlog_guide.md 的**逐字节副本**，
     # 资料行用 `source = asset:assets/learning/actlog_guide.md` 指它。
     - assets/learning/
+    # WebDAV 配置帮助弹框的内嵌附图（B76）：坚果云「创建应用密码」页面截图，
+    # 供设置页同步标签与移动端同步页共用（见 lib/src/widgets/sync_webdav_help_dialog.dart）。
+    - assets/webdav-help-jianguoyun.png
   fonts:
     - family: Inter
       fonts:

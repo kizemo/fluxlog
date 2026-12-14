@@ -1,4 +1,4 @@
-# actlog · 兼容入口
+# FluxLog · 兼容入口
 
 本项目的 Agent 规范只有一个真源：**[`AGENTS.md`](AGENTS.md)**。
 

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'crypto.dart';
 import 'protocol.dart';
+import 'webdav_seed.dart';
 
 /// Default number of milliseconds any client request may take.
 const int defaultRequestTimeoutMs = 5000;
@@ -109,6 +110,7 @@ class PairResult {
     required this.machineCode,
     required this.salt,
     required this.sessionKey,
+    this.webDavSeed,
   })  : ok = true,
         error = null;
 
@@ -118,7 +120,8 @@ class PairResult {
         deviceId = null,
         machineCode = null,
         salt = null,
-        sessionKey = null;
+        sessionKey = null,
+        webDavSeed = null;
 
   /// Whether pairing succeeded.
   final bool ok;
@@ -137,6 +140,13 @@ class PairResult {
 
   /// Reason code when [ok] is `false`.
   final String? error;
+
+  /// WebDAV seed the accepting peer handed over, when it had one.
+  ///
+  /// `null` covers both "the peer has no configuration" and "the peer is an
+  /// older build that never sends the field"; either way pairing succeeded.
+  /// Never log this object — it carries the WebDAV application password.
+  final WebDavSeed? webDavSeed;
 }
 
 /// Reply of a sync batch.
@@ -148,6 +158,7 @@ class SyncResult {
     required this.applied,
     required this.conflicts,
     required this.ops,
+    this.ackCursor,
     this.error,
     this.statusCode,
   });
@@ -155,8 +166,28 @@ class SyncResult {
   /// Whether the peer applied the batch.
   final bool ok;
 
-  /// Cursor the peer reached for this caller.
+  /// Cursor this round reached, as reported by the carrier.
+  ///
+  /// The exact meaning is carrier specific: the sealed LAN reply reports the
+  /// peer's consumption of this device's stream, while the WebDAV spool reports
+  /// the merged spool position. Treat it as informational — the engine persists
+  /// `sync_peer.cursor` from the ops it actually applied — and never use it to
+  /// clear `synced`; that is [peerAckCursor]'s job.
   final SyncCursor cursor;
+
+  /// How far the peer has consumed *this* device's stream.
+  ///
+  /// `null` means the carrier only reports a single cursor and that cursor is
+  /// the peer's acknowledgement — the sealed LAN reply carries exactly that. A
+  /// carrier that observes a pull progress of its own (WebDAV does) must set
+  /// this explicitly, otherwise pull progress would be mistaken for an ack.
+  final SyncCursor? ackCursor;
+
+  /// The peer's acknowledgement of this device's ops.
+  ///
+  /// Only this value may mark local ops as `synced`, and an empty cursor clears
+  /// nothing, which is the safe direction when the peer said nothing.
+  SyncCursor get peerAckCursor => ackCursor ?? cursor;
 
   /// Number of entries applied.
   final int applied;
@@ -194,6 +225,7 @@ class SyncServer {
     String? machineCode,
     this.preferredPort = defaultHttpPort,
     SyncHandler? handler,
+    this.webDavSeedSink,
   })  : assert(
           sessionKey != null || (password != null && password != ''),
           'SyncServer needs either a sessionKey or a non-empty password',
@@ -233,6 +265,15 @@ class SyncServer {
 
   /// Batch handler invoked once a request is authenticated and decrypted.
   final SyncHandler handler;
+
+  /// Optional WebDAV seed store used by the pairing endpoints.
+  ///
+  /// Read once per successful pairing to seal this device's configuration into
+  /// the reply, and written when the pairing caller hands its own over.
+  ///
+  /// `null` keeps every pre-existing behaviour byte for byte: the reply carries
+  /// no `webdav` field and seed deliveries are rejected.
+  final WebDavSeedSink? webDavSeedSink;
 
   HttpServer? _server;
   Uint8List? _sessionKey;
@@ -333,18 +374,19 @@ class SyncServer {
 
   Future<void> _handlePair(HttpRequest request) async {
     final List<int> rawBody = await _readBody(request);
-    PairRequest pair;
+    Map<String, Object?> body;
     try {
       final Object? decoded = jsonDecode(utf8.decode(rawBody));
       if (decoded is! Map) {
         await _failPair(request, SyncErrorCodes.badRequest);
         return;
       }
-      pair = PairRequest.fromJson(_stringKeyed(decoded));
+      body = _stringKeyed(decoded);
     } on FormatException {
       await _failPair(request, SyncErrorCodes.badRequest);
       return;
     }
+    final PairRequest pair = PairRequest.fromJson(body);
     if (pair.v != protocolVersion) {
       await _failPair(request, SyncErrorCodes.badVersion);
       return;
@@ -355,6 +397,12 @@ class SyncServer {
       return;
     }
     if (pair.password.isEmpty) {
+      // 没有 `password` 但有 `webdav` ⇒ 配对成功之后的种子投递子请求。
+      // 它不带任何明文，唯一认证是能否用**已建立的**会话密钥解开密文。
+      if (body.containsKey('webdav')) {
+        await _handleSeedDelivery(request, body);
+        return;
+      }
       await _failPair(request, SyncErrorCodes.badPassword);
       return;
     }
@@ -367,6 +415,12 @@ class SyncServer {
       return;
     }
     _sessionKey = expected;
+    // 本端有配置就一封带上，对端能解就解；解不开不会影响这次配对成立。
+    Map<String, Object?>? sealedSeed;
+    final WebDavSeed? local = await webDavSeedSink?.read();
+    if (local != null && local.isUsable) {
+      sealedSeed = await sealWebDavSeed(expected, local);
+    }
     await _writeJson(
       request,
       HttpStatus.ok,
@@ -374,7 +428,37 @@ class SyncServer {
         deviceId: deviceId,
         machineCode: machineCode,
         salt: salt,
+        webdav: sealedSeed,
       ).toJson(),
+    );
+  }
+
+  /// 处理配对成功后的 WebDAV 种子投递子请求。
+  ///
+  /// 请求体里只有密文，所以这条子请求不构成明文通道；解不开就拒绝，不做
+  /// 任何降级猜测。写入是否发生由 [applyWebDavSeed] 的「不覆盖」策略决定。
+  Future<void> _handleSeedDelivery(
+    HttpRequest request,
+    Map<String, Object?> body,
+  ) async {
+    final Uint8List? key = _sessionKey;
+    final WebDavSeedSink? sink = webDavSeedSink;
+    if (key == null || sink == null) {
+      await _failPair(request, SyncErrorCodes.badRequest);
+      return;
+    }
+    WebDavSeed? seed;
+    try {
+      seed = await openWebDavSeed(key, body['webdav']);
+    } on Object {
+      await _failPair(request, SyncErrorCodes.badRequest);
+      return;
+    }
+    final bool applied = await applyWebDavSeed(sink, seed);
+    await _writeJson(
+      request,
+      HttpStatus.ok,
+      <String, Object?>{'ok': true, 'applied': applied},
     );
   }
 
@@ -607,12 +691,59 @@ class SyncClient {
       );
     }
     final Uint8List sessionKey = await deriveKey(password, base64Decode(salt));
+    // 解不开一律当「对方没配置」：配置送达是增益，不许把配对本身弄失败。
+    WebDavSeed? peerSeed;
+    try {
+      peerSeed = await openWebDavSeed(sessionKey, response.webdav);
+    } on Object {
+      peerSeed = null;
+    }
     return PairResult.ok(
       deviceId: response.deviceId ?? '',
       machineCode: response.machineCode ?? '',
       salt: salt,
       sessionKey: sessionKey,
+      webDavSeed: peerSeed,
     );
+  }
+
+  /// 把本端 WebDAV 配置加密投递给刚配对成功的对端。
+  ///
+  /// 复用配对已建立的 [sessionKey] 做 AES-256-GCM 封装，请求体里没有口令、
+  /// 没有地址明文；对端靠能否解开它来认证调用方。
+  ///
+  /// 旧版对端会以 `badPassword` 拒绝，或根本没有 sink；这两种情况都只返回
+  /// `false`，不抛异常 —— 配对已经成立，配置没送到不该回滚它。
+  Future<bool> deliverWebDavSeed({
+    required String host,
+    required int port,
+    required String deviceId,
+    required String machineCode,
+    required Uint8List sessionKey,
+    required WebDavSeed seed,
+  }) async {
+    if (seed.isEmpty) {
+      return false;
+    }
+    final Map<String, Object?> body = PairSeedDelivery(
+      deviceId: deviceId,
+      nonce: randomNonceHex(),
+      machineCode: machineCode,
+      webdav: await sealWebDavSeed(sessionKey, seed),
+    ).toJson();
+    try {
+      final _HttpReply reply = await _send(
+        method: 'POST',
+        host: host,
+        port: port,
+        path: pairPath,
+        body: utf8.encode(jsonEncode(body)),
+        timeout: pairTimeout,
+      );
+      return reply.statusCode == HttpStatus.ok && reply.json['ok'] == true;
+    } on Object {
+      return false;
+    }
   }
 
   /// Sends one sealed batch and verifies the peer's HMAC.

@@ -9,18 +9,100 @@
 // 这里不预留假入口。
 // =============================================================================
 
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../app_version.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
+import '../services/app_update_service.dart';
 import 'mobile_recurring_tab.dart';
 import 'mobile_review_sheet.dart';
 import 'mobile_strings.dart';
+import 'mobile_update_sheet.dart';
 
 /// 「更多」tab。
-class MobileMoreTab extends StatelessWidget {
+class MobileMoreTab extends StatefulWidget {
   /// 构造。
   const MobileMoreTab({super.key});
+
+  @override
+  State<MobileMoreTab> createState() => _MobileMoreTabState();
+}
+
+class _MobileMoreTabState extends State<MobileMoreTab> {
+  final AppUpdateService _service = AppUpdateService();
+  Timer? _autoCheck;
+  bool _checking = false;
+
+  /// 只有「真机安卓」才自动查更新。
+  ///
+  /// `FLUTTER_TEST` 那条守卫不能省：widget 测试会直接 pump 本页，而
+  /// `defaultTargetPlatform` 在测试里也是 android，两秒后的定时器会让收尾
+  /// 报「A Timer is still pending」。测试里只保留手动按钮那条路径。
+  bool get _autoCheckAllowed =>
+      defaultTargetPlatform == TargetPlatform.android &&
+      !Platform.environment.containsKey('FLUTTER_TEST');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_autoCheckAllowed) {
+      _autoCheck = Timer(const Duration(seconds: 2), () {
+        unawaited(_checkForUpdate(silent: true));
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _autoCheck?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkForUpdate({required bool silent}) async {
+    if (_checking) {
+      return;
+    }
+    setState(() {
+      _checking = true;
+    });
+
+    AppUpdateInfo? found;
+    try {
+      found = await _service.checkForUpdate();
+    } on Object {
+      // checkForUpdate 的契约是不抛，这里再兜一层：升级链路不许红屏。
+      found = null;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _checking = false;
+    });
+
+    final AppUpdateInfo? info = found;
+    if (info == null) {
+      if (!silent) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(L10nScope.of(context).updateUpToDate)),
+        );
+      }
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext sheetContext) => MobileUpdateSheet(
+        info: info,
+        service: _service,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +120,29 @@ class MobileMoreTab extends StatelessWidget {
         const _MobileReviewEntry(),
         const SizedBox(height: 20),
         const MobileRecurringSection(),
+        const SizedBox(height: 20),
+        Column(
+          key: const ValueKey<String>('mobile-more-update-section'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(t.updateSectionTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 2),
+            Text(
+              t.updateCurrentVersion(kAppVersionFull),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const ValueKey<String>('mobile-more-update-check'),
+              onPressed: _checking
+                  ? null
+                  : () {
+                      unawaited(_checkForUpdate(silent: false));
+                    },
+              child: Text(_checking ? t.updateChecking : t.updateCheck),
+            ),
+          ],
+        ),
       ],
     );
   }

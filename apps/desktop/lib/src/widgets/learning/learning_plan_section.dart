@@ -122,6 +122,37 @@ String _materialTitle(List<LearningMaterialData> materials, String materialId) {
   return '';
 }
 
+/// 信息列（标题 / 学习日 / 进度）可读下限。
+///
+/// 低于这个宽度标题只剩省略号，不如把按钮挪到下一行。实测参考：
+/// 中文态信息列 114pt、英文态标题「100小词走天下」≈112pt；取 100 留余量。
+const double _minInfoWidth = 100;
+
+/// 按钮在**当前字体**下的实测宽度（含 `learningTextButtonStyle` 的水平内边距）。
+///
+/// F5 的阈值不许写死成「中文能放下 / 英文放不下」：字宽随字体、字重、语言变化，
+/// 所以在布局期用 `TextPainter` 按同一字级（13pt）量一次真实文字宽度，
+/// 再加左右各 10pt 的按钮内边距。
+double _buttonWidth(String label, FontWeight weight) {
+  final TextPainter painter = TextPainter(
+    text: TextSpan(
+      text: label,
+      style: TextStyle(
+        fontFamily: AppFonts.body,
+        fontFamilyFallback: AppFonts.bodyFallback,
+        fontSize: 13,
+        fontWeight: weight,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final double width = painter.width;
+  painter.dispose();
+  // 与 `learningTextButtonStyle` 的 `EdgeInsets.symmetric(horizontal: 10)` 对齐。
+  return width + 20;
+}
+
 String _weekdayText(AppLocalizations l10n, int weekdayMask) {
   final List<String> days = <String>[];
   for (int iso = 1; iso <= 7; iso++) {
@@ -153,79 +184,119 @@ class _LearningPlanRow extends ConsumerWidget {
         '${_weekdayText(l10n, plan.weekdayMask)}'
         ' · ${l10n.learningSectionMinutes(plan.dailyMinutes)}';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppTokens.gapCard),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (materialTitle.isNotEmpty)
-                  Text(
-                    materialTitle,
-                    key: ValueKey<String>('learning-plan-item-${plan.id}'),
-                    style: TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 14,
-                      height: 1.5,
-                      fontWeight: FontWeight.w600,
-                      color: t.ink,
-                    ),
-                  ),
-                const SizedBox(height: 2),
-                Text(
-                  schedule,
-                  style: TextStyle(
-                    fontFamily: AppFonts.mono,
-                    fontFamilyFallback: AppFonts.monoFallback,
-                    fontSize: 11,
-                    height: 1.4,
-                    color: t.meta,
-                  ),
-                ),
-                if (progress != null) ...<Widget>[
-                  const SizedBox(height: 2),
-                  Text(
-                    progress.isComplete
-                        ? l10n.learningPlanProgressDone
-                        : l10n.learningMaterialProgress(
-                            progress.doneSections,
-                            progress.totalSections,
-                          ),
-                    key: ValueKey<String>('learning-plan-progress-${plan.id}'),
-                    style: TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 12,
-                      height: 1.4,
-                      color: t.ink2,
-                    ),
-                  ),
-                ],
-              ],
+    // F5：英文态两个按钮（`Study now` + `Remove from plan`）比右轨可用宽度还宽，
+    // 平铺的 `Row` 会先满足不可伸缩的按钮、把 `Expanded` 挤到 0pt ⇒ 标题逐字
+    // 竖排（实测 `title=0.0x168.0`）+ `RenderFlex` 溢出。
+    // 这里按**实测宽度**分派：放得下就保持「标题 + 按钮同一行」（中文态现观感），
+    // 放不下就竖排（信息列一行 + 按钮 `Wrap` 换行），标题永远拿得到整行宽度。
+    final Widget info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (materialTitle.isNotEmpty)
+          Text(
+            materialTitle,
+            key: ValueKey<String>('learning-plan-item-${plan.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontFamilyFallback: AppFonts.bodyFallback,
+              fontSize: 14,
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: t.ink,
             ),
           ),
-          TextButton(
-            key: ValueKey<String>('learning-plan-start-${plan.id}'),
-            style: learningTextButtonStyle(context, active: true),
-            onPressed: () => ref
-                .read(learningPageControllerProvider.notifier)
-                .studyNow(planId: plan.id, materialId: plan.materialId),
-            child: Text(l10n.learningStartNow),
+        const SizedBox(height: 2),
+        Text(
+          schedule,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: AppFonts.mono,
+            fontFamilyFallback: AppFonts.monoFallback,
+            fontSize: 11,
+            height: 1.4,
+            color: t.meta,
           ),
-          TextButton(
-            key: ValueKey<String>('learning-plan-end-${plan.id}'),
-            style: learningTextButtonStyle(context),
-            onPressed: () => unawaited(
-              repo.setPlanStatus(plan.id, LearningPlanStatus.done),
+        ),
+        if (progress != null) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            progress.isComplete
+                ? l10n.learningPlanProgressDone
+                : l10n.learningMaterialProgress(
+                    progress.doneSections,
+                    progress.totalSections,
+                  ),
+            key: ValueKey<String>('learning-plan-progress-${plan.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontFamilyFallback: AppFonts.bodyFallback,
+              fontSize: 12,
+              height: 1.4,
+              color: t.ink2,
             ),
-            child: Text(l10n.learningPlanRemove),
           ),
         ],
+      ],
+    );
+
+    final Widget startButton = TextButton(
+      key: ValueKey<String>('learning-plan-start-${plan.id}'),
+      style: learningTextButtonStyle(context, active: true),
+      onPressed: () => ref
+          .read(learningPageControllerProvider.notifier)
+          .studyNow(planId: plan.id, materialId: plan.materialId),
+      child: Text(l10n.learningStartNow),
+    );
+
+    final Widget endButton = TextButton(
+      key: ValueKey<String>('learning-plan-end-${plan.id}'),
+      style: learningTextButtonStyle(context),
+      onPressed: () => unawaited(
+        repo.setPlanStatus(plan.id, LearningPlanStatus.done),
+      ),
+      child: Text(l10n.learningPlanRemove),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.gapCard),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double buttonsWidth =
+              _buttonWidth(l10n.learningStartNow, FontWeight.w600) +
+              _buttonWidth(l10n.learningPlanRemove, FontWeight.w500);
+          final bool sameLine =
+              constraints.maxWidth >= buttonsWidth + _minInfoWidth;
+          if (sameLine) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: info),
+                startButton,
+                endButton,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              info,
+              const SizedBox(height: 4),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 2,
+                children: <Widget>[startButton, endButton],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

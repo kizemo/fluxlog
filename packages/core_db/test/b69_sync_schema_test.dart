@@ -26,8 +26,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('schema v10 常量', () {
-    test('currentSchemaVersion = 11，v10 实体集合是 2 表 + 3 索引', () {
-      expect(currentSchemaVersion, 11);
+    test('currentSchemaVersion = 12，v10 实体集合是 2 表 + 3 索引', () {
+      expect(currentSchemaVersion, 12);
       expect(schemaV10EntityNames, <String>{
         'sync_peer',
         'sync_conflict',
@@ -50,11 +50,11 @@ void main() {
       await db.customSelect('SELECT 1').get();
     });
 
-    test('升级后 user_version = 11', () async {
-      expect(await _userVersion(db), 11);
+    test('升级后 user_version = 12', () async {
+      expect(await _userVersion(db), 12);
     });
 
-    test('sync_peer 列签名与契约 §3.1 逐字一致（16 列，含顺序）', () async {
+    test('sync_peer 列签名与契约 §3.1 逐字一致（20 列，含顺序）', () async {
       final info = await _tableInfo(db, 'sync_peer');
       expect(
         info.map(_signature).toList(),
@@ -75,6 +75,11 @@ void main() {
           'deleted_at|INTEGER|notnull=0|pk=0|default=null',
           'origin_device_id|TEXT|notnull=1|pk=0|default=null',
           'rev|INTEGER|notnull=1|pk=0|default=1',
+          // v12 追加的 4 列，位于表尾（顺序即物理列序）。
+          'endpoint|TEXT|notnull=1|pk=0|default=',
+          'remote_user|TEXT|notnull=1|pk=0|default=',
+          'remote_secret|BLOB|notnull=0|pk=0|default=null',
+          'remote_secret_salt|BLOB|notnull=0|pk=0|default=null',
         ],
       );
     });
@@ -146,11 +151,11 @@ void main() {
       );
     });
 
-    test('幂等重开：第二次打开不再迁移，user_version 仍为 11', () async {
+    test('幂等重开：第二次打开不再迁移，user_version 仍为 12', () async {
       final FluxLogDatabase again = FluxLogDatabase(NativeDatabase(file));
       addTearDown(again.close);
-      expect(await _userVersion(again), 11);
-      expect((await _tableInfo(again, 'sync_peer')).length, 16);
+      expect(await _userVersion(again), 12);
+      expect((await _tableInfo(again, 'sync_peer')).length, 20);
       expect((await _tableInfo(again, 'sync_conflict')).length, 17);
     });
   });
