@@ -2974,3 +2974,4 @@ subject 英文 `test: make core_sync discovery dedup case deterministic`；推�
 ⇒ **往该文件补两表会把这两条断言直接打红**（core_db 基线 238 破），且 AGENTS.md 第 6 节已把
 「`docs\schema_v1.sql`（FROZEN，14 表）」登记为数据模型真源。**裁决 = 不改 FROZEN 件**，v14 两表的
 权威结构留在 `packages\core_db\lib\src\tables.dart`（drift 定义）与迁移代码里，本项按「**登记遗留**」结案。
+**门禁第 7 轮（最终干净树 `b49fb8d`，RUN_AT=2026-12-15 15:52:14）**：收口链第四次 docs-only commit 之后在**工作树干净**状态下复跑全量门禁 ⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `STATUS_LINES=0` / `PS1_SCAN_EXIT=0` / `PS1_ASCII_VIOLATIONS=0` / `SITE_VERSION_CHECK=PASS` / `ANDROID_GATE_EXIT=0`；桌面端 **1906**（`DESKTOP_TEST_ATTEMPTS=1`，无重试）、core_data **487**、core_db **238**、core_domain **110**、core_sync **177**；五处 analyze 逐字 `No issues found!`；`HEAD=b49fb8d` / `AHEAD=0`。第 6 轮与第 7 轮之间**代码零改动**（仅 AGENTS / 台账 / 计划三份文档）⇒ 两轮判据互证，`b49fb8d` 为 B94 发布树的最终绿判。证据 `reports\b94\gate-round7.txt`。
