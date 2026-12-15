@@ -11,13 +11,20 @@
 //
 // 健壮性口径（派工书 §4.2）：
 //   * `checkForUpdate()` **绝不把异常抛给 UI**：网络失败 / 非 200 / JSON 非法 /
-//     缺 `version` / 版本号不是数字段 / `platforms['android-arm64']` 缺失
-//     ⇒ 一律返回 `null`（UI 侧静默，或按「已是最新版本」提示）；
+//     安卓版本号（见下）拿不到 / 版本号不是数字段 /
+//     `platforms['android-arm64']` 缺失 ⇒ 一律返回 `null`
+//     （UI 侧静默，或按「已是最新版本」提示）；
 //   * `downloadApk()` 失败**必须**可读地抛 [AppUpdateException]：
 //     中途断流、字节数不符、sha256 不符都算，且不留下半截文件。
 //
 // 唯一真源 = 站内清单 `https://www.aiec.fun/fluxlog/version.json`；
 // 本批只认 `android-arm64` 单架构（与线上 APK 一致）。
+//
+// 版本真源（B89）：**安卓版本以平台块 `version` 为准，缺失时回退顶层 `version`
+// （兼容旧清单）**。清单顶层的 `version` 是 **Windows 版**的，拿它跟本机安卓
+// 版本比 ⇒ Windows 一发版（顶层版本抬高）安卓端就会误判「有新版本」并白下一个
+// 同版本 APK（D2）。回退那条路必须在：线上旧清单还没有平台块 `version` 字段，
+// 不回退等于把安卓机器的升级通道关掉。
 // =============================================================================
 
 import 'dart:convert';
@@ -85,7 +92,10 @@ class AppUpdateInfo {
     this.notes,
   });
 
-  /// 服务端版本号（如 `1.2.23`，已 `trim`）。
+  /// **安卓侧**的新版本号（如 `1.2.23`，已 `trim`）。
+  ///
+  /// 来源 = 平台块 `platforms['android-arm64'].version`，该字段缺失 / 非法时
+  /// 回退清单顶层 `version`（旧清单兼容）。**不是**顶层那个 Windows 版本号。
   final String version;
 
   /// APK 直链（已通过 scheme / authority 校验）。
@@ -142,6 +152,9 @@ class AppUpdateService {
   /// 把清单正文解析成 [AppUpdateInfo]；无更新或数据异常都返回 `null`。
   ///
   /// 单独抽出来是为了让单测既能测网络分支，也能直接喂 JSON 字符串。
+  ///
+  /// 判定顺序（B89 §3.2）：先要求 `platforms['android-arm64']` 这个块存在
+  /// （没有安卓包 ⇒ 静默跳过），再解析「安卓版本」，最后才做版本比较与地址校验。
   AppUpdateInfo? parseManifest(String raw) {
     final Object? decoded;
     try {
@@ -153,18 +166,6 @@ class AppUpdateService {
       return null;
     }
 
-    final Object? versionRaw = decoded['version'];
-    if (versionRaw is! String) {
-      return null;
-    }
-    final String serverVersion = versionRaw.trim();
-    if (!kAppUpdateVersionPattern.hasMatch(serverVersion)) {
-      return null;
-    }
-    if (compareVersions(serverVersion, currentVersion) <= 0) {
-      return null;
-    }
-
     final Object? platformsRaw = decoded['platforms'];
     if (platformsRaw is! Map<Object?, Object?>) {
       return null;
@@ -172,6 +173,16 @@ class AppUpdateService {
     final Object? androidRaw = platformsRaw[kAppUpdatePlatformKey];
     if (androidRaw is! Map<Object?, Object?>) {
       // 本站没有安卓包 ⇒ 静默跳过（不弹窗、不报错）。
+      return null;
+    }
+
+    // 安卓版本 = 平台块 `version` 优先，缺失 / 脏数据才回退顶层 `version`。
+    // 拿顶层（Windows 版）来比就是 B89 的 D2：Windows 一发版安卓端就假提示。
+    final String? androidVersion = _resolveAndroidVersion(decoded, androidRaw);
+    if (androidVersion == null) {
+      return null;
+    }
+    if (compareVersions(androidVersion, currentVersion) <= 0) {
       return null;
     }
 
@@ -190,7 +201,8 @@ class AppUpdateService {
     final Object? notesRaw = decoded['notes'];
     final String notes = notesRaw is String ? notesRaw.trim() : '';
     return AppUpdateInfo(
-      version: serverVersion,
+      // 弹层显示的是**安卓**版本，不是顶层的 Windows 版本。
+      version: androidVersion,
       url: uri.toString(),
       // 只认平台块自己的 bytes / sha256：清单顶层的 bytes/sha256 是 **Windows
       // exe** 的，拿来校验 APK 必然不符。
@@ -358,6 +370,32 @@ String appUpdateSha256OfBytes(List<int> bytes) {
 // 去 `+` 构建号、按点分段数值比较、缺段补 0、非数字段当 0 不抛异常」，
 // 与关于页/设置页显示同源；本地再写一份就会漂移。
 // 脏数据的第一道闸不靠它，靠上面 `kAppUpdateVersionPattern` 的纯数字段校验。
+
+/// 解析「安卓侧的版本号」：平台块 `version` **优先**，缺失 / 脏数据才回退顶层
+/// `version`（B89 §3.1）。
+///
+/// 两条都必须先过 [kAppUpdateVersionPattern]：平台块里 `version` 是脏数据时
+/// **按缺失处理**（回退顶层），不能整个判 `null` —— 那会让「平台块写错一个字段」
+/// 把升级通道一并关掉。两者都不合法才返回 `null`。
+String? _resolveAndroidVersion(
+  Map<Object?, Object?> decoded,
+  Map<Object?, Object?> androidRaw,
+) {
+  final String? platformVersion = _cleanVersion(androidRaw['version']);
+  if (platformVersion != null) {
+    return platformVersion;
+  }
+  return _cleanVersion(decoded['version']);
+}
+
+/// 取一个「合法数字段版本号」；类型不对或格式不对一律 `null`。
+String? _cleanVersion(Object? raw) {
+  if (raw is! String) {
+    return null;
+  }
+  final String value = raw.trim();
+  return kAppUpdateVersionPattern.hasMatch(value) ? value : null;
+}
 
 int? _positiveInt(Object? raw) {
   if (raw is int) {

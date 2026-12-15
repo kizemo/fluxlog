@@ -1,0 +1,38 @@
+## Packages
+
+| Asset | Size | SHA256 |
+|---|---|---|
+| `fluxlog-Setup-1.2.23.exe` (Windows x86_64 installer) | {{EXE_BYTES}} B | `{{EXE_SHA256}}` |
+| `fluxlog-android-1.2.23-arm64.apk` (Android arm64-v8a) | {{APK_BYTES}} B | `{{APK_SHA256}}` |
+
+Site mirror: https://www.aiec.fun/fluxlog/
+
+## Added
+
+- **Festivals under the date in the calendar.** Calendar cells are taller than before, and every date can now show the festivals that fall on it. The Chinese interface additionally shows the 13 lunar-calendar festivals (Spring Festival, Lantern Festival, Dragon Head Raising Day, Qingming, Dragon Boat Festival, Qixi, Ghost Festival, Mid-Autumn, Double Ninth, Laba, Little New Year, Chinese New Year's Eve and Winter Solstice); the English interface shows the 12 solar festivals.
+- **Festival settings page.** Settings gains a "Festival settings" page that lists every festival (lunar festivals included in the Chinese interface). All of them are ticked by default, and any single one can be unticked to keep it off the calendar.
+- **Import birthdays and anniversaries from the phone contacts (Android).** The Android app can read the birthdays and anniversaries stored in the device address book and import them into the ledger. Imported dates show up on the calendar next to the festivals. The import asks for the "read contacts" permission once, and the names and dates it reads stay in the local database - nothing is uploaded.
+- **Per-side reminders for contact dates.** Every imported birthday or anniversary carries two independent switches: whether it pops up a reminder on the PC and whether it pops up one on the phone. When a reminder is switched on, the time of day it fires at can be set as well.
+
+## Changed
+
+- **"Add to today's plan" now lands on the day you are looking at.** A to-do sent to the main page from the to-do pool used to be scheduled on its due date; it now lands on the currently displayed day of the journal page.
+- **Recurring plans are listed in the to-do pool.** The to-do pool page shows the recurring-plan rules, and each one can be edited in place - start and end date, time and the reminder switches.
+- **Time pickers are drop-downs.** Every time editor - to-do pool, recurring rules, the task detail dialog on the main page, the learning plan - now picks the hour and the minute from a drop-down instead of a typed field.
+- **Reminder switches on the main-page task editor.** The task detail dialog opened from the journal page now has a "PC reminder" and a "phone reminder" switch.
+- Version bumped to `1.2.23+21`.
+
+## Fixed
+
+- **A to-do added to the main page was visible in the calendar but not on the journal page.** The plan row was scheduled on the to-do's due date while the journal page only renders the day in view, and the row was duplicated by the idempotence guard. Both are fixed, so the entry now shows up on the journal page as well.
+
+## Notes
+
+- The Android package is a single arm64-v8a architecture build, which covers the vast majority of Android phones.
+- Importing contacts requires the "read contacts" permission; the imported data is written to the local database only.
+
+## Verification
+
+- Desktop test suite {{DESKTOP_TESTS}} tests; `flutter analyze` verbatim `No issues found!`.
+- Full gate: `VIOLATIONS=0`, `OUT_OF_SET=0`, `PS1_ASCII_VIOLATIONS=0`.
+- New unit tests cover the lunar-calendar engine, the festival preferences, the contact-event repository and the calendar cell layout.

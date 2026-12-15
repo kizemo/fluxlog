@@ -6,7 +6,8 @@
 //   1. 表单只剩 标题 / 到期 / 紧急 / 重要 + 唯一动作「加入主页计划」；
 //      预估、起始时间、ABC、象限四类控件整体退场；
 //   2. 两轴都不点 ⇒ 不紧急 / 不重要 ⇒ 象限 Q4，写库不留 NULL（C3）；
-//   3. 点一次 = 建待办 + **立刻**加入主页计划；落点 = `due_date`，没填就是今天（C6）；
+//   3. 点一次 = 建待办 + **立刻**加入主页计划；落点 = **主页当前显示日**，
+//      `due_date` 只记在待办上、不参与落点（B93 需求 1 起取代 B39 C6）；
 //   4. 勾「完成」⇒ 行内变 ✅、该行「加入计划」动作消失，这条**挪进右栏「已完成」
 //      分组**（C10 / C11；B43 需求 ④ 把「从右栏消失」改成「进已完成分组」）。
 //
@@ -212,7 +213,7 @@ void main() {
     await _flushTimers(tester);
   });
 
-  testWidgets('到期日决定落点：填了进那天，留空进今天', (tester) async {
+  testWidgets('到期日与落点解耦：填了仍进当前显示日，到期日照写待办', (tester) async {
     _useTallSurface(tester);
     final harness = _Harness.create();
     await harness.mount(tester);
@@ -224,20 +225,41 @@ void main() {
     await _settle(tester);
 
     expect(find.byKey(_kError), findsNothing);
+    // 到期日照旧显示在池子行上（写库事实的界面侧证据）。
     expect(find.text('2026-11-20'), findsOneWidget);
 
-    final duePlans = await tester.runAsync(
-      () => harness.repos.planItem.listByDate('2026-11-20'),
-    );
-    expect(duePlans, hasLength(1), reason: '落点 = due_date（C6）');
-    expect(duePlans!.single.title, '有截止日');
+    // B93 需求 1 的前半：到期日原样写进 `todo.due_date`。
+    final openAfterDue = (await tester.runAsync(
+      () => harness.repos.todo.listOpen(),
+    ))!;
+    final withDue = openAfterDue.firstWhere((todo) => todo.title == '有截止日');
     expect(
-      await tester.runAsync(() => harness.repos.planItem.listByDate(_today)),
-      isEmpty,
-      reason: '填了到期日就不该同时塞进今天',
+      withDue.dueDate,
+      '2026-11-20',
+      reason: '到期日照写 todo.due_date，与计划落点解耦（B93 需求 1）',
     );
 
-    // 第二次：到期日留空 ⇒ 进今天；提交后表单已清空，不必手动清。
+    // B93 需求 1 的后半：计划落点 = 主页当前显示日（夹具里即 `_today`）。
+    final landingPlans = await tester.runAsync(
+      () => harness.repos.planItem.listByDate(_today),
+    );
+    expect(
+      landingPlans,
+      hasLength(1),
+      reason: '落点 = 主页当前显示日（B93 需求 1）',
+    );
+    final landingPlan = landingPlans!.single;
+    expect(landingPlan.title, '有截止日');
+    expect(landingPlan.sourceTodoId, withDue.id);
+    expect(
+      await tester.runAsync(
+        () => harness.repos.planItem.listByDate('2026-11-20'),
+      ),
+      isEmpty,
+      reason: '到期日不再决定落点（B93 需求 1 覆盖 B39 C6）',
+    );
+
+    // 第二次：到期日留空 ⇒ 同样进当前显示日；提交后表单已清空，不必手动清。
     await tester.enterText(find.byKey(_kTitle), '没截止日');
     await tester.tap(find.byKey(_kSubmit));
     await _settle(tester);
@@ -245,11 +267,20 @@ void main() {
     final todayPlans = await tester.runAsync(
       () => harness.repos.planItem.listByDate(_today),
     );
-    expect(todayPlans, hasLength(1));
-    expect(todayPlans!.single.title, '没截止日');
+    expect(todayPlans, hasLength(2), reason: '两条都落在当前显示日');
+    final todayRows = todayPlans!;
     expect(
-      await tester.runAsync(() => harness.repos.todo.listOpen()),
-      hasLength(2),
+      todayRows.map((plan) => plan.title),
+      containsAll(<String>['有截止日', '没截止日']),
+    );
+    final openTodos = (await tester.runAsync(
+      () => harness.repos.todo.listOpen(),
+    ))!;
+    expect(openTodos, hasLength(2));
+    expect(
+      openTodos.firstWhere((todo) => todo.title == '没截止日').dueDate,
+      isNull,
+      reason: '到期日留空 ⇒ 不写 todo.due_date',
     );
 
     await _flushTimers(tester);

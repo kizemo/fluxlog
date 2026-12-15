@@ -24,8 +24,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` 只在 misc.dart 导出（3.5.0 起 flutter_riverpod.dart 不再带它）。
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxlog/src/widgets/time_field.dart';
 
 import 'l10n_harness.dart';
+
+/// 在循环任务对话框里选开始时刻（B93 需求 2：手填 `HH:mm` 已换成两个下拉）。
+///
+/// 直接驱动 `DropdownButton.onChanged` 与用户点选等价，且不用去碰下拉浮层。
+Future<void> _pickRecurringTime(
+  WidgetTester tester, {
+  required int hour,
+  required int minute,
+}) async {
+  final DropdownButton<int> hourField = tester.widget<DropdownButton<int>>(
+    find.byKey(TimeField.hourKey),
+  );
+  expect(hourField.onChanged, isNotNull, reason: '小时下拉此刻应为可用');
+  hourField.onChanged!(hour);
+  await tester.pump();
+  final DropdownButton<int> minuteField = tester.widget<DropdownButton<int>>(
+    find.byKey(TimeField.minuteKey),
+  );
+  expect(minuteField.onChanged, isNotNull, reason: '分钟下拉此刻应为可用');
+  minuteField.onChanged!(minute);
+  await tester.pump();
+}
 
 /// 2026-11-11 是**周三**（物化命中与否全靠这一点）。
 const String _date = '2026-11-11';
@@ -133,6 +156,11 @@ void main() {
         weekdayMask: WeekdayMask.bitOf(_wednesday),
         startMinute: 570,
         durationMinutes: 30,
+        // B90（D-3）：规则带生效区间，`startDate` 留空 ⇒ 落**真实时钟的创建当天**。
+        // 本用例的选中日 `2026-11-11` 早于真实今天，留空就会落在区间外、不再物化 ——
+        // 那是新契约的正确行为，不是回归。这里显式给出区间起点，判据（面板一挂上
+        // 就把区间内该跑的任务物化进计划）一点没松。
+        startDate: _date,
       ),
     );
 
@@ -212,10 +240,9 @@ void main() {
       find.byKey(const ValueKey<String>('recurring-dialog-title')),
       '晚间复盘',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('recurring-dialog-time')),
-      '21:00',
-    );
+    // B93 需求 2：开始时刻是两个下拉（0..1439 由 `TimeField` 兜住），
+    // 21:00 ⇒ 小时 21、分钟 0。
+    await _pickRecurringTime(tester, hour: 21, minute: 0);
     await tester.enterText(
       find.byKey(const ValueKey<String>('recurring-dialog-duration')),
       '20',
@@ -389,7 +416,7 @@ void main() {
     await _flushTimers(tester);
   });
 
-  testWidgets('时刻写错时给出可读中文，而不是 SQLite 原文', (WidgetTester tester) async {
+  testWidgets('开始时刻缺失时给出可读中文，而不是 SQLite 原文', (WidgetTester tester) async {
     _useTallSurface(tester);
     final harness = _Harness.create();
     await harness.mount(tester, const _DialogHost());
@@ -401,10 +428,10 @@ void main() {
       find.byKey(const ValueKey<String>('recurring-dialog-title')),
       '时段写错的循环任务',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('recurring-dialog-time')),
-      '25:99',
-    );
+    // B93 需求 2：手填 `25:99` 在下拉下物理不可达（小时 0..23、分钟 0..59）。
+    // 这条用例改钉**同一条校验分支的另一条可达路径**：清除时刻 ⇒
+    // `onChanged(null)` ⇒ 提交时必须给可读中文，而不是 SQLite 原文。
+    await tester.tap(find.byKey(TimeField.clearKey));
     await tester.pump();
 
     await tester.tap(
@@ -434,11 +461,8 @@ void main() {
       find.byKey(const ValueKey<String>('recurring-dialog-title')),
       '早起拉伸',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('recurring-dialog-time')),
-      '05:30',
-    );
-    await tester.pump();
+    // 05:30 ⇒ 小时 5、分钟 30；夹到 06:00 的提示仍由提交路径给出。
+    await _pickRecurringTime(tester, hour: 5, minute: 30);
 
     final save = find.byKey(const ValueKey<String>('recurring-dialog-save'));
     await tester.tap(save);

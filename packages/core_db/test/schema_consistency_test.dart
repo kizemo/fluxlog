@@ -96,7 +96,8 @@ void main() {
 
     test(
         '表集合完全一致'
-        '（v1 的 14 张 + v2 新增 2 张 + v3 新增 2 张 + v5 新增 5 张 + v10 新增 2 张）',
+        '（v1 的 14 张 + v2 新增 2 张 + v3 新增 2 张 + v5 新增 5 张 '
+        '+ v10 新增 2 张 + v14 新增 2 张）',
         () async {
       final driftTables = await _userTables(driftDb);
       final referenceTables = await _userTables(referenceDb);
@@ -107,12 +108,14 @@ void main() {
         driftTables.where(referenceTables.contains).toList(),
         referenceTables,
       );
-      // 多出来的只允许是 v2 / v3 / v5 / v10 新增的表：`docs` 目前没有
-      // schema_v2.sql / schema_v3.sql / schema_v5.sql / schema_v10.sql，
-      // 所以这里用「白名单」而不是第二份 DDL 做对照。
+      // 多出来的只允许是 v2 / v3 / v5 / v10 / v14 新增的表：`docs` 目前没有
+      // schema_v2.sql / schema_v3.sql / schema_v5.sql / schema_v10.sql /
+      // schema_v14.sql，所以这里用「白名单」而不是第二份 DDL 做对照。
       expect(
         driftTables.where((t) => !referenceTables.contains(t)).toList(),
         <String>[
+          'contact_event',
+          'festival_pref',
           'goal',
           'goal_link',
           'learning_category',
@@ -126,9 +129,10 @@ void main() {
           'sync_peer',
         ],
         reason: 'v2 只允许新增循环任务的两张表，v3 只允许新增目标的两张表，'
-            'v5 只允许新增学习五表，v10 只允许新增本机同步两表',
+            'v5 只允许新增学习五表，v10 只允许新增本机同步两表，'
+            'v14 只允许新增节日开关与联系人纪念日两张表',
       );
-      expect(driftTables.length, 25);
+      expect(driftTables.length, 27);
     });
 
     test('v2 新表的索引都已建出（迁移里手工建的那 4 个）', () async {

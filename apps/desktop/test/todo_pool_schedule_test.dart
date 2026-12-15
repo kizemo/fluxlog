@@ -8,7 +8,7 @@
 // 钉子：
 //   1. 表单不再有起始时间控件（撤场事实，不是缺陷）；
 //   2. 到期日留空 ⇒ 计划落今天；
-//   3. 到期日填了 ⇒ 计划落那天，今天不多一行；
+//   3. 到期日填了 ⇒ 计划仍落**当前显示日**，到期日只记在待办上（B93 需求 1）；
 //   4. 到期日非法 ⇒ 行内报错且不写库（等价于旧的「非法格式」例）。
 //
 // 「已填时间」是派生事实（§0）：徽标文案由未删除的 `plan_item` 反算，
@@ -142,7 +142,7 @@ void main() {
     await _flushTimers(tester);
   });
 
-  testWidgets('到期日填了 ⇒ 计划落在那天，今天 0 行', (tester) async {
+  testWidgets('到期日填了 ⇒ 计划仍落当前显示日，到期日只记在待办上', (tester) async {
     _useTallSurface(tester);
     final harness = _Harness.create();
     await harness.mount(tester);
@@ -155,16 +155,30 @@ void main() {
 
     expect(find.byKey(_kError), findsNothing);
 
-    final plans = await tester.runAsync(
-      () => harness.repos.planItem.listByDate('2026-11-20'),
-    );
-    expect(plans, hasLength(1));
-    expect(plans!.single.title, '有到期日');
-    expect(plans.single.plannedStart, isNull);
+    // B93 需求 1 的前半：到期日原样写进 `todo.due_date`。
+    final open = await tester.runAsync(() => harness.repos.todo.listOpen());
+    expect(open, hasLength(1));
     expect(
-      await tester.runAsync(() => harness.repos.planItem.listByDate(_today)),
+      open!.single.dueDate,
+      '2026-11-20',
+      reason: '到期日照写 todo.due_date（B93 需求 1）',
+    );
+
+    // B93 需求 1 的后半：计划落点 = 主页当前显示日（夹具里即 `_today`）。
+    final plans = await tester.runAsync(
+      () => harness.repos.planItem.listByDate(_today),
+    );
+    expect(plans, hasLength(1), reason: '落点 = 主页当前显示日（B93 需求 1）');
+    final plan = plans!.single;
+    expect(plan.title, '有到期日');
+    expect(plan.sourceTodoId, open.single.id);
+    expect(plan.plannedStart, isNull);
+    expect(
+      await tester.runAsync(
+        () => harness.repos.planItem.listByDate('2026-11-20'),
+      ),
       isEmpty,
-      reason: '落点由到期日决定，不额外塞今天',
+      reason: '到期日不再决定落点（B93 需求 1 覆盖 B39 C6）',
     );
 
     await _flushTimers(tester);

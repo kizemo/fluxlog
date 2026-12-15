@@ -13,6 +13,8 @@ import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
+import '../widgets/contact_event_settings_panel.dart';
+import '../widgets/festival_settings_panel.dart';
 import 'about_page.dart';
 // B76：「同步」并入设置标签 —— 这里直接复用同步页本体，不改它的公共 API。
 import 'sync_page.dart';
@@ -60,6 +62,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     'system',
     'plan',
     'other',
+    'festival',
+    'contacts',
     'snapshots',
     'sync',
     'about',
@@ -545,6 +549,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => _selectTab('other'),
               ),
               _ChoiceChip(
+                chipKey: const ValueKey<String>('settings-tab-festival'),
+                label: t.settingsTabFestival,
+                selected: _tab == 'festival',
+                onTap: () => _selectTab('festival'),
+              ),
+              _ChoiceChip(
+                chipKey: const ValueKey<String>('settings-tab-contacts'),
+                label: t.settingsTabContacts,
+                selected: _tab == 'contacts',
+                onTap: () => _selectTab('contacts'),
+              ),
+              _ChoiceChip(
                 chipKey: const ValueKey<String>('settings-tab-snapshots'),
                 label: t.sectionSnapshots,
                 selected: _tab == 'snapshots',
@@ -932,6 +948,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
 
+            const SizedBox(height: AppTokens.gapCard),
+          ],
+
+          // ---------------- 节日设置（B94 / B4） ----------------
+          // 25 条节假日开关落 `festival_pref` 表；面板自己管读写与刷新。
+          if (_tab == 'festival') ...<Widget>[
+            _sectionTitle(t.settingsTabFestival),
+            const FestivalSettingsPanel(),
+            const SizedBox(height: AppTokens.gapCard),
+          ],
+
+          // ---------------- 联系人纪念日（B94 / B4） ----------------
+          // 列表来自 `contactEventsProvider`；导入与提醒时间都在面板内。
+          if (_tab == 'contacts') ...<Widget>[
+            _sectionTitle(t.settingsTabContacts),
+            const ContactEventSettingsPanel(),
             const SizedBox(height: AppTokens.gapCard),
           ],
 

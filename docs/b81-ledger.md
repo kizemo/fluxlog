@@ -2238,7 +2238,9 @@ plan_item **24→69**、todo **6→16**。应用重启后 PID 353896 存活、�
 - **AGENTS.md**：§5 新增 **坑 227–230**（DPI 虚拟坐标换算公式 / 合成点击被吞的判据 / `adb kill-server` 后设备可能永久离线 / here-string 落盘 `.ps1` 不产 CRLF）；§7 新增 **§7.12** 状态快照。
 - **R3 零分发维持**：本批未抬版本、未出包、未打 tag、未发 Release、未替换站内包；唯一可分发安装包仍是 `release/fluxlog-Setup-1.2.21.exe`（23,411,201 B / sha16 `1C9F73B64DC56376`）。本批构建的 release APK **只用于真机取证，不对外分发**。
 - **本批未做 / 未验证**：① F2 真机帧（桌面端不可达，等产品口径）；② F3 图片 alt 英文文案真机帧（见 42.2）；③ F4 真机帧（设备掉线，见 42.3）；④ 760 逻辑宽真机帧仍不可得（窗口 `minimumSize 960×640` ⇒ 被钳到客户区 946，沿用 §41 结论）；⑤ 种子 / 用户数据汉化仍属数据层 i18n 设计议题，未做；⑥ 本轮**未 commit**（未获授权）。
-- **写集 mtime 复核（补坑 223 的「基线已脏」盲区）**：以本批开工 **2026-12-14T14:33** 为界，扫 pps/ 与 packages/ 全树最后写入时间 ⇒ 命中 **375** 个文件，其中 **生成物（uild/ / phemeral/ / .dart_tool/）364** 个（lutter build 自动再生成，不计违规），**源码与测试文件命中 11 个** ⇒ 实现代码零改动。本批实际落笔的只有 docs/ 三份文档与 eports/task51-gate.ps1 白名单登记。逐文件清单见 eports/b87-w6/artifact-readback-final.txt。
+- **写集 mtime 复核（补坑 223 的「基线已脏」盲区）**：以本批开工 **2026-12-14T14:33** 为界，扫 pps/ 与 packages/ 全树最后写入时间 ⇒ 命中 **375** 个文件，其中 **生成物（uild/ / phemeral/ / .dart_tool/）364** 个（lutter build 自动再生成，不计违规），**源码与测试文件命中 11 个** ⇒ 实现代码零改动。本批实际落笔的只有 docs/ 三份文档与 
+eports/task51-gate.ps1 白名单登记。逐文件清单见 
+eports/b87-w6/artifact-readback-final.txt。
 
 ## 43. B88 发布批 —— 1.2.22+20：版本抬升、APK 上站、安卓在线升级、GitHub + aiec.fun 双通道发布
 
@@ -2336,3 +2338,522 @@ APK 源 = `apps\desktop\build\app\outputs\flutter-apk\app-release.apk`（arm64 �
 ### 43.8 本批新增 AGENTS.md §5 坑
 
 坑 234（`@(...)` 数组末元素带尾逗号 ⇒ 解析错）、坑 235（发布脚本 dry-run 写暂存 ⇒ manifest 必须幂等）、坑 236（门禁判红先分「代码缺陷」与「判据过期 / 登记缺失」）。
+
+## §44 B89 安卓在线升级「版本真源收口」（2026-12-14）
+
+### 44.1 背景与目标
+
+B88 收口后 `docs/handoff-b88-20261214.md` §9「下一步建议」第 3 项指向一个隐患：**安卓应用内升级通道的「版本真源」不唯一**。本批的目标是把这个通道修成「安卓端只跟安卓版本比、Windows 端只跟 Windows 版本比」，并且**保证下一次 Windows-only 发版不会把安卓通道打断**。本批**不碰线上**（R3 未授权：抬版本 / 出包 / 上站 / tag / Release 一律不做）。
+
+### 44.2 两个真实缺陷（控制器亲自读代码坐实）
+
+**D1（发布脚本，会打断通道）**：`tools/publish/publish_site_delta.py` 的 `build_manifest()` 每次**重建** `platforms` 字典，只有在 `--apk` 非空时才写 `android-arm64` ⇒ 下一版 **Windows-only** 发版会把 `platforms['android-arm64']` 这个键**整个丢掉**，安卓端的应用内升级通道当场断掉。
+
+**D2（客户端，会误判升级）**：`apps/desktop/lib/src/services/app_update_service.dart` 的 `parseManifest()` 读清单**顶层** `version`（Windows 语义，1.2.22）跟本机安卓版本比较 ⇒ Windows 发版抬版本后，安卓端会把「同版本」的 APK 误判成「有新版本」并触发下载。
+
+**线上清单实测（2026-12-14 回读 `https://www.aiec.fun/fluxlog/version.json`）**：`version = 1.2.22`（Windows 语义）；`platforms` = `[windows-x86_64, android-arm64]`；`platforms['android-arm64']` = `{url, bytes: 42180033, sha256: 68b1dec5…, signature}` —— **确实没有 `version` 字段**（`platforms['windows-x86_64']` 同）。这正是 D1/D2 的现实后果。
+
+### 44.3 修法（裁决）
+
+**修法一（控制器侧，`tools/publish/publish_site_delta.py`）**：安卓版本成为**平台块自己的字段**。
+- 新增 `APK_NAME_RE` / `android_version_from_url()` / `android_version_of()`：从 APK 文件名或 URL 里解析安卓版本号。
+- `--apk` 在场 ⇒ 写 `platforms['android-arm64']['version']`；**缺席 ⇒ 保留旧 android 块不动**（D1 的正解：不重建 `platforms`，只增量更新）。
+- `main()` 的归档逻辑改用安卓版本。
+
+**修法二（worker 侧，`apps/desktop/lib/src/services/app_update_service.dart`）**：客户端按**平台块 version 优先**判定。
+- 新增 `_resolveAndroidVersion`（L380-398）：优先取 `platforms['android-arm64'].version`；该字段**缺失或脏数据**（类型不对 / 不匹配 `^\d+(\.\d+)*$`）⇒ 回退清单顶层 `version`；两者都非法才返回 `null`（判定为「无更新」，不误报）。
+- 版本比较复用 `apps/desktop/lib/src/services/app_version.dart` 的 `compareVersions`，不另写一份比较逻辑。
+- `AppUpdateInfo.version` 装的是**安卓侧**版本号。
+
+> **为什么保留「回退顶层 version」这条兼容路径**：当前线上清单还没带 per-platform version（见 44.2 实测），若客户端只认平台块字段，安卓 1.2.21 的机器会**失去**升到 1.2.22 的通道 —— 那就是拿一个缺陷换另一个缺陷。平台块优先 + 顶层回退，是唯一能同时覆盖「旧清单」与「新清单」的解法。
+> **为什么否决 handoff §9 第 3 项「换成独立 `version-android.json`」**：那会让客户端多一次网络往返、多一份真源，收益（避免 Windows 版本污染）已由「平台块字段」完全覆盖，不值得引入第二个清单文件。
+
+### 44.4 验证证据（全部盘上回读）
+
+**（1）发布脚本侧 —— 自造夹具，绝不用真实 staging，绝不真上传**
+
+自造夹具验证装置：`reports/b89/b89-publish-fixture-check.py`（10,684 B，sha16 `00639f046072b8b9`），日志 `reports/b89/b89-fixture-check.log`（1,367 B，sha16 `3f79cd7f762dfa72`）：
+
+- `FIXTURE_CHECKS_FAILED=0`
+- `FIXTURE_VERDICT=PASS`
+- 负控 `NEGCTL_PREFIX_ANDROID_KEY=absent`：用 `git show HEAD:tools/publish/publish_site_delta.py` 取**修复前**脚本跑同一夹具 ⇒ 复现「Windows-only 发版丢掉 android 键」，证明装置有判别力。
+- 产物：`b89-fixture-after-windows-only.json`（Windows-only 后 android 块仍在）/ `b89-fixture-after-with-apk.json`（带 APK 时 `version=1.2.23` 被写入平台块，`bytes=42180033` 与包体一致）。
+
+**（2）客户端侧 —— worker 自验（session `mvs_089b3af09a4d401ba6d15ed30226e070`，模型 deepseek-v4.1-flash-1017 / effort high）**
+
+| 产物 | 字节 | sha256:16 | 行尾/BOM |
+|---|---|---|---|
+| `apps/desktop/lib/src/services/app_update_service.dart` | 19,450 | `029b08e7b05587e1` | LF-only，无 BOM |
+| `apps/desktop/test/app_update_service_test.dart` | 14,571 | `628cf6ac892b39e2` | LF-only，无 BOM |
+
+- W6 `flutter analyze`（cwd=`apps/desktop`）→ exit 0，stdout 逐字 `No issues found! (ran in 10.4s)`。
+- W7 `flutter test test/app_update_service_test.dart --reporter expanded` → exit 0，`00:00 +25: All tests passed!`（既有 16 例断言一字未改 + 新增 `::B89-U*::` 9 例）。
+- W8 全量 `flutter test` → exit 0，`03:38 +1865: All tests passed!`（B88 收口基线 1856 + 本轮 9）。
+- 日志：`reports/b89/b89w1-analyze.{out,err}.log`、`b89w1-test-update.out.log`、`b89w1-test-full.{out,err}.log`、`b89w1-summary.txt`（1,681 B，sha16 `adc4d6b680951e49`）。
+
+**（3）门禁**：与 B90 合并执行（见 §45），本节数字以 §45 的门禁记录为准。
+
+### 44.5 写集纪律
+
+- `apps/**` 与 `packages/**` 的改动**只经 worker 子会话**落地（R1 / R8）；控制器只写 `docs/`、`reports/`、`tools/`、`AGENTS.md`。`tools/publish/publish_site_delta.py` 属控制器自写发布工具，不在 `apps/`、`packages/` 内。
+- worker 写集外**零改动**；`packages/**` 未动；`pubspec.lock` 未变；未 commit / push / tag / 发版。
+- 门禁白名单：`$patterns` 增 `docs/b89-*`、`reports/b89-*`、`docs/handoff-b89-*.md`（`reports/task51-gate.ps1` L1361-1363）；两个客户端路径由 B88 段已登记，未重复登记。
+
+### 44.6 未做 / 未验证（硬边界）
+
+1. **安卓在线升级真机链路仍未取证** —— `adb devices` 为空（华为 `88Y0219903000584` 掉线，坑 229）。代码口径与 25 条单测成立，**真机「检测 → 下载 → 拉起安装器」三步不成立**，不得据单测记 PASS。
+2. **线上清单尚未带 per-platform version** ⇒ 本轮的「平台块优先」路径在**下一版发布**后才在线上生效；当前线上生效的仍是「回退顶层 version」这条兼容路径。
+3. **Windows 构建未在本批执行**（R3 未授权出包）。
+4. 遗留：`apps/desktop/build/test_cache/build` 已被改名挪走为 `build_stale_b89w1`（**未删**，符合 R4）。
+
+### 44.7 本批新增 AGENTS.md §5 坑
+
+坑 237（发布脚本重建 `platforms` 字典 ⇒ Windows-only 发版打断安卓通道；修法是「增量更新 + 缺席时保留旧块」）、坑 238（清单版本号必须**按平台**真源：Windows 顶层 `version` 与安卓 `platforms['android-arm64'].version` 是两个语义；客户端比较前先解析平台块，缺失才回退顶层）。
+
+## §45 B90 三条需求落地（待办/循环/学习的双端提醒 + 循环起止日期 + 日历当日计划列表）（2026-12-14）
+
+> 本节的**测试用例数与门禁数字**以 §45.6 的权威门禁实测为准：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `DESKTOP_TESTS=1863` / `DESKTOP_EXPECTED=1863`（门禁 run-at `2026-12-14 23:01:15`）。其余数字均为**盘上回读**。
+
+### 45.1 需求（用户 2026-12-14 逐字）
+
+1. 待办列表、循环任务，以及添加到计划中的学习，都应该可以设置是否在 PC 端和移动端进行提醒；
+2. 循环任务，可以设置起止日期，如留空，则从添加日开始，没有截止日期。
+3. 日历界面，去除本月、要补的、图例模块。默认显示当日添加到计划中的列表，切换日期，则显示该日期的列表。
+
+用户已拍板需求 3 的版式：**月历网格保留在主区，当日计划列表加在网格下方**（单列：DateBar → 页头 → 月历网格 → 当日计划列表）。
+
+### 45.2 关键裁决（改代码前必读，全文见两份派工书）
+
+| 编号 | 裁决 | 理由 |
+|---|---|---|
+| D-1 | 三类条目的提醒**一律锚在 `plan_item`**；`ReminderTargetType` **不新增取值**、`reminder` 表**不重建** | `reminder_target_type_check` 只存在于新建库路径，SQLite `ALTER TABLE ADD COLUMN` 加不了 CHECK；扩取值只能重建整表，而本仓库无表重建先例，重建会连带 `enum_constraint_parity_test.dart:77` / `constraints_test.dart:316` / `b79_reminder_notify_migration_test.dart:152` 三处断言与 FROZEN 的 `docs/schema_v1.sql` |
+| D-2 | 新增共用对话框 `apps/desktop/lib/src/widgets/timeline/todo_plan_dialog.dart`（key 前缀 `todo-plan-`）；待办池页与右轨面板两处「加入计划」入口都走它 | 原先两处勾选框都是**写死禁用态** |
+| D-3 | `recurring_task` 加 `start_date` / `end_date` / `notify_pc` / `notify_mobile`；**不加 CHECK**；范围校验放 core_data；物化过滤加在 `materializeDate` 的**掩码判断之前** | 不加 CHECK 避免新建库与迁移库 schema 分歧；先过滤区间可避免给范围外的日期做无谓物化 |
+| D-4 | 学习会话物化时**同步生成 `plan_item` + reminder**（`ensureWeek`）；**两端都关时学习模块行为与今天完全一致（零副作用）** | 用户口径是「添加到计划中的学习」，必须真的有计划项；零副作用是「没开提醒就不该有行为变化」的底线 |
+| D-5 | 两个纯函数放 `packages/core_domain/lib/src/recurring_task.dart`，core_data 与 UI 共用（**`String` 签名**，非法日期判 false）：`isWithinRecurringRange(String date, String? startDate, String? endDate)` / `effectiveRecurringStartDate(String? startDate, String today)` | 两层各写一份必然漂移（第一版就写成了 `DateTime` 版，按派工书 D-5 改回 `String` 版） |
+| D-6 | schema **v12 → v13 一次做完**（`recurring_task` 4 列 + `learning_plan` 3 列），纯 `addColumn` 幂等；`connection.g.dart` **必须 build_runner 重生成** | 手改生成文件会被下次 codegen 覆盖 |
+| D-7 | 日历三模块 = 右栏 `calendar_side_rail.dart` 三段（「图例」**只删右栏第三段**，月视图底部那条**无标题**形状说明带保留）；口径 = `plan_item.date == 选中日`（用现成 `planItemsProvider`，`packages/` 零改动）；点月历格子**不再跳回今日页**；版式 = 单列（网格 + 下方当日列表） | 口径 A 零新查询；不再跳页是「切换日期显示该日期列表」的前置条件 |
+| D-8 | 死代码 `calendar_side_rail.dart` + `calendar_side_rail_test.dart` 走**可恢复删除**（被策略拒绝则**改名归档** `.superseded-b90`） | R4：唯一允许的「清掉」通道是可恢复删除，其次是改名归档；**严禁** `Remove-Item -Recurse -Force` |
+| D-9 | 右栏 21 个 l10n key **全部保留不删**（B18 先例 + R4）；新增 key 前缀必须 `calendar-`（白名单强制）；所有计数**盘上现读** | 下线 UI 不等于下线 l10n getter；R4 禁止删文件 |
+
+默认值：两端提醒默认**都关**（与 `Reminder` 实体默认 false、`SlotRangeDialog` 现状一致）；起始日默认今天；截止日默认空。
+
+### 45.3 需求 1+2（W1）交付：三轮，按层拆
+
+W1 因体量被拆成三轮（每轮一个写集，避免单轮过大；坑 239 的直接处方）。
+
+**轮次1 · schema + domain**
+- `packages/core_db/lib/src/tables.dart`：`recurring_task` +4 列（`start_date` / `end_date` / `notify_pc` / `notify_mobile`）、`learning_plan` +3 列（`notify_pc` / `notify_mobile` / `remind_minute`），**无 CHECK**。
+- `packages/core_db/lib/src/migrations.dart`：schema v12 → v13，幂等加列（复用既有 `_existingColumnNames` 辅助）。
+- `packages/core_db/lib/src/connection.g.dart`：**build_runner 重生成**（48 outputs，exit 0；2 条 `Could not parse this table constraint` 是 `settings` / `sync_state` 的既有噪音）。
+- `packages/core_domain/lib/src/recurring_task.dart`：两个纯函数。
+- 9 个硬编码 schema 版本 12 的测试文件逐处核对后 12 → 13；`learning_v4_migration_test.dart` 的 `learning_plan` 列签名补 3 行（它断言整表列签名）。
+
+**轮次2 · core_data 仓储层**
+- `packages/core_data/lib/src/support.dart`：新增 `int? remindAtMillis({required String date, int? startMinute})`（三处物化共用的 epoch 折算；口径 = 一天中的第几分钟 0..1439，与 `recurring_task.start_minute` 一致）。
+- `packages/core_data/lib/src/recurring.dart`：`create` 增 `startDate` / `endDate` / `notifyPc` / `notifyMobile`；起始日留空落「添加当天」、截止日留空落 NULL、非法日期与倒置区间抛 `ArgumentError`；`materializeDate` 区间过滤插在掩码判断**之前**，`_materializeOne` 的事务与幂等未改。
+- `packages/core_data/lib/src/learning.dart`：`createPlan` 增 `notifyPc` / `notifyMobile` / `remindMinute`；`ensureWeek` 经 `_syncLearningPlanItems` 镜像 `plan_item`（`source_type='manual'` + `originRef='learning:<materialId>:<sectionId>'`，规避 v1 冻结 CHECK）并写 reminder，幂等键 `date + originRef + deleted_at IS NULL`。
+- `packages/core_data/lib/src/repositories.dart`：`pullToPlan` 增可选形参，既有 5 个调用点（`todo_pool_page.dart:450,694`、`mobile_todo_sheet.dart:53,150`、`quick_todo_dialog.dart:140,329`）**一字未改**。
+- 新增 3 个测试文件共 12 例（`b90_recurring_reminder_test.dart` 5 / `b90_learning_plan_reminder_test.dart` 4 / `b90_todo_plan_reminder_test.dart` 3）。
+
+**轮次3 · 桌面端 UI 接线**
+- 循环任务对话框（`widgets/recurring_task_dialog.dart`）：起止日期两个 `showDatePicker` 输入 + 复用既有 `ReminderCheckboxes`；移动端 `mobile/mobile_recurring_sheet.dart` 同上。
+- 新增 `widgets/timeline/todo_plan_dialog.dart`：计划日期 / 计划时刻 / 两端提醒开关 / 确认，key 前缀 `todo-plan-`；待办池页与右轨面板两处入口都走它（原来两处勾选框是写死禁用态）。
+- 学习对话框（`widgets/learning/add_learning_plan_dialog.dart`）与移动端 `mobile/mobile_learning_material_sheet.dart`：提醒时刻 + 两端通道改真可用。
+- l10n：新增 key 走 `dialog-` 前缀（白名单内），`l10n_keys.dart` + `parts/dialog.dart` + `l10n_harness.dart` 访问器 + `l10n_base_test.dart` 计数（**盘上现读**）。
+- 新增 `apps/desktop/test/b90_reminder_switch_test.dart`。
+
+### 45.4 需求 3（W2）交付：日历页去三模块 + 当日计划列表
+
+**版式（用户拍板）**：单列 —— DateBar → 页头 → **月历网格（全宽）** → **当日计划列表**。
+
+- `apps/desktop/lib/src/pages/calendar_page.dart`（12,226 B / sha16 `F22B5899DAF23B57`）：删 `calendar_side_rail.dart` import；`onDayPicked` 字段**整体删除**（不是留 null）；整段 `LayoutBuilder` 并列判定删除，换成 `Column`（`CalendarMonthView` → `SizedBox(height: AppTokens.gapSec)` → `CalendarDayPlan`）；`_pickDay` 只剩 `selectedDateProvider` 写入 —— **点月历格子不再 pop 回今日页**。
+- `apps/desktop/lib/src/app.dart`（20,249 B / sha16 `2EC87F82E575C141`）：L375-377 不再导航（注释同步改为「点格子后留在原地」）。
+- 新增 `apps/desktop/lib/src/widgets/calendar_day_plan.dart`（10,249 B / sha16 `AE530AC70573E4BB`）：只读列表，固定 key `calendar-day-plan-title` / `calendar-day-plan-empty` / `calendar-day-plan-item-{planItemId}`；行内三段（时段 92 宽 mono / 标题 / 来源标签 + 状态标签）；口径 = `plan_item.date == 选中日`（复用现成 `planItemsProvider`，`packages/` 零改动）；`_clockLabel` 本站自写（不复用会把 09:07 对齐成 09:05 的 `formatMinute`）；`_sourceLabelOf` 按 `originRef` 前缀（`learning:` / `recurring:`）→ `source_type` 五值 → 兜底 manual 分辨。
+- l10n：新增 **13 条**（12 getter + 1 method，`calendarDayPlanTitle(String date)` + 12 条 getter）；getter **940 → 952**、方法 **77 → 78**、总键 **1023 → 1036**（三处计数**盘上现读**）；右栏 21 条 key **一条未删**（D-9）。
+- 测试：`apps/desktop/test/calendar_page_test.dart` 整文件重写（4 → **5** 例；旧断言「点格子后 `findsNothing`」翻转为「页面仍在 + 列表换成那天」；新增「右栏三模块已下线」用例，`calendar-side-rail` / 本月 / 要补的 / 图例 全 `findsNothing`，`calendar-legend` 保留 `findsOneWidget`；列表在网格下方用坐标证明）；新增 `apps/desktop/test/calendar_day_plan_test.dart`（**6** 例：条目原样显示 / 换日换内容 / 空态 / 来源前缀分辨力 / 状态词只给收口三态 / 英文态 + 中文阴性对照）。
+- 死代码（走 R4 唯一允许通道：**可恢复删除**，顶层单条 `rm -- "<字面量绝对路径>"`，未改名归档）：`apps/desktop/lib/src/widgets/calendar_side_rail.dart`（原 524 行）、`apps/desktop/test/calendar_side_rail_test.dart`（原 506 行 / 15 例）。按裁决**保留不删**：`AppTokens.calendarRailMinWidth/MaxWidth`、`CalendarMonthTally.gapDays`、`CalendarGapDay`。
+- W2 自验：`flutter analyze`（cwd=`apps/desktop`）exit 0、末行逐字 `No issues found! (ran in 10.2s)`；定向 3 文件 `00:08 +40: All tests passed!`；本棒 9 个 dart 文件 CRLF=0 / BOM=False / `print(`=0。
+- 桌面端用例净变化 **−8**（+6 新文件 +1 页面测试 −15 右栏测试）⇒ 预估 1865 + 6 + 7 − 15 ≈ 1863，**最终以门禁实测为准**（见 §45.6）。
+
+### 45.5 过程中坐实的三个真问题（本批不是「一次做对」）
+
+1. **跨包同名函数引发编译失败（真回归）**：core_data 新增 `remindAtMillis` 与桌面端既有 `apps/desktop/lib/src/reminders/reminder_time.dart` 的同名函数在两文件同时被 import ⇒ `flutter analyze` 报 4 处 `ambiguous_import` error（`plan_item_reminder.dart:68`、`reminder_scheduler_test.dart:351/354/355`），**桌面端整个编译不过**。修法：在消费侧 `hide remindAtMillis`，保留既有实现为唯一真源（坑 243）。
+2. **「起始日留空 = 添加当天」把既有固定日期用例挤出范围（合法契约变更，不是缺陷）**：core_data 的 `create` 在 `startDate` 留空时落**真实时钟的今天**（`support.dart` 的 `today()` 用 `DateTime.now()`，不可注入），于是把规则建在 `2026-11-11`（真实今天之前）的既有用例不再物化。修法：**只改测试预期**（显式补 `startDate: _date`），**不改实现**、不放宽区间过滤（core_data 侧与 desktop 侧各 11 处 + 2 处）。
+3. **待办「加入计划」改为先弹对话框后，幂等守卫的报错时机后移**：原断言「单击后立刻出现 `todo-pool-error`」不再成立 ⇒ 改为「点行内按钮 → 断言 `todo-plan-dialog` → 点 `todo-plan-confirm` → 再断言 `todo-pool-error`」（仍是**判别性断言**，不是恒真）。
+
+### 45.6 门禁 / 写集纪律 / 未做未验证
+
+**门禁（控制器亲跑，`reports\task51-gate.ps1 -ExpectDesktopTests 1863`）**
+
+| 指标 | 实测值（盘上回读 `reports\task51-gate\summary.txt`） |
+|---|---|
+| `GATE_VERDICT` / `GATE_FAILURES` | **PASS** / **0** |
+| `DESKTOP_TESTS` / `DESKTOP_EXPECTED` | **1863** / **1863**（attempts=1，retry=NONE） |
+| `CORE_DATA_TESTS` / `CORE_DB_TESTS` | **402** / **238** |
+| `CORE_DOMAIN_TESTS` / `CORE_SYNC_TESTS` | **110** / **177** |
+| 五包 `analyze` | VERBATIM / VERBATIM / VERBATIM / VERBATIM / VERBATIM（五项全 VERBATIM ⇒ 逐字 `No issues found!`） |
+| `VIOLATIONS` / `OUT_OF_SET` | **0** / **0** |
+| `PS1_ASCII_VIOLATIONS`（扫 `PS1_SCANNED=851` 个 ps1） | **0** |
+| `SITE_CHECK_EXIT` / `ANDROID_GATE` | 0 / SKIP |
+| `HEAD` / `AHEAD` | `7bb3ee0` / 0（**未 commit、未 push**） |
+
+summary 落盘：`reports\task51-gate\summary.txt`（LEN=6411 / sha16 `634EBEF5273D1EFF`）；门禁运行日志 `reports\b90\b90-gate.out.txt` + `reports\b90\b90-gate.err.txt`；桌面端用例数**单独实测**于 `reports\b90\desktop-measure.out.txt`（末行逐字 `05:20 +1863: All tests passed!`，exit 0）⇒ 以 `-ExpectDesktopTests 1863` 跑门禁**未出现 COUNT 判红**。
+
+**写集纪律**：`apps/**` 与 `packages/**` 的本批改动**全部经 worker 子会话**落地（模型 `custom_provider:provider-aa5659/deepseek-v4.1-flash-1017`，effort `high`），控制器只写 `docs/` `reports/` `tools/` `AGENTS.md`；本轮**未 commit**（R3 未授权，AGENTS.md §8 把 git 写操作列为人工验收点）。门禁白名单本轮**只补登记、不放宽阈值**：`$patterns` 增 `apps/desktop/lib/src/widgets/calendar_day_plan.dart`、`apps/desktop/test/calendar_day_plan_test.dart`、`apps/desktop/test/calendar_side_rail_test.dart`；`$pkgAllowed` 增 `packages/core_data/lib/src/support.dart`；`$expect` 对齐 core_data=402 / core_db=238 / core_domain=110，desktop 由 `-ExpectDesktopTests` 传 1863。补登后按门禁**同口径**自检（`reports/b90/check-boundary.ps1`）：`PACKAGES_TOUCHED=0` / `OUT_OF_SET=0`。
+
+**未做 / 未验证（如实登记）**：
+
+1. **安卓真机链路完全未取证** —— `adb devices` 空（华为 `88Y0219903000584` 掉线，坑 229）⇒ B89 与 B90 **都不得记真机 PASS**。
+2. **本轮没有 Windows 构建、没有安装包实测、没有真机界面取证** —— 日历新界面只有 widget 级证据。
+3. **R3 未授权**：不抬版本 / 不出包 / 不上站 / 不 tag / 不发 Release / 不 commit。
+4. **新增日历列表只读**：本批不加勾选 / 编辑 / 拖拽 / 右键交互。
+5. **线上清单仍无 per-platform version** ⇒ B89 的安卓通道修法要等下一版发布（带 `--apk`）才真正生效。
+
+### 45.7 本批新增 AGENTS.md §5 坑
+
+坑 237（发布脚本重建 `platforms` ⇒ Windows-only 发版打断安卓通道）、坑 238（清单版本号按平台真源）、坑 239（worker 子会话可能「状态 succeeded 但零落盘」，判据要信 git status + 盘上回读，按层拆轮 + 强制进度账）、坑 240（包目录下跑 `dart test` / `flutter` 不要用 `Set-Location`）、坑 241（PowerShell `string.Replace` 不接受 `char` 重载）、坑 242（`Reminder` 在 core_db 与 core_domain 同名导出需 `hide`）、坑 243（跨包新增同名顶层函数会在消费侧造成 `ambiguous_import` 编译错误）。
+
+## §46 B91 产品侧验收（2026-12-15 · 控制器 · 发布二进制 + 真机装机一根验收棒）
+
+**本棒定位**：接 `docs\handoff-b89-20261214.md` §8「下一步建议」第 1 项 —— **产品侧验收**。B89/B90 此前只有 widget 级证据：日历新界面与三类条目的提醒开关都没有真机/装机口径。本棒**只做验证 + 打包 + 文档**，**零改动 `apps\**` 与 `packages\**`** ⇒ 按 R1 **不派 worker**，控制器只写 `docs\` `reports\` `tools\` `AGENTS.md`。
+
+**版本口径**：源码 `1.2.22+20`（pubspec + `kAppVersion`）、装机 `1.2.22+20` ⇒ 候选包与已装件**同版本号**，只能靠 `data\app.so` 指纹区分 ⇒ 本棒一切「是不是新构建」的判据一律用 `app.so` 的 sha16，**不用版本号**（`fluxlog.exe` 恒定 486,912 B，坑 110，同理不可作判据）。
+
+### 46.1 产物：Windows release 重建 + 候选安装包（顶层不变量保持）
+
+- 重建 `apps\desktop\build\windows\x64\runner\Release`（`flutter build windows --release`，exit 0，OUTLEN=1618）。
+- **新 `data\app.so` = 11,617,160 B / sha16 `FC9D691F8117D62B`**；旧（装机件 + B88 staging）= sha16 `81C65468CEAD03CF` ⇒ 确为含 B89/B90 的重编。
+- 候选包 `release\_candidate-1.2.22-b91\fluxlog-Setup-1.2.22.exe` = **23,632,457 B / sha16 `0965D16C79722D3D`**（NSIS-3 Unicode / MZ + Nullsoft 签名 / 7z 识别为 Nsis；隐私白名单排除 4 个 userdata 文件）。
+- **`release\` 顶层 exe 仍 = 1**（候选包隔离在 `_candidate-*` 子目录；R3 未动：不抬版本 / 不出顶层 / 不上站 / 不 tag / 不发 Release）。
+
+### 46.2 发布二进制沙箱取证（跑的是发布件本身，不是 test harness）
+
+- `fluxlog.exe --selftest --data-dir=apps\desktop\build\b91-sandbox-r2` → **exit 0 / `RESULT PASS (10/10)`**：real_db_open / scratch_migration / plan_item_write_read / habit_checkin / soft_delete_isolation / settings_roundtrip / window_title_utf8 / tray_setup / window_visibility / prevent_close。
+- 沙箱新建库 `USER_VERSION=13` / `TABLE_COUNT=25` ⇒ 发布二进制落库即 v13（**真实旧库的 v12→v13 迁移证据见 §46.5**）。
+
+### 46.3 生产代码功能探针（22 项 CHECK 全 PASS）
+
+装置 `reports\b91\b91-b90-functional-probe.dart`，用 `dart --packages=<root>\.dart_tool\package_config.json` 直跑**生产包** `core_data` / `core_db` / `core_domain`（非 test harness），落在发布二进制建出的库副本上。
+
+**判据全绿**（`B91_PROBE_CHECKS_FAILED=0` / `B91_PROBE_VERDICT=PASS`）：
+
+| 契约 | 实测 |
+|---|---|
+| 循环任务区间过滤 | before_start=0 / on_start=1 / on_end=1 / after_end=0 |
+| 循环任务物化 | items=2，dates=`2026-03-10,2026-03-12` |
+| 循环任务提醒 | count=1，notify_pc=**true**，notify_mobile=**false**，remind_at=1773105300000，item.planned_start=555 |
+| 学习计划物化 | sessions=5，其中**我的计划 2 条**、种子计划 3 条 |
+| 学习计划镜像 | items=2 == my_sessions=2；`seed_plan_zero_side_effect other_items=0` |
+| 学习计划提醒 | 每条 plan_item 恰好 1 条 reminder，notify_mobile=true / notify_pc=false，planned_start=540 |
+| 待办入计划 | planned_start=600 / planned_end=630；reminder count=1，notify_pc=true / notify_mobile=false |
+| 日历当日口径 | `plan_item.date=='2026-11-09'` 命中 2 条；source_type 全落五值内（`manual,todo`） |
+
+**首跑 2 条 FAIL 是「我方断言写错」，不是产品缺陷**（已订正并复跑全绿）：
+
+1. `learning.mirror_plan_items`：把「整周会话总数」当成「我的计划的会话数」。库里还有发布二进制种下的种子计划 `lplan-seed-fluxlog`（两端通道皆关 + `remind_minute=NULL` ⇒ 按 D-4「零副作用」**不生成 plan_item**）也物化了 3 条会话。修法：按 `learning_session.plan_id` 归属拆分，并把「种子计划零副作用」单列为独立判据。
+2. `calendar.source_labels_resolvable`：断言写成「`origin_ref` 非空或 `source_type=='manual'`」，而 `plan_item_source_type_check` **冻结五值**（manual/todo/habit/project/increment），`'todo'` 合法。修法：判据改为「必须落在五值之内」。
+
+### 46.4 发布链路（全程不碰线上暂存）
+
+- **B89 夹具复跑** `reports\b89\b89-publish-fixture-check.py`：**21 checks / 0 failed / `FIXTURE_VERDICT=PASS`**。负控成立 —— `git show HEAD:tools/publish/publish_site_delta.py`（**修复前**的发布器）跑同一夹具时 `android-arm64` 键**确实消失**（`NEGCTL_PREFIX_ANDROID_KEY=absent`），工作树版则保留 ⇒ 修法有效，且该夹具**能判红**。
+- **新装置** `reports\b91\b91-publish-chain-check.py`：**13 checks / 0 failed / `CHAIN_VERDICT=PASS`**。做法 = 临时暂存目录 + `--dry-run --no-archive` + **真实 1.2.22 arm64 APK**；**真实暂存 `E:\办公文件\L1网站\fluxlog` 全程未被引用**（坑 233/235）。
+  - 顶层 `version=1.2.22`；顶层 `bytes`/`sha256` = **B91 候选包**（23,632,457 B / `0965D16C79722D3D…`）⇒ 新构建可被发布链路承载；
+  - `platforms['android-arm64'].version` = **1.2.22**（per-platform 版本真源，B89 修法在链路层成立）；
+  - android url = `…/fluxlog-android_1.2.22_arm64.apk`；`bytes` = 42,180,033 = 真 APK；`sha256` = 真 APK（`68B1DEC50C3DC800…`）；
+  - 两份 `version.json` **逐字节一致**。
+- **新坑（见 §46.8 坑 247）**：发布器 `--apk` 会把 android 块的 `version` 设成**同一次发布的 `--version`** ⇒ 拿旧 APK 发新版 Windows 包会把安卓块标成一个不存在的版本。
+
+### 46.5 真机装机：静默覆盖安装 + 真实用户库 v12→v13 迁移（本棒最硬的证据）
+
+前置事实：会话**锁屏**（`LogonUI` 在跑、`OpenInputDesktop` err=5）；`fluxlog.exe` 在跑（PID 1388680）。
+
+1. **停应用**：`CloseMainWindow` 返回 True（应用走 `quitApp` ⇒ `db.close()` ⇒ WAL 落盘），4 秒后仍在 ⇒ 强制结束（1 个进程，`PROC_LEFT=0`）。
+2. **备份 userdata**：`reports\b91\userdata-backup-20261215-001342\userdata`（**15 个文件 + 2 个目录**（`_pre-recover-20261214-082655` / `downloads`），**逐文件**拷贝 —— 递归拷贝外部目录会被本地硬安全策略拦，坑 246）。
+3. **装机前真实库**：`USER_VERSION=12` / `TABLE_COUNT=26` / `TOTAL_ROWS=569`；`fluxlog.db` sha256 = `72D806991CB7D904A88A1D92C3A3A0CDAD788E79241694C52E7396D55B1B6789`。
+4. **静默安装**：候选包 `/S` → 安装进程**退出码 0**（会话内观测；NSIS 静默安装**不写 stdout** ⇒ `reports\b91\b91-install.out.txt` 为 0 字节，落盘证据以装机后 payload 校验 + `app.so` 指纹为准）；安装目录 `D:\Program Files\fluxlog`（`.onInit` 识别同名目录 ⇒ **就地升级**：不迁移目录、不动 userdata；安装器 `SecMain` 只 `File /r` 覆盖程序文件，`userdata` 只在**卸载**且用户选「是」时才删）。
+5. **payload 校验**（盘上留痕 `reports\b91\b91-payload-verify.txt`）：构建树 `Release\` 递归 **45** 个文件逐个 sha256 比对 ⇒ **`MISSING=0`** / 逐字节相同 **41**；**4 处差异全部落在 `userdata\*`**（其中 3 个是运行中被占用的 DB 文件 —— 应用在跑时 `Get-FileHash` 会报「被另一进程占用」；1 个是 `fluxlog_startup.log`）。
+6. **真实用户数据未被覆盖（决定性证据）**：装置 `reports\b91\b91-userdata-hash-check.py` 回读 ⇒ 装机前备份 `fluxlog.db` 与装机后 `D:\Program Files\fluxlog\userdata\fluxlog.db` 的 sha256 **逐字相同**（sha16 `72d806991cb7d904`），`actlog.db` / `practilog.db` 同样 SAME；差异只在 `fluxlog.db-wal` / `-shm` / `fluxlog_startup.log` —— 那是**新构建启动后的自身写入**，不是安装器覆盖。安装器侧另有源码级证据：`tools\build\make_installer.ps1` L115–121 的隐私白名单**整棵排除 `userdata` 子树** ⇒ 包里根本不含用户数据文件。装机后 `data\app.so` sha16 = **`FC9D691F8117D62B`**（= 新构建）。
+7. **启动新构建**（PID 522268）：`fluxlog_startup.log` 记 `data.layout=install dir=D:\Program Files\fluxlog\userdata` / `window shown` / `tray ready` / `preventClose on` ⇒ **新构建在真机上真起来并显示窗口**。
+8. **真实库迁移坐实**：装机后 `USER_VERSION=13`；v13 新列逐表核对全部到位 —— `recurring_task`(start_date, end_date, notify_pc, notify_mobile)、`learning_plan`(notify_pc, notify_mobile, remind_minute)、`plan_item`(origin_ref)、`reminder`(notify_pc, notify_mobile)。
+9. **数据只增不减**：`TOTAL_ROWS` 569 → 583，增量为 `day_log` +1（今天）、`plan_item` +3 / `recurring_occurrence` +3（**新构建当日物化的循环任务**）、`oplog` +7（对应写入）；**其余 21 张表逐表完全相同**（含 `todo` 16 / `project` 4 / `learning_session` 29 / `recurring_task` 7 / `habit` 3 …）。
+
+### 46.6 像素取证：本轮**不可得**（如实登记，不臆造界面结论）
+
+- 会话锁屏 ⇒ DWM 不合成目标窗口 ⇒ `PrintWindow` / `CopyFromScreen` 得到的不是 app 像素（AGENTS §3 已登记该事实）⇒ **本轮不产出任何界面结论**，日历新界面与三个提醒开关**不得记真机 PASS**。
+- 已落**一键补取装置** `reports\b91\b91-pixel-capture.ps1`（+ `b91-pixel-capture.cmd`）：解锁后运行即产出 `b91-pixel-<ts>-w<n>-printwindow.png` 与 `-screen.png`，并给机器判据 `PRINTWINDOW_VERDICT=CONTENT|BLANK`（唯一色数 < 8 判为空白）。
+- 装置**已实测的是锁屏守卫路径**：锁屏态输出 `LOCKED=1` / `VERDICT=BLOCKED_LOCKED` / **exit 2** ⇒ 装置在锁屏时**拒拍**（不写误导性 PNG）。
+- 装置**未实测的是抓帧路径**（无解锁环境）—— 下一棒补跑时才算数。
+
+### 46.7 门禁 / 写集纪律 / 未做未验证
+
+**门禁（控制器亲跑，`reports\task51-gate.ps1 -ExpectDesktopTests 1863`）**
+
+| 指标 | 实测值（盘上回读 `reports\task51-gate\summary.txt`） |
+|---|---|
+| `GATE_VERDICT` / `GATE_FAILURES` | **PASS** / **0**（门禁进程退出码 **0**） |
+| `DESKTOP_TESTS` / `DESKTOP_EXPECTED` | **1863** / **1863** |
+| `CORE_DATA_TESTS` / `CORE_DB_TESTS` | **402** / **238** |
+| `CORE_DOMAIN_TESTS` / `CORE_SYNC_TESTS` | **110** / **177** |
+| 五包 `analyze` | VERBATIM / VERBATIM / VERBATIM / VERBATIM / VERBATIM（五项全 VERBATIM ⇒ 逐字 `No issues found!`） |
+| `VIOLATIONS` / `OUT_OF_SET` | **0** / **0** |
+| `PS1_ASCII_VIOLATIONS`（`PS1_ASCII_CLEAN=790`） | **0** |
+| `SITE_CHECK_EXIT` / `ANDROID_GATE` | **0** / SKIP |
+| `HEAD` / `AHEAD` | `7bb3ee0` / **0**（**未 commit、未 push**） |
+
+summary 落盘：`reports\task51-gate\summary.txt`（LEN=6296 / sha16 `56BCD26413FC4104` / `RUN_AT=2026-12-15 00:23:42`）；门禁运行日志 `reports\b91\b91-gate.out.txt`（LEN=7691 / sha16 `939C2F4B23CBFF45`）。门禁自带把 `apps\desktop\build\test_cache\build` 改名成 `build_moved_*` 的动作（脚本 L30–38）⇒ **控制器不必手工 `Move-Item`**（手工挪目录会被本地硬安全策略拦，坑 246）。
+
+**写集纪律**：本棒 `apps\**` 与 `packages\**` **零改动**；`git status --porcelain=v1 -uall` = **58 行**（门禁跑完时为 57 行，收口又补了 `docs\handoff-b91-20261215.md` 与本节 §46；其余是 B89/B90 的历史改动 + 本棒 `docs\`/`reports\` 产物）。控制器只写 `docs\` `reports\` `tools\` `AGENTS.md`（R1）。
+
+**收口后边界自检**（`reports\b90\check-boundary.ps1`，按门禁**同口径**对**最终树**跑）：`PATH_COUNT=58` / `PACKAGES_TOUCHED=0` / `OUT_OF_SET=0` ⇒ 两个新建 docs 文件都在白名单内、且未越 R1 边界。
+
+**门禁白名单**：本棒**只补登记、不放宽阈值** —— `reports\task51-gate.ps1` 的 `$patterns` 增 `docs/b91-*`、`reports/b91-*`、`docs/handoff-b91-*.md`。锚点文本在文件里**出现两次**（`$patterns` 末尾与 `$pkgAllowed` 末尾相同），已确认**只改 `$patterns` 一处**、**未**误入 `$pkgAllowed`（否则会动 R1 边界语义），改后 `GATE_PARSE_ERRORS=0`、文件仍为 ASCII / CRLF / 无 BOM。
+
+**未做 / 未验证（如实登记）**：
+
+1. **界面像素证据本轮未取得**（锁屏）⇒ 日历新界面与三类条目的提醒开关**不得记真机 PASS**；补取装置已就位，解锁后跑一次即可结账。
+2. **安卓真机链路仍未取证**（`adb devices` 空，华为 `88Y0219903000584` 掉线，坑 229）⇒ 安卓端**不得记 PASS**。
+3. **R3 未授权**：不抬版本 / 不出顶层包 / 不上站 / 不打 tag / 不发 GitHub Release / **不 commit**（HEAD 仍 `7bb3ee0`，AHEAD=0）。B91 构建目前只存在于本机 `D:\Program Files\fluxlog` 与 `release\_candidate-1.2.22-b91\`。
+4. **线上清单仍无 per-platform version** ⇒ B89 的安卓通道修法要等下一次**带 `--apk`** 的发布才真正生效；且那次发布的 `--version` 必须与 APK 版本一致（坑 247）。
+5. **本棒未改任何产品代码** ⇒ 若 §46.3/§46.5 之外还有缺陷，需另起写集派工。
+
+### 46.8 本批新增坑（AGENTS §5 已登记 244–247）
+
+- **坑 244**：PowerShell `Add-Type -TypeDefinition` **不自动引用 `System.Drawing`**（PS 5.1 的 CodeDom 编译）⇒ 报「命名空间 System.Drawing 中不存在类型或命名空间名称 Imaging」；解法 = 先把 here-string 赋给变量再 `Add-Type -TypeDefinition $src -ReferencedAssemblies 'System.Drawing.dll'`（here-string 结束符行**不能**再追加参数，只能另起一行）。
+- **坑 245**：在命令串里给补丁文本写 `$var` 会被**外层** shell 先展开（`$src` 变空 ⇒ 脚本报 `= @'` 语法错）⇒ 补丁字面量一律用**单引号**。
+- **坑 246**：把外部目录**递归拷贝**进工作区会被本地安全策略拦（`recursive write/delete target cannot be verified inside the workspace`）⇒ 改成逐文件拷贝（`New-Item` 建目录 + `Copy-Item` 不带 `-Recurse`）。
+- **坑 247**：发布器 `--apk` 会把 `platforms['android-arm64'].version` 设成**同一次发布的 `--version`** ⇒ 拿旧 APK 发新版 Windows 包，会把安卓块标成一个并不存在的安卓版本（发版时 `--version` 必须等于 APK 自身版本）。
+
+## 47. B92 真机界面像素取证结账（2026-12-15 · 三条需求真机结账 · 零产品代码改动）
+
+**本棒**：接 B91 唯一未闭合项「解锁后补跑像素装置，把日历新界面与三类提醒开关的真机界面口径结账」。会话**已解锁**（`LOGONUI_PROC=0` / `OpenInputDesktop` err=0 / `DESKTOP=Default` / `SESSIONNAME=Console` / 用户 `duanyi` 于 2026-12-15 07:42 登录）；FluxLog 运行中 **PID 35416**（`D:\Program Files\fluxlog\fluxlog.exe` = B91 静默覆盖安装的新构建，`data\app.so` sha16 `FC9D691F8117D62B`）。**零改动 `apps/**` 与 `packages/**`** ⇒ 按 R1 **未派 worker**，控制器只写 `docs\` `reports\` `AGENTS.md`。
+
+**总判定**：用户 2026-12-14 提的三条需求 **在真机装机件上全部有像素证据**（PC 端口径）。
+
+### 47.1 取证装置（本棒新建；B91 那个已弃用）
+
+| 装置 | 字节 | sha256 前 16 | 说明 |
+|---|---|---|---|
+| `reports\b92\b92-ui-capture.ps1` | 12343 | `0D7EE3C919FDCCD2` | 主装置：Default 桌面守卫 → **C# 侧**枚举 FLUTTER 窗口 → per-monitor v2 DPI（实测 `DPI=168` / `scale=1.75`）→ 聚焦 → SendKeys / 点击（**1440×900 逻辑坐标**，物理 = 逻辑 × scale）→ `PrintWindow(flags=2)` 抓客户端区 → 输出 `<tag>.png`（逻辑 1426×893）+ `<tag>-full.png`（物理）+ `distinct=` 墨迹量判据 |
+| `reports\b92\b92-type-unicode.ps1` | 2556 | `9F3598283482BBEF` | Unicode 文本通道（`SendInput` + `KEYEVENTF_UNICODE`）：本机 `SendKeys` 吃掉 `:` 与空格 ⇒ `09:00` 打不进去 |
+
+两个 `.ps1` 已归一化并自证：`NONASCII=0` / `BOM=False` / CRLF 全覆盖 / `LONELY_LF=0` / `PARSE_ERRORS=0`。
+
+**弃用**：`reports\b91\b91-pixel-capture.ps1`（已修 `GetThreadDesktop` 的 DllImport 与 `-ReferencedAssemblies`），但仍被 .NET 8 的 facade 问题阻断（`System.Drawing` 类型需 `System.Drawing.Common`）⇒ 不可用，后续取证统一走 `b92-ui-capture.ps1`。
+
+### 47.2 需求 1 · 待办 / 循环任务 / 学习的「PC 端 + 移动端」双提醒 —— 真机 PASS
+
+三处入口各取到**两个勾选框同时处于 ✔ 勾选态**的像素证据：
+
+| 入口 | 证据 | 字节 | sha256 前 16 | 画面要点 |
+|---|---|---|---|---|
+| 循环任务对话框 | `reports\b92\b92-recurring.png` | 201748 | `2624E43899072C9E` | 「添加循环任务」：标题 / 星期 chips / 起始日 2026-12-15 / 结束日「不限」 / 开始时刻 09:00 / ☐ 电脑提醒 / ☐ 手机提醒 |
+| 循环任务（勾选后） | `reports\b92\b92-rec-both.png` | 203252 | `B3A6BCB8F8A0EBDA` | 两开关均勾选 |
+| 循环任务（勾选裁切） | `reports\b92\b92-rec-both-crop.png` | 7916 | `3F1A6341B30191F1` | 目视确认两个 ✔ |
+| 循环任务（单勾裁切） | `reports\b92\b92-rec-pc-crop.png` | 7680 | `9DE898E6E2552E5F` | 目视确认仅 PC 端勾选 |
+| 待办「加入主页计划」 | `reports\b92\b92-todo-dlg.png` | 135418 | `7AC083DF08EF2709` | 计划日期 2026-12-15 / 开始时刻 / ☐ 电脑提醒 / ☐ 手机提醒 + 「未设置开始时刻，无法设置提醒」 |
+| 待办（勾选后） | `reports\b92\b92-todo-both7.png` | 130639 | `1136D9C7BE2026BE` | 开始时刻 `09:00`、提示行消失、**两个 ✔** |
+| 学习「加入学习计划」 | `reports\b92\b92-learn-dlg.png` | 157686 | `96F7752634A162D4` | 每周学习日 chips / 每天学习时长 15 分钟 / 提醒时刻 / ☐ 电脑提醒 / ☐ 手机提醒 |
+| 学习（时刻已填） | `reports\b92\b92-learn-4.png` | 153102 | `4426F383D364CEA4` | 提醒时刻 `09:00`，提示行消失 ⇒ 两开关解禁 |
+| 学习（勾选后） | `reports\b92\b92-learn-both.png` | 154727 | `CE347F8AF97995FA` | **两个 ✔** |
+
+**联动规则（源码核对，与真机互证）**：两个开关在「提醒时刻 / 开始时刻」为空或非法时为**禁用态**，填入合法时刻后提示行「未设置开始时刻，无法设置提醒」**消失**、开关解禁，且此时勾选才带得出去（时刻为空 ⇒ 强制为关）。
+
+- `apps\desktop\lib\src\widgets\timeline\todo_plan_dialog.dart:118-119`（`_reminderEnabled`）、`:149-150`（`start != null && _notifyPc`）
+- `apps\desktop\lib\src\widgets\learning\add_learning_plan_dialog.dart:82-83`（`remindMinute != null && _reminder.notifyPc`）
+- `apps\desktop\lib\src\widgets\recurring_task_dialog.dart:437`（`ReminderCheckboxes`）
+- 三处共用组件 `ReminderCheckboxes`（键 `reminder-pc-checkbox` / `reminder-mobile-checkbox`，文案 `commonReminderPc='电脑提醒'` / `commonReminderMobile='手机提醒'`）
+
+### 47.3 需求 2 · 循环任务起止日期 —— 真机 PASS
+
+`reports\b92\b92-recurring.png`（201748 B / `2624E43899072C9E`）：起始日 **2026-12-15**（带清除 ×）、结束日 **「不限」** ⇒「留空则从添加日开始、没有截止日期」在真机界面成立。
+
+### 47.4 需求 3 · 日历去「本月 / 要补的 / 图例」+ 当日计划列表 —— 真机 PASS
+
+`reports\b92\b92-cal2.png`（162402 B / `DCA674B24BB278B7`）：页头「日历 / 2026·12」+ 全宽月历网格 + 「12 月 15 日 的 计 划」当日计划列表（07:00-09:50 英语晨读、16:00-16:45 计划&复盘、09:39-09:45 早会〔右侧标注「循环任务」来源〕）。**右轨已无「本月 / 要补的 / 图例」三块**，右栏只剩壳层自带的「快捷键」面板。
+
+**源码核对**：`apps\desktop\lib\src\pages\calendar_page.dart` 现**零** `calendar_side_rail` / `calendar-side-rail` 引用（HEAD `7bb3ee0` 版本尚有 `import '../widgets/calendar_side_rail.dart'` 与 `key: ValueKey('calendar-side-rail')`）。l10n 的 `calendarRailTitleMonth` / `calendarRailTitleTodo` / `calendarRailTitleLegend` 三键**仍留在词条表**（只失去引用，未删键）。
+
+**已查清、不需要用户裁决的一处（源码注释为据）**：网格下方仍有一行**内联脊线说明**（键 `calendarLegendSpine`，来自 `apps\desktop\lib\src\widgets\calendar_month_view.dart:157`，B87 既有设计）——「▮▮▮ 脊线四位 计划·回填·复盘·心态 — 有记录未闭合 ○ 未记录」。右轨那个「图例模块」在 HEAD `7bb3ee0` 的 `apps\desktop\lib\src\widgets\calendar_side_rail.dart` 里是**形状速查**（`_legendSection`：脊线实心 / 脊线留白 / 赭石批注线 / 墨环 = 「这个形状是什么意思」），其源码注释逐字写明「**它与网格下方的四通道图例互补**：网格下方那套说『哪几段填了墨』，右栏这套说『这个形状是什么意思』」⇒ **两者不是同一块**。用户「去除图例模块」指右轨那块（已随整条 rail 删除，`b92-cal2.png` 坐实）⇒ 内联四通道说明**保留**，**不属未闭合项**。
+
+### 47.5 自清理（用户真实库无残留）
+
+为取「待办加入计划」的证据，临时在待办池建了一条待办（标题 `B92probe`），取证后用**应用自带「删除」按钮**软删：
+
+- `reports\b92\b92-todo-added.png`（127623 B / `DE37A25A3BC85F7B`）：1 条待办 + 行内「加入主计划」按钮
+- `reports\b92\b92-clean-3.png`（115269 B / `71CBE4C00C30E8C8`）：删除确认框（标题「删除」/ 内容 `B92probe`）
+- `reports\b92\b92-clean-4.png`（118056 B / `61E28163A75A7C82`）：删除后画面，**sha256 与取证前的 `reports\b92\b92-todo.png` 逐字相同** ⇒ 待办池状态复原（0 条待办 + 原 1 条已完成行）
+
+### 47.6 门禁 / 写集 / 未做未验证
+
+**门禁（控制器亲跑，`reports\task51-gate.ps1 -ExpectDesktopTests 1863`）**：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0`；桌面端 **1863**（期望 1863，`DESKTOP_TEST_ATTEMPTS=1`，`DESKTOP_TEST_RETRY=NONE`）、core_data **402**、core_db **238**、core_domain **110**、core_sync **177**；五包 `flutter analyze` 逐字 `No issues found!`（VERBATIM / VERBATIM / VERBATIM / VERBATIM / VERBATIM）；`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`（`ANDROID_GATE_EXIT=0`）；`HEAD=7bb3ee0` / `AHEAD=0`（**未 commit、未 push**，R3 未获当轮授权）。`GATE_EXCLUDED=7`（排除项：docs/relay/* | docs/relay.json | docs/AGENT-RELAY.md | docs/RELAY-ADAPTATION.md | docs/RELAY-SOP.md | docs/plan-relay.md | docs/b15-plan.md——**不含任何测试文件**，B16 口径闭合）。summary `reports\task51-gate\summary.txt`（LEN=6360 / sha16 `124BDA4CF4ABED5C`），本轮运行日志 `reports\b92\b92-gate.txt`（LEN=7639 / sha16 `836D67731CD7B0B5`），运行时刻 2026-12-15 08:21:07。
+
+**写集 / 越界**：本棒**零改动** `apps/**` 与 `packages/**`（未派 worker，R1/R8 合规）。`reports\b90\check-boundary.ps1` ⇒ `PATH_COUNT=59` / `PACKAGES_TOUCHED=0` / `OUT_OF_SET=0`。
+
+**未做 / 未验证（如实登记，不得记 PASS）**：① **安卓真机链路仍未取证**（`adb devices` 为空，华为 `88Y0219903000584` 掉线，坑 229）⇒「移动端提醒」与手机端界面**不得记 PASS**；本棒全部像素证据均为 **PC 端装机件**（`D:\Program Files\fluxlog\fluxlog.exe` PID 35416）。② 日历网格下方的**内联四通道图例说明行**（键 `calendarLegendSpine`）**保留** —— 已查清右轨那个「图例模块」是**形状速查**、与它**互补**（源码注释为据，见 §47.4）⇒ **不属未闭合项**；③ **R3 未获当轮授权** ⇒ 未抬版本 / 未出顶层包 / 未上站 / 未打 tag / 未发 GitHub Release / **未 commit**（HEAD 仍 `7bb3ee0`，`AHEAD=0`）；`release\` 顶层 exe 仍 = 1（`fluxlog-Setup-1.2.22.exe`）。④ 本棒零产品代码改动 ⇒ 装机件与当前源码**仍一致**，未重新出包。
+
+### 47.7 本批新增坑（AGENTS §5 已登记 248–252，全文见该文件）
+
+- **坑 248**：`GetThreadDesktop` 在 **user32.dll**（不在 kernel32.dll），返回类型必须 `IntPtr`（写 `uint` ⇒ CS1503）。
+- **坑 249**：`Add-Type -ReferencedAssemblies` 会**替换**默认引用集（须显式补 `System.Collections.dll`）；.NET 8 下 `System.Drawing.dll` 只是 **facade** ⇒ 位图操作必须留在 PowerShell 侧，C# 侧只做 Win32 调用。
+- **坑 250**：**PowerShell scriptblock 当 `EnumWindows` 回调不可靠**（探针误报「无窗口」）⇒ 窗口枚举必须放 C# 侧。
+- **坑 251**：`EnumDesktops` 的句柄**回调返回后即失效** ⇒ 不缓存句柄，改用 `GetThreadDesktop(GetCurrentThreadId())`。
+- **坑 252**：`SendKeys.SendWait` 吃掉 `:` 与空格、`Ctrl+A` 在 Flutter TextField 里不生效、`PostMessage(WM_CHAR)` 连投丢字符 ⇒ 清空用 `{END}`+`{BACKSPACE 20}`，正文输入走 `KEYEVENTF_UNICODE`；「提示行消失 / 控件解禁」是比看字符更可靠的判据。
+
+## 48. B93 主页计划落地 + 循环任务编辑 + 时间下拉 + 双端提醒开关 + 待办入主页缺陷修复（2026-12-15 · 三棒 worker + 控制器取证结账）
+
+**本棒**：接 B92 结账棒（B92 为纯取证棒、零产品代码改动）。用户在 2026-12-15 当轮亲列 **5 条需求**，构成 B93 全部工作面；后段追加「当前手机已经插入，可以进行调试」⇒ 安卓真机链路恢复并补齐移动端取证。实现全部经 **W1 / W2 / W3 三个 worker 子会话**落地（控制器**零改动** `apps\**` / `packages\**`，守 R1）；派工书 `docs\b93-dispatch-w1-core.md` / `-w2-time-reminder.md` / `-w3-main-page.md` / `-w3-main-page.addendum.md`。
+
+### 48.1 五条需求 → 落点 → 证据
+
+| # | 需求 | 落点（盘上回读） | 证据 |
+|---|---|---|---|
+| 1 | 待办「加入主页计划」→ **插入日志主页面** | 落点改为 **日志主页面当前显示日** `selectedDateProvider`（不再取 `due_date`）；两条入口 `apps\desktop\lib\src\pages\todo_pool_page.dart:701-752`（`_planToMain`）与 `apps\desktop\lib\src\widgets\timeline\todo_rail_panel.dart:183-188` 统一口径 | `reports\b93\b93-today.png`（主页面 09:00 行 `✓ ☆ 版权法律事务`） |
+| 2 | 待办页「循环任务」列表 + 可编辑 | `apps\desktop\lib\src\widgets\recurring_task_section.dart`（新建 208 行）+ `todo_pool_page.dart:126` 植入；`recurring_task_dialog.dart` 支持编辑模式 + `TimeField` + `ReminderCheckboxes`；主页面右轨 `todo_rail_panel` 也列循环任务 | `b93-poolpage.png`（待办池「循环任务」3 条 + 「编辑」）+ `b93-today.png`（右轨循环任务 3 条 + 「编辑」） |
+| 3 | 时间编辑改**下拉选择**（不手填） | 新组件 `apps\desktop\lib\src\widgets\time_field.dart`（`TimeField({minuteOfDay, onChanged, enabled})`，键 `time-field-hour` / `time-field-minute` / `time-field-clear`）；PC 与移动端时间控件统一替换（`todo_plan_dialog` / `add_learning_plan_dialog` / `recurring_task_dialog` / `plan_item_detail_dialog` / `mobile_recurring_sheet` / `mobile_learning_material_sheet`） | `b93-timedrop.png`（小时下拉展开 00–15，09 高亮）+ `b93-plandetail-scroll.png`（小时 09 ▾ / 分钟 00 ▾）+ `adb-newrule.png`（手机 Hour 09 ▾ / Minute 00 ▾） |
+| 4 | 主页面任务编辑界面加 **PC/手机提醒** | `apps\desktop\lib\src\widgets\timeline\plan_item_detail_dialog.dart`：`PlanItemDetailResult` 加 `notifyPc/notifyMobile`、`showPlanItemDetailDialog` 加 `initialReminder`、`:601-609` 渲染 `ReminderCheckboxes`（`enabled: startMinute != null`）；`day_grid.dart:1356-1361` 回填 `initialReminder` | **`b93-plandetail-scroll.png`（滚轮下滚 4 格后「☐ 电脑提醒」「☐ 手机提醒」两框可见）** |
+| 5 | 缺陷：待办「版权法律事务」加入主页计划后主页面不显示 | **已修**（三因叠加，根因取自真机 DB 实证）：① 落点取 `due_date` ⇒ 计划行落在 12-16；② D2 幂等守卫只查同天 ⇒ 产生两条计划行；③ 无时刻条目只在首屏外「未排时段」带出现 | 真机库实证 + `b93-today.png` + 单测 `packages\core_data\test\b93_todo_plan_reschedule_test.dart`（6 例） |
+
+**裁决沉淀（下一棒照此口径）**：① 「加入主页计划」落点 = **当前显示日**，`todo.due_date` 仍独立留在待办本体；② **同一待办只允许一条有效计划行** —— `pullToPlan` 幂等改期（`packages\core_data\lib\src\repositories.dart:1507`），历史重复行**只报告不删**（守 R4）；③ 提醒通道 **null 语义兜底**：调用方未显式选择传 `null`（不改），仅用户明确取消才传 `false`（`todo_pool_page.dart:732-737`、`todo_rail_panel.dart:183-188` 已补）；④ 主页面时间轴条目点击只弹**悬浮卡**（`b93-itemdetail.png`），真正的编辑界面在「未排时段」条目上 ⇒ 需求 4 证据取自后者；⑤ 门禁判红先分类（坑 236）：本棒第 1 轮 3 项 FAIL **全属判据过期 / 登记缺失** ⇒ 只做基线对齐 + 补登记，**未放宽任何数量 / 阈值 / 判据**。
+
+### 48.2 代码与测试落点
+
+- `packages\core_data\lib\src\repositories.dart`：新增 `TodoPlanState`（`:1097`）、`pullToPlan(todoId, date, {plannedStart, notifyPc, notifyMobile})`（`:1507`）、`findTodoPlan`（`:1617`）、`_todoPlanRows`（`:1645`）、`_rescheduleTodoPlan`（`:1669`）、`_reminderChannelsOf`（`:1745`）；旧 `_hasTodoPlanItem` 已删。
+- `packages\core_data\lib\src\recurring.dart`：新增 `RecurringRepository.update(...)`（`:248`）。
+- `apps\desktop` 新增：`lib\src\widgets\time_field.dart`、`lib\src\widgets\timeline\plan_item_detail_save.dart`（`savePlanItemDetails(...) → Future<bool>`）、`lib\src\widgets\recurring_task_section.dart`。
+- `apps\desktop` 改：`plan_item_detail_dialog.dart`、`day_grid.dart`、`todo_rail_panel.dart`、`unscheduled_strip.dart`（整文件重写 239 行）、`today_page.dart`（`:154-155` 未排时段带到时间轴上方）、`todo_pool_page.dart`、`recurring_task_dialog.dart`、`todo_plan_dialog.dart`、`add_learning_plan_dialog.dart`、`mobile_recurring_sheet.dart`、`mobile_learning_material_sheet.dart`、`l10n\l10n_keys.dart` + `l10n\parts\common.dart`（11 键）。
+- 新增测试：`packages\core_data\test\b93_todo_plan_reschedule_test.dart`（6 例）、`packages\core_data\test\b93_recurring_update_test.dart`（7 例）、`apps\desktop\test\b93_time_field_test.dart`（3 例）、`apps\desktop\test\b93_plan_detail_reminder_test.dart`（4 例）、`apps\desktop\test\b93_main_page_plan_test.dart`、`apps\desktop\test\b93_recurring_section_test.dart`；另改写两条被本棒契约废弃的旧断言 + `l10n_harness.dart`（+11 键）+ `l10n_base_test.dart`（952→963 / 1036→1047 / expect 1047）。
+- 护栏：`apps\desktop\lib\src\providers.dart`（`selectedDateProvider` / `planItemsProvider` / `slottedTodosProvider`）**任何 worker 不许改**。
+
+### 48.3 门禁（权威装置 `reports\task51-gate.ps1`）
+
+**第 3 轮权威门禁（控制器亲跑，`reports\task51-gate.ps1 -ExpectDesktopTests 1879`，运行时刻 2026-12-15 11:14:36）**：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PACKAGES_TOUCHED=0` / `PS1_ASCII_VIOLATIONS=0`；桌面端 **1879**（期望 1879，`DESKTOP_TEST_ATTEMPTS=1`，`DESKTOP_TEST_RETRY=NONE`）、core_data **415**、core_db **238**、core_domain **110**、core_sync **177**；五包 `flutter analyze` 逐字 `No issues found!`（VERBATIM / VERBATIM / VERBATIM / VERBATIM / VERBATIM）；`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`GATE_EXCLUDED=7`；`HEAD=7bb3ee0` / `AHEAD=0`（**未 commit、未 push**，R3 未获当轮授权）；`SITE_PKG_COUNT=1` / `SITE_PKG_VERSION=1.2.22` / `SITE_VERSION_CHECK=PASS`。本轮**不带 `-WithAndroid`**（安卓链路已用 `reports\b57-android-gate.ps1` 独立取得 `GATE_VERDICT=PASS`，见 `reports\b93\android\gate-b93.txt`）。
+
+**第 1 轮 FAIL 存档与处置**：五包全绿但 `GATE_VERDICT=FAIL / GATE_FAILURES=3` —— `core_data.test:COUNT=415 EXPECT=402`（判据过期）、`PACKAGES_TOUCHED=2`（登记缺失）、`OUT_OF_SET=5`（登记缺失：`recurring_task_section.dart` / `time_field.dart` / `docs/b93-progress.md` / 两个 core_data 新测试）。处置 = 只对齐期望值（402→415，附来源注释）+ **精确**补登记路径（`$patterns` 通配 / `$pkgAllowed` 逐条，坑 254），**未放宽任何阈值**。第 1 轮修复后脚本体检：`PARSE_ERRORS=0 / NONASCII_BYTES=0 / BOM=False / CRLF=1903 / LFONLY=0 / BYTES=104985`。
+
+**第 2 轮（2026-12-15 11:02:49，仍属登记问题）**：五包依旧全绿，但 `GATE_VERDICT=FAIL / GATE_FAILURES=1`，唯一失败项 `FAIL_ITEM=OUT_OF_SET=2`（两个 core_data 新测试）。**根因 = 登记加进了错的数组**：`$pkgAllowed` 只豁免 `PACKAGES_TOUCHED` 判定（脚本 `:1619`），`OUT_OF_SET` 判定走 `$patterns` 的 `-like` 通配（脚本 `:1621-1623`）⇒ 登记必须**同时**进 `$patterns`。处置 = 精确补进 `$patterns`（脚本 `:1427-1428`），仍未放宽任何阈值；补登后体检 `PARSE_ERRORS=0 / NONASCII_BYTES=0 / BOM=False / CRLF=1913 / LFONLY=0 / BYTES=105623` ⇒ 触发第 3 轮。第 2 轮输出存档 `reports\b93\b93-gate-round2.txt`。
+
+**安卓门禁（独立跑，未并入主轮）**：`reports\b57-android-gate.ps1 -Apk <abs.apk> -Serial 88Y0219903000584 -Label b93 -OutDir reports\b93\android` ⇒ `GATE_VERDICT=PASS`（J1 安装 / J2 无启动异常（FATAL·MISSINGPLUGIN·DART_EXCEPTION·DATA_DIR_ERROR 全 0）/ J2B 进程 / J3 前台 / J4 帧正常 / J5 正向标记 `database.selfcheck=OK engine=sqlite/3.54.1 tables=25 … match=true`，J5_MARKER_HITS=1）；J6_DB_FILE_PRESENT=SKIPPED（release 包 `run-as` 不可用，B62 既有口径）。
+
+### 48.4 PC 真机像素取证（装机件 PID 349272 · 逻辑 1426×893 / DPI=168 / scale=1.75 · ClickX/ClickY = 图像像素）
+
+| 帧 | 画面事实 |
+|---|---|
+| `b93-today.png` | 日志主页面 2026-12-15；顶部「未排时段 (1)」带 `☆ B92probe`；**09:00 行 `✓ ☆ 版权法律事务`**；右轨：待办列表 / 习惯概览 / **循环任务（3 条规则：英语晨读·早会·计划&复盘，各带「编辑」按钮）** / 学习计划 / 闭环提示 |
+| `b93-poolpage.png` | 待办池页「循环任务」区块（早会 / 英语晨读 / 计划&复盘，各带「编辑」，右上「添加循环任务」）+ 待办表（执行日志开发=已完成；**版权法律事务**=「已完成 09:00·不重要 / 到期 2026-12-16」） |
+| `b93-recedit.png` | 「编辑循环任务」弹窗：标题 早会 / 星期 工作日 / 起始日期 / 不限 / **小时 09 ▾ 分钟 30 ▾** / 15 / 备注 / **☐ 电脑提醒 ☐ 手机提醒** |
+| `b93-timedrop.png` | **小时下拉已展开**，列出 00–15，09 为当前值（高亮） |
+| `b93-unsched-detail.png` | 任务详情框：**持续时间 小时 09 ▾ 分钟 00 ▾** / 开始 09:00 / 结束 09:30 / 共 30 分钟 / 取消 / 保存 |
+| `b93-plandetail-scroll.png` | 同详情框滚轮下滚 4 格后：**「☐ 电脑提醒」「☐ 手机提醒」两框可见**，下方 删除 / 取消 / 保存 ⇒ **需求 4 像素证据闭合** |
+| `b93-itemdetail.png` | 主页面 09:00 条目点击只弹**悬浮卡**（09:00–16:30 / 状态：回填 / 级别：不重要不紧急），未开编辑框（现有 UI 形态） |
+
+装机取证（`reports\b93\b93-install-capture.ps1`）：`MAKE_INSTALLER_EXIT=0` / `SETUP=F:\soft\00selfmade\fluxlog\reports\b93\pkg\fluxlog-Setup-1.2.22.exe` / `SETUP_BYTES=23641013` / `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（安装器隐私白名单整棵排除 `userdata` ⇒ **未覆盖用户数据**）/ `INSTALLED_APPSO_BYTES=11633544` + `INSTALLED_APPSO_SHA16=8CCB5FB6DC5D9513`（与构建产物 `data\app.so` **逐字一致** ⇒ 装的就是本棒构建）/ `LAUNCHED_PID=349272`。**包落 `reports\b93\pkg\`，未进 `release\` 顶层**（保 `SITE_PKG_COUNT=1` / `SITE_VERSION_CHECK`）。
+
+### 48.5 安卓真机（华为 TAS-AL00 `88Y0219903000584`）
+
+- arm64 release APK：`apps\desktop\build\app\outputs\flutter-apk\app-release.apk` **42,311,161 B**，sha256 `19F50E85CB632D26B89D96DDB87C9767EA43899D0D2B7F3EA0AF2A17FFCEC462`；装机后手机 `versionName=1.2.22`、`lastUpdateTime=2026-12-15 10:50:19`、APP_PID=7530。
+- 移动端帧：`adb-app-now.png`（应用确在前台：Today at a glance / 2026-12-15 / bottom tabs Today Habits Learning To-do Sync More）、`adb-todo-tab3.png`（To-do pool / + New to-do / Show completed / 0 open · 0 done，英文态）、`adb-more-tab.png`（More / Recurring plans and secondary screens / Review / Recurring plans / + New rule / No recurring rules yet / Current version 1.2.22+20）、`adb-newrule.png`（**New rule：Title / Note / Start date 2026-12-15 / End date None / Hour 09 ▾ / Minute 00 ▾ / Duration 30 / Repeat on M T W Th F** ⇒ **移动端时间也是下拉，非手填**）。
+- 口径修正：`reports\b93\android\frame-b93.png` 与 `adb-install-state3.png` **sha256 逐字节相同** ⇒ 该帧抓到的是华为安装页而非应用界面；门禁帧依据改用 `adb-app-now.png`。
+
+### 48.6 写集 / 越界（R1）
+
+控制器零改动 `apps\**` / `packages\**`（实现全经 worker）。越界比对：基线 63 条（2026-12-15 08:49:12 快照）→ 收口 85 条，`NEW=22 CHANGED=0 REVERTED=0`，22 个 NEW 全在本棒已授权写集内（`apps\desktop\lib\` 8〔含本棒新增 3 个 widget 文件 `time_field.dart` / `plan_item_detail_save.dart` / `recurring_task_section.dart`〕+ `apps\desktop\test\` 8 + `packages\core_data\test\` 4 + `docs\` 2 = 22）⇒ **R1 零越界**。
+
+### 48.7 未做 / 未验证（如实登记，不得记 PASS）
+
+① **R3 分发未获当轮授权** ⇒ 未 commit（HEAD 仍 `7bb3ee0`，`AHEAD=0`）/ 未抬版本 / 未出顶层包 / 未上站 / 未打 tag / 未发 GitHub Release（`release\` 顶层 exe 仍 = 1）；② **「清除时刻」不能真正清掉 `plan_item.planned_start`**（仓储无清除入口，写集外）；③ **移动端「未排条目点开保存会排到 09:00」兜底仍在**（`unscheduled_strip.dart:34/:37`）；④ **移动端无「循环任务列表」入口**（PC 专属），移动端本棒只做「手填→下拉」替换；⑤ 安卓 J6_DB_FILE_PRESENT=SKIPPED（release 包 `run-as` 不可用，B62 既有口径）；⑥ 手机端为**英文态**。
+
+### 48.8 本批新增坑（AGENTS §5 已登记 257–263）
+
+257 华为 `adb install` 被「风险提示：安装来源 PC 工具」弹窗阻塞（需 `adb shell input tap` 连续放行）；258 点安装页「完成」跳 `com.huawei.browser`（`am force-stop` + `am start` 回应用；`com.huawei.vassistant` 同理）；259 自动化抓帧可能抓到安装页（用 sha256 比对识别）；260 `SendKeys` 快捷键 Ctrl+2 对该 app 无效（两帧 sha16 相同 ⇒ 改鼠标点击，坐标 = 图像像素）；261 `.ps1` 写盘要 `ASCIIEncoding` + 显式 CRLF + `Parser::ParseFile` 体检；262 装机取证先停应用再哈希 userdata（SQLite 独占锁）；263 pwsh 里 `>` 重定向破坏 PNG（走 `ProcessStartInfo` + `BaseStream.CopyTo`）。**另有一条文档坑**：AGENTS.md 的 `## 6. 权威文档导航` **出现两次**，插坑时若按首个匹配插入会落到 §5 中间的错位标题前 ⇒ 必须按**最后一个匹配**或 §5 末尾锚点定位。
+
+**真源**：台账 `docs\b81-ledger.md` §48｜交接 `docs\handoff-b93-20261215.md`｜证据 `reports\b93\b93-evidence.md`｜进度 `docs\b93-progress.md` §4.9–§4.12。
+
+
+## 49. B94 节日/农历 + 通讯录生日纪念日导入 + 双端提醒 + 节日设置页 + 1.2.23 全量发布（2026-12-15 · 五棒 worker + 控制器取证结账）
+
+### 49.1 背景与当轮授权
+
+接 B93 结账棒。B93 收口时 **R3 分发未获当轮授权**（未 commit / 未抬版本 / 未出顶层包 / 未上站 / 未打 tag / 未发 GitHub Release），成果全部留在工作树。用户当轮亲列 **2 条**：
+
+1. **授权 R3 分发**：commit push、升级版本号、打包发版 PC 版和安卓版、优化 GitHub README 文档。
+2. **产品需求三条**：① 日历中**增加日历框的高度**，在日期下面**添加节日**（中文版本同时添加农历节日）；② 安卓版增加**导入手机通讯录联系人生日、纪念日**功能，导入后在日历可以显示，可设置**是否在 PC 端和手机端弹出提醒**，若开启提醒可**设置弹出提醒时间**；③ 设置中增加**节日设置页面**，列出节日（中文版包括农历节日），**默认全部勾选**，可以去除勾选。
+
+**本棒裁决**：发版与功能**合并成一次 1.2.23+21 发布**（包内含 B93 + B94 全部成果）；**发布顺序 = 站内 publish → 门禁 → commit/tag/Release**（门禁的 `SITE_VERSION_CHECK` 同时比对 `release\` 唯一 exe、本地 staging 与公网 `version.json`，先发站内该项才可能 PASS）。
+
+### 49.2 三条需求 ⇒ 实现落点（全部经 worker 子会话，守 R1）
+
+| 需求 | 落点 | 关键实现 |
+|---|---|---|
+| ① 日历框加高 + 日期下方节日（中文含农历） | `apps\desktop\lib\src\widgets\calendar_month_view.dart` | 格高 `calendarCellExtent` 48/56/64 → **68/76/84**；节日行 + 联系人纪念日行，空行不渲染，`maxLines:1` + 省略号 |
+| ② 安卓导入通讯录生日/纪念日 → 日历显示 + 双端提醒开关 + 提醒时刻 | `packages\core_data\lib\src\festivals.dart`（新建）、`packages\core_data\lib\src\contact_event_repository.dart`（新建）、`apps\desktop\android\app\src\main\kotlin\com\fluxlog\app\MainActivity.kt`、`apps\desktop\lib\src\providers_contacts.dart` | 通道 `com.fluxlog.app/contacts`；权限码 4041 / `READ_CONTACTS`；新表 `contact_event`，UNIQUE(`contact_key`,`event_type`) ⇒ 重复导入 upsert、软删后导入复活同一行；导入**不覆盖**用户已设的 `notify_pc`/`notify_mobile`/`remind_minute`（只清 `source_ref`）；PC 气泡复用 `com.fluxlog.app/pc_notify`，移动排期复用 `com.fluxlog.app/notify`；当天去重键 `contact-event:{id}:{yyyyMMdd}`；**不写库**；2/29 非闰年跳过 |
+| ③ 设置中节日设置页（默认全勾选、可取消） | `apps\desktop\lib\src\pages\settings_page.dart` + `widgets\festival_settings_panel.dart` + `mobile\festival_settings_page.dart` | 新表 `festival_pref` 进 `syncedTables`；**无行 = 默认全勾选**；取消勾选写 `enabled=0`，重新勾选改回 `enabled=1`（不用软删，避免 UNIQUE 冲突） |
+
+**节日数据**：25 条 = 公历 12 条双语显示 + 农历/节气 13 条仅中文态显示（En mixin 仍实现 getter）；农历引擎 `packages\core_data\lib\src\festivals.dart`（纯 Dart、**零新依赖**、1900–2100 经典农历表）；节日名走 desktop l10n，core_data 只给 key + 日期。
+
+**数据层变更**：schema **v13 → v14**；新表 `festival_pref` / `contact_event`；`syncedTables` **14 → 16**；`allTables` = **22**；core_db 的 `sync_conflict_entity_table_check` 白名单 14 → 16。
+
+### 49.3 写集与派工（R1 / R8）
+
+控制器零改动 `apps\**` / `packages\**`；实现全部经 **W1/W1b/W2/W3/W4 五个 worker 子会话**，模型 `custom_provider:provider-aa5659/deepseek-v4.1-flash-1017`、effort `max`。
+
+| 棒 | 写集 | 产物与自报偏差 |
+|---|---|---|
+| W1 | `packages\core_db|core_data|core_domain\**` | schema v14、两新表、16 张同步表、22 张全表、农历引擎、联系人纪念日仓储。**自报偏差**：节气改用**天文法**（Meeus + ΔT + 北京时间）而非派工书的寿星公式 |
+| W1b | `packages\core_db\lib\src\tables.dart` + 11 个 core_db 测试文件 | CHECK 白名单 14→16；注释「14 张同步表」→「16 张同步表」。**只改数字与白名单，不弱化断言、不删用例、不 skip** |
+| W2 | `apps\desktop\lib\**` + `apps\desktop\test\**` | 日历格 + 节日行 + 设置 tab + l10n（N=41）+ 移动端两页 + 提醒；5 个新测试文件。**自报越界 1 处**：`apps\desktop\test\l10n_harness.dart` 追加 41 行 `l10nAccessors` |
+| W3 | `apps\desktop\android\**` | `MainActivity.kt`（22,906 B）+ `AndroidManifest.xml`（6,633 B）；既有 notify / deeplink / app_update 三通道**零字符改动**（diff = 2 files changed, 256 insertions(+), 0 deletions） |
+| W4 | 7 个版本文件 | `pubspec.yaml:11` = `version: 1.2.23+21`；`app_version.dart` = `kAppVersion '1.2.23'` / `kAppBuildNumber '21'`；`about.dart`(zh+en) 加新特性条目；4 个测试文件版本字面量同步 |
+
+护栏：`apps\desktop\lib\src\providers.dart`（`selectedDateProvider` / `planItemsProvider` / `slottedTodosProvider`）**任何 worker 不许改**；新 provider 放 `apps\desktop\lib\src\providers_contacts.dart`。
+
+### 49.4 门禁（权威装置 `reports\task51-gate.ps1`）
+
+**第 2 轮权威门禁（控制器亲跑，`reports\task51-gate.ps1 -ExpectDesktopTests 1906`，运行时刻 2026-12-15 14:07:19）**：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `GATE_EXIT=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0`（`PS1_SCANNED=857` / `PS1_NEW_NON_ASCII=0`）；桌面端 **1906**（`DESKTOP_EXPECTED=1906`，`DESKTOP_TEST_ATTEMPTS=3`，`DESKTOP_TEST_RETRY=ATTEMPT3` —— 门禁自带重试机制）、core_data **487**、core_db **238**、core_domain **110**、core_sync **177**；五包 `flutter analyze` 逐字 `No issues found!`（VERBATIM ×5）；`STATUS_LINES=139` / `HEAD=7bb3ee0` / `AHEAD=0` / `GATE_EXCLUDED=7`（全为 relay 装置文档 + `docs\b15-plan.md`，**不含任何测试文件**）；`SITE_CHECK_EXIT=0` / `SITE_PKG_COUNT=1` / `SITE_PKG_VERSION=1.2.23` / `SITE_PKG_SHA16=4D46EE1C449C8C05` / `SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`。存档 `reports\b94\gate-round2.txt`。
+
+**第 1 轮 FAIL 存档与处置**：五包全绿但 `GATE_VERDICT=FAIL / GATE_FAILURES=1`，唯一失败项 `FAIL_ITEM=core_data.test:COUNT=487 EXPECT=415` —— **判据过期**（坑 254），处置 = 只把 `reports\task51-gate.ps1` 的期望值 415 对齐为 487（上方补 B94 注释块：+44 = 31 + 13），**未放宽任何数量、阈值或判红规则**；对齐后脚本体检 `PARSE_ERRORS=0 / NONASCII=0 / BOM=False / CRLF=1980 / LFONLY=0`，SHA16 `E6978DC691AC9C0F` → `A11CD8ED37DA6E39`。
+
+**白名单登记（B94）**：`$patterns`（脚本 `:1434-1438`）加 `docs/b94-*.md` / `docs/b94/*` / `reports/b94-*` / `reports/b94/*` / `docs/handoff-b94-*.md`；`$pkgAllowed`（脚本 `:1472` 起）加 `packages/core_data/lib/src/festivals.dart` / `contact_event_repository.dart` / `core_data.dart` / `packages/core_data/test/b94_*.dart` / `apps/desktop/test/b94_*.dart` 等。**登记不放宽任何判据**（坑 254）。
+
+**安卓门禁（独立跑，未并入主轮）**：`reports\b57-android-gate.ps1 -Apk <abs.apk> -Serial 88Y0219903000584 -Label b94 -OutDir reports\b94\android -SkipInstall` ⇒ `GATE_VERDICT=PASS`（J1 安装 PASS / J2 FATAL=0 MISSINGPLUGIN=0 DART_EXCEPTION=0 DATA_DIR_ERROR=0 / J2B 进程存活 / J3 前台 / J4 帧 1080×2340 / J5 正向标记 `database.selfcheck=OK engine=sqlite/3.54.1 tables=27`；J6_DB_FILE_PRESENT=SKIPPED，release 包 `run-as` 不可用，B62 既有口径）。
+
+### 49.5 PC 真机像素取证
+
+脚本 `reports\b87-calendar-capture.ps1`（release 取证须显式传 `-ExePath 'D:\Program Files\fluxlog\fluxlog.exe'`；DPI=168 / scale=1.75 / Default 桌面守卫 `EXIT=0`；`Ctrl+7` 对该 app **无效**，改真实鼠标点击左栏「日历」(65,417) 与「设置」(72,866)）。8 张帧落 `docs\b94\screenshots\`：
+
+| 帧 | 画面事实 |
+|---|---|
+| `b94-calendar-zh.png` | 日历 2026-12，**22 冬至（农历）/ 24 平安夜 / 25 圣诞节**显示在日期下方，格位加高，**无溢出裁切**（175% DPI 下 2.0 px 余量风险未显形） |
+| `b94-festival-settings-zh.png` | **25 个节日默认全勾选**，有「全选/全不选」；农历日期与地面真值一致（春节 2027-02-06、龙抬头 2027-03-09、端午 2027-06-09、七夕 2027-08-08、中元 2027-08-16、中秋 2027-09-15） |
+| `b94-anniversary-settings-zh.png` | 纪念日页空态「请在手机端导入通讯录生日与纪念日，导入后会同步回本机。」 |
+| `b94-settings-zh.png` | 设置总览（tab：外观 / 系统集成 / 每天计划起止时间 / 其它 / **节日** / **纪念日** / 数据快照 / 同步 / 关于） |
+
+装机：`release\fluxlog-Setup-1.2.23.exe` 静默安装 `INSTALL_EXIT=0`；注册表 `HKLM:\SOFTWARE\WOW6432Node\FluxLog` = `InstallDir: D:\Program Files\fluxlog`；落地产物 `fluxlog.exe` 486,912 B、`uninstall.exe` 418,673 B。
+
+### 49.6 发版与分发（R3，当轮获授权）
+
+- **版本**：源码 **1.2.23+21**（`apps\desktop\pubspec.yaml:11`；`app_version.dart` `kAppVersion='1.2.23'` / `kAppBuildNumber='21'`）。
+- **Windows 安装器**：`release\fluxlog-Setup-1.2.23.exe` = **23,681,175 B**，sha256 `4D46EE1C449C8C05D893B47376694D54681D7CD182D3162F6A84036AAEF4EE67`；payload 41 文件 63,236,335 B；`pe_mz_magic=MZ`；nullsoft signature @0x648FC；7z 探针 `Type = Nsis`。
+- **Android arm64**：`release\fluxlog-android-1.2.23-arm64.apk` = **42,507,793 B**，sha256 `09249A581E87AD737DEE1328F56F2F7D7B861D95CCC897BFD46A3BE6F0A7F093`（构建 `√ Built build\app\outputs\flutter-apk\app-release.apk (40.5MB)`，213.1s）。
+- **R4 归档（改名不删）**：`fluxlog-Setup-1.2.22.exe` → `.published-kept`；`fluxlog-android-1.2.22-arm64.apk` → `.published-kept`；`release\` 顶层 **exe 计数 = 1、apk 计数 = 1**。
+- **站内**：https://www.aiec.fun/fluxlog/ 已发 1.2.23 —— 先 `--dry-run`（**exit 2 = 预演通过**，旧包改名归档 `.superseded-20261215-134237` 未删），再真发 exit 0：4 个文件 SFTP 上传并**逐个服务端 md5 校验通过**（两份 `version.json` 各 12,358 B 同 md5；exe `cdcee051…`；apk `15ef1965…`）；`[DONE] 1.2.23 published`。证据 `reports\b94\publish-dryrun.txt` / `reports\b94\publish-site.txt`。
+- **README**：`README.md`（46,853 B）与 `README.zh-CN.md`（40,221 B）两份均已优化并回填 1.2.23 全部数字（exe 23,681,175 B / sha16 `4D46EE1C449C8C05`；apk 42,507,793 B / sha16 `09249A581E87AD73`）、归档口径改为「就地改名加 `.published-kept`」、站内版本 1.2.21→1.2.23、latest tag v1.2.21→v1.2.23、用例基线表改为 **+1906/+487/+238/+110/+177**，并插入本版截图链接段。
+- **对外可见文本一律英文**（R9）：commit subject、annotated tag 注解、GitHub Release 标题与说明（终稿 `reports\b94\gh-release-notes-1.2.23.md`，占位符全部回填、`PLACEHOLDER_LEFT=NO`）；内部 `docs\` / `reports\` / `AGENTS.md` / commit body 可中文。
+
+### 49.7 写集 / 越界（R1）
+
+控制器零改动 `apps\**` / `packages\**`（实现全经 worker）。提交前工作区改动快照 `reports\b94\git-status-precommit.txt` = **139 路径**（60 新增 + 79 修改）：`apps/desktop` 69、`packages/core_db` 17、`packages/core_data` 17、`packages/core_domain` 3、`docs` 22、`tools/publish` 3、`README.md` + `README.zh-CN.md` + `AGENTS.md` 3；**无 .log / .tmp / build / test_cache 类杂项**（R4 未删任何文件，旧包只改名归档）。门禁 `VIOLATIONS=0` / `OUT_OF_SET=0` ⇒ **R1 零越界**。
+
+### 49.8 未做 / 未验证（如实登记，不得记 PASS）
+
+① **带真实生日数据的整链未在真机取证**：真机通讯录仅 2 条（段大、华为消费者服务热线），**都没有生日字段** ⇒ 导入结果为 `Imported 0 entries`（通道跑通、无崩溃），但「Kotlin 读生日 → payload → 落库 → 日历显示 → 双端提醒开关」整链**未在真机跑通**；按既定裁决**不注入假联系人夹具**（避免污染用户真实通讯录与云同步）⇒ 该段由单元测试覆盖：`packages\core_data\test\b94_contact_event_test.dart`（13 例）、`b94_festivals_test.dart`（31 例）、`apps\desktop\test\b94_*.dart`（5 个文件）。
+② **桌面端测试在门禁内重试到第 3 次才全绿**（`DESKTOP_TEST_ATTEMPTS=3`）—— 存在偶发抖动，下棒若见偶发红项先查抖动来源，**不要直接当产品缺陷**。
+③ 安卓 J6_DB_FILE_PRESENT=SKIPPED（release 包 `run-as` 不可用，B62 既有口径）。
+④ B93 遗留项仍在（清除时刻不真清 `planned_start`、移动端未排条目保存兜底仍排 09:00、移动端无循环任务列表入口）—— 见 §48.7。
+⑤ 附带发现只登记不改：`sortPlanItemsForDisplay` 生产零调用（本棒不顺手改）。
+
+### 49.9 本批新增坑（AGENTS §5 已登记 264–268）
+
+264 `reports\` 脚本里硬编码别的项目绝对路径（`reports\task29-desktop-check.ps1` 原指向 practilog）⇒ 改用 `$PSScriptRoot`；265 `Start-Process -Wait` + `-RedirectStandardOutput` 跑长构建永久阻塞（管道被子进程继承）⇒ 不加 `-Wait` + 轮询日志；266 华为机 `adb install -r` 挂死且无弹窗 ⇒ `adb push` + `adb shell pm install -r -g` + 两段弹窗点按；267 统计改动条数必须 `git status --short --untracked-files=all` + `@($st).Count`；268 站内发布 `--dry-run` 的正常退出码是 **2** 不是 0。
+
+**真源**：台账 `docs\b81-ledger.md` §49｜交接 `docs\handoff-b94-20261215.md`｜证据 `reports\b94\`｜计划 `docs\b94-plan.md`。

@@ -35,6 +35,7 @@ import 'package:core_db/core_db.dart' hide nowMillis;
 import 'package:core_domain/core_domain.dart';
 import 'package:drift/drift.dart';
 
+import 'repositories.dart';
 import 'support.dart';
 
 /// 学习计划状态（落库值见 `learning_plan_status_check` 约束）。
@@ -194,9 +195,24 @@ final class LearningSectionProgress {
 /// 学习仓储：分类 / 资料 / 分节 / 计划 / 日程五表的读写与聚合。
 final class LearningRepository {
   /// 创建仓储。
-  LearningRepository(this._db);
+  ///
+  /// [planItems] / [reminders] 是 B90 新增的**可选**依赖：只有「学习计划勾了
+  /// 提醒通道」时才会被用到（物化 `plan_item` + 写 `reminder`）。不给也能用 ——
+  /// 既有的 `LearningRepository(db)` 调用方一字不改即可编译，且两通道都关时
+  /// 学习模块的行为与 B90 之前**完全一致**（不建 plan_item、不写 reminder）。
+  LearningRepository(
+    this._db, {
+    this.planItems,
+    this.reminders,
+  });
 
   final FluxLogDatabase _db;
+
+  /// 计划条目仓储（可选注入；没注入时提醒物化会明确报错，不静默跳过）。
+  final PlanItemRepository? planItems;
+
+  /// 提醒仓储（可选注入，同上）。
+  final ReminderRepository? reminders;
 
   // ---------------------------------------------------------------------------
   // 分类
@@ -633,11 +649,20 @@ final class LearningRepository {
   ///
   /// 允许同一资料存在多个计划（工作日 15 分钟 + 周末 45 分钟）——
   /// 这是 b19-plan §6.2 的显式裁决，所以这里**不做唯一性拦截**。
+  ///
+  /// B90 新增三个**可选**命名形参（既有调用方一字不改）：
+  /// · [notifyPc] / [notifyMobile]：排程时是否同时建 PC / 移动端提醒，默认都关；
+  /// · [remindMinute]：每天的提醒时刻，**一天中的第几分钟 0..1439**
+  ///   （与 `recurring_task.start_minute` 同口径）；null ⇒ 不定时，即
+  ///   [ensureWeek] 不会为本计划生成任何 `plan_item`。
   Future<String> createPlan({
     required String materialId,
     required int weekdayMask,
     required int dailyMinutes,
     required String startDay,
+    bool notifyPc = false,
+    bool notifyMobile = false,
+    int? remindMinute,
   }) async {
     if (!WeekdayMask.isValid(weekdayMask) || weekdayMask == WeekdayMask.none) {
       throw ArgumentError.value(weekdayMask, 'weekdayMask', '至少要选一个星期');
@@ -647,6 +672,14 @@ final class LearningRepository {
     }
     if (parseIsoDate(startDay) == null) {
       throw ArgumentError.value(startDay, 'startDay', '必须是 YYYY-MM-DD');
+    }
+    if (remindMinute != null &&
+        (remindMinute < 0 || remindMinute >= minutesPerDay)) {
+      throw ArgumentError.value(
+        remindMinute,
+        'remindMinute',
+        '提醒时刻必须在 0..1439（一天中的第几分钟）',
+      );
     }
     final LearningMaterialData? material = await findMaterial(materialId);
     if (material == null) {
@@ -665,6 +698,9 @@ final class LearningRepository {
             status: LearningPlanStatus.active.code,
             createdAt: ts,
             updatedAt: ts,
+            notifyPc: Value(notifyPc ? 1 : 0),
+            notifyMobile: Value(notifyMobile ? 1 : 0),
+            remindMinute: Value(remindMinute),
           ),
         );
     return rowId;
@@ -804,6 +840,17 @@ final class LearningRepository {
           }
         }
 
+        // D-4：只有「设了提醒时刻 + 勾了任一通道」才把本周会话镜像进计划。
+        // 两个通道都关时这一整块不进 —— 学习模块的行数与内容与 B90 之前一致。
+        if (plan.remindMinute != null &&
+            (plan.notifyPc != 0 || plan.notifyMobile != 0)) {
+          await _syncLearningPlanItems(
+            plan: plan,
+            days: days,
+            sections: sections,
+          );
+        }
+
         if (cursor >= pending.length) {
           await (_db.update(_db.learningPlan)
                 ..where((t) => t.id.equals(plan.id)))
@@ -818,6 +865,120 @@ final class LearningRepository {
     });
 
     return inserted;
+  }
+
+  /// 把本周的学习会话镜像成 `plan_item` + `reminder`（D-4）。
+  ///
+  /// 只在「学习计划设了提醒时刻**且**勾了任一通道」时被 [ensureWeek] 调用：
+  /// 两个通道都关时整块不进，学习模块与 B90 之前逐字一致（不生成 plan_item、
+  /// 不写 reminder）。
+  ///
+  /// `source_type` 取 `manual`：`plan_item.source_type` 的 CHECK 在 v1 冻结
+  /// （只允许 `manual/todo/habit/project/increment`），`'learning'` 会直接
+  /// 违反约束；学习来源的权威标注记在
+  /// `origin_ref = 'learning:<materialId>:<sectionId>'`（与回填行同一口径）。
+  ///
+  /// 幂等键 = `date + origin_ref + deleted_at IS NULL`：命中就复用该行 id、
+  /// 只把 reminder 对齐到该行现有时刻，绝不造第二条计划行。
+  Future<void> _syncLearningPlanItems({
+    required LearningPlanData plan,
+    required List<String> days,
+    required List<LearningSectionData> sections,
+  }) async {
+    final PlanItemRepository? planItemsRepo = planItems;
+    final ReminderRepository? remindersRepo = reminders;
+    if (planItemsRepo == null || remindersRepo == null) {
+      throw StateError(
+        '学习计划开启了提醒，但 LearningRepository 未注入 planItems / reminders',
+      );
+    }
+    final int remindMinute = plan.remindMinute!;
+
+    final List<LearningSessionData> sessions = await (_db
+            .select(_db.learningSession)
+          ..where(
+            (t) =>
+                t.planId.equals(plan.id) &
+                t.day.isBiggerOrEqualValue(days.first) &
+                t.day.isSmallerOrEqualValue(days.last),
+          )
+          ..orderBy(<OrderingTerm Function($LearningSessionTable)>[
+            (t) => OrderingTerm(expression: t.day),
+            (t) => OrderingTerm(expression: t.sortOrder),
+            (t) => OrderingTerm(expression: t.id),
+          ]))
+        .get();
+    if (sessions.isEmpty) {
+      return;
+    }
+
+    final Map<String, LearningSectionData> sectionsById =
+        <String, LearningSectionData>{
+      for (final LearningSectionData section in sections) section.id: section,
+    };
+    final LearningMaterialData? material =
+        await (_db.select(_db.learningMaterial)
+              ..where((t) => t.id.equals(plan.materialId)))
+            .getSingleOrNull();
+    final String materialTitle = material?.title ?? '';
+
+    // 同一天可能排多节：第 n 节从「提醒时刻 + 前面各节分钟数」开始，按
+    // `sort_order` 贪心堆叠。同一份数据每次算出的时刻相同 ⇒ 幂等。
+    final Map<String, int> dayCursor = <String, int>{};
+    for (final LearningSessionData session in sessions) {
+      final int offset = dayCursor[session.day] ?? 0;
+      final int plannedStart = remindMinute + offset;
+      final int plannedEnd = plannedStart + session.minutes;
+      dayCursor[session.day] = offset + session.minutes;
+
+      final LearningSectionData? section = sectionsById[session.sectionId];
+      final String originRef =
+          'learning:${plan.materialId}:${session.sectionId}';
+      final String title =
+          materialTitle.isEmpty ? (section?.title ?? '') : materialTitle;
+
+      final PlanItemData? existing = await (_db.select(_db.planItem)
+            ..where(
+              (t) =>
+                  t.date.equals(session.day) &
+                  t.originRef.equals(originRef) &
+                  t.deletedAt.isNull(),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+
+      final String planItemId;
+      final int anchorStart;
+      if (existing != null) {
+        planItemId = existing.id;
+        anchorStart = existing.plannedStart ?? plannedStart;
+      } else {
+        planItemId = await planItemsRepo.createScheduled(
+          date: session.day,
+          title: title,
+          detail: section?.title ?? '',
+          plannedStart: plannedStart,
+          plannedEnd: plannedEnd,
+          estMinutes: session.minutes,
+          sourceId: plan.materialId,
+          sourceType: 'manual',
+          originRef: originRef,
+        );
+        anchorStart = plannedStart;
+      }
+
+      final int? remindAt =
+          remindAtMillis(date: session.day, startMinute: anchorStart);
+      if (remindAt == null) {
+        continue;
+      }
+      await remindersRepo.upsertForPlanItem(
+        planItemId: planItemId,
+        remindAt: remindAt,
+        notifyPc: plan.notifyPc != 0,
+        notifyMobile: plan.notifyMobile != 0,
+      );
+    }
   }
 
   /// 订阅一周的日程（`[weekStartDay, +6]`，按 day、sort_order、id 升序）。

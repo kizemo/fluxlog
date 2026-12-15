@@ -507,6 +507,47 @@ abstract final class L10nKeys {
       'common-reminder-no-start-time';
 
   // ---------------------------------------------------------------------------
+  // B93 · 时间下拉控件 5 条（W2 独占）
+  // ---------------------------------------------------------------------------
+
+  /// 时间控件：小时下拉未选时的提示。
+  static const String timeFieldSelectHour = 'time-field-select-hour';
+
+  /// 时间控件：分钟下拉未选时的提示。
+  static const String timeFieldSelectMinute = 'time-field-select-minute';
+
+  /// 时间控件：清除按钮的 tooltip。
+  static const String timeFieldClear = 'time-field-clear';
+
+  /// 时间控件：小时下拉的标签。
+  static const String timeFieldHourLabel = 'time-field-hour-label';
+
+  /// 时间控件：分钟下拉的标签。
+  static const String timeFieldMinuteLabel = 'time-field-minute-label';
+
+  // ---------------------------------------------------------------------------
+  // B93 · 循环任务入口 5 条 + 未排时段 1 条（W2 落键，W3 引用）
+  // ---------------------------------------------------------------------------
+
+  /// 待办池里循环任务分组的标题。
+  static const String todoPoolRecurringTitle = 'todo-pool-recurring-title';
+
+  /// 新建循环任务对话框的标题。
+  static const String recurringTaskAddTitle = 'recurring-task-add-title';
+
+  /// 编辑循环任务对话框的标题。
+  static const String recurringTaskEditTitle = 'recurring-task-edit-title';
+
+  /// 循环任务行的「编辑」动作。
+  static const String recurringTaskEditAction = 'recurring-task-edit-action';
+
+  /// 「添加循环任务」动作。
+  static const String recurringTaskAddAction = 'recurring-task-add-action';
+
+  /// 时间轴右侧未排时段抽屉的标题。
+  static const String unscheduledStripTitle = 'unscheduled-strip-title';
+
+  // ---------------------------------------------------------------------------
   // 插值方法（parts\domain.dart，4 条；不是 getter，单列一张表）
   // ---------------------------------------------------------------------------
 
@@ -997,6 +1038,61 @@ abstract final class L10nKeys {
 
   /// 插值方法：右栏超出上限时的收尾读数（`还有 8 天`）。
   static const String calendarRailMoreDays = 'calendar-rail-more-days';
+
+  // ---------------------------------------------------------------------------
+  // 当日计划列表（B90 需求 3：widgets\calendar_day_plan.dart，13 条）
+  // 12 条 getter + 1 条插值方法。右栏 21 条 key 一条不删（右栏文件下线但键保留，
+  // 撤销 B90 时能原样拿回文案）。
+  // ---------------------------------------------------------------------------
+
+  /// 插值方法：列表标题（`2026-12-14` → `12 月 14 日的计划`）。
+  static const String calendarDayPlanTitle = 'calendar-day-plan-title';
+
+  /// 空态：这一天还没有计划。
+  static const String calendarDayPlanEmpty = 'calendar-day-plan-empty';
+
+  /// 行内时段占位：未排时段。
+  static const String calendarDayPlanNoTime = 'calendar-day-plan-no-time';
+
+  /// 来源标签：手工。
+  static const String calendarDayPlanSourceManual =
+      'calendar-day-plan-source-manual';
+
+  /// 来源标签：待办拉入。
+  static const String calendarDayPlanSourceTodo =
+      'calendar-day-plan-source-todo';
+
+  /// 来源标签：习惯回填。
+  static const String calendarDayPlanSourceHabit =
+      'calendar-day-plan-source-habit';
+
+  /// 来源标签：学习加入。
+  static const String calendarDayPlanSourceLearning =
+      'calendar-day-plan-source-learning';
+
+  /// 来源标签：循环任务。
+  static const String calendarDayPlanSourceRecurring =
+      'calendar-day-plan-source-recurring';
+
+  /// 来源标签：项目。
+  static const String calendarDayPlanSourceProject =
+      'calendar-day-plan-source-project';
+
+  /// 来源标签：增量。
+  static const String calendarDayPlanSourceIncrement =
+      'calendar-day-plan-source-increment';
+
+  /// 状态标签：已完成。
+  static const String calendarDayPlanStatusDone =
+      'calendar-day-plan-status-done';
+
+  /// 状态标签：已取消。
+  static const String calendarDayPlanStatusCancelled =
+      'calendar-day-plan-status-cancelled';
+
+  /// 状态标签：已推迟。
+  static const String calendarDayPlanStatusDeferred =
+      'calendar-day-plan-status-deferred';
 
   // ---------------------------------------------------------------------------
   // 方格时间轴（parts\timeline.dart，46 条：34 条 getter + 12 条插值方法）
@@ -1689,6 +1785,24 @@ abstract final class L10nKeys {
 
   /// 主按钮：捞入。
   static const String dialogTodoPull = 'dialog-todo-pull';
+
+  /// 字段名：循环任务的截止日期（起始日期复用 `dialogHabitStartDate`）。
+  static const String dialogRecurringEndDate = 'dialog-recurring-end-date';
+
+  /// 截止日留空时的说明文案。
+  static const String dialogRecurringNoEndDate = 'dialog-recurring-no-end-date';
+
+  /// 面板标题：把待办加入主页计划。
+  static const String dialogTodoPlanTitle = 'dialog-todo-plan-title';
+
+  /// 字段名：加入计划的日期。
+  static const String dialogTodoPlanDate = 'dialog-todo-plan-date';
+
+  /// 字段名：加入计划的开始时刻（留空即不排具体时刻）。
+  static const String dialogTodoPlanTime = 'dialog-todo-plan-time';
+
+  /// 字段名：学习计划的每日提醒时刻。
+  static const String dialogLearningReminderAt = 'dialog-learning-reminder-at';
 
   /// 校验失败：没选任何星期。
   static const String dialogRecurringWeekdayRequired =
@@ -3438,6 +3552,19 @@ abstract final class L10nKeys {
     'calendarRailActionFill': calendarRailActionFill,
     'calendarRailActionReview': calendarRailActionReview,
     'calendarRailNoGaps': calendarRailNoGaps,
+    // 日历页当日计划列表 12 条（B90 需求 3）
+    'calendarDayPlanEmpty': calendarDayPlanEmpty,
+    'calendarDayPlanNoTime': calendarDayPlanNoTime,
+    'calendarDayPlanSourceManual': calendarDayPlanSourceManual,
+    'calendarDayPlanSourceTodo': calendarDayPlanSourceTodo,
+    'calendarDayPlanSourceHabit': calendarDayPlanSourceHabit,
+    'calendarDayPlanSourceLearning': calendarDayPlanSourceLearning,
+    'calendarDayPlanSourceRecurring': calendarDayPlanSourceRecurring,
+    'calendarDayPlanSourceProject': calendarDayPlanSourceProject,
+    'calendarDayPlanSourceIncrement': calendarDayPlanSourceIncrement,
+    'calendarDayPlanStatusDone': calendarDayPlanStatusDone,
+    'calendarDayPlanStatusCancelled': calendarDayPlanStatusCancelled,
+    'calendarDayPlanStatusDeferred': calendarDayPlanStatusDeferred,
     // common 13 条（Task 63 轮二）
     'commonTitle': commonTitle,
     'commonSave': commonSave,
@@ -3456,6 +3583,19 @@ abstract final class L10nKeys {
     'commonReminderPc': commonReminderPc,
     'commonReminderMobile': commonReminderMobile,
     'commonReminderNoStartTime': commonReminderNoStartTime,
+    // B93 · 时间下拉 5 条（W2）
+    'timeFieldSelectHour': timeFieldSelectHour,
+    'timeFieldSelectMinute': timeFieldSelectMinute,
+    'timeFieldClear': timeFieldClear,
+    'timeFieldHourLabel': timeFieldHourLabel,
+    'timeFieldMinuteLabel': timeFieldMinuteLabel,
+    // B93 · 循环任务入口 5 条 + 未排时段 1 条（W2 落键，W3 引用）
+    'todoPoolRecurringTitle': todoPoolRecurringTitle,
+    'recurringTaskAddTitle': recurringTaskAddTitle,
+    'recurringTaskEditTitle': recurringTaskEditTitle,
+    'recurringTaskEditAction': recurringTaskEditAction,
+    'recurringTaskAddAction': recurringTaskAddAction,
+    'unscheduledStripTitle': unscheduledStripTitle,
     // domain 9 条（Task 63 轮二）
     'domainConclusionLabel': domainConclusionLabel,
     'domainReasonLabel': domainReasonLabel,
@@ -3637,6 +3777,12 @@ abstract final class L10nKeys {
     'dialogTodoPoolEmpty': dialogTodoPoolEmpty,
     'dialogTodoPulling': dialogTodoPulling,
     'dialogTodoPull': dialogTodoPull,
+    'dialogRecurringEndDate': dialogRecurringEndDate,
+    'dialogRecurringNoEndDate': dialogRecurringNoEndDate,
+    'dialogTodoPlanTitle': dialogTodoPlanTitle,
+    'dialogTodoPlanDate': dialogTodoPlanDate,
+    'dialogTodoPlanTime': dialogTodoPlanTime,
+    'dialogLearningReminderAt': dialogLearningReminderAt,
     'dialogRecurringWeekdayRequired': dialogRecurringWeekdayRequired,
     'dialogRecurringTimeInvalid': dialogRecurringTimeInvalid,
     'dialogRecurringDurationInvalid': dialogRecurringDurationInvalid,
@@ -3934,6 +4080,49 @@ abstract final class L10nKeys {
     'syncWebDavPairing': syncWebDavPairing,
     'syncWebDavPaired': syncWebDavPaired,
     'syncWebDavPairPasswordMissing': syncWebDavPairPasswordMissing,
+    // B94：节日名 25 条 + 联系人事件类型 2 条。
+    'calendarFestivalNewYear': calendarFestivalNewYear,
+    'calendarFestivalValentinesDay': calendarFestivalValentinesDay,
+    'calendarFestivalWomensDay': calendarFestivalWomensDay,
+    'calendarFestivalTreePlantingDay': calendarFestivalTreePlantingDay,
+    'calendarFestivalAprilFoolsDay': calendarFestivalAprilFoolsDay,
+    'calendarFestivalLabourDay': calendarFestivalLabourDay,
+    'calendarFestivalYouthDay': calendarFestivalYouthDay,
+    'calendarFestivalChildrensDay': calendarFestivalChildrensDay,
+    'calendarFestivalTeachersDay': calendarFestivalTeachersDay,
+    'calendarFestivalNationalDay': calendarFestivalNationalDay,
+    'calendarFestivalChristmasEve': calendarFestivalChristmasEve,
+    'calendarFestivalChristmasDay': calendarFestivalChristmasDay,
+    'calendarFestivalSpringFestival': calendarFestivalSpringFestival,
+    'calendarFestivalLanternFestival': calendarFestivalLanternFestival,
+    'calendarFestivalDragonHeadDay': calendarFestivalDragonHeadDay,
+    'calendarFestivalDragonBoatFestival': calendarFestivalDragonBoatFestival,
+    'calendarFestivalQixiFestival': calendarFestivalQixiFestival,
+    'calendarFestivalGhostFestival': calendarFestivalGhostFestival,
+    'calendarFestivalMidAutumnFestival': calendarFestivalMidAutumnFestival,
+    'calendarFestivalDoubleNinthFestival': calendarFestivalDoubleNinthFestival,
+    'calendarFestivalLabaFestival': calendarFestivalLabaFestival,
+    'calendarFestivalXiaonian': calendarFestivalXiaonian,
+    'calendarFestivalChuxi': calendarFestivalChuxi,
+    'calendarFestivalQingmingFestival': calendarFestivalQingmingFestival,
+    'calendarFestivalWinterSolstice': calendarFestivalWinterSolstice,
+    'calendarContactEventBirthday': calendarContactEventBirthday,
+    'calendarContactEventAnniversary': calendarContactEventAnniversary,
+    // B94：设置页两个新 tab + 两个面板文案 14 条。
+    'settingsTabFestival': settingsTabFestival,
+    'settingsTabContacts': settingsTabContacts,
+    'settingsFestivalHint': settingsFestivalHint,
+    'settingsFestivalSelectAll': settingsFestivalSelectAll,
+    'settingsFestivalSelectNone': settingsFestivalSelectNone,
+    'settingsFestivalNextLabel': settingsFestivalNextLabel,
+    'settingsFestivalNextNone': settingsFestivalNextNone,
+    'settingsContactsImportHint': settingsContactsImportHint,
+    'settingsContactsEmpty': settingsContactsEmpty,
+    'settingsContactsRemindPc': settingsContactsRemindPc,
+    'settingsContactsRemindMobile': settingsContactsRemindMobile,
+    'settingsContactsRemindAt': settingsContactsRemindAt,
+    'settingsContactsRemindOff': settingsContactsRemindOff,
+    'settingsContactsRemindInvalid': settingsContactsRemindInvalid,
   };
 
   /// 列表型 getter 名 → 键（6 条；`byGetter` 只收 String getter）。
@@ -3968,6 +4157,8 @@ abstract final class L10nKeys {
     'calendarRailMissingChannels': calendarRailMissingChannels,
     'calendarRailDetailPlans': calendarRailDetailPlans,
     'calendarRailMoreDays': calendarRailMoreDays,
+    // 日历页当日计划列表标题 1 条（B90 需求 3）
+    'calendarDayPlanTitle': calendarDayPlanTitle,
     // timeline 12 条（Task 63 轮二）
     'timelineSlotMenuTitle': timelineSlotMenuTitle,
     'timelineRangeTitle': timelineRangeTitle,
@@ -4193,4 +4384,84 @@ abstract final class L10nKeys {
   static const String syncWebDavPaired = 'sync-webdav-paired';
   static const String syncWebDavPairPasswordMissing =
       'sync-webdav-pair-password-missing';
+
+  // ---------------------------------------------------------------------------
+  // B94：节日名 25 条 + 联系人事件类型 2 条（calendar part）。
+  // 顺序 = W1 `kFestivalDefinitions` 的顺序（公历 12 在前，农历/节气 13 在后）。
+  // ---------------------------------------------------------------------------
+
+  static const String calendarFestivalNewYear = 'calendar-festival-new-year';
+  static const String calendarFestivalValentinesDay =
+      'calendar-festival-valentines-day';
+  static const String calendarFestivalWomensDay =
+      'calendar-festival-womens-day';
+  static const String calendarFestivalTreePlantingDay =
+      'calendar-festival-tree-planting-day';
+  static const String calendarFestivalAprilFoolsDay =
+      'calendar-festival-april-fools-day';
+  static const String calendarFestivalLabourDay = 'calendar-festival-labour-day';
+  static const String calendarFestivalYouthDay = 'calendar-festival-youth-day';
+  static const String calendarFestivalChildrensDay =
+      'calendar-festival-childrens-day';
+  static const String calendarFestivalTeachersDay =
+      'calendar-festival-teachers-day';
+  static const String calendarFestivalNationalDay =
+      'calendar-festival-national-day';
+  static const String calendarFestivalChristmasEve =
+      'calendar-festival-christmas-eve';
+  static const String calendarFestivalChristmasDay =
+      'calendar-festival-christmas-day';
+  static const String calendarFestivalSpringFestival =
+      'calendar-festival-spring-festival';
+  static const String calendarFestivalLanternFestival =
+      'calendar-festival-lantern-festival';
+  static const String calendarFestivalDragonHeadDay =
+      'calendar-festival-dragon-head-day';
+  static const String calendarFestivalDragonBoatFestival =
+      'calendar-festival-dragon-boat-festival';
+  static const String calendarFestivalQixiFestival =
+      'calendar-festival-qixi-festival';
+  static const String calendarFestivalGhostFestival =
+      'calendar-festival-ghost-festival';
+  static const String calendarFestivalMidAutumnFestival =
+      'calendar-festival-mid-autumn-festival';
+  static const String calendarFestivalDoubleNinthFestival =
+      'calendar-festival-double-ninth-festival';
+  static const String calendarFestivalLabaFestival =
+      'calendar-festival-laba-festival';
+  static const String calendarFestivalXiaonian = 'calendar-festival-xiaonian';
+  static const String calendarFestivalChuxi = 'calendar-festival-chuxi';
+  static const String calendarFestivalQingmingFestival =
+      'calendar-festival-qingming-festival';
+  static const String calendarFestivalWinterSolstice =
+      'calendar-festival-winter-solstice';
+  static const String calendarContactEventBirthday =
+      'calendar-contact-event-birthday';
+  static const String calendarContactEventAnniversary =
+      'calendar-contact-event-anniversary';
+
+  // ---------------------------------------------------------------------------
+  // B94：设置页两个新 tab + 两个面板的页面文案（settings part，14 条）。
+  // ---------------------------------------------------------------------------
+
+  static const String settingsTabFestival = 'settings-tab-festival';
+  static const String settingsTabContacts = 'settings-tab-contacts';
+  static const String settingsFestivalHint = 'settings-festival-hint';
+  static const String settingsFestivalSelectAll = 'settings-festival-select-all';
+  static const String settingsFestivalSelectNone =
+      'settings-festival-select-none';
+  static const String settingsFestivalNextLabel =
+      'settings-festival-next-label';
+  static const String settingsFestivalNextNone = 'settings-festival-next-none';
+  static const String settingsContactsImportHint =
+      'settings-contacts-import-hint';
+  static const String settingsContactsEmpty = 'settings-contacts-empty';
+  static const String settingsContactsRemindPc = 'settings-contacts-remind-pc';
+  static const String settingsContactsRemindMobile =
+      'settings-contacts-remind-mobile';
+  static const String settingsContactsRemindAt = 'settings-contacts-remind-at';
+  static const String settingsContactsRemindOff =
+      'settings-contacts-remind-off';
+  static const String settingsContactsRemindInvalid =
+      'settings-contacts-remind-invalid';
 }

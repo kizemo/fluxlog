@@ -11514,6 +11514,52 @@ class $RecurringTaskTable extends RecurringTask
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+    'start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
+    'end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notifyPcMeta = const VerificationMeta(
+    'notifyPc',
+  );
+  @override
+  late final GeneratedColumn<int> notifyPc = GeneratedColumn<int>(
+    'notify_pc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _notifyMobileMeta = const VerificationMeta(
+    'notifyMobile',
+  );
+  @override
+  late final GeneratedColumn<int> notifyMobile = GeneratedColumn<int>(
+    'notify_mobile',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -11528,6 +11574,10 @@ class $RecurringTaskTable extends RecurringTask
     deletedAt,
     originDeviceId,
     rev,
+    startDate,
+    endDate,
+    notifyPc,
+    notifyMobile,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11636,6 +11686,33 @@ class $RecurringTaskTable extends RecurringTask
         rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
       );
     }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    }
+    if (data.containsKey('notify_pc')) {
+      context.handle(
+        _notifyPcMeta,
+        notifyPc.isAcceptableOrUnknown(data['notify_pc']!, _notifyPcMeta),
+      );
+    }
+    if (data.containsKey('notify_mobile')) {
+      context.handle(
+        _notifyMobileMeta,
+        notifyMobile.isAcceptableOrUnknown(
+          data['notify_mobile']!,
+          _notifyMobileMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -11693,6 +11770,22 @@ class $RecurringTaskTable extends RecurringTask
         DriftSqlType.int,
         data['${effectivePrefix}rev'],
       )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date'],
+      ),
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_date'],
+      ),
+      notifyPc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_pc'],
+      )!,
+      notifyMobile: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_mobile'],
+      )!,
     );
   }
 
@@ -11739,6 +11832,21 @@ class RecurringTaskData extends DataClass
 
   /// 本地修订号。
   final int rev;
+
+  /// 生效起始日 'YYYY-MM-DD'（schema v13 新增；可空 = 不限制起点）。
+  ///
+  /// 为什么可空：迁移库没法回填「创建当天」这种业务语义，只能留 NULL；
+  /// 应用层在建规则时把空值落成创建当天（见 `effectiveRecurringStartDate`）。
+  final String? startDate;
+
+  /// 生效截止日 'YYYY-MM-DD'（schema v13 新增；可空 = 无截止日期）。
+  final String? endDate;
+
+  /// 物化时是否同时建 PC 端提醒（0/1；schema v13 新增）。
+  final int notifyPc;
+
+  /// 物化时是否同时建移动端提醒（0/1；schema v13 新增）。
+  final int notifyMobile;
   const RecurringTaskData({
     required this.id,
     required this.title,
@@ -11752,6 +11860,10 @@ class RecurringTaskData extends DataClass
     this.deletedAt,
     required this.originDeviceId,
     required this.rev,
+    this.startDate,
+    this.endDate,
+    required this.notifyPc,
+    required this.notifyMobile,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -11770,6 +11882,14 @@ class RecurringTaskData extends DataClass
     }
     map['origin_device_id'] = Variable<String>(originDeviceId);
     map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || startDate != null) {
+      map['start_date'] = Variable<String>(startDate);
+    }
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<String>(endDate);
+    }
+    map['notify_pc'] = Variable<int>(notifyPc);
+    map['notify_mobile'] = Variable<int>(notifyMobile);
     return map;
   }
 
@@ -11789,6 +11909,14 @@ class RecurringTaskData extends DataClass
           : Value(deletedAt),
       originDeviceId: Value(originDeviceId),
       rev: Value(rev),
+      startDate: startDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      notifyPc: Value(notifyPc),
+      notifyMobile: Value(notifyMobile),
     );
   }
 
@@ -11810,6 +11938,10 @@ class RecurringTaskData extends DataClass
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       originDeviceId: serializer.fromJson<String>(json['originDeviceId']),
       rev: serializer.fromJson<int>(json['rev']),
+      startDate: serializer.fromJson<String?>(json['startDate']),
+      endDate: serializer.fromJson<String?>(json['endDate']),
+      notifyPc: serializer.fromJson<int>(json['notifyPc']),
+      notifyMobile: serializer.fromJson<int>(json['notifyMobile']),
     );
   }
   @override
@@ -11828,6 +11960,10 @@ class RecurringTaskData extends DataClass
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'originDeviceId': serializer.toJson<String>(originDeviceId),
       'rev': serializer.toJson<int>(rev),
+      'startDate': serializer.toJson<String?>(startDate),
+      'endDate': serializer.toJson<String?>(endDate),
+      'notifyPc': serializer.toJson<int>(notifyPc),
+      'notifyMobile': serializer.toJson<int>(notifyMobile),
     };
   }
 
@@ -11844,6 +11980,10 @@ class RecurringTaskData extends DataClass
     Value<int?> deletedAt = const Value.absent(),
     String? originDeviceId,
     int? rev,
+    Value<String?> startDate = const Value.absent(),
+    Value<String?> endDate = const Value.absent(),
+    int? notifyPc,
+    int? notifyMobile,
   }) => RecurringTaskData(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -11857,6 +11997,10 @@ class RecurringTaskData extends DataClass
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     originDeviceId: originDeviceId ?? this.originDeviceId,
     rev: rev ?? this.rev,
+    startDate: startDate.present ? startDate.value : this.startDate,
+    endDate: endDate.present ? endDate.value : this.endDate,
+    notifyPc: notifyPc ?? this.notifyPc,
+    notifyMobile: notifyMobile ?? this.notifyMobile,
   );
   RecurringTaskData copyWithCompanion(RecurringTaskCompanion data) {
     return RecurringTaskData(
@@ -11880,6 +12024,12 @@ class RecurringTaskData extends DataClass
           ? data.originDeviceId.value
           : this.originDeviceId,
       rev: data.rev.present ? data.rev.value : this.rev,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      notifyPc: data.notifyPc.present ? data.notifyPc.value : this.notifyPc,
+      notifyMobile: data.notifyMobile.present
+          ? data.notifyMobile.value
+          : this.notifyMobile,
     );
   }
 
@@ -11897,7 +12047,11 @@ class RecurringTaskData extends DataClass
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('originDeviceId: $originDeviceId, ')
-          ..write('rev: $rev')
+          ..write('rev: $rev, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile')
           ..write(')'))
         .toString();
   }
@@ -11916,6 +12070,10 @@ class RecurringTaskData extends DataClass
     deletedAt,
     originDeviceId,
     rev,
+    startDate,
+    endDate,
+    notifyPc,
+    notifyMobile,
   );
   @override
   bool operator ==(Object other) =>
@@ -11932,7 +12090,11 @@ class RecurringTaskData extends DataClass
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.originDeviceId == this.originDeviceId &&
-          other.rev == this.rev);
+          other.rev == this.rev &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.notifyPc == this.notifyPc &&
+          other.notifyMobile == this.notifyMobile);
 }
 
 class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
@@ -11948,6 +12110,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
   final Value<int?> deletedAt;
   final Value<String> originDeviceId;
   final Value<int> rev;
+  final Value<String?> startDate;
+  final Value<String?> endDate;
+  final Value<int> notifyPc;
+  final Value<int> notifyMobile;
   final Value<int> rowid;
   const RecurringTaskCompanion({
     this.id = const Value.absent(),
@@ -11962,6 +12128,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
     this.deletedAt = const Value.absent(),
     this.originDeviceId = const Value.absent(),
     this.rev = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecurringTaskCompanion.insert({
@@ -11977,6 +12147,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
     this.deletedAt = const Value.absent(),
     required String originDeviceId,
     this.rev = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -11998,6 +12172,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
     Expression<int>? deletedAt,
     Expression<String>? originDeviceId,
     Expression<int>? rev,
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<int>? notifyPc,
+    Expression<int>? notifyMobile,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -12013,6 +12191,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (originDeviceId != null) 'origin_device_id': originDeviceId,
       if (rev != null) 'rev': rev,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (notifyPc != null) 'notify_pc': notifyPc,
+      if (notifyMobile != null) 'notify_mobile': notifyMobile,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -12030,6 +12212,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
     Value<int?>? deletedAt,
     Value<String>? originDeviceId,
     Value<int>? rev,
+    Value<String?>? startDate,
+    Value<String?>? endDate,
+    Value<int>? notifyPc,
+    Value<int>? notifyMobile,
     Value<int>? rowid,
   }) {
     return RecurringTaskCompanion(
@@ -12045,6 +12231,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
       deletedAt: deletedAt ?? this.deletedAt,
       originDeviceId: originDeviceId ?? this.originDeviceId,
       rev: rev ?? this.rev,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      notifyPc: notifyPc ?? this.notifyPc,
+      notifyMobile: notifyMobile ?? this.notifyMobile,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -12088,6 +12278,18 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
     if (rev.present) {
       map['rev'] = Variable<int>(rev.value);
     }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (notifyPc.present) {
+      map['notify_pc'] = Variable<int>(notifyPc.value);
+    }
+    if (notifyMobile.present) {
+      map['notify_mobile'] = Variable<int>(notifyMobile.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -12109,6 +12311,10 @@ class RecurringTaskCompanion extends UpdateCompanion<RecurringTaskData> {
           ..write('deletedAt: $deletedAt, ')
           ..write('originDeviceId: $originDeviceId, ')
           ..write('rev: $rev, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16504,6 +16710,41 @@ class $LearningPlanTable extends LearningPlan
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _notifyPcMeta = const VerificationMeta(
+    'notifyPc',
+  );
+  @override
+  late final GeneratedColumn<int> notifyPc = GeneratedColumn<int>(
+    'notify_pc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _notifyMobileMeta = const VerificationMeta(
+    'notifyMobile',
+  );
+  @override
+  late final GeneratedColumn<int> notifyMobile = GeneratedColumn<int>(
+    'notify_mobile',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _remindMinuteMeta = const VerificationMeta(
+    'remindMinute',
+  );
+  @override
+  late final GeneratedColumn<int> remindMinute = GeneratedColumn<int>(
+    'remind_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -16514,6 +16755,9 @@ class $LearningPlanTable extends LearningPlan
     status,
     createdAt,
     updatedAt,
+    notifyPc,
+    notifyMobile,
+    remindMinute,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -16594,6 +16838,30 @@ class $LearningPlanTable extends LearningPlan
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('notify_pc')) {
+      context.handle(
+        _notifyPcMeta,
+        notifyPc.isAcceptableOrUnknown(data['notify_pc']!, _notifyPcMeta),
+      );
+    }
+    if (data.containsKey('notify_mobile')) {
+      context.handle(
+        _notifyMobileMeta,
+        notifyMobile.isAcceptableOrUnknown(
+          data['notify_mobile']!,
+          _notifyMobileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remind_minute')) {
+      context.handle(
+        _remindMinuteMeta,
+        remindMinute.isAcceptableOrUnknown(
+          data['remind_minute']!,
+          _remindMinuteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -16635,6 +16903,18 @@ class $LearningPlanTable extends LearningPlan
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
       )!,
+      notifyPc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_pc'],
+      )!,
+      notifyMobile: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_mobile'],
+      )!,
+      remindMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remind_minute'],
+      ),
     );
   }
 
@@ -16669,6 +16949,15 @@ class LearningPlanData extends DataClass
 
   /// 最后更新时刻（Unix 毫秒）。
   final int updatedAt;
+
+  /// 排程时是否同时建 PC 端提醒（0/1；schema v13 新增）。
+  final int notifyPc;
+
+  /// 排程时是否同时建移动端提醒（0/1；schema v13 新增）。
+  final int notifyMobile;
+
+  /// 每天的提醒时刻（一天中的第几分钟 0..1439；schema v13 新增；可空 = 不定时）。
+  final int? remindMinute;
   const LearningPlanData({
     required this.id,
     required this.materialId,
@@ -16678,6 +16967,9 @@ class LearningPlanData extends DataClass
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    required this.notifyPc,
+    required this.notifyMobile,
+    this.remindMinute,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -16690,6 +16982,11 @@ class LearningPlanData extends DataClass
     map['status'] = Variable<String>(status);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
+    map['notify_pc'] = Variable<int>(notifyPc);
+    map['notify_mobile'] = Variable<int>(notifyMobile);
+    if (!nullToAbsent || remindMinute != null) {
+      map['remind_minute'] = Variable<int>(remindMinute);
+    }
     return map;
   }
 
@@ -16703,6 +17000,11 @@ class LearningPlanData extends DataClass
       status: Value(status),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      notifyPc: Value(notifyPc),
+      notifyMobile: Value(notifyMobile),
+      remindMinute: remindMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remindMinute),
     );
   }
 
@@ -16720,6 +17022,9 @@ class LearningPlanData extends DataClass
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      notifyPc: serializer.fromJson<int>(json['notifyPc']),
+      notifyMobile: serializer.fromJson<int>(json['notifyMobile']),
+      remindMinute: serializer.fromJson<int?>(json['remindMinute']),
     );
   }
   @override
@@ -16734,6 +17039,9 @@ class LearningPlanData extends DataClass
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
+      'notifyPc': serializer.toJson<int>(notifyPc),
+      'notifyMobile': serializer.toJson<int>(notifyMobile),
+      'remindMinute': serializer.toJson<int?>(remindMinute),
     };
   }
 
@@ -16746,6 +17054,9 @@ class LearningPlanData extends DataClass
     String? status,
     int? createdAt,
     int? updatedAt,
+    int? notifyPc,
+    int? notifyMobile,
+    Value<int?> remindMinute = const Value.absent(),
   }) => LearningPlanData(
     id: id ?? this.id,
     materialId: materialId ?? this.materialId,
@@ -16755,6 +17066,9 @@ class LearningPlanData extends DataClass
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    notifyPc: notifyPc ?? this.notifyPc,
+    notifyMobile: notifyMobile ?? this.notifyMobile,
+    remindMinute: remindMinute.present ? remindMinute.value : this.remindMinute,
   );
   LearningPlanData copyWithCompanion(LearningPlanCompanion data) {
     return LearningPlanData(
@@ -16772,6 +17086,13 @@ class LearningPlanData extends DataClass
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      notifyPc: data.notifyPc.present ? data.notifyPc.value : this.notifyPc,
+      notifyMobile: data.notifyMobile.present
+          ? data.notifyMobile.value
+          : this.notifyMobile,
+      remindMinute: data.remindMinute.present
+          ? data.remindMinute.value
+          : this.remindMinute,
     );
   }
 
@@ -16785,7 +17106,10 @@ class LearningPlanData extends DataClass
           ..write('startDay: $startDay, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile, ')
+          ..write('remindMinute: $remindMinute')
           ..write(')'))
         .toString();
   }
@@ -16800,6 +17124,9 @@ class LearningPlanData extends DataClass
     status,
     createdAt,
     updatedAt,
+    notifyPc,
+    notifyMobile,
+    remindMinute,
   );
   @override
   bool operator ==(Object other) =>
@@ -16812,7 +17139,10 @@ class LearningPlanData extends DataClass
           other.startDay == this.startDay &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.notifyPc == this.notifyPc &&
+          other.notifyMobile == this.notifyMobile &&
+          other.remindMinute == this.remindMinute);
 }
 
 class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
@@ -16824,6 +17154,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
   final Value<String> status;
   final Value<int> createdAt;
   final Value<int> updatedAt;
+  final Value<int> notifyPc;
+  final Value<int> notifyMobile;
+  final Value<int?> remindMinute;
   final Value<int> rowid;
   const LearningPlanCompanion({
     this.id = const Value.absent(),
@@ -16834,6 +17167,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
+    this.remindMinute = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LearningPlanCompanion.insert({
@@ -16845,6 +17181,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
     required String status,
     required int createdAt,
     required int updatedAt,
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
+    this.remindMinute = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        materialId = Value(materialId),
@@ -16863,6 +17202,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
     Expression<String>? status,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
+    Expression<int>? notifyPc,
+    Expression<int>? notifyMobile,
+    Expression<int>? remindMinute,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -16874,6 +17216,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (notifyPc != null) 'notify_pc': notifyPc,
+      if (notifyMobile != null) 'notify_mobile': notifyMobile,
+      if (remindMinute != null) 'remind_minute': remindMinute,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -16887,6 +17232,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
     Value<String>? status,
     Value<int>? createdAt,
     Value<int>? updatedAt,
+    Value<int>? notifyPc,
+    Value<int>? notifyMobile,
+    Value<int?>? remindMinute,
     Value<int>? rowid,
   }) {
     return LearningPlanCompanion(
@@ -16898,6 +17246,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      notifyPc: notifyPc ?? this.notifyPc,
+      notifyMobile: notifyMobile ?? this.notifyMobile,
+      remindMinute: remindMinute ?? this.remindMinute,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -16929,6 +17280,15 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
+    if (notifyPc.present) {
+      map['notify_pc'] = Variable<int>(notifyPc.value);
+    }
+    if (notifyMobile.present) {
+      map['notify_mobile'] = Variable<int>(notifyMobile.value);
+    }
+    if (remindMinute.present) {
+      map['remind_minute'] = Variable<int>(remindMinute.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -16946,6 +17306,9 @@ class LearningPlanCompanion extends UpdateCompanion<LearningPlanData> {
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile, ')
+          ..write('remindMinute: $remindMinute, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19755,6 +20118,1470 @@ class SyncConflictCompanion extends UpdateCompanion<SyncConflictData> {
   }
 }
 
+class $FestivalPrefTable extends FestivalPref
+    with TableInfo<$FestivalPrefTable, FestivalPrefData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FestivalPrefTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<int> enabled = GeneratedColumn<int>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originDeviceIdMeta = const VerificationMeta(
+    'originDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> originDeviceId = GeneratedColumn<String>(
+    'origin_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    key,
+    enabled,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    originDeviceId,
+    rev,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'festival_pref';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FestivalPrefData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('origin_device_id')) {
+      context.handle(
+        _originDeviceIdMeta,
+        originDeviceId.isAcceptableOrUnknown(
+          data['origin_device_id']!,
+          _originDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originDeviceIdMeta);
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FestivalPrefData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FestivalPrefData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}enabled'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      originDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_device_id'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+    );
+  }
+
+  @override
+  $FestivalPrefTable createAlias(String alias) {
+    return $FestivalPrefTable(attachedDatabase, alias);
+  }
+}
+
+class FestivalPrefData extends DataClass
+    implements Insertable<FestivalPrefData> {
+  /// 行 ID。
+  final String id;
+
+  /// 节日 key（见 `kFestivalDefinitions`）。
+  final String key;
+
+  /// 是否启用（0 = 用户关闭，1 = 启用）。
+  final int enabled;
+
+  /// 创建时刻（Unix 毫秒）。
+  final int createdAt;
+
+  /// 最后更新时刻（Unix 毫秒；同步增量拉取的游标）。
+  final int updatedAt;
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  final int? deletedAt;
+
+  /// 最后写入本行的设备 ID。
+  final String originDeviceId;
+
+  /// 本地修订号。
+  final int rev;
+  const FestivalPrefData({
+    required this.id,
+    required this.key,
+    required this.enabled,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.originDeviceId,
+    required this.rev,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['key'] = Variable<String>(key);
+    map['enabled'] = Variable<int>(enabled);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['origin_device_id'] = Variable<String>(originDeviceId);
+    map['rev'] = Variable<int>(rev);
+    return map;
+  }
+
+  FestivalPrefCompanion toCompanion(bool nullToAbsent) {
+    return FestivalPrefCompanion(
+      id: Value(id),
+      key: Value(key),
+      enabled: Value(enabled),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      originDeviceId: Value(originDeviceId),
+      rev: Value(rev),
+    );
+  }
+
+  factory FestivalPrefData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FestivalPrefData(
+      id: serializer.fromJson<String>(json['id']),
+      key: serializer.fromJson<String>(json['key']),
+      enabled: serializer.fromJson<int>(json['enabled']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      originDeviceId: serializer.fromJson<String>(json['originDeviceId']),
+      rev: serializer.fromJson<int>(json['rev']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'key': serializer.toJson<String>(key),
+      'enabled': serializer.toJson<int>(enabled),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'originDeviceId': serializer.toJson<String>(originDeviceId),
+      'rev': serializer.toJson<int>(rev),
+    };
+  }
+
+  FestivalPrefData copyWith({
+    String? id,
+    String? key,
+    int? enabled,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? originDeviceId,
+    int? rev,
+  }) => FestivalPrefData(
+    id: id ?? this.id,
+    key: key ?? this.key,
+    enabled: enabled ?? this.enabled,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    originDeviceId: originDeviceId ?? this.originDeviceId,
+    rev: rev ?? this.rev,
+  );
+  FestivalPrefData copyWithCompanion(FestivalPrefCompanion data) {
+    return FestivalPrefData(
+      id: data.id.present ? data.id.value : this.id,
+      key: data.key.present ? data.key.value : this.key,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      originDeviceId: data.originDeviceId.present
+          ? data.originDeviceId.value
+          : this.originDeviceId,
+      rev: data.rev.present ? data.rev.value : this.rev,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FestivalPrefData(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('enabled: $enabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('originDeviceId: $originDeviceId, ')
+          ..write('rev: $rev')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    key,
+    enabled,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    originDeviceId,
+    rev,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FestivalPrefData &&
+          other.id == this.id &&
+          other.key == this.key &&
+          other.enabled == this.enabled &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.originDeviceId == this.originDeviceId &&
+          other.rev == this.rev);
+}
+
+class FestivalPrefCompanion extends UpdateCompanion<FestivalPrefData> {
+  final Value<String> id;
+  final Value<String> key;
+  final Value<int> enabled;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> originDeviceId;
+  final Value<int> rev;
+  final Value<int> rowid;
+  const FestivalPrefCompanion({
+    this.id = const Value.absent(),
+    this.key = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.originDeviceId = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FestivalPrefCompanion.insert({
+    required String id,
+    required String key,
+    this.enabled = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String originDeviceId,
+    this.rev = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       key = Value(key),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       originDeviceId = Value(originDeviceId);
+  static Insertable<FestivalPrefData> custom({
+    Expression<String>? id,
+    Expression<String>? key,
+    Expression<int>? enabled,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? originDeviceId,
+    Expression<int>? rev,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (key != null) 'key': key,
+      if (enabled != null) 'enabled': enabled,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (originDeviceId != null) 'origin_device_id': originDeviceId,
+      if (rev != null) 'rev': rev,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FestivalPrefCompanion copyWith({
+    Value<String>? id,
+    Value<String>? key,
+    Value<int>? enabled,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? originDeviceId,
+    Value<int>? rev,
+    Value<int>? rowid,
+  }) {
+    return FestivalPrefCompanion(
+      id: id ?? this.id,
+      key: key ?? this.key,
+      enabled: enabled ?? this.enabled,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      originDeviceId: originDeviceId ?? this.originDeviceId,
+      rev: rev ?? this.rev,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<int>(enabled.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (originDeviceId.present) {
+      map['origin_device_id'] = Variable<String>(originDeviceId.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FestivalPrefCompanion(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('enabled: $enabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('originDeviceId: $originDeviceId, ')
+          ..write('rev: $rev, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ContactEventTable extends ContactEvent
+    with TableInfo<$ContactEventTable, ContactEventData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContactEventTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contactKeyMeta = const VerificationMeta(
+    'contactKey',
+  );
+  @override
+  late final GeneratedColumn<String> contactKey = GeneratedColumn<String>(
+    'contact_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contactNameMeta = const VerificationMeta(
+    'contactName',
+  );
+  @override
+  late final GeneratedColumn<String> contactName = GeneratedColumn<String>(
+    'contact_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTypeMeta = const VerificationMeta(
+    'eventType',
+  );
+  @override
+  late final GeneratedColumn<String> eventType = GeneratedColumn<String>(
+    'event_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthMeta = const VerificationMeta('month');
+  @override
+  late final GeneratedColumn<int> month = GeneratedColumn<int>(
+    'month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notifyPcMeta = const VerificationMeta(
+    'notifyPc',
+  );
+  @override
+  late final GeneratedColumn<int> notifyPc = GeneratedColumn<int>(
+    'notify_pc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _notifyMobileMeta = const VerificationMeta(
+    'notifyMobile',
+  );
+  @override
+  late final GeneratedColumn<int> notifyMobile = GeneratedColumn<int>(
+    'notify_mobile',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _remindMinuteMeta = const VerificationMeta(
+    'remindMinute',
+  );
+  @override
+  late final GeneratedColumn<int> remindMinute = GeneratedColumn<int>(
+    'remind_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceRefMeta = const VerificationMeta(
+    'sourceRef',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRef = GeneratedColumn<String>(
+    'source_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originDeviceIdMeta = const VerificationMeta(
+    'originDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> originDeviceId = GeneratedColumn<String>(
+    'origin_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    contactKey,
+    contactName,
+    eventType,
+    month,
+    day,
+    year,
+    notifyPc,
+    notifyMobile,
+    remindMinute,
+    sourceRef,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    originDeviceId,
+    rev,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contact_event';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ContactEventData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('contact_key')) {
+      context.handle(
+        _contactKeyMeta,
+        contactKey.isAcceptableOrUnknown(data['contact_key']!, _contactKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contactKeyMeta);
+    }
+    if (data.containsKey('contact_name')) {
+      context.handle(
+        _contactNameMeta,
+        contactName.isAcceptableOrUnknown(
+          data['contact_name']!,
+          _contactNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contactNameMeta);
+    }
+    if (data.containsKey('event_type')) {
+      context.handle(
+        _eventTypeMeta,
+        eventType.isAcceptableOrUnknown(data['event_type']!, _eventTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventTypeMeta);
+    }
+    if (data.containsKey('month')) {
+      context.handle(
+        _monthMeta,
+        month.isAcceptableOrUnknown(data['month']!, _monthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('notify_pc')) {
+      context.handle(
+        _notifyPcMeta,
+        notifyPc.isAcceptableOrUnknown(data['notify_pc']!, _notifyPcMeta),
+      );
+    }
+    if (data.containsKey('notify_mobile')) {
+      context.handle(
+        _notifyMobileMeta,
+        notifyMobile.isAcceptableOrUnknown(
+          data['notify_mobile']!,
+          _notifyMobileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remind_minute')) {
+      context.handle(
+        _remindMinuteMeta,
+        remindMinute.isAcceptableOrUnknown(
+          data['remind_minute']!,
+          _remindMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_ref')) {
+      context.handle(
+        _sourceRefMeta,
+        sourceRef.isAcceptableOrUnknown(data['source_ref']!, _sourceRefMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('origin_device_id')) {
+      context.handle(
+        _originDeviceIdMeta,
+        originDeviceId.isAcceptableOrUnknown(
+          data['origin_device_id']!,
+          _originDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originDeviceIdMeta);
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ContactEventData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContactEventData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      contactKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_key'],
+      )!,
+      contactName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_name'],
+      )!,
+      eventType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_type'],
+      )!,
+      month: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      notifyPc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_pc'],
+      )!,
+      notifyMobile: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_mobile'],
+      )!,
+      remindMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remind_minute'],
+      ),
+      sourceRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ref'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      originDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_device_id'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+    );
+  }
+
+  @override
+  $ContactEventTable createAlias(String alias) {
+    return $ContactEventTable(attachedDatabase, alias);
+  }
+}
+
+class ContactEventData extends DataClass
+    implements Insertable<ContactEventData> {
+  /// 行 ID。
+  final String id;
+
+  /// 联系人标识（与联系人源对齐的外键式键；不建外键）。
+  final String contactKey;
+
+  /// 联系人显示名（冗余存储：联系人源可能被删除或改名）。
+  final String contactName;
+
+  /// 纪念日类型（如 `'birthday'`、`'anniversary'`）。
+  final String eventType;
+
+  /// 月份（1..12）。
+  final int month;
+
+  /// 日（1..31）。
+  final int day;
+
+  /// 年份（可空；NULL = 只记月日，不记年份）。
+  final int? year;
+
+  /// PC 端是否提醒（0 = 否，1 = 是）。
+  final int notifyPc;
+
+  /// 移动端是否提醒（0 = 否，1 = 是）。
+  final int notifyMobile;
+
+  /// 提前提醒分钟数（0..1439；NULL = 用默认提醒时刻）。
+  final int? remindMinute;
+
+  /// 来源引用（可空；指向联系人源的原始记录）。
+  final String? sourceRef;
+
+  /// 创建时刻（Unix 毫秒）。
+  final int createdAt;
+
+  /// 最后更新时刻（Unix 毫秒；同步增量拉取的游标）。
+  final int updatedAt;
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  final int? deletedAt;
+
+  /// 最后写入本行的设备 ID。
+  final String originDeviceId;
+
+  /// 本地修订号。
+  final int rev;
+  const ContactEventData({
+    required this.id,
+    required this.contactKey,
+    required this.contactName,
+    required this.eventType,
+    required this.month,
+    required this.day,
+    this.year,
+    required this.notifyPc,
+    required this.notifyMobile,
+    this.remindMinute,
+    this.sourceRef,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.originDeviceId,
+    required this.rev,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['contact_key'] = Variable<String>(contactKey);
+    map['contact_name'] = Variable<String>(contactName);
+    map['event_type'] = Variable<String>(eventType);
+    map['month'] = Variable<int>(month);
+    map['day'] = Variable<int>(day);
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    map['notify_pc'] = Variable<int>(notifyPc);
+    map['notify_mobile'] = Variable<int>(notifyMobile);
+    if (!nullToAbsent || remindMinute != null) {
+      map['remind_minute'] = Variable<int>(remindMinute);
+    }
+    if (!nullToAbsent || sourceRef != null) {
+      map['source_ref'] = Variable<String>(sourceRef);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['origin_device_id'] = Variable<String>(originDeviceId);
+    map['rev'] = Variable<int>(rev);
+    return map;
+  }
+
+  ContactEventCompanion toCompanion(bool nullToAbsent) {
+    return ContactEventCompanion(
+      id: Value(id),
+      contactKey: Value(contactKey),
+      contactName: Value(contactName),
+      eventType: Value(eventType),
+      month: Value(month),
+      day: Value(day),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      notifyPc: Value(notifyPc),
+      notifyMobile: Value(notifyMobile),
+      remindMinute: remindMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remindMinute),
+      sourceRef: sourceRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRef),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      originDeviceId: Value(originDeviceId),
+      rev: Value(rev),
+    );
+  }
+
+  factory ContactEventData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContactEventData(
+      id: serializer.fromJson<String>(json['id']),
+      contactKey: serializer.fromJson<String>(json['contactKey']),
+      contactName: serializer.fromJson<String>(json['contactName']),
+      eventType: serializer.fromJson<String>(json['eventType']),
+      month: serializer.fromJson<int>(json['month']),
+      day: serializer.fromJson<int>(json['day']),
+      year: serializer.fromJson<int?>(json['year']),
+      notifyPc: serializer.fromJson<int>(json['notifyPc']),
+      notifyMobile: serializer.fromJson<int>(json['notifyMobile']),
+      remindMinute: serializer.fromJson<int?>(json['remindMinute']),
+      sourceRef: serializer.fromJson<String?>(json['sourceRef']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      originDeviceId: serializer.fromJson<String>(json['originDeviceId']),
+      rev: serializer.fromJson<int>(json['rev']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'contactKey': serializer.toJson<String>(contactKey),
+      'contactName': serializer.toJson<String>(contactName),
+      'eventType': serializer.toJson<String>(eventType),
+      'month': serializer.toJson<int>(month),
+      'day': serializer.toJson<int>(day),
+      'year': serializer.toJson<int?>(year),
+      'notifyPc': serializer.toJson<int>(notifyPc),
+      'notifyMobile': serializer.toJson<int>(notifyMobile),
+      'remindMinute': serializer.toJson<int?>(remindMinute),
+      'sourceRef': serializer.toJson<String?>(sourceRef),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'originDeviceId': serializer.toJson<String>(originDeviceId),
+      'rev': serializer.toJson<int>(rev),
+    };
+  }
+
+  ContactEventData copyWith({
+    String? id,
+    String? contactKey,
+    String? contactName,
+    String? eventType,
+    int? month,
+    int? day,
+    Value<int?> year = const Value.absent(),
+    int? notifyPc,
+    int? notifyMobile,
+    Value<int?> remindMinute = const Value.absent(),
+    Value<String?> sourceRef = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? originDeviceId,
+    int? rev,
+  }) => ContactEventData(
+    id: id ?? this.id,
+    contactKey: contactKey ?? this.contactKey,
+    contactName: contactName ?? this.contactName,
+    eventType: eventType ?? this.eventType,
+    month: month ?? this.month,
+    day: day ?? this.day,
+    year: year.present ? year.value : this.year,
+    notifyPc: notifyPc ?? this.notifyPc,
+    notifyMobile: notifyMobile ?? this.notifyMobile,
+    remindMinute: remindMinute.present ? remindMinute.value : this.remindMinute,
+    sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    originDeviceId: originDeviceId ?? this.originDeviceId,
+    rev: rev ?? this.rev,
+  );
+  ContactEventData copyWithCompanion(ContactEventCompanion data) {
+    return ContactEventData(
+      id: data.id.present ? data.id.value : this.id,
+      contactKey: data.contactKey.present
+          ? data.contactKey.value
+          : this.contactKey,
+      contactName: data.contactName.present
+          ? data.contactName.value
+          : this.contactName,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
+      month: data.month.present ? data.month.value : this.month,
+      day: data.day.present ? data.day.value : this.day,
+      year: data.year.present ? data.year.value : this.year,
+      notifyPc: data.notifyPc.present ? data.notifyPc.value : this.notifyPc,
+      notifyMobile: data.notifyMobile.present
+          ? data.notifyMobile.value
+          : this.notifyMobile,
+      remindMinute: data.remindMinute.present
+          ? data.remindMinute.value
+          : this.remindMinute,
+      sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      originDeviceId: data.originDeviceId.present
+          ? data.originDeviceId.value
+          : this.originDeviceId,
+      rev: data.rev.present ? data.rev.value : this.rev,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactEventData(')
+          ..write('id: $id, ')
+          ..write('contactKey: $contactKey, ')
+          ..write('contactName: $contactName, ')
+          ..write('eventType: $eventType, ')
+          ..write('month: $month, ')
+          ..write('day: $day, ')
+          ..write('year: $year, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile, ')
+          ..write('remindMinute: $remindMinute, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('originDeviceId: $originDeviceId, ')
+          ..write('rev: $rev')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    contactKey,
+    contactName,
+    eventType,
+    month,
+    day,
+    year,
+    notifyPc,
+    notifyMobile,
+    remindMinute,
+    sourceRef,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    originDeviceId,
+    rev,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContactEventData &&
+          other.id == this.id &&
+          other.contactKey == this.contactKey &&
+          other.contactName == this.contactName &&
+          other.eventType == this.eventType &&
+          other.month == this.month &&
+          other.day == this.day &&
+          other.year == this.year &&
+          other.notifyPc == this.notifyPc &&
+          other.notifyMobile == this.notifyMobile &&
+          other.remindMinute == this.remindMinute &&
+          other.sourceRef == this.sourceRef &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.originDeviceId == this.originDeviceId &&
+          other.rev == this.rev);
+}
+
+class ContactEventCompanion extends UpdateCompanion<ContactEventData> {
+  final Value<String> id;
+  final Value<String> contactKey;
+  final Value<String> contactName;
+  final Value<String> eventType;
+  final Value<int> month;
+  final Value<int> day;
+  final Value<int?> year;
+  final Value<int> notifyPc;
+  final Value<int> notifyMobile;
+  final Value<int?> remindMinute;
+  final Value<String?> sourceRef;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> originDeviceId;
+  final Value<int> rev;
+  final Value<int> rowid;
+  const ContactEventCompanion({
+    this.id = const Value.absent(),
+    this.contactKey = const Value.absent(),
+    this.contactName = const Value.absent(),
+    this.eventType = const Value.absent(),
+    this.month = const Value.absent(),
+    this.day = const Value.absent(),
+    this.year = const Value.absent(),
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
+    this.remindMinute = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.originDeviceId = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ContactEventCompanion.insert({
+    required String id,
+    required String contactKey,
+    required String contactName,
+    required String eventType,
+    required int month,
+    required int day,
+    this.year = const Value.absent(),
+    this.notifyPc = const Value.absent(),
+    this.notifyMobile = const Value.absent(),
+    this.remindMinute = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String originDeviceId,
+    this.rev = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       contactKey = Value(contactKey),
+       contactName = Value(contactName),
+       eventType = Value(eventType),
+       month = Value(month),
+       day = Value(day),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       originDeviceId = Value(originDeviceId);
+  static Insertable<ContactEventData> custom({
+    Expression<String>? id,
+    Expression<String>? contactKey,
+    Expression<String>? contactName,
+    Expression<String>? eventType,
+    Expression<int>? month,
+    Expression<int>? day,
+    Expression<int>? year,
+    Expression<int>? notifyPc,
+    Expression<int>? notifyMobile,
+    Expression<int>? remindMinute,
+    Expression<String>? sourceRef,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? originDeviceId,
+    Expression<int>? rev,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (contactKey != null) 'contact_key': contactKey,
+      if (contactName != null) 'contact_name': contactName,
+      if (eventType != null) 'event_type': eventType,
+      if (month != null) 'month': month,
+      if (day != null) 'day': day,
+      if (year != null) 'year': year,
+      if (notifyPc != null) 'notify_pc': notifyPc,
+      if (notifyMobile != null) 'notify_mobile': notifyMobile,
+      if (remindMinute != null) 'remind_minute': remindMinute,
+      if (sourceRef != null) 'source_ref': sourceRef,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (originDeviceId != null) 'origin_device_id': originDeviceId,
+      if (rev != null) 'rev': rev,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ContactEventCompanion copyWith({
+    Value<String>? id,
+    Value<String>? contactKey,
+    Value<String>? contactName,
+    Value<String>? eventType,
+    Value<int>? month,
+    Value<int>? day,
+    Value<int?>? year,
+    Value<int>? notifyPc,
+    Value<int>? notifyMobile,
+    Value<int?>? remindMinute,
+    Value<String?>? sourceRef,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? originDeviceId,
+    Value<int>? rev,
+    Value<int>? rowid,
+  }) {
+    return ContactEventCompanion(
+      id: id ?? this.id,
+      contactKey: contactKey ?? this.contactKey,
+      contactName: contactName ?? this.contactName,
+      eventType: eventType ?? this.eventType,
+      month: month ?? this.month,
+      day: day ?? this.day,
+      year: year ?? this.year,
+      notifyPc: notifyPc ?? this.notifyPc,
+      notifyMobile: notifyMobile ?? this.notifyMobile,
+      remindMinute: remindMinute ?? this.remindMinute,
+      sourceRef: sourceRef ?? this.sourceRef,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      originDeviceId: originDeviceId ?? this.originDeviceId,
+      rev: rev ?? this.rev,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (contactKey.present) {
+      map['contact_key'] = Variable<String>(contactKey.value);
+    }
+    if (contactName.present) {
+      map['contact_name'] = Variable<String>(contactName.value);
+    }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(eventType.value);
+    }
+    if (month.present) {
+      map['month'] = Variable<int>(month.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (notifyPc.present) {
+      map['notify_pc'] = Variable<int>(notifyPc.value);
+    }
+    if (notifyMobile.present) {
+      map['notify_mobile'] = Variable<int>(notifyMobile.value);
+    }
+    if (remindMinute.present) {
+      map['remind_minute'] = Variable<int>(remindMinute.value);
+    }
+    if (sourceRef.present) {
+      map['source_ref'] = Variable<String>(sourceRef.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (originDeviceId.present) {
+      map['origin_device_id'] = Variable<String>(originDeviceId.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactEventCompanion(')
+          ..write('id: $id, ')
+          ..write('contactKey: $contactKey, ')
+          ..write('contactName: $contactName, ')
+          ..write('eventType: $eventType, ')
+          ..write('month: $month, ')
+          ..write('day: $day, ')
+          ..write('year: $year, ')
+          ..write('notifyPc: $notifyPc, ')
+          ..write('notifyMobile: $notifyMobile, ')
+          ..write('remindMinute: $remindMinute, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('originDeviceId: $originDeviceId, ')
+          ..write('rev: $rev, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$FluxLogDatabase extends GeneratedDatabase {
   _$FluxLogDatabase(QueryExecutor e) : super(e);
   $FluxLogDatabaseManager get managers => $FluxLogDatabaseManager(this);
@@ -19796,6 +21623,8 @@ abstract class _$FluxLogDatabase extends GeneratedDatabase {
   );
   late final $SyncPeerTable syncPeer = $SyncPeerTable(this);
   late final $SyncConflictTable syncConflict = $SyncConflictTable(this);
+  late final $FestivalPrefTable festivalPref = $FestivalPrefTable(this);
+  late final $ContactEventTable contactEvent = $ContactEventTable(this);
   late final Index idxSettingsUpdatedAt = Index(
     'idx_settings_updated_at',
     'CREATE INDEX idx_settings_updated_at ON settings (updated_at)',
@@ -19988,6 +21817,18 @@ abstract class _$FluxLogDatabase extends GeneratedDatabase {
     'idx_sync_conflict_peer',
     'CREATE INDEX idx_sync_conflict_peer ON sync_conflict (peer_id)',
   );
+  late final Index idxFestivalPrefUpdatedAt = Index(
+    'idx_festival_pref_updated_at',
+    'CREATE INDEX idx_festival_pref_updated_at ON festival_pref (updated_at)',
+  );
+  late final Index idxContactEventUpdatedAt = Index(
+    'idx_contact_event_updated_at',
+    'CREATE INDEX idx_contact_event_updated_at ON contact_event (updated_at)',
+  );
+  late final Index idxContactEventMonthDay = Index(
+    'idx_contact_event_month_day',
+    'CREATE INDEX idx_contact_event_month_day ON contact_event (month, day)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -20018,6 +21859,8 @@ abstract class _$FluxLogDatabase extends GeneratedDatabase {
     learningSession,
     syncPeer,
     syncConflict,
+    festivalPref,
+    contactEvent,
     idxSettingsUpdatedAt,
     idxDayLogUpdatedAt,
     idxPlanItemDate,
@@ -20066,6 +21909,9 @@ abstract class _$FluxLogDatabase extends GeneratedDatabase {
     idxSyncPeerMachine,
     idxSyncConflictEntity,
     idxSyncConflictPeer,
+    idxFestivalPrefUpdatedAt,
+    idxContactEventUpdatedAt,
+    idxContactEventMonthDay,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -26948,6 +28794,10 @@ typedef $$RecurringTaskTableCreateCompanionBuilder =
       Value<int?> deletedAt,
       required String originDeviceId,
       Value<int> rev,
+      Value<String?> startDate,
+      Value<String?> endDate,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
       Value<int> rowid,
     });
 typedef $$RecurringTaskTableUpdateCompanionBuilder =
@@ -26964,6 +28814,10 @@ typedef $$RecurringTaskTableUpdateCompanionBuilder =
       Value<int?> deletedAt,
       Value<String> originDeviceId,
       Value<int> rev,
+      Value<String?> startDate,
+      Value<String?> endDate,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
       Value<int> rowid,
     });
 
@@ -27074,6 +28928,26 @@ class $$RecurringTaskTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> recurringOccurrenceRefs(
     Expression<bool> Function($$RecurringOccurrenceTableFilterComposer f) f,
   ) {
@@ -27168,6 +29042,26 @@ class $$RecurringTaskTableOrderingComposer
     column: $table.rev,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecurringTaskTableAnnotationComposer
@@ -27222,6 +29116,20 @@ class $$RecurringTaskTableAnnotationComposer
 
   GeneratedColumn<int> get rev =>
       $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyPc =>
+      $composableBuilder(column: $table.notifyPc, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => column,
+  );
 
   Expression<T> recurringOccurrenceRefs<T extends Object>(
     Expression<T> Function($$RecurringOccurrenceTableAnnotationComposer a) f,
@@ -27292,6 +29200,10 @@ class $$RecurringTaskTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> originDeviceId = const Value.absent(),
                 Value<int> rev = const Value.absent(),
+                Value<String?> startDate = const Value.absent(),
+                Value<String?> endDate = const Value.absent(),
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringTaskCompanion(
                 id: id,
@@ -27306,6 +29218,10 @@ class $$RecurringTaskTableTableManager
                 deletedAt: deletedAt,
                 originDeviceId: originDeviceId,
                 rev: rev,
+                startDate: startDate,
+                endDate: endDate,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -27322,6 +29238,10 @@ class $$RecurringTaskTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String originDeviceId,
                 Value<int> rev = const Value.absent(),
+                Value<String?> startDate = const Value.absent(),
+                Value<String?> endDate = const Value.absent(),
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringTaskCompanion.insert(
                 id: id,
@@ -27336,6 +29256,10 @@ class $$RecurringTaskTableTableManager
                 deletedAt: deletedAt,
                 originDeviceId: originDeviceId,
                 rev: rev,
+                startDate: startDate,
+                endDate: endDate,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -29686,6 +31610,9 @@ typedef $$LearningPlanTableCreateCompanionBuilder =
       required String status,
       required int createdAt,
       required int updatedAt,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
+      Value<int?> remindMinute,
       Value<int> rowid,
     });
 typedef $$LearningPlanTableUpdateCompanionBuilder =
@@ -29698,6 +31625,9 @@ typedef $$LearningPlanTableUpdateCompanionBuilder =
       Value<String> status,
       Value<int> createdAt,
       Value<int> updatedAt,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
+      Value<int?> remindMinute,
       Value<int> rowid,
     });
 
@@ -29747,6 +31677,21 @@ class $$LearningPlanTableFilterComposer
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -29799,6 +31744,21 @@ class $$LearningPlanTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LearningPlanTableAnnotationComposer
@@ -29839,6 +31799,19 @@ class $$LearningPlanTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyPc =>
+      $composableBuilder(column: $table.notifyPc, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
+    builder: (column) => column,
+  );
 }
 
 class $$LearningPlanTableTableManager
@@ -29886,6 +31859,9 @@ class $$LearningPlanTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
+                Value<int?> remindMinute = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningPlanCompanion(
                 id: id,
@@ -29896,6 +31872,9 @@ class $$LearningPlanTableTableManager
                 status: status,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
+                remindMinute: remindMinute,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -29908,6 +31887,9 @@ class $$LearningPlanTableTableManager
                 required String status,
                 required int createdAt,
                 required int updatedAt,
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
+                Value<int?> remindMinute = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningPlanCompanion.insert(
                 id: id,
@@ -29918,6 +31900,9 @@ class $$LearningPlanTableTableManager
                 status: status,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
+                remindMinute: remindMinute,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -31245,6 +33230,714 @@ typedef $$SyncConflictTableProcessedTableManager =
       SyncConflictData,
       PrefetchHooks Function()
     >;
+typedef $$FestivalPrefTableCreateCompanionBuilder =
+    FestivalPrefCompanion Function({
+      required String id,
+      required String key,
+      Value<int> enabled,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      required String originDeviceId,
+      Value<int> rev,
+      Value<int> rowid,
+    });
+typedef $$FestivalPrefTableUpdateCompanionBuilder =
+    FestivalPrefCompanion Function({
+      Value<String> id,
+      Value<String> key,
+      Value<int> enabled,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> originDeviceId,
+      Value<int> rev,
+      Value<int> rowid,
+    });
+
+class $$FestivalPrefTableFilterComposer
+    extends Composer<_$FluxLogDatabase, $FestivalPrefTable> {
+  $$FestivalPrefTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FestivalPrefTableOrderingComposer
+    extends Composer<_$FluxLogDatabase, $FestivalPrefTable> {
+  $$FestivalPrefTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FestivalPrefTableAnnotationComposer
+    extends Composer<_$FluxLogDatabase, $FestivalPrefTable> {
+  $$FestivalPrefTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<int> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+}
+
+class $$FestivalPrefTableTableManager
+    extends
+        RootTableManager<
+          _$FluxLogDatabase,
+          $FestivalPrefTable,
+          FestivalPrefData,
+          $$FestivalPrefTableFilterComposer,
+          $$FestivalPrefTableOrderingComposer,
+          $$FestivalPrefTableAnnotationComposer,
+          $$FestivalPrefTableCreateCompanionBuilder,
+          $$FestivalPrefTableUpdateCompanionBuilder,
+          (
+            FestivalPrefData,
+            BaseReferences<
+              _$FluxLogDatabase,
+              $FestivalPrefTable,
+              FestivalPrefData
+            >,
+          ),
+          FestivalPrefData,
+          PrefetchHooks Function()
+        > {
+  $$FestivalPrefTableTableManager(
+    _$FluxLogDatabase db,
+    $FestivalPrefTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FestivalPrefTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FestivalPrefTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FestivalPrefTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<int> enabled = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> originDeviceId = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FestivalPrefCompanion(
+                id: id,
+                key: key,
+                enabled: enabled,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                originDeviceId: originDeviceId,
+                rev: rev,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String key,
+                Value<int> enabled = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                required String originDeviceId,
+                Value<int> rev = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FestivalPrefCompanion.insert(
+                id: id,
+                key: key,
+                enabled: enabled,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                originDeviceId: originDeviceId,
+                rev: rev,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FestivalPrefTable, FestivalPrefData>(table),
+                  BaseReferences<
+                    _$FluxLogDatabase,
+                    $FestivalPrefTable,
+                    FestivalPrefData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FestivalPrefTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FluxLogDatabase,
+      $FestivalPrefTable,
+      FestivalPrefData,
+      $$FestivalPrefTableFilterComposer,
+      $$FestivalPrefTableOrderingComposer,
+      $$FestivalPrefTableAnnotationComposer,
+      $$FestivalPrefTableCreateCompanionBuilder,
+      $$FestivalPrefTableUpdateCompanionBuilder,
+      (
+        FestivalPrefData,
+        BaseReferences<_$FluxLogDatabase, $FestivalPrefTable, FestivalPrefData>,
+      ),
+      FestivalPrefData,
+      PrefetchHooks Function()
+    >;
+typedef $$ContactEventTableCreateCompanionBuilder =
+    ContactEventCompanion Function({
+      required String id,
+      required String contactKey,
+      required String contactName,
+      required String eventType,
+      required int month,
+      required int day,
+      Value<int?> year,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
+      Value<int?> remindMinute,
+      Value<String?> sourceRef,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      required String originDeviceId,
+      Value<int> rev,
+      Value<int> rowid,
+    });
+typedef $$ContactEventTableUpdateCompanionBuilder =
+    ContactEventCompanion Function({
+      Value<String> id,
+      Value<String> contactKey,
+      Value<String> contactName,
+      Value<String> eventType,
+      Value<int> month,
+      Value<int> day,
+      Value<int?> year,
+      Value<int> notifyPc,
+      Value<int> notifyMobile,
+      Value<int?> remindMinute,
+      Value<String?> sourceRef,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> originDeviceId,
+      Value<int> rev,
+      Value<int> rowid,
+    });
+
+class $$ContactEventTableFilterComposer
+    extends Composer<_$FluxLogDatabase, $ContactEventTable> {
+  $$ContactEventTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactKey => $composableBuilder(
+    column: $table.contactKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ContactEventTableOrderingComposer
+    extends Composer<_$FluxLogDatabase, $ContactEventTable> {
+  $$ContactEventTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactKey => $composableBuilder(
+    column: $table.contactKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyPc => $composableBuilder(
+    column: $table.notifyPc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ContactEventTableAnnotationComposer
+    extends Composer<_$FluxLogDatabase, $ContactEventTable> {
+  $$ContactEventTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get contactKey => $composableBuilder(
+    column: $table.contactKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
+
+  GeneratedColumn<int> get month =>
+      $composableBuilder(column: $table.month, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyPc =>
+      $composableBuilder(column: $table.notifyPc, builder: (column) => column);
+
+  GeneratedColumn<int> get notifyMobile => $composableBuilder(
+    column: $table.notifyMobile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remindMinute => $composableBuilder(
+    column: $table.remindMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceRef =>
+      $composableBuilder(column: $table.sourceRef, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get originDeviceId => $composableBuilder(
+    column: $table.originDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+}
+
+class $$ContactEventTableTableManager
+    extends
+        RootTableManager<
+          _$FluxLogDatabase,
+          $ContactEventTable,
+          ContactEventData,
+          $$ContactEventTableFilterComposer,
+          $$ContactEventTableOrderingComposer,
+          $$ContactEventTableAnnotationComposer,
+          $$ContactEventTableCreateCompanionBuilder,
+          $$ContactEventTableUpdateCompanionBuilder,
+          (
+            ContactEventData,
+            BaseReferences<
+              _$FluxLogDatabase,
+              $ContactEventTable,
+              ContactEventData
+            >,
+          ),
+          ContactEventData,
+          PrefetchHooks Function()
+        > {
+  $$ContactEventTableTableManager(
+    _$FluxLogDatabase db,
+    $ContactEventTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContactEventTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ContactEventTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ContactEventTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> contactKey = const Value.absent(),
+                Value<String> contactName = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<int> month = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
+                Value<int?> remindMinute = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> originDeviceId = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ContactEventCompanion(
+                id: id,
+                contactKey: contactKey,
+                contactName: contactName,
+                eventType: eventType,
+                month: month,
+                day: day,
+                year: year,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
+                remindMinute: remindMinute,
+                sourceRef: sourceRef,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                originDeviceId: originDeviceId,
+                rev: rev,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String contactKey,
+                required String contactName,
+                required String eventType,
+                required int month,
+                required int day,
+                Value<int?> year = const Value.absent(),
+                Value<int> notifyPc = const Value.absent(),
+                Value<int> notifyMobile = const Value.absent(),
+                Value<int?> remindMinute = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                required String originDeviceId,
+                Value<int> rev = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ContactEventCompanion.insert(
+                id: id,
+                contactKey: contactKey,
+                contactName: contactName,
+                eventType: eventType,
+                month: month,
+                day: day,
+                year: year,
+                notifyPc: notifyPc,
+                notifyMobile: notifyMobile,
+                remindMinute: remindMinute,
+                sourceRef: sourceRef,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                originDeviceId: originDeviceId,
+                rev: rev,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ContactEventTable, ContactEventData>(table),
+                  BaseReferences<
+                    _$FluxLogDatabase,
+                    $ContactEventTable,
+                    ContactEventData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ContactEventTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FluxLogDatabase,
+      $ContactEventTable,
+      ContactEventData,
+      $$ContactEventTableFilterComposer,
+      $$ContactEventTableOrderingComposer,
+      $$ContactEventTableAnnotationComposer,
+      $$ContactEventTableCreateCompanionBuilder,
+      $$ContactEventTableUpdateCompanionBuilder,
+      (
+        ContactEventData,
+        BaseReferences<_$FluxLogDatabase, $ContactEventTable, ContactEventData>,
+      ),
+      ContactEventData,
+      PrefetchHooks Function()
+    >;
 
 class $FluxLogDatabaseManager {
   final _$FluxLogDatabase _db;
@@ -31297,4 +33990,8 @@ class $FluxLogDatabaseManager {
       $$SyncPeerTableTableManager(_db, _db.syncPeer);
   $$SyncConflictTableTableManager get syncConflict =>
       $$SyncConflictTableTableManager(_db, _db.syncConflict);
+  $$FestivalPrefTableTableManager get festivalPref =>
+      $$FestivalPrefTableTableManager(_db, _db.festivalPref);
+  $$ContactEventTableTableManager get contactEvent =>
+      $$ContactEventTableTableManager(_db, _db.contactEvent);
 }

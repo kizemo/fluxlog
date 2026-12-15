@@ -26,6 +26,8 @@ import 'package:core_domain/core_domain.dart';
 import 'package:core_domain/core_domain.dart' as domain;
 import 'package:drift/drift.dart';
 
+import 'contact_event_repository.dart';
+import 'festivals.dart';
 import 'learning.dart';
 import 'mood.dart';
 import 'models.dart';
@@ -37,6 +39,12 @@ import 'support.dart';
 // `package:core_data/core_data.dart` 的导出表（只 export 本文件）无需改动，
 // UI 侧 `repos.learning` 与 `LearningPlanStatus` 等类型一次性可见。
 export 'learning.dart';
+
+// 纪念日仓储（schema v14）与节日引擎同理：单独成文件，但由本库导出，
+// 让 `FluxLogRepositories` 上的 `contactEvent` / `festivalPref` 入口
+// 与 `ContactEvent` / `LunarDate` 等类型从同一个 barrel 一次性可见。
+export 'contact_event_repository.dart';
+export 'festivals.dart';
 
 /// 日志模式：完整版。
 const String dayModeFull = 'full';
@@ -1090,6 +1098,40 @@ final class PlanItemRepository {
   }
 }
 
+/// 一条待办当前**有效计划行**的只读快照（B93 · A2）。
+///
+/// 「有效」= 未软删 + 未进终态，判定口径见
+/// `TodoRepository.findTodoPlan` / `_todoPlanRows`。
+final class TodoPlanState {
+  /// 创建快照。
+  const TodoPlanState({
+    required this.planItemId,
+    required this.date,
+    required this.plannedStart,
+    required this.plannedEnd,
+    required this.notifyPc,
+    required this.notifyMobile,
+  });
+
+  /// 有效计划行的 `plan_item.id`。
+  final String planItemId;
+
+  /// 该行所在的日历日（`YYYY-MM-DD`）。
+  final String date;
+
+  /// 当日分钟数（0–1439）；`null` = 未排时段。
+  final int? plannedStart;
+
+  /// 时段结束的当日分钟数；与 [plannedStart] 成对为 `null`。
+  final int? plannedEnd;
+
+  /// 该计划条目既有 reminder 行的 PC 通道；无 reminder 行 ⇒ `false`。
+  final bool notifyPc;
+
+  /// 该计划条目既有 reminder 行的移动端通道；无 reminder 行 ⇒ `false`。
+  final bool notifyMobile;
+}
+
 /// 待办池仓储。
 ///
 /// 「从待办池捞进计划」是**引用 + 快照**模型：新建的 `plan_item` 行用
@@ -1105,6 +1147,12 @@ final class TodoRepository {
 
   final FluxLogDatabase _db;
   final OplogWriter _oplog;
+
+  /// 提醒仓储（B90 起：捞进计划时按需写 reminder）。
+  ///
+  /// 内部构造而不是构造形参：`TodoRepository(db, oplog)` 的既有调用方
+  /// （含测试）一字不改仍然可编译。
+  late final ReminderRepository _reminder = ReminderRepository(_db, _oplog);
 
   /// 列出待办池里**未完成**的待办（`deleted_at IS NULL` 且 `status='open'`）。
   ///
@@ -1451,8 +1499,34 @@ final class TodoRepository {
   ///
   /// 错误约定与 `PlanItemRepository` 一致（`StateError`）：待办不存在、已软删、
   /// 或状态不是 `open` 时抛出，且**不留下任何写入**。
-  Future<String> pullToPlan(String todoId, String date) async {
+  ///
+  /// B93 起这是**幂等改期**语义（A1）：两通道形参改成了三态 —— `null` =
+  /// 保持该计划条目既有 reminder 行的通道值，`false` = 显式关闭，
+  /// `true` = 打开。既有 `pullToPlan(todoId, date)` 调用仍可编译。
+  ///
+  /// 时刻与提醒：
+  /// - [plannedStart]：当日分钟数（0–1439，与 `plan_item.planned_start` 同口径）。
+  ///   **建行**时留 `null` ⇒ 不排时刻、**且不写任何 reminder**（对齐 D-2
+  ///   「时刻留空 ⇒ 不写 reminder」）；**改期**时留 `null` ⇒ 保留既有
+  ///   `planned_start` / `planned_end` 不动（不静默抹掉用户已设的时刻，
+  ///   「清空时刻」由计划条目编辑对话框负责）。
+  /// - [notifyPc] / [notifyMobile]：建行时 `null` 等价于 `false`（与 `Reminder`
+  ///   实体默认一致）；改期时 `null` 沿用既有 reminder 行的通道值。
+  Future<String> pullToPlan(
+    String todoId,
+    String date, {
+    int? plannedStart,
+    bool? notifyPc,
+    bool? notifyMobile,
+  }) async {
     _requireCalendarDate(date);
+    if (plannedStart != null && (plannedStart < 0 || plannedStart > 1439)) {
+      throw ArgumentError.value(
+        plannedStart,
+        'plannedStart',
+        '计划时刻必须在 0..1439（一天中的第几分钟）',
+      );
+    }
     final row = await _rowOf(todoId);
     if (row == null) {
       throw StateError('todo $todoId 不存在');
@@ -1463,27 +1537,48 @@ final class TodoRepository {
     if (row.status != TodoStatus.open.code) {
       throw StateError('todo $todoId 状态是 ${row.status}，只有 open 才能捞进计划');
     }
-    // 幂等守卫：状态不再被改成 `done`（见下），「只能捞一次」就不能再靠状态位
-    // 兜底，必须直接查同一天是否已有这条 todo 的计划行 —— 否则连点两下
-    // 「加入今日计划」会在同一天建出两行。
-    if (await _hasTodoPlanItem(row.id, date)) {
-      throw StateError('todo $todoId 已经捞进 $date 的计划');
+    // B93 · A1：一条待办最多一条**有效**计划行。已经有 ⇒ 改期（幂等，不新建
+    // 行）；没有 ⇒ 才走下面的建行逻辑。历史脏数据可能有多条有效行（旧守卫只
+    // 查同一天），取 `updated_at` 最大的那条操作，其余**不动、不删**（R4）。
+    final List<PlanItemData> existing = await _todoPlanRows(row.id);
+    if (existing.isNotEmpty) {
+      return _rescheduleTodoPlan(
+        existing.first,
+        date,
+        plannedStart: plannedStart,
+        notifyPc: notifyPc,
+        notifyMobile: notifyMobile,
+      );
     }
 
     final planItemId = uuidV7();
     final ts = nowMillis();
     final deviceId = await _oplog.resolveDeviceId();
+    // `planned_end` 沿用「开始 + 预估时长」：估时为 null 时退化成等长时段，
+    // 不造负数区间（`createScheduled` 的 `plannedEnd < plannedStart` 校验同理）。
+    final int? plannedEnd =
+        plannedStart == null ? null : plannedStart + (row.estMinutes ?? 0);
+    final int? remindAt = plannedStart == null
+        ? null
+        : remindAtMillis(date: date, startMinute: plannedStart);
 
     await _db.transaction(() async {
+      // `planned_start` / `planned_end` 只在调用方带了时刻时才进 changedFields
+      // —— 同步侧只该看到真正的业务变更。
+      final Map<String, Object?> changed = <String, Object?>{
+        'date': date,
+        'title': row.title,
+        'source_type': PlanSourceType.todo.code,
+        'source_todo_id': row.id,
+      };
+      if (plannedStart != null) {
+        changed['planned_start'] = plannedStart;
+        changed['planned_end'] = plannedEnd;
+      }
       await _oplog.writeWithOplog<void>(
         table: 'plan_item',
         id: planItemId,
-        changedFields: <String, Object?>{
-          'date': date,
-          'title': row.title,
-          'source_type': PlanSourceType.todo.code,
-          'source_todo_id': row.id,
-        },
+        changedFields: changed,
         write: () => _db.into(_db.planItem).insert(
           PlanItemCompanion.insert(
             id: planItemId,
@@ -1498,30 +1593,182 @@ final class TodoRepository {
             domain: const Value(''),
             estMinutes: Value(row.estMinutes),
             isHabitRef: const Value(0),
+            plannedStart: Value(plannedStart),
+            plannedEnd: Value(plannedEnd),
             createdAt: ts,
             updatedAt: ts,
             originDeviceId: deviceId,
           ),
         ),
       );
+
+      // 只有「填了时刻」才写提醒（D-2）：两个通道都关时
+      // `upsertForPlanItem` 自己就是「无既有行 ⇒ 不写」，这里不必再判一遍。
+      if (remindAt != null) {
+        await _reminder.upsertForPlanItem(
+          planItemId: planItemId,
+          remindAt: remindAt,
+          notifyPc: notifyPc ?? false,
+          notifyMobile: notifyMobile ?? false,
+        );
+      }
     });
 
     return planItemId;
   }
 
-  /// 某天的计划里是否已经有这条待办（`pullToPlan` 的幂等查询）。
-  Future<bool> _hasTodoPlanItem(String todoId, String date) async {
-    final rows = await (_db.select(_db.planItem)
+  /// 该待办当前的有效计划行状态；无有效行 ⇒ 返回 `null`（B93 · A2）。
+  ///
+  /// 只读：不写库、不落 oplog。有效行判定见 [_todoPlanRows]；提醒通道取自该
+  /// 计划条目既有 reminder 行的 `notify_pc` / `notify_mobile`，没有行就是
+  /// `false` / `false`。
+  Future<TodoPlanState?> findTodoPlan(String todoId) async {
+    final List<PlanItemData> rows = await _todoPlanRows(todoId);
+    if (rows.isEmpty) {
+      return null;
+    }
+    final PlanItemData target = rows.first;
+    final ({bool pc, bool mobile}) channels = await _reminderChannelsOf(
+      target.id,
+    );
+    return TodoPlanState(
+      planItemId: target.id,
+      date: target.date,
+      plannedStart: target.plannedStart,
+      plannedEnd: target.plannedEnd,
+      notifyPc: channels.pc,
+      notifyMobile: channels.mobile,
+    );
+  }
+
+  /// 该待办的全部**有效计划行**，`updated_at` 最大者排第一。
+  ///
+  /// 有效行判定（B93 · A1.3）：
+  /// - `source_todo_id = todoId` 且 `source_type = 'todo'`；
+  /// - `deleted_at IS NULL`（软删的不算）；
+  /// - `status NOT IN ('done','cancelled')` —— 终态集合取自 `plan_item` 的
+  ///   `plan_item_status_check CHECK (status IN ('pending','done','cancelled','deferred'))`
+  ///   （`packages/core_db/lib/src/tables.dart`）。`deferred` 只是「顺延到别的
+  ///   日子」，仍算有效行，不能当完成态排除。
+  Future<List<PlanItemData>> _todoPlanRows(String todoId) {
+    return (_db.select(_db.planItem)
           ..where(
             (t) =>
-                t.date.equals(date) &
                 t.sourceType.equals(PlanSourceType.todo.code) &
                 t.sourceTodoId.equals(todoId) &
-                t.deletedAt.isNull(),
+                t.deletedAt.isNull() &
+                t.status.isNotIn(<String>[
+                  PlanStatus.done.code,
+                  PlanStatus.cancelled.code,
+                ]),
           )
-          ..limit(1))
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.updatedAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
         .get();
-    return rows.isNotEmpty;
+  }
+
+  /// 把已有的有效计划行改期 / 改时刻（B93 · A1.5）。
+  ///
+  /// `changedFields` 只装**真正变化**的业务字段（`date` / `planned_start` /
+  /// `planned_end`）：同一天、同一时刻重复点击时既不动时间戳也不落 oplog，
+  /// 同步侧不会收到一堆空变更。提醒仍在同一事务里按最终生效时刻重写。
+  Future<String> _rescheduleTodoPlan(
+    PlanItemData target,
+    String date, {
+    required int? plannedStart,
+    required bool? notifyPc,
+    required bool? notifyMobile,
+  }) async {
+    // 生效时刻 = 改期后该行的 `planned_start`：不传时刻就沿用既有的。
+    final int? effectiveStart = plannedStart ?? target.plannedStart;
+    final int? nextEnd = plannedStart == null
+        ? target.plannedEnd
+        : plannedStart + (target.estMinutes ?? 0);
+    final int? remindAt = effectiveStart == null
+        ? null
+        : remindAtMillis(date: date, startMinute: effectiveStart);
+    final ({bool pc, bool mobile}) channels = await _reminderChannelsOf(
+      target.id,
+      fallbackPc: notifyPc,
+      fallbackMobile: notifyMobile,
+    );
+
+    final Map<String, Object?> changed = <String, Object?>{};
+    if (target.date != date) {
+      changed['date'] = date;
+    }
+    if (plannedStart != null && target.plannedStart != plannedStart) {
+      changed['planned_start'] = plannedStart;
+    }
+    if (plannedStart != null && target.plannedEnd != nextEnd) {
+      changed['planned_end'] = nextEnd;
+    }
+
+    await _db.transaction(() async {
+      if (changed.isNotEmpty) {
+        final int ts = nowMillis();
+        final String deviceId = await _oplog.resolveDeviceId();
+        await _oplog.writeWithOplog<void>(
+          table: 'plan_item',
+          id: target.id,
+          changedFields: changed,
+          write: () =>
+              (_db.update(_db.planItem)..where((t) => t.id.equals(target.id)))
+                  .write(
+            PlanItemCompanion(
+              date: changed.containsKey('date')
+                  ? Value<String>(date)
+                  : const Value<String>.absent(),
+              plannedStart: changed.containsKey('planned_start')
+                  ? Value<int?>(plannedStart)
+                  : const Value<int?>.absent(),
+              plannedEnd: changed.containsKey('planned_end')
+                  ? Value<int?>(nextEnd)
+                  : const Value<int?>.absent(),
+              updatedAt: Value<int>(ts),
+              originDeviceId: Value<String>(deviceId),
+              rev: Value<int>(target.rev + 1),
+            ),
+          ),
+        );
+      }
+
+      // 时刻为空的条目没有任何 reminder 可言（与建行口径一致）：不写、也不删。
+      if (remindAt != null) {
+        await _reminder.upsertForPlanItem(
+          planItemId: target.id,
+          remindAt: remindAt,
+          notifyPc: channels.pc,
+          notifyMobile: channels.mobile,
+        );
+      }
+    });
+
+    return target.id;
+  }
+
+  /// 取该计划条目既有 reminder 行的通道值；显式传了就用传入值（三态语义）。
+  Future<({bool pc, bool mobile})> _reminderChannelsOf(
+    String planItemId, {
+    bool? fallbackPc,
+    bool? fallbackMobile,
+  }) async {
+    if (fallbackPc != null && fallbackMobile != null) {
+      return (pc: fallbackPc, mobile: fallbackMobile);
+    }
+    final List<domain.Reminder> rows = await _reminder.listForTarget(
+      domain.ReminderTargetType.planItem,
+      planItemId,
+    );
+    // 同一 plan_item 理论上只有一条活动 reminder（`upsertForPlanItem` 也全库
+    // 只取最早一条更新）；多余的行只可能是历史脏数据，取首条即那条。
+    final domain.Reminder? existing = rows.isEmpty ? null : rows.first;
+    return (
+      pc: fallbackPc ?? existing?.notifyPc ?? false,
+      mobile: fallbackMobile ?? existing?.notifyMobile ?? false,
+    );
   }
 
   /// 读一行待办（**包含墓碑**，用于区分「不存在」与「已删除」）。
@@ -2941,8 +3188,17 @@ final class FluxLogRepositories {
     habit = HabitRepository(db, oplog);
     settings = SettingsRepository(db, oplog);
     recurring = RecurringTaskRepository(db, oplog, planItem);
-    learning = LearningRepository(db);
+    // `reminder` 必须先于 `learning` 赋值：学习计划勾了提醒通道时，
+    // `ensureWeek` 要拿这两个仓储去物化 plan_item + reminder（D-4）。
     reminder = ReminderRepository(db, oplog);
+    learning = LearningRepository(
+      db,
+      planItems: planItem,
+      reminders: reminder,
+    );
+    // schema v14：节日开关与联系人纪念日。两者互不依赖，也不依赖上面任何仓储。
+    festivalPref = FestivalPrefRepository(db, oplog);
+    contactEvent = ContactEventRepository(db, oplog);
   }
 
   /// 数据库句柄。
@@ -2981,4 +3237,13 @@ final class FluxLogRepositories {
 
   /// 提醒仓储（schema v11：带 PC / 移动端两通道开关）。
   late final ReminderRepository reminder;
+
+  /// 节日开关仓储（schema v14）：哪些农历 / 节气节日被关掉。
+  ///
+  /// 引擎本身（`festivalsOn` / `nextOccurrence` / `solarToLunar` 等）是纯函数，
+  /// 不挂在这里，直接 import `package:core_data/core_data.dart` 调用。
+  late final FestivalPrefRepository festivalPref;
+
+  /// 联系人纪念日仓储（schema v14）：通讯录导入、月历取数、提醒与软删。
+  late final ContactEventRepository contactEvent;
 }

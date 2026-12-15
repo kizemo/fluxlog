@@ -1,12 +1,15 @@
+import 'package:core_data/core_data.dart';
 import 'package:core_domain/core_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers.dart';
 import '../../providers_p1.dart';
+import '../../reminders/reminder_selection.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import '../priority_hover_bubble.dart';
+import 'todo_plan_dialog.dart';
 
 /// 右轨「待办列表」面板：待办池的**拖拽源**（只列待办，不再混排习惯）。
 ///
@@ -96,12 +99,15 @@ class TodoRailPanel extends ConsumerWidget {
             _DraggableEntry(
               entry: _RailEntry(
                 key: 'rail-todo-${todo.id}',
+                todoId: todo.id,
                 payload: 'todo:${todo.id}',
                 label: todo.title,
                 quadrant: todo.quadrant,
                 // B23 · D3.2-1：条目显示**自己的** `due_date`，不是选中日的。
                 dueText: _dueTextOf(todo.dueDate, dueLabel),
               ),
+              planTooltip: l10n.dialogTodoPlanTitle,
+              onPlan: () => _planToMain(context, ref, todo),
             ),
           );
         }
@@ -134,6 +140,71 @@ class TodoRailPanel extends ConsumerWidget {
   /// `slottedLabel` 的既有约定一致），否则每个条目都要各自去取一次。
   static String _dueTextOf(String? dueDate, String label) =>
       dueDate == null || dueDate.isEmpty ? '' : '$label $dueDate';
+
+  /// B90（D-1 / D-2）：右轨的「加入主页计划」入口。
+  ///
+  /// 与待办池页共用 `showTodoPlanDialog`：确认后走 `pullToPlan`，再让两个
+  /// 待办 provider 失效 —— 面板据此把该条切成「已排期」只读态。
+  static Future<void> _planToMain(
+    BuildContext context,
+    WidgetRef ref,
+    Todo todo,
+  ) async {
+    // B93 需求 1 + 5：落点 = 主页当前显示的那一天（不走 `todo.due_date`，
+    // 也不走既有行的 `date`）—— 若对话框默认开在旧日期，用户直接确认就留在
+    // 旧日期，与需求 1「放进主页正在显示的那一天」冲突。
+    // 既有行只用来回填两端提醒：否则二次点开会看到一张空白表单，直接确认
+    // 还会把既有提醒静默清掉（`pullToPlan` 把 `false` 当显式关闭）。
+    // `findTodoPlan` 只认未删除、未完成/取消的行，与 `pullToPlan` 的幂等口径一致。
+    final TodoPlanState? existing =
+        await ref.read(repositoriesProvider).todo.findTodoPlan(todo.id);
+    if (!context.mounted) {
+      return;
+    }
+    final TodoPlanResult? result = await showTodoPlanDialog(
+      context,
+      title: todo.title,
+      initialDate: ref.read(selectedDateProvider),
+      initialReminder: existing == null
+          ? ReminderSelection.none
+          : ReminderSelection(
+              notifyPc: existing.notifyPc,
+              notifyMobile: existing.notifyMobile,
+            ),
+    );
+    if (result == null) {
+      return;
+    }
+    try {
+      await ref.read(repositoriesProvider).todo.pullToPlan(
+        todo.id,
+        result.date,
+        plannedStart: result.plannedStart,
+        // 对话框在「没排时刻」时把两通道压成 `false`（`_confirm` 里的
+        // `start != null &&`），而 `pullToPlan` 把 `false` 当**显式关闭**。
+        // 用户没选时刻 ⇒ 交 `null`（改期时 = 保持既有通道值），
+        // 否则「加入主页计划」会静默清掉这一行既有的提醒。
+        notifyPc: result.plannedStart == null ? null : result.notifyPc,
+        notifyMobile: result.plannedStart == null ? null : result.notifyMobile,
+      );
+      ref.invalidate(todoPoolProvider);
+      ref.invalidate(slottedTodosProvider);
+    } on StateError catch (error) {
+      // 同一天已经捞过 ⇒ 仓储层抛 StateError。右轨没有错误展示位，
+      // 用 SnackBar 兜住，不让异常冒到 framework。
+      if (context.mounted) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text('$error')));
+      }
+    }
+  }
 }
 
 /// 日期组头（B24 · D1）：右栏按 `due_date` 分组后，每组上方的那个日期。
@@ -181,6 +252,7 @@ class _TodoGroupHeader extends StatelessWidget {
 class _RailEntry {
   const _RailEntry({
     required this.key,
+    required this.todoId,
     required this.payload,
     required this.label,
     this.quadrant,
@@ -189,6 +261,9 @@ class _RailEntry {
 
   /// 测试与去重用的稳定 key。
   final String key;
+
+  /// 这条待办自己的 id —— 「加入计划」按钮的 key / 埋点用它（B90）。
+  final String todoId;
 
   /// 拖拽 payload（`todo:<id>`）。
   final String payload;
@@ -211,9 +286,19 @@ class _RailEntry {
 /// `feedback` 必须是自带 `Material` 的窄条：拖起后它挂在 overlay 上，
 /// 没有 `Material` 祖先会让文字退化成无底色的裸文本。
 class _DraggableEntry extends StatelessWidget {
-  const _DraggableEntry({required this.entry});
+  const _DraggableEntry({
+    required this.entry,
+    this.onPlan,
+    this.planTooltip = '',
+  });
 
   final _RailEntry entry;
+
+  /// 「加入主页计划」回调（B90 · D-1 的第二处入口）；null ⇒ 不渲染按钮。
+  final Future<void> Function()? onPlan;
+
+  /// 按钮 tooltip（由面板用 l10n 拼好下传，本 widget 不依赖 l10n）。
+  final String planTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +333,20 @@ class _DraggableEntry extends StatelessWidget {
               entry.dueText,
               maxLines: 1,
               style: _monoStyle(size: 10.5, color: t.faint),
+            ),
+          ],
+          // B90 · D-1 第二处入口：与拖拽并存 —— 既能拖进时间轴，也能点它
+          // 精确排时刻 + 选提醒通道。
+          if (onPlan != null) ...<Widget>[
+            const SizedBox(width: 2),
+            IconButton(
+              key: ValueKey<String>('rail-todo-plan-${entry.todoId}'),
+              onPressed: onPlan,
+              icon: const Icon(Icons.event_available, size: 14),
+              tooltip: planTooltip,
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
             ),
           ],
         ],

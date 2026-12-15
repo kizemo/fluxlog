@@ -1,3 +1,4 @@
+import 'package:core_data/core_data.dart';
 import 'package:core_domain/core_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,17 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../providers_p1.dart';
+import '../reminders/reminder_selection.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
-import '../reminders/reminder_checkboxes.dart';
-import '../reminders/reminder_selection.dart';
 import '../widgets/chip_row.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/date_bar.dart';
 import '../widgets/date_picker_sheet.dart';
 import '../widgets/priority_marks.dart';
+import '../widgets/recurring_task_section.dart';
 import '../widgets/timeline/slot_state.dart';
 import '../widgets/timeline/timeline_store.dart';
+import '../widgets/timeline/todo_plan_dialog.dart';
 
 /// 待办池：把「还没排到某一天」的事捞进当前选中日。
 ///
@@ -119,6 +121,10 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
           ),
         ],
         const SizedBox(height: AppTokens.gapCard),
+        // B93 需求 2：循环任务区块紧贴待办表格**上方** —— 两者都是「池子里的
+        // 规则」，挨着放用户才看得出「今天这条待办是从哪条规则来的」。
+        const RecurringTaskSection(),
+        const SizedBox(height: AppTokens.gapCard),
         pool.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
@@ -171,14 +177,10 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
             ),
           ),
           const SizedBox(height: 8),
-          // 待办池的「加入主页计划」只写 `plan_item.date`，不落 `plannedStart`
-          // （见 `_planToMain`）⇒ 没有提醒时刻。这里呈现**禁用态**并显示说明
-          // 文案，而不是悄悄丢掉用户可能想勾的提醒（B79 §3.4）。
-          const ReminderCheckboxes(
-            value: ReminderSelection.none,
-            onChanged: null,
-            enabled: false,
-          ),
+          // B90：提醒时刻与两个通道挪进了「加入主页计划」对话框
+          // （`showTodoPlanDialog`）。原先这排写死禁用的勾选框已撤场 ——
+          // 让用户在点「加入主页计划」时决定时刻与通道，而不是在新建表单上
+          // 面对两个永远点不动的框。
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               // 宽裕：到期 + 芯片在左、「确认」「取消」靠右，同一行（C5）。
@@ -419,8 +421,10 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
   /// 建待办与排期合成一步：用户点一次就得到「池子里有这条、计划里也有这条」，
   /// 不必先新建再回行尾点第二下。
   ///
-  /// 落点 = 待办自己的 `due_date`；没填到期日就进今天（C6）。象限恒有值：
-  /// 两轴都没点 ⇒ 不紧急 / 不重要 ⇒ Q4，写库不留 NULL（C3）。
+  /// B93 需求 1：落点 = **主页当前显示的那一天**（`selectedDateProvider`），
+  /// 不再取待办自己的 `due_date` —— 到期日是「什么时候该做完」，计划日期是
+  /// 「放到哪一天做」，混用会让「明天到期」的事悄悄落进明天、用户当天看不到。
+  /// 象限恒有值：两轴都没点 ⇒ 不紧急 / 不重要 ⇒ Q4，写库不留 NULL（C3）。
   Future<void> _submit() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String title = _title.text.trim();
@@ -447,7 +451,9 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
         dueDate: dueDate,
         quadrant: quadrant.code,
       );
-      await repos.todo.pullToPlan(todoId, dueDate ?? ref.read(todayProvider));
+      // B93 需求 1：落点跟随**主页当前显示日**，到期日仍原样写进
+      // `todo.due_date`（上面 `create`）—— 两者各管各的。
+      await repos.todo.pullToPlan(todoId, ref.read(selectedDateProvider));
       _title.clear();
       _due.clear();
       _urgentChoice = null;
@@ -681,22 +687,60 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
 
   /// 把一条待办加入主页计划（Task 56 诉求 2 的终点）。
   ///
-  /// 日期口径：待办自己的到期日（`due_date`）；没有到期日就进今天。
+  /// 日期口径（B93 需求 1）：**主页当前显示的那一天**（`selectedDateProvider`）。
+  /// 到期日（`due_date`）只是「哪天该做完」，不参与落点，也不会被改写。
   /// 只走 `pullToPlan`（建 `plan_item` + 写 `source_todo_id`）—— **不置 done**，
   /// 待办本体仍留在池子里（待办池只查 `status='open'`）。
+  ///
+  /// B90（D-1 / D-2）：先弹 `showTodoPlanDialog` 让用户确认日期、计划时刻
+  /// （可留空）与两个提醒通道，再带着出参调 `pullToPlan`。取消 ⇒ 什么都不写。
+  ///
+  /// B93-W3 · R2（回归修复）：既有有效计划行的提醒要回填进对话框。不回填 ⇒
+  /// 两通道初值 `false` ⇒ 出参 `false` ⇒ `pullToPlan` 按**显式关闭**处理，
+  /// 用户只是改个日期就把这一行的提醒静默清掉了。
   Future<void> _planToMain(Todo todo) async {
-    final String date = todo.dueDate ?? ref.read(todayProvider);
+    final TodoPlanState? existing =
+        await ref.read(repositoriesProvider).todo.findTodoPlan(todo.id);
+    if (!mounted) {
+      return;
+    }
+    final TodoPlanResult? result = await showTodoPlanDialog(
+      context,
+      title: todo.title,
+      // B93 需求 1：默认落点 = **主页当前显示的那一天**（`selectedDateProvider`），
+      // 既不是 `due_date`，也不是既有行的旧日期（否则直接确认就留在旧日期）。
+      initialDate: ref.read(selectedDateProvider),
+      initialReminder: existing == null
+          ? ReminderSelection.none
+          : ReminderSelection(
+              notifyPc: existing.notifyPc,
+              notifyMobile: existing.notifyMobile,
+            ),
+    );
+    if (result == null || !mounted) {
+      return;
+    }
     setState(() {
       _planningId = todo.id;
       _error = null;
     });
     try {
-      await ref.read(repositoriesProvider).todo.pullToPlan(todo.id, date);
+      await ref.read(repositoriesProvider).todo.pullToPlan(
+        todo.id,
+        result.date,
+        plannedStart: result.plannedStart,
+        // 对话框在「没排时刻」时把两通道压成 `false`（`_confirm` 里的
+        // `start != null &&`），而 `pullToPlan` 把 `false` 当**显式关闭**。
+        // 用户没选时刻 ⇒ 交 `null`（改期时 = 保持既有通道值），
+        // 否则「加入主页计划」会静默清掉这一行既有的提醒。
+        notifyPc: result.plannedStart == null ? null : result.notifyPc,
+        notifyMobile: result.plannedStart == null ? null : result.notifyMobile,
+      );
       ref.invalidate(todoPoolProvider);
       ref.invalidate(todoPoolWithDoneProvider);
       ref.invalidate(slottedTodosProvider);
     } on StateError catch (error) {
-      // 同一天已经捞过 ⇒ 仓储层抛 StateError，`message` 就是原因。
+      // 仓储层仍可能抛 StateError（例如该待办已不是 open），`message` 就是原因。
       setState(() => _error = error.message);
     } catch (error) {
       setState(() => _error = '$error');

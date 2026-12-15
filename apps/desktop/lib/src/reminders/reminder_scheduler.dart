@@ -24,6 +24,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, debugPrint, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import '../notification_init.dart';
 import 'plan_item_reminder.dart';
 import 'reminder_time.dart';
@@ -44,10 +45,13 @@ class ReminderScheduler {
     DateTime Function()? clock,
     bool? isAndroid,
     this.pollInterval = const Duration(minutes: 1),
+    String Function(String eventType)? contactEventLabel,
   })  : _clock = clock ?? DateTime.now,
-        _isAndroidOverride = isAndroid;
+        _isAndroidOverride = isAndroid,
+        _contactEventLabel =
+            contactEventLabel ?? AppLocalizations.zh.contactEventTypeLabel;
 
-  /// 仓储集合（只用 `reminder` 与 `db`）。
+  /// 仓储集合（`reminder` / `db`，以及 B94 起的 `contactEvent`）。
   final FluxLogRepositories repos;
 
   final MethodChannel pcChannel;
@@ -55,6 +59,12 @@ class ReminderScheduler {
   final DateTime Function() _clock;
   final bool? _isAndroidOverride;
   final Duration pollInterval;
+
+  /// 联系人事件类型名（`birthday` / `anniversary`）→ 可读文案。
+  ///
+  /// 纯 Dart 层拿不到 `BuildContext`，默认用中文静态实例；测试可注入假实现，
+  /// 避免把 l10n 的语言态耦合进调度器。
+  final String Function(String eventType) _contactEventLabel;
 
   Timer? _timer;
 
@@ -152,6 +162,9 @@ class ReminderScheduler {
         debugPrint('b79.reminder.mark.error=$error');
       }
     }
+    // B94 / B6.1：联系人纪念日在 reminder 循环之后单独走一条路径，
+    // 不改 `reminder` 表、不 `markFired`，只按「当天」去重。
+    await _tickContactEvents(now);
   }
 
   /// 把未来 7 天的手机提醒全量重排：先 `cancel` 再 `schedule`。
@@ -189,6 +202,135 @@ class ReminderScheduler {
         'body': hhmmOf(at),
       });
     }
+    // B94 / B6.2：联系人纪念日走独立 id 前缀，与 plan_item 提醒互不覆盖。
+    await _syncContactEventSchedules(now);
+  }
+
+  /// B94 / B6.1：PC 气泡通道中的联系人纪念日分支。
+  ///
+  /// 触发条件：`notifyPc` + `remindMinute != null` + 非 Android + 通道可用 +
+  /// 今天的提醒时刻已到。**不写库**，去重键 `contact-event:{id}:{yyyyMMdd}`。
+  Future<void> _tickContactEvents(int now) async {
+    if (_isAndroid || _pcUnavailable) {
+      return;
+    }
+    final DateTime today = _clock();
+    final List<ContactEvent> events;
+    try {
+      events =
+          await repos.contactEvent.listForMonthDay(today.month, today.day);
+    } on Object catch (error) {
+      debugPrint('b94.reminder.contact.due.error=$error');
+      return;
+    }
+    if (events.isEmpty) {
+      return;
+    }
+    final String todayKey = _ymd(today);
+    final int midnight = DateTime(today.year, today.month, today.day)
+        .millisecondsSinceEpoch;
+    for (final ContactEvent event in events) {
+      if (!event.notifyPc) {
+        continue;
+      }
+      final int? minute = event.remindMinute;
+      if (minute == null) {
+        continue;
+      }
+      final int at = midnight + minute * 60 * 1000;
+      if (at > now) {
+        continue;
+      }
+      final String dedupe = 'contact-event:${event.id}:$todayKey';
+      if (_fired.contains(dedupe)) {
+        continue;
+      }
+      final String title =
+          '${event.contactName}·${_contactEventLabel(event.eventType)}';
+      String? reply;
+      try {
+        reply = await pcChannel.invokeMethod<String>(
+          kPcNotifyBubbleMethod,
+          <String, Object?>{'title': title, 'body': hhmmOf(at)},
+        );
+      } on MissingPluginException catch (error) {
+        _pcUnavailable = true;
+        debugPrint('b94.reminder.contact.pc.unavailable=$error');
+        return;
+      } on Object catch (error) {
+        debugPrint('b94.reminder.contact.pc.error=${event.id} $error');
+        continue;
+      }
+      if (reply != 'OK') {
+        debugPrint('b94.reminder.contact.pc.failed=${event.id} reply=$reply');
+        continue;
+      }
+      _fired.add(dedupe);
+    }
+  }
+
+  /// B94 / B6.2：未来 7 天的联系人纪念日排期（仅 Android 通道）。
+  ///
+  /// 2 月 29 日在非闰年**没有对应日期**，循环按真实日历推进时自然跳过；
+  /// `_isLeapYear` 之外的显式判断保留在 `_occurrenceAt` 里做双保险。
+  Future<void> _syncContactEventSchedules(int now) async {
+    final List<ContactEvent> events;
+    try {
+      events = await repos.contactEvent.listAll();
+    } on Object catch (error) {
+      debugPrint('b94.reminder.contact.query.error=$error');
+      return;
+    }
+    if (events.isEmpty) {
+      return;
+    }
+    final DateTime today = _clock();
+    final DateTime start = DateTime(today.year, today.month, today.day);
+    for (int offset = 0; offset <= 7; offset++) {
+      final DateTime day =
+          DateTime(start.year, start.month, start.day + offset);
+      for (final ContactEvent event in events) {
+        if (!event.notifyMobile) {
+          continue;
+        }
+        final int? minute = event.remindMinute;
+        if (minute == null) {
+          continue;
+        }
+        if (event.month != day.month || event.day != day.day) {
+          continue;
+        }
+        // 2/29 落不进非闰年的日历（`DateTime(2027, 2, 29)` 会归一成 3/1），
+        // 上面的月/日比对已经排除；这里显式挡一次，防止将来换成别的日期算法。
+        if (event.month == 2 && event.day == 29 && !_isLeapYear(day.year)) {
+          continue;
+        }
+        final int at = day.millisecondsSinceEpoch + minute * 60 * 1000;
+        if (at <= now || at > now + kMobileScheduleWindowMs) {
+          continue;
+        }
+        final String id = 'contact-event:${event.id}:${_ymd(day)}';
+        final String title =
+            '${event.contactName}·${_contactEventLabel(event.eventType)}';
+        await _sendMobile('cancel', <String, Object?>{'id': id});
+        await _sendMobile('schedule', <String, Object?>{
+          'id': id,
+          'atMs': at,
+          'title': title,
+          'body': hhmmOf(at),
+        });
+      }
+    }
+  }
+
+  static bool _isLeapYear(int year) =>
+      (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+
+  /// `yyyyMMdd`（本地时区），只用于去重键与排期 id。
+  static String _ymd(DateTime day) {
+    final String m = day.month.toString().padLeft(2, '0');
+    final String d = day.day.toString().padLeft(2, '0');
+    return '${day.year}$m$d';
   }
 
   Future<void> _sendMobile(String method, Map<String, Object?> args) async {

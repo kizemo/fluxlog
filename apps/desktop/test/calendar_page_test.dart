@@ -1,8 +1,11 @@
 // apps/desktop/test/calendar_page_test.dart
 //
 // 日历页是「进历史日 / 未来日」的唯一入口（M16-6 的另一半缺陷：月历组件
-// 建好了却没有宿主页）。这里守住三件事：格子能切日并回退、翻月跨月正确、
-// 未来日不被拦住（未来日只可预排 ≠ 不可进入）。
+// 建好了却没有宿主页）。这里守住四件事：格子能切日且**留在本页**、翻月跨月
+// 正确、「今天」只挪视图、未来日不被拦住（未来日只可预排 ≠ 不可进入）。
+//
+// B90 需求 3 改了口径：点格子不再退回上一页，而是把网格下方的「当日计划」
+// 换成那天 —— 所以旧断言 `find.byType(CalendarPage) findsNothing` 反过来了。
 import 'package:core_data/core_data.dart';
 import 'package:core_db/core_db.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxlog/src/pages/calendar_page.dart';
 import 'package:fluxlog/src/providers.dart';
+import 'package:fluxlog/src/widgets/calendar_day_plan.dart';
 import 'package:fluxlog/src/widgets/calendar_month_view.dart';
 import 'package:fluxlog/src/widgets/shell/ledger_shell.dart';
 
@@ -43,10 +47,10 @@ final class _Harness {
 
   /// 挂宿主页，日历经 `Navigator.push` 进入。
   ///
-  /// 直接把 [CalendarPage] 当 `home` 会让「点格子后 pop」打在根路由上断言
-  /// 失败，而真实路径永远是从今日页推入 —— 夹具必须复刻这条路径。
   /// W3 装配后 [CalendarPage] 是内容体，能提供 `Material` 祖先与布局尺寸的
-  /// 只有 [LedgerShell]，所以路由里塞的是「壳 + 日历内容体」。
+  /// 只有 [LedgerShell]，所以路由里塞的是「壳 + 日历内容体」。保留这层推入
+  /// 而不是把页面当 `home`：真实路径就是这么进来的，且能把「点完格子有没有
+  /// 偷偷 pop」测出来。
   Future<void> mount(WidgetTester tester) {
     return tester.pumpWidget(
       UncontrolledProviderScope(
@@ -88,20 +92,6 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-/// 等退场转场跑完（`pop` 之后才断言「日历页已消失」）。
-///
-/// 退场动画是真实的 `AnimationController`，光靠固定帧数容易卡在
-/// `reverse` 中途；这里交给 `pumpAndSettle` 跑到底，并留 10 秒上限避免
-/// 万一有无限动画时静默挂死。
-Future<void> _settlePop(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pumpAndSettle(
-    const Duration(milliseconds: 60),
-    EnginePhase.sendSemanticsUpdate,
-    const Duration(seconds: 10),
-  );
-}
-
 /// 收尾：卸掉界面放掉 drift 流订阅，否则容器销毁会挂住。
 Future<void> _flushTimers(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
@@ -117,17 +107,54 @@ Future<void> _openCalendar(WidgetTester tester, _Harness harness) async {
 }
 
 void main() {
-  testWidgets('点格子切到那一天，并退回上一页', (tester) async {
+  testWidgets('点格子切到那一天并留在本页：网格下方换成那天的计划', (tester) async {
     final harness = _Harness.create();
     await _openCalendar(tester, harness);
 
     expect(find.byType(CalendarPage), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('month-grid')), findsOneWidget);
+    expect(find.byType(CalendarDayPlan), findsOneWidget);
+    // 刚进来时列表跟的是选中日（= 今天）。
+    expect(find.text('11 月 9 日的计划'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('day-2026-11-05')));
-    await _settlePop(tester);
+    await _settle(tester);
 
+    // 选中日换了，但页面**没走**。
     expect(harness.container.read(selectedDateProvider), '2026-11-05');
-    expect(find.byType(CalendarPage), findsNothing);
+    expect(find.byType(CalendarPage), findsOneWidget);
+    // 列表标题跟着换成那一天 —— 这句是「列表真的换了」的硬证据。
+    expect(find.text('11 月 5 日的计划'), findsOneWidget);
+    expect(find.text('11 月 9 日的计划'), findsNothing);
+    // 月历网格还在，而且列表在它**下方**（单列版式）。
+    final Finder grid = find.byKey(const ValueKey<String>('month-grid'));
+    expect(grid, findsOneWidget);
+    expect(
+      tester
+          .getTopLeft(
+            find.byKey(const ValueKey<String>('calendar-day-plan-title')),
+          )
+          .dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(grid).dy),
+      reason: '当日计划列表必须排在月历网格下方',
+    );
+
+    await _flushTimers(tester);
+  });
+
+  testWidgets('右栏三个模块（本月 / 要补的 / 图例）已下线', (tester) async {
+    final harness = _Harness.create();
+    await _openCalendar(tester, harness);
+
+    expect(
+      find.byKey(const ValueKey<String>('calendar-side-rail')),
+      findsNothing,
+    );
+    expect(find.text('本月'), findsNothing);
+    expect(find.text('要补的'), findsNothing);
+    expect(find.text('图例'), findsNothing);
+    // 月视图自带的形状说明带（`calendar-legend`）不属于「图例」模块，保留。
+    expect(find.byKey(const ValueKey<String>('calendar-legend')), findsOneWidget);
 
     await _flushTimers(tester);
   });
@@ -199,10 +226,11 @@ void main() {
     await _openCalendar(tester, harness);
 
     await tester.tap(find.byKey(const ValueKey<String>('day-2026-11-20')));
-    await _settlePop(tester);
+    await _settle(tester);
 
     expect(harness.container.read(selectedDateProvider), '2026-11-20');
-    expect(find.byType(CalendarPage), findsNothing);
+    expect(find.byType(CalendarPage), findsOneWidget);
+    expect(find.text('11 月 20 日的计划'), findsOneWidget);
 
     await _flushTimers(tester);
   });

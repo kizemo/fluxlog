@@ -1145,3 +1145,126 @@ final class OplogEntry {
   bool get isValid =>
       op == OplogOp.upsert ? payload != null && payload!.isNotEmpty : true;
 }
+
+/// 节日开关 —— 某个节日 key 的启用状态（schema v14 新增，同步表）。
+///
+/// 语义：**没有行 = 启用**（默认全部勾选）。只有用户主动关掉某个节日时才落
+/// 一行 `enabled = 0`；重新打开时把同一行改回 1（不是软删 + 重插 —— `key`
+/// 上有 UNIQUE，软删过的行会挡住重插）。
+final class FestivalPref {
+  /// 构造节日开关。
+  FestivalPref({
+    required this.id,
+    required this.key,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.originDeviceId,
+    this.enabled = true,
+    this.deletedAt,
+    this.rev = 0,
+  });
+
+  /// 实体 ID（UUIDv7 文本）。
+  final String id;
+
+  /// 节日 key（与 `kFestivalDefinitions` 逐字一致；列上 UNIQUE）。
+  final String key;
+
+  /// 是否启用（列上是 0/1）。
+  final bool enabled;
+
+  /// 创建时刻（Unix 毫秒）。
+  final int createdAt;
+
+  /// 最后更新时刻（Unix 毫秒）。
+  final int updatedAt;
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  final int? deletedAt;
+
+  /// 最后写入本行的设备 ID。
+  final String originDeviceId;
+
+  /// 本地修订号。
+  final int rev;
+
+  /// 是否已被软删除。
+  bool get isDeleted => deletedAt != null;
+}
+
+/// 联系人纪念日 —— 通讯录里的生日 / 纪念日（schema v14 新增，同步表）。
+///
+/// 自然键 = `(contactKey, eventType)`：同一联系人的同一类日子只有一行，
+/// 重复导入必须走 upsert（UNIQUE 会挡住重复行）。
+final class ContactEvent {
+  /// 构造联系人纪念日。
+  ContactEvent({
+    required this.id,
+    required this.contactKey,
+    required this.contactName,
+    required this.eventType,
+    required this.month,
+    required this.day,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.originDeviceId,
+    this.year,
+    this.notifyPc = false,
+    this.notifyMobile = false,
+    this.remindMinute,
+    this.sourceRef,
+    this.deletedAt,
+    this.rev = 0,
+  });
+
+  /// 实体 ID（UUIDv7 文本）。
+  final String id;
+
+  /// 通讯录联系人稳定键（平台侧 lookupKey / 账号 ID）。
+  final String contactKey;
+
+  /// 显示名（导入时的快照，联系人改名后靠再次导入刷新）。
+  final String contactName;
+
+  /// 纪念日类型：`'birthday'` 或 `'anniversary'`。
+  final String eventType;
+
+  /// 公历月 1..12。
+  final int month;
+
+  /// 公历日 1..31。
+  final int day;
+
+  /// 公历年；null = 每年重复（只知道月日）。
+  final int? year;
+
+  /// 是否在 PC 端提醒。
+  final bool notifyPc;
+
+  /// 是否在移动端提醒。
+  final bool notifyMobile;
+
+  /// 当天提醒时刻（一天中的第几分钟，0..1439）；null = 不提醒。
+  final int? remindMinute;
+
+  /// 来源标识，如 `contacts:{lookupKey}`。
+  final String? sourceRef;
+
+  /// 创建时刻（Unix 毫秒）。
+  final int createdAt;
+
+  /// 最后更新时刻（Unix 毫秒）。
+  final int updatedAt;
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  final int? deletedAt;
+
+  /// 最后写入本行的设备 ID。
+  final String originDeviceId;
+
+  /// 本地修订号。
+  final int rev;
+
+  /// 是否已被软删除。
+  bool get isDeleted => deletedAt != null;
+}

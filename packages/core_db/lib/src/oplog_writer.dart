@@ -25,9 +25,10 @@ import 'tables.dart';
 
 /// 参与同步的表（白名单）—— 只有这些表会产生 oplog 记录。
 ///
-/// 共 14 张：settings, day_log, plan_item, todo, habit, habit_checkin,
+/// 共 16 张：settings, day_log, plan_item, todo, habit, habit_checkin,
 /// project, project_milestone, project_increment, reminder,
-/// recurring_task, recurring_occurrence, goal, goal_link。
+/// recurring_task, recurring_occurrence, goal, goal_link,
+/// festival_pref, contact_event。
 ///
 /// 两张 recurring 表必须同步，理由不是「看着该同步」而是**数据一致性**：
 /// · `recurring_task` 是用户定义，跨设备必须一致，否则换台机器规则凭空消失；
@@ -37,6 +38,10 @@ import 'tables.dart';
 ///
 /// 两张 goal 表同样必须同步：目标是用户亲手撰写的数据，`goal_link` 是跨层
 /// 「对齐链」的载体 —— 不同步则换设备后链条断裂，且**不会报错**。
+///
+/// 两张 v14 表（`festival_pref` / `contact_event`）也必须同步：
+/// 节日开关与联系人纪念日都是**用户亲手配置的偏好**，意义与设置相同 ——
+/// 不同步则换设备后节日重新全开、纪念日凭空消失。
 const Set<String> syncedTables = <String>{
   TableNames.settings,
   TableNames.dayLog,
@@ -52,6 +57,8 @@ const Set<String> syncedTables = <String>{
   TableNames.recurringOccurrence,
   TableNames.goal,
   TableNames.goalLink,
+  TableNames.festivalPref,
+  TableNames.contactEvent,
 };
 
 /// 本机表（派生 / 游标 / 快照 / 对端 / 冲突箱）—— **绝不入 oplog**。
@@ -63,9 +70,9 @@ const Set<String> localOnlyTables = <String>{
   TableNames.syncConflict,
 };
 
-/// 全部 20 张表。
+/// 全部 22 张表。
 ///
-/// 口径：14 张同步表 + 5 张本机表（habit_score / sync_state / snapshot_meta /
+/// 口径：16 张同步表 + 5 张本机表（habit_score / sync_state / snapshot_meta /
 /// sync_peer / sync_conflict）+ oplog 自身。**学习五表不在此集合内**
 /// （它们既不参与同步，也不是本机派生表，历史口径未纳入 `allTables`）。
 const Set<String> allTables = <String>{

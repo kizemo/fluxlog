@@ -184,6 +184,52 @@ abstract class SettingsL10n {
 
   /// 有文件读不成快照。
   String get snapshotSkipped;
+
+  // ---------------------------------------------------------------------------
+  // B94：节日设置 tab / 联系人纪念日 tab（两个面板标题复用 tab 名，不另开键）。
+  // ---------------------------------------------------------------------------
+
+  /// 设置页 tab：节日设置。
+  String get settingsTabFestival;
+
+  /// 设置页 tab：联系人纪念日。
+  String get settingsTabContacts;
+
+  /// 节日设置顶部说明。
+  String get settingsFestivalHint;
+
+  /// 节日设置：全选。
+  String get settingsFestivalSelectAll;
+
+  /// 节日设置：全不选。
+  String get settingsFestivalSelectNone;
+
+  /// 节日设置：「下次」前缀（后面接日期或占位符）。
+  String get settingsFestivalNextLabel;
+
+  /// 节日设置：算不出下次出现时的占位符。
+  String get settingsFestivalNextNone;
+
+  /// 联系人纪念日：PC 端「请在手机端导入」提示。
+  String get settingsContactsImportHint;
+
+  /// 联系人纪念日：空列表提示。
+  String get settingsContactsEmpty;
+
+  /// 联系人纪念日：PC 端提醒开关名。
+  String get settingsContactsRemindPc;
+
+  /// 联系人纪念日：手机端提醒开关名。
+  String get settingsContactsRemindMobile;
+
+  /// 联系人纪念日：提醒时刻标签。
+  String get settingsContactsRemindAt;
+
+  /// 联系人纪念日：提醒时刻置空（不提醒）。
+  String get settingsContactsRemindOff;
+
+  /// 联系人纪念日：非法提醒时刻（超出 0..1439）。
+  String get settingsContactsRemindInvalid;
 }
 
 /// 设置页文案：简体中文。
@@ -360,6 +406,48 @@ mixin SettingsZhL10n implements SettingsL10n {
 
   @override
   String get snapshotSkipped => '有文件读不成快照：';
+
+  @override
+  String get settingsTabFestival => '节日';
+
+  @override
+  String get settingsTabContacts => '纪念日';
+
+  @override
+  String get settingsFestivalHint => '勾选的节日会显示在日历格下方；取消勾选即从日历隐藏。';
+
+  @override
+  String get settingsFestivalSelectAll => '全选';
+
+  @override
+  String get settingsFestivalSelectNone => '全不选';
+
+  @override
+  String get settingsFestivalNextLabel => '下次';
+
+  @override
+  String get settingsFestivalNextNone => '暂无';
+
+  @override
+  String get settingsContactsImportHint => '请在手机端导入通讯录生日与纪念日，导入后会同步回本机。';
+
+  @override
+  String get settingsContactsEmpty => '本机还没有联系人纪念日。';
+
+  @override
+  String get settingsContactsRemindPc => '电脑提醒';
+
+  @override
+  String get settingsContactsRemindMobile => '手机提醒';
+
+  @override
+  String get settingsContactsRemindAt => '提醒时刻';
+
+  @override
+  String get settingsContactsRemindOff => '不提醒';
+
+  @override
+  String get settingsContactsRemindInvalid => '时刻格式应为 HH:mm（00:00–23:59）';
 }
 
 /// 设置页文案：English。
@@ -550,4 +638,48 @@ mixin SettingsEnL10n implements SettingsL10n {
 
   @override
   String get snapshotSkipped => 'Unreadable files:';
+
+  @override
+  String get settingsTabFestival => 'Festivals';
+
+  @override
+  String get settingsTabContacts => 'Dates';
+
+  @override
+  String get settingsFestivalHint =>
+      'Checked festivals appear under the day number; uncheck to hide them.';
+
+  @override
+  String get settingsFestivalSelectAll => 'All';
+
+  @override
+  String get settingsFestivalSelectNone => 'None';
+
+  @override
+  String get settingsFestivalNextLabel => 'Next';
+
+  @override
+  String get settingsFestivalNextNone => 'None yet';
+
+  @override
+  String get settingsContactsImportHint =>
+      'Import birthdays and anniversaries on your phone — they sync back here.';
+
+  @override
+  String get settingsContactsEmpty => 'No contact dates on this device yet.';
+
+  @override
+  String get settingsContactsRemindPc => 'Desktop alert';
+
+  @override
+  String get settingsContactsRemindMobile => 'Phone alert';
+
+  @override
+  String get settingsContactsRemindAt => 'Alert time';
+
+  @override
+  String get settingsContactsRemindOff => 'No alert';
+
+  @override
+  String get settingsContactsRemindInvalid => 'Use HH:mm (00:00–23:59)';
 }

@@ -7,7 +7,7 @@
 //
 // 判据：
 //   红 = v10 夹具升级后 `PRAGMA table_info(reminder)` 里查不到两列，
-//        或 `PRAGMA user_version` 没落到 12；
+//        或 `PRAGMA user_version` 没落到 13；
 //   绿 = 两列齐全（名 + 类型 + NOT NULL + 默认值 0 + 末两列顺序）
 //        + 老行既有列逐字不变、新列取 0
 //        + 重复打开结构不变。
@@ -24,17 +24,17 @@ import 'package:test/test.dart';
 const String _seedReminderId = 'rm-v10-legacy-1';
 
 void main() {
-  test('版本常量 = 12，v12 只登记 reminder 的两列', () {
-    expect(currentSchemaVersion, 12);
+  test('版本常量 = 14，v12 只登记 reminder 的两列', () {
+    expect(currentSchemaVersion, 14);
     expect(schemaV11ColumnNames, <String>{'notify_pc', 'notify_mobile'});
   });
 
-  test('空库：user_version = 12，reminder 末两列是 notify_pc / notify_mobile', () async {
+  test('空库：user_version = 14，reminder 末两列是 notify_pc / notify_mobile', () async {
     final FluxLogDatabase db = openInMemoryFluxLogDatabase();
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
 
-    expect(await _userVersion(db), 12);
+    expect(await _userVersion(db), 14);
 
     final List<Map<String, Object?>> info = await _tableInfo(db, 'reminder');
     expect(info[info.length - 2]['name'], 'notify_pc');
@@ -68,8 +68,8 @@ void main() {
 
     expect(
       await _userVersion(upgraded),
-      12,
-      reason: '升级后 user_version 必须落到 12',
+      14,
+      reason: '升级后 user_version 必须落到 14',
     );
 
     final List<Map<String, Object?>> info = await _tableInfo(upgraded, 'reminder');
@@ -110,7 +110,7 @@ void main() {
     addTearDown(again.close);
     await again.customSelect('SELECT 1').get();
     expect((await _tableInfo(again, 'reminder')).length, columnsBefore);
-    expect(await _userVersion(again), 12);
+    expect(await _userVersion(again), 14);
   });
 }
 

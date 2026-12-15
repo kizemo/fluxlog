@@ -21,6 +21,7 @@ import '../../data/learning_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../providers_p1.dart';
+import '../../reminders/reminder_selection.dart';
 import '../../theme/app_tokens.dart';
 import '../confirm_dialog.dart';
 import '../day_timeline.dart';
@@ -28,6 +29,7 @@ import '../focus_ring.dart';
 import '../ledger_checkbox.dart';
 import '../priority_hover_bubble.dart';
 import 'plan_item_detail_dialog.dart';
+import 'plan_item_detail_save.dart';
 import 'slot_context_menu.dart';
 import 'slot_fill.dart';
 import 'slot_hover_card.dart';
@@ -1342,21 +1344,34 @@ class _DayGridState extends ConsumerState<DayGrid> {
     if (row == null) {
       return;
     }
-    // 在 `await` 之前算定：弹窗期间不保证再 build，`_future` 可能已是旧值。
-    final bool isFuture = widget.date.compareTo(_todayIso) > 0;
+    // 既有提醒回填进详情窗的勾选（B93-W2）：没有记录就传 null，由窗口用默认值。
+    // `Reminder` 在 core_db 与 core_domain 各有一个同名符号 ⇒ 用推断避开。
+    final existing = await ref
+        .read(repositoriesProvider)
+        .reminder
+        .listForTarget(ReminderTargetType.planItem, row.id);
+    if (!mounted) {
+      return;
+    }
+    final ReminderSelection? initialReminder = existing.isEmpty
+        ? null
+        : ReminderSelection(
+            notifyPc: existing.first.notifyPc,
+            notifyMobile: existing.first.notifyMobile,
+          );
     final PlanItemDetailResult? result = await showPlanItemDetailDialog(
       context,
       item: row,
       todayIso: _todayIso,
       defaultStart: entry.startMinute,
       defaultEnd: entry.startMinute + entry.durationMinutes,
+      initialReminder: initialReminder,
     );
     // 弹窗期间条目可能已被别处重建/卸载，而 `_write` 要用 `ref` 与 `context`。
     if (!mounted || result == null) {
       return;
     }
     await _write(() async {
-      final planItem = ref.read(repositoriesProvider).planItem;
       if (result.delete) {
         // 连带撤销回填行的来源记录（打卡 / 学习进度）：网格里这一行是
         // 打卡或学习回填出来的，删掉它就得把那次打卡、那次学习一起撤回，
@@ -1364,25 +1379,17 @@ class _DayGridState extends ConsumerState<DayGrid> {
         await _storeOf.deletePlanItem(row.id);
         return;
       }
-      if (result.title != null && result.title != row.title) {
-        await planItem.setTitle(row.id, result.title!);
-      }
-      if (result.detail != row.detail) {
-        await planItem.setDetail(row.id, result.detail);
-      }
-      if (result.quadrant != Quadrant.fromCode(row.quadrant)) {
-        await planItem.setQuadrant(row.id, result.quadrant);
-      }
-      if (!isFuture && result.resultNote != row.resultNote) {
-        await planItem.setResultNote(row.id, result.resultNote);
-      }
-      if (result.startMinute != row.plannedStart ||
-          result.endMinute != row.plannedEnd) {
-        await _storeOf.reschedule(
-          planItemId: row.id,
-          startMinute: result.startMinute,
-          endMinute: result.endMinute,
-        );
+      // 标题 / 象限 / 回填 / 时刻 / 提醒的落库口径收在共用函数里（B93 契约 §3
+      // B5）：「未来日不落回填」与「清空时刻不写 planned_start」这些规则只允许
+      // 有一份实现。失败不静默：抛出去让 `_write` 的错误通道给 SnackBar。
+      final bool saved = await savePlanItemDetails(
+        ref: ref,
+        item: row,
+        result: result,
+        todayIso: _todayIso,
+      );
+      if (!saved) {
+        throw const PlanItemDetailSaveException();
       }
     });
   }

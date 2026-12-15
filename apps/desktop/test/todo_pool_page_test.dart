@@ -149,15 +149,30 @@ void main() {
     expect(stillOpen, hasLength(1));
     expect(stillOpen.single.id, todo.id);
 
-    // 同一天再点「加入主页计划」⇒ 幂等守卫报错，计划仍只有 1 行。
-    // B40 C11：「捞入」退场后，这条守卫改由行内「加入主页计划」验证。
+    // 同一天再点「加入主页计划」⇒ B93 起是**幂等改期**，不再报「幂等守卫」错：
+    // `pullToPlan` 见到既有有效行就走 `_rescheduleTodoPlan`，同一天、同一时刻时
+    // `changedFields` 为空 ⇒ 既不新建行、也不改时间戳（repositories.dart:1535）。
+    // 跨日改期（日期真被改写）由 `b93_main_page_plan_test.dart` 判据 3 覆盖；
+    // 这里只钉两件事：第二次点击不复制出新行、行内不出现错误横幅。
+    final beforeSecond =
+        (await tester.runAsync(
+          () => harness.repos.planItem.listByDate(_today),
+        ))!;
+    final String firstRowId = beforeSecond.single.id;
+
     await tester.tap(find.byKey(ValueKey<String>('todo-plan-${todo.id}')));
     await _settle(tester);
-    expect(find.byKey(_kError), findsOneWidget);
-    expect(
-      await tester.runAsync(() => harness.repos.planItem.listByDate(_today)),
-      hasLength(1),
-    );
+    expect(find.byKey(const ValueKey<String>('todo-plan-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('todo-plan-confirm')));
+    await _settle(tester);
+
+    expect(find.byKey(_kError), findsNothing);
+    final afterSecond =
+        (await tester.runAsync(
+          () => harness.repos.planItem.listByDate(_today),
+        ))!;
+    expect(afterSecond, hasLength(1));
+    expect(afterSecond.single.id, firstRowId);
 
     await _flushTimers(tester);
   });

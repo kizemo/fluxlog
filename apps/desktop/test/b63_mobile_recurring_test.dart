@@ -6,6 +6,7 @@
 //     `2026-12-05` 是周六，默认掩码 = 工作日 ∪ 今天，再点周日 ⇒ 全部七天；
 //  3. 保存时 `materializeDate(today)` 真把今天的条目排进 `plan_item`；
 //  4. 起始时刻早于 06:00 被夹到 360（桌面时间轴起算点），并在界面上告知；
+//     同一用例再建一条 07:30 的规则 ⇒ 450 原样落库（反证「恒夹 / 夹值丢失」）；
 //  5. 关掉开关写 `active=0`，规则仍留在列表里（不是从列表消失）；
 //  6. 空标题被挡住：库不变；
 //  7. 两个纯函数（星期组合 / 时刻 + 时长）与 200% 字号不溢出。
@@ -15,6 +16,10 @@
 //  * 用 `watchActive()` 而不是 `watchAll()` ⇒ 用例 5 红（规则从列表消失）；
 //  * 只 `create` 不 `materializeDate` ⇒ 用例 3 红；
 //  * 星期求和写成「取最小位」⇒ 用例 7 的掩码拼接断言红。
+//
+// B93 起时刻输入改为小时/分下拉（契约：`docs/b93-dispatch-w2-time-reminder.md`
+// §3 B1/B2）：原「手填 `HH:mm`」的 05:30 改为在两个下拉里选 05 / 30；夹值
+// 语义（早于 06:00 ⇒ 360）是 B63 的既有产品决定，逐字保留。
 import 'package:fluxlog/src/l10n/app_localizations.dart';
 import 'package:fluxlog/src/l10n/l10n_scope.dart';
 import 'package:fluxlog/src/mobile/mobile_home.dart';
@@ -23,6 +28,7 @@ import 'package:fluxlog/src/mobile_shell.dart';
 import 'package:fluxlog/src/providers.dart';
 import 'package:fluxlog/src/theme/app_theme.dart';
 import 'package:fluxlog/src/theme/density_profile.dart';
+import 'package:fluxlog/src/widgets/time_field.dart';
 import 'package:core_data/core_data.dart';
 import 'package:core_db/core_db.dart' hide Todo;
 import 'package:core_domain/core_domain.dart';
@@ -97,6 +103,29 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await _settle(tester);
 }
 
+/// B93 起时刻输入改为小时/分下拉（契约：`docs/b93-dispatch-w2-time-reminder.md`
+/// §3 B1/B2）：直接驱动下拉的 `onChanged`（与旧用例的 `enterText` 同一层级 ——
+/// 都是驱动控件回调；真实点击在底部弹层裁剪下判 miss，见 B93-W2 报告），
+/// 「小时 × 60 + 分」的合成仍走控件自己的闭包，漏加分钟即红。
+Future<void> _pickTime(
+  WidgetTester tester, {
+  required int hour,
+  required int minute,
+}) async {
+  await _pickTimePart(tester, TimeField.hourKey, hour);
+  await _pickTimePart(tester, TimeField.minuteKey, minute);
+}
+
+/// 选中 [key] 下拉里的 [value]；下拉此刻必须可用（禁用态调用即用例失败）。
+Future<void> _pickTimePart(WidgetTester tester, Key key, int value) async {
+  final DropdownButton<int> dropdown = tester.widget<DropdownButton<int>>(
+    find.byKey(key),
+  );
+  expect(dropdown.onChanged, isNotNull, reason: '$key 下拉此刻应为可用');
+  dropdown.onChanged!(value);
+  await _settle(tester);
+}
+
 Future<List<RecurringTaskData>> _rules(WidgetTester tester, _Harness harness) async {
   final List<RecurringTaskData>? rules = await tester.runAsync(
     () => harness.repos.recurring.watchAll().first,
@@ -153,7 +182,7 @@ void main() {
     expect(find.text('B63 循环规则'), findsOneWidget);
   });
 
-  testWidgets('起始时刻 05:30 被夹到 06:00（桌面时间轴起算点）', (
+  testWidgets('起始时刻 05:30 被夹到 06:00（桌面时间轴起算点）；07:30 原样落库', (
     WidgetTester tester,
   ) async {
     final _Harness harness = _Harness.create();
@@ -164,15 +193,29 @@ void main() {
       find.byKey(const ValueKey<String>('mobile-recurring-title')),
       'B63 早起规则',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('mobile-recurring-start')),
-      '05:30',
-    );
+    await _pickTime(tester, hour: 5, minute: 30);
     await _tap(tester, 'mobile-recurring-save');
 
     final List<RecurringTaskData> rules = await _rules(tester, harness);
     expect(rules.single.startMinute, 6 * 60);
     expect(find.textContaining('06:00'), findsWidgets);
+
+    // 反证：再建一条 07:30 的规则 ⇒ 450 原样落库。只钉 360 一条无法区分
+    // 「正确夹值」与「恒夹 / 夹值丢失」，两侧都钉住才算不弱化。
+    await _tap(tester, 'mobile-recurring-new');
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('mobile-recurring-title')),
+      'B63 正常规则',
+    );
+    await _pickTime(tester, hour: 7, minute: 30);
+    await _tap(tester, 'mobile-recurring-save');
+
+    final List<RecurringTaskData> rulesAfter = await _rules(tester, harness);
+    expect(rulesAfter, hasLength(2));
+    final RecurringTaskData normal = rulesAfter.firstWhere(
+      (RecurringTaskData rule) => rule.title == 'B63 正常规则',
+    );
+    expect(normal.startMinute, 450);
   });
 
   testWidgets('关掉开关：写 active=0，规则仍留在列表里', (WidgetTester tester) async {

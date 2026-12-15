@@ -114,11 +114,11 @@ void main() {
   });
 
   group('新建库（onCreate）种子按 15 分钟片插入', () {
-    test('currentSchemaVersion = 12', () {
-      expect(currentSchemaVersion, 12);
+    test('currentSchemaVersion = 14', () {
+      expect(currentSchemaVersion, 14);
     });
 
-    test('空库开三次：100 小词 100 片 / 必读 5 片、全表 105、user_version = 12', () async {
+    test('空库开三次：100 小词 100 片 / 必读 5 片、全表 105、user_version = 14', () async {
       final dir = Directory.systemTemp.createTempSync('fluxlog_b35_v7_fresh');
       addTearDown(() => _deleteTempDir(dir));
       final file = File('${dir.path}${Platform.pathSeparator}fluxlog.db');
@@ -178,7 +178,7 @@ void main() {
         final userVersion = await db
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(userVersion.data['user_version'], 12);
+        expect(userVersion.data['user_version'], 14);
 
         await db.close();
       }
@@ -232,7 +232,7 @@ void main() {
       expect(material.data['total_minutes'], 1500);
     });
 
-    test('表数仍是 25；learning_section 列数不变（v7 不加表不加列）', () async {
+    test('表数仍是 27；learning_section 列数不变（v7 不加表不加列）', () async {
       final db = openInMemoryFluxLogDatabase();
       addTearDown(db.close);
       await db.customSelect('SELECT 1').get();
@@ -243,7 +243,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%'",
           )
           .get();
-      expect(tables, hasLength(25));
+      expect(tables, hasLength(27));
 
       final columns = await db
           .customSelect('PRAGMA table_info(learning_section)')
@@ -439,7 +439,7 @@ void main() {
       expect(day2.map((r) => r.data['sort_order']).toList(), <int>[0, 1]);
     });
 
-    test('升级后：user_version = 12；表数仍是 25', () async {
+    test('升级后：user_version = 14；表数仍是 27', () async {
       final file = await _buildV6Fixture();
 
       final db = FluxLogDatabase(NativeDatabase(file));
@@ -449,7 +449,7 @@ void main() {
       final userVersion = await db
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(userVersion.data['user_version'], 12);
+      expect(userVersion.data['user_version'], 14);
 
       final tables = await db
           .customSelect(
@@ -457,7 +457,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%'",
           )
           .get();
-      expect(tables, hasLength(25));
+      expect(tables, hasLength(27));
 
       final integrity = await db
           .customSelect('PRAGMA integrity_check')
@@ -521,7 +521,7 @@ void main() {
       expect(third.sections, first.sections);
       expect(second.sessions, first.sessions);
       expect(third.sessions, first.sessions);
-      expect(second.userVersion, 12);
+      expect(second.userVersion, 14);
       expect(second.doneMinutes, first.doneMinutes);
       expect(second.sectionMinutes, first.sectionMinutes);
     });

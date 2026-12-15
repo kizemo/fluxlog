@@ -36,6 +36,7 @@ import '../data/learning_store.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../widgets/time_field.dart';
 import 'mobile_strings.dart';
 
 /// 一行分节草稿（自带输入框控制器）。
@@ -78,6 +79,16 @@ class _MobileLearningMaterialSheetState
   String _startDay = '';
   String? _error;
   bool _busy = false;
+
+  /// 提醒时刻（当天第几分钟，B90 · D-4）；null = 留空 ⇒ 不提醒。
+  ///
+  /// B93-W2（B2）：改由共用控件 [TimeField] 产出，不再手填 `HH:mm`
+  /// —— 于是没有「格式非法」这一态，只剩「有没有值」。
+  int? _remindMinute;
+
+  /// 两个提醒通道的勾选态（默认都关 ⇒ 行为与今天完全一致）。
+  bool _notifyPc = false;
+  bool _notifyMobile = false;
 
   @override
   void initState() {
@@ -168,6 +179,7 @@ class _MobileLearningMaterialSheetState
       setState(() => _error = 'weekdays');
       return;
     }
+    final int? remindMinute = _remindMinute;
     final List<LearningSectionDraft> drafts = <LearningSectionDraft>[];
     for (final _DraftSection section in _sections) {
       final String sectionTitle = section.titleController.text.trim();
@@ -214,6 +226,11 @@ class _MobileLearningMaterialSheetState
         weekdayMask: weekdayMask,
         dailyMinutes: dailyMinutes,
         startDay: _startDay,
+        // B90（D-4）：时刻留空 ⇒ 不提醒，与今天一致；没时刻就没有锚点，
+        // 两个通道强制为关，不把勾选带出去。
+        remindMinute: remindMinute,
+        notifyPc: remindMinute != null && _notifyPc,
+        notifyMobile: remindMinute != null && _notifyMobile,
       );
       // **不**排本周日程（`ensureWeek` 会把「分节全被排课消费」的计划置 `done`，
       // 学习页只列 `active` 计划 ⇒ 刚建的计划会当场从学习页消失）——理由见文件头。
@@ -412,6 +429,47 @@ class _MobileLearningMaterialSheetState
                 child: Text(_startDay),
               ),
               const SizedBox(height: 12),
+              // B93-W2（B2）：手填 `HH:mm` 换成小时/分下拉。
+              TimeField(
+                minuteOfDay: _remindMinute,
+                onChanged: (int? value) =>
+                    setState(() => _remindMinute = value),
+              ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                key: const ValueKey<String>('mobile-learning-notify-pc'),
+                value: _remindMinute != null && _notifyPc,
+                onChanged: _remindMinute == null
+                    ? null
+                    : (bool? value) => setState(() => _notifyPc = value ?? false),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(t.commonReminderPc),
+              ),
+              CheckboxListTile(
+                key: const ValueKey<String>('mobile-learning-notify-mobile'),
+                value: _remindMinute != null && _notifyMobile,
+                onChanged: _remindMinute == null
+                    ? null
+                    : (bool? value) =>
+                          setState(() => _notifyMobile = value ?? false),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(t.commonReminderMobile),
+              ),
+              if (_remindMinute == null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  t.commonReminderNoStartTime,
+                  key: const ValueKey<String>('mobile-learning-notify-hint'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
               if (_error != null)
                 Text(
                   _error == 'required'
@@ -420,6 +478,8 @@ class _MobileLearningMaterialSheetState
                           ? t.mobileLearningInvalidUrl
                           : _error == 'minutes'
                               ? t.mobileLearningInvalidMinutes
+                              : _error == 'remindAt'
+                              ? t.dialogRecurringTimeInvalid
                               : t.mobileLearningDownloadFailed(_error!),
                   key: const ValueKey<String>('mobile-learning-material-error'),
                   style: TextStyle(color: theme.colorScheme.error),

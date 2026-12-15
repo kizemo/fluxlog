@@ -43,6 +43,7 @@ void main() {
     return repos.recurring.create(
       title: title,
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: startMinute,
       durationMinutes: 30,
     );

@@ -41,17 +41,21 @@ import 'package:core_domain/core_domain.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../reminders/reminder_checkboxes.dart';
+import '../../reminders/reminder_selection.dart';
 import '../../theme/app_tokens.dart';
 import '../chip_row.dart';
 import '../confirm_dialog.dart';
 import '../outcome_composer.dart';
 import '../priority_marks.dart';
+import '../time_field.dart';
 import 'slot_fill.dart';
 import 'slot_state.dart';
 
 /// 详情窗的提交结果。
 ///
-/// 五个可编辑区块 + 一个删除标记：调用方按字段与旧值比对，只写变化的列。
+/// 五个可编辑区块 + 提醒通道 + 一个删除标记：调用方按字段与旧值比对，只写
+/// 变化的列。
 class PlanItemDetailResult {
   /// 创建一次提交结果。
   const PlanItemDetailResult({
@@ -61,6 +65,8 @@ class PlanItemDetailResult {
     this.detail = '',
     this.resultNote = '',
     this.quadrant,
+    this.notifyPc = false,
+    this.notifyMobile = false,
     this.delete = false,
   });
 
@@ -78,11 +84,22 @@ class PlanItemDetailResult {
   /// 级别（`plan_item.quadrant`）；null = 未分级。
   final Quadrant? quadrant;
 
-  /// 起始分钟（`plan_item.planned_start`）。
-  final int startMinute;
+  /// 起始分钟（`plan_item.planned_start`）；`null` = 未排时段。
+  ///
+  /// B93 起可为 `null`：时间改成「小时 + 分钟」下拉后，用户能把时刻清掉。
+  /// 仓储没有「清除 `planned_start`」的入口（`TimelineStore.reschedule` 两个
+  /// 时刻都非空），所以调用方拿到 `null` 时**不写时刻列**，只撤销该条目的提醒
+  /// —— 「没有开始时刻就没有提醒时刻」这条口径优先。
+  final int? startMinute;
 
   /// 结束分钟（`plan_item.planned_end`）。
   final int endMinute;
+
+  /// PC 端是否提醒（写 `reminder.notify_pc`）。
+  final bool notifyPc;
+
+  /// 手机端是否提醒（写 `reminder.notify_mobile`）。
+  final bool notifyMobile;
 
   /// 是否为「删除」提交（此时其余字段无意义）。
   final bool delete;
@@ -94,12 +111,15 @@ class PlanItemDetailResult {
 /// `planned_start` / `planned_end` 为空的老数据 —— 不拿 0 当兜底。
 /// [todayIso] 是调用方手上的「今天」（本地 `YYYY-MM-DD`）：窗内不自己调
 /// `DateTime.now()`，否则测试无法把日期钉死。
+/// [initialReminder] 是该条目既有 reminder 的通道状态（B93 · B4）；
+/// `null` = 取不到既有状态 ⇒ 两个开关初始都关。
 Future<PlanItemDetailResult?> showPlanItemDetailDialog(
   BuildContext context, {
   required PlanItemData item,
   required String todayIso,
   required int defaultStart,
   required int defaultEnd,
+  ReminderSelection? initialReminder,
 }) {
   return showDialog<PlanItemDetailResult>(
     context: context,
@@ -108,6 +128,7 @@ Future<PlanItemDetailResult?> showPlanItemDetailDialog(
       todayIso: todayIso,
       defaultStart: defaultStart,
       defaultEnd: defaultEnd,
+      initialReminder: initialReminder,
     ),
   );
 }
@@ -121,6 +142,7 @@ class PlanItemDetailDialog extends StatefulWidget {
     required this.todayIso,
     required this.defaultStart,
     required this.defaultEnd,
+    this.initialReminder,
   });
 
   /// 当前条目（构建时传入的行快照）。
@@ -134,6 +156,9 @@ class PlanItemDetailDialog extends StatefulWidget {
 
   /// 网格上的实际结束分钟（`planned_end` 为空时兜底）。
   final int defaultEnd;
+
+  /// 既有提醒的通道状态；`null` = 都关。
+  final ReminderSelection? initialReminder;
 
   @override
   State<PlanItemDetailDialog> createState() => _PlanItemDetailDialogState();
@@ -172,8 +197,20 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
   /// 标签之间的分隔（回填文本切片口径）。
   static final RegExp _wordGap = RegExp(r'\s+');
 
-  late int _start = _alignedStart();
-  late int _end = _alignedEnd(_start);
+  /// 网格起点兜底（永远有值）：`planned_start` 为空的老数据才用到它。
+  late final int _gridStart = _alignedStart();
+
+  /// 当前开始时刻；`null` = 未排时段（用户在时间下拉里清空了时刻）。
+  ///
+  /// B93 起可为 `null`：`TimeField` 的清除按钮必须真的能被点，否则「未选时刻
+  /// ⇒ 提醒开关禁用」这条口径在窗内永远走不到。
+  late int? _start = _gridStart;
+
+  late int _end = _alignedEnd(_gridStart);
+
+  /// 提醒通道当前值（B93 · B4）：初值来自调用方传入的既有 reminder 状态。
+  late ReminderSelection _reminder =
+      widget.initialReminder ?? ReminderSelection.none;
 
   int _alignedStart() =>
       alignMinuteDown(widget.item.plannedStart ?? widget.defaultStart);
@@ -192,11 +229,34 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
     super.dispose();
   }
 
-  void _bumpStart(int delta) {
+  /// 时间下拉换了值（B93 · B4）。
+  ///
+  /// 清空（`null`）⇒ 未排时段：时刻列不再落库（仓储没有清除 `planned_start`
+  /// 的入口），提醒随之撤销、勾选状态归零 —— 不留「已勾但无时刻」的假象。
+  void _onStartPicked(int? minuteOfDay) {
     setState(() {
-      _start = clampToGrid(_start + delta);
-      if (_end <= _start) {
-        _end = alignMinuteUp(_start + kSlotMinutes);
+      _start = minuteOfDay;
+      if (minuteOfDay == null) {
+        _reminder = ReminderSelection.none;
+        return;
+      }
+      if (_end <= minuteOfDay) {
+        final int bumped = minuteOfDay + kSlotMinutes;
+        _end = bumped > 1440 ? 1440 : bumped;
+      }
+    });
+  }
+
+  void _bumpStart(int delta) {
+    final int? start = _start;
+    if (start == null) {
+      return;
+    }
+    setState(() {
+      final int next = clampToGrid(start + delta);
+      _start = next;
+      if (_end <= next) {
+        _end = alignMinuteUp(next + kSlotMinutes);
       }
     });
   }
@@ -204,8 +264,10 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
   void _bumpEnd(int delta) {
     setState(() {
       _end = clampToGrid(_end + delta);
-      if (_end <= _start) {
-        _end = _start + kSlotMinutes;
+      final int? start = _start;
+      // 清空开始时刻后就没有「结束不能早于开始」这条约束可比（B93：时刻可为 null）。
+      if (start != null && _end <= start) {
+        _end = start + kSlotMinutes;
       }
     });
   }
@@ -393,6 +455,10 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
         quadrant: _quadrant,
         startMinute: _start,
         endMinute: _end,
+        // 没有开始时刻就没有提醒时刻：`_onStartPicked` 已把勾选归零，这里再兜
+        // 一次，杜绝「勾了却被静默丢弃」。
+        notifyPc: _start != null && _reminder.notifyPc,
+        notifyMobile: _start != null && _reminder.notifyMobile,
       ),
     );
   }
@@ -401,6 +467,8 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    // 局部变量才能被流分析提升成非空；`_start` 是字段，`if` 里提升不了。
+    final int? startMinute = _start;
     return AlertDialog(
       backgroundColor: t.card,
       shape: RoundedRectangleBorder(
@@ -496,32 +564,51 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
                 child: Text(l10n.timelineOutcomeTemplateTitle),
               ),
             ),
-            // ⑤ 持续时间：15 分钟粒度步进 + 实时「共 N 分钟」。
+            // ⑤ 时间 / 持续时间：B93 起精确时刻走共用的「小时 + 分钟」下拉；
+            //    步进仍保留（15 分钟粒度是网格的唯一语义，两个入口改同一个
+            //    值，不存在两份状态）。
             Text(l10n.timelineDurationLabel, style: TextStyle(fontSize: 10, color: t.meta)),
-            const SizedBox(height: 2),
-            _DetailStepperRow(
-              label: l10n.timelineStartLabel,
-              fieldKey: const ValueKey<String>('plan-detail-start'),
-              value: _start,
-              onMinus: () => _bumpStart(-kSlotMinutes),
-              onPlus: () => _bumpStart(kSlotMinutes),
-            ),
             const SizedBox(height: 4),
-            _DetailStepperRow(
-              label: l10n.timelineEndLabel,
-              fieldKey: const ValueKey<String>('plan-detail-end'),
-              value: _end,
-              onMinus: () => _bumpEnd(-kSlotMinutes),
-              onPlus: () => _bumpEnd(kSlotMinutes),
+            TimeField(
+              minuteOfDay: startMinute,
+              onChanged: _onStartPicked,
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.timelineTotalMinutes(_end - _start),
-              key: const ValueKey<String>('plan-detail-duration'),
-              style: TextStyle(fontSize: 12.5, color: t.meta),
+            if (startMinute != null) ...<Widget>[
+              const SizedBox(height: 4),
+              _DetailStepperRow(
+                label: l10n.timelineStartLabel,
+                fieldKey: const ValueKey<String>('plan-detail-start'),
+                value: startMinute,
+                onMinus: () => _bumpStart(-kSlotMinutes),
+                onPlus: () => _bumpStart(kSlotMinutes),
+              ),
+              const SizedBox(height: 4),
+              _DetailStepperRow(
+                label: l10n.timelineEndLabel,
+                fieldKey: const ValueKey<String>('plan-detail-end'),
+                value: _end,
+                onMinus: () => _bumpEnd(-kSlotMinutes),
+                onPlus: () => _bumpEnd(kSlotMinutes),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.timelineTotalMinutes(_end - startMinute),
+                key: const ValueKey<String>('plan-detail-duration'),
+                style: TextStyle(fontSize: 12.5, color: t.meta),
+              ),
+            ],
+            const SizedBox(height: AppTokens.gapCard),
+            // ⑥ 提醒（B93 · B4）：复用 B79 的勾选组件，键与文案都不另起一套。
+            //    没有开始时刻就没有提醒时刻 ⇒ 禁用 + 说明（B90 口径）。
+            ReminderCheckboxes(
+              value: _reminder,
+              enabled: startMinute != null,
+              onChanged: (ReminderSelection next) {
+                setState(() => _reminder = next);
+              },
             ),
             const SizedBox(height: AppTokens.gapCard),
-            // ⑥ 删除：独立入口，二次确认后由调用方软删。
+            // ⑦ 删除：独立入口，二次确认后由调用方软删。
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(

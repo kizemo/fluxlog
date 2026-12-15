@@ -24,13 +24,17 @@ import 'l10n_harness.dart';
 
 void main() {
   group('键表结构', () {
-    test('934 条 getter 全部登记在对照表里', () {
+    test('1004 条 getter 全部登记在对照表里', () {
       // B76：同步页并入设置 + WebDAV 帮助弹框新增 9 条 getter（900 → 909）。
       // 方案 A 脊线格补齐：格子状态词 5 条（909 → 914）。
       // B87 第三批：日历页右栏文案 16 条（914 → 930）。
       // B87 第五批：英文态漏译补齐 4 条（930 → 934）。
-      expect(L10nKeys.byGetter.length, 934);
-      expect(l10nAccessors.length, 934);
+      // B90：循环起止日 2 条 + 待办计划 3 条 + 学习提醒 1 条（934 → 940）。
+      // B90-W2：日历页当日计划列表 12 条（940 → 952）。
+      // B93-W2：时间下拉 5 条 + 循环/未排标题 4 条 + 循环窗动作 2 条（952 → 963）。
+      // B94-W2：节日名 25 条 + 事件类型 2 条 + 设置页新 tab/面板 14 条（963 → 1004）。
+      expect(L10nKeys.byGetter.length, 1004);
+      expect(l10nAccessors.length, 1004);
       // `byGetter` 是「getter 名 → 键」，访问器表是「键 → 取值」，所以这里比
       // 的是 `byGetter` 的**值**集合（都是 kebab 键）。
       expect(l10nAccessors.keys.toSet(), L10nKeys.byGetter.values.toSet());
@@ -45,8 +49,8 @@ void main() {
       );
     });
 
-    test('77 条插值方法登记在方法表里', () {
-      expect(L10nKeys.byMethod.length, 77);
+    test('78 条插值方法登记在方法表里', () {
+      expect(L10nKeys.byMethod.length, 78);
       expect(L10nKeys.byMethod.keys.toSet(), <String>{
         // 既有 6 条（domain 4 + calendar 2）
         'hoursCount',
@@ -67,6 +71,8 @@ void main() {
         'calendarRailMissingChannels',
         'calendarRailDetailPlans',
         'calendarRailMoreDays',
+        // 日历页当日计划列表标题（B90 需求 3）
+        'calendarDayPlanTitle',
         // timeline 12 条
         'timelineSlotMenuTitle',
         'timelineRangeTitle',
@@ -141,13 +147,13 @@ void main() {
       });
     });
 
-    test('全部键值不重复（934 + 6 + 77 = 1017）', () {
+    test('全部键值不重复（1004 + 6 + 78 = 1088）', () {
       final Set<String> all = <String>{
         ...L10nKeys.byGetter.values,
         ...L10nKeys.byListGetter.values,
         ...L10nKeys.byMethod.values,
       };
-      expect(all.length, 1017);
+      expect(all.length, 1088);
     });
 
     test('键一律 kebab-case（小写字母数字，单横线分隔）', () {
@@ -183,7 +189,11 @@ void main() {
               key.startsWith('priority-') ||
               key.startsWith('dialog-') ||
               key.startsWith('learning-') ||
-              key.startsWith('sync-'),
+              key.startsWith('sync-') ||
+              key.startsWith('time-') ||
+              key.startsWith('todo-') ||
+              key.startsWith('recurring-') ||
+              key.startsWith('unscheduled-'),
           isTrue,
           reason: 'getter 键必须以模块前缀开头：$key',
         );

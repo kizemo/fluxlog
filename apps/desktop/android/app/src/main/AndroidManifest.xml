@@ -17,6 +17,10 @@
          「安装未知应用」权限，这里只声明能力，实际授权在系统安装界面里由用户完成。
          不声明这行时 startActivity 会被系统直接拒（INSTALL_FAILED_PERMISSION_DENIED）。 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- B94 W3：导入通讯录里的生日 / 纪念日要读系统通讯录。只读（不写通讯录），
+         运行时装权限在 MainActivity（请求码 4041）；用户拒绝时
+         `com.fluxlog.app/contacts` 的 readEvents 返回错误码 permission_denied。 -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

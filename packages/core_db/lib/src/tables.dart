@@ -102,6 +102,12 @@ abstract final class TableNames {
 
   /// 同步冲突箱（schema v10 新增；本机）。
   static const String syncConflict = 'sync_conflict';
+
+  /// 节日开关（schema v14 新增；同步）。
+  static const String festivalPref = 'festival_pref';
+
+  /// 联系人纪念日（schema v14 新增；同步）。
+  static const String contactEvent = 'contact_event';
 }
 
 /// 用户配置（键值对，同步）。
@@ -1132,6 +1138,21 @@ class RecurringTask extends Table {
   /// 本地修订号。
   IntColumn get rev => integer().withDefault(const Constant(1))();
 
+  /// 生效起始日 'YYYY-MM-DD'（schema v13 新增；可空 = 不限制起点）。
+  ///
+  /// 为什么可空：迁移库没法回填「创建当天」这种业务语义，只能留 NULL；
+  /// 应用层在建规则时把空值落成创建当天（见 `effectiveRecurringStartDate`）。
+  TextColumn get startDate => text().nullable()();
+
+  /// 生效截止日 'YYYY-MM-DD'（schema v13 新增；可空 = 无截止日期）。
+  TextColumn get endDate => text().nullable()();
+
+  /// 物化时是否同时建 PC 端提醒（0/1；schema v13 新增）。
+  IntColumn get notifyPc => integer().withDefault(const Constant(0))();
+
+  /// 物化时是否同时建移动端提醒（0/1；schema v13 新增）。
+  IntColumn get notifyMobile => integer().withDefault(const Constant(0))();
+
   /// 具名约束（v2 新增，`docs/schema_v1.sql` 里没有这两张表）。
   @override
   List<String> get customConstraints => const [
@@ -1600,6 +1621,15 @@ class LearningPlan extends Table {
   /// 最后更新时刻（Unix 毫秒）。
   IntColumn get updatedAt => integer()();
 
+  /// 排程时是否同时建 PC 端提醒（0/1；schema v13 新增）。
+  IntColumn get notifyPc => integer().withDefault(const Constant(0))();
+
+  /// 排程时是否同时建移动端提醒（0/1；schema v13 新增）。
+  IntColumn get notifyMobile => integer().withDefault(const Constant(0))();
+
+  /// 每天的提醒时刻（一天中的第几分钟 0..1439；schema v13 新增；可空 = 不定时）。
+  IntColumn get remindMinute => integer().nullable()();
+
   /// 具名约束（v5 新增）。
   @override
   List<String> get customConstraints => const [
@@ -1782,7 +1812,7 @@ class SyncConflict extends Table {
   /// 冲突来自哪个对端（对应 [SyncPeer] 的 id；不建外键）。
   TextColumn get peerId => text()();
 
-  /// 冲突字段所属的实体表名；只允许 14 张同步表。
+  /// 冲突字段所属的实体表名；只允许 16 张同步表。
   TextColumn get entityTable => text()();
 
   /// 冲突字段所属的实体 ID。
@@ -1827,7 +1857,7 @@ class SyncConflict extends Table {
   /// 本地修订号。
   IntColumn get rev => integer().withDefault(const Constant(1))();
 
-  /// 具名约束（v10 新增）：`entity_table` 只允许 14 张同步表。
+  /// 具名约束（v10 新增）：`entity_table` 只允许 16 张同步表。
   ///
   /// 取值逐字写死，**不** import `oplog_writer.dart` 的 `syncedTables`
   /// （那会造成 tables ← oplog_writer 的循环依赖）。
@@ -1837,7 +1867,135 @@ class SyncConflict extends Table {
         "CHECK (entity_table IN ('settings','day_log','plan_item','todo',"
         "'habit','habit_checkin','project','project_milestone',"
         "'project_increment','reminder','recurring_task',"
-        "'recurring_occurrence','goal','goal_link'))",
+        "'recurring_occurrence','goal','goal_link',"
+        "'festival_pref','contact_event'))",
+  ];
+}
+
+/// 节日开关（schema v14 新增；**同步表**）。
+///
+/// 一行 = 用户对某个节日 key 的显式开关决定。`key` 是
+/// `kFestivalDefinitions` 里的字符串 key（如 `'spring_festival'`）；
+/// 有 UNIQUE 约束 ⇒ 同一个节日至多一行。
+///
+/// 为什么不用软删：`key` 带 UNIQUE，墓碑行会永久占住该 key，用户再也
+/// 无法重新开启这个节日。因此 `enabled = 0` 本身就是「关闭」的表达，
+/// `deleted_at` 只在同步侧携带墓碑语义时才会出现。
+@TableIndex(name: 'idx_festival_pref_updated_at', columns: {#updatedAt})
+class FestivalPref extends Table {
+  /// 表名。
+  @override
+  String get tableName => 'festival_pref';
+
+  /// 主键。
+  @override
+  Set<Column> get primaryKey => {id};
+
+  /// 行 ID。
+  TextColumn get id => text()();
+
+  /// 节日 key（见 `kFestivalDefinitions`）。
+  TextColumn get key => text()();
+
+  /// 是否启用（0 = 用户关闭，1 = 启用）。
+  IntColumn get enabled => integer().withDefault(const Constant(1))();
+
+  /// 创建时刻（Unix 毫秒）。
+  IntColumn get createdAt => integer()();
+
+  /// 最后更新时刻（Unix 毫秒；同步增量拉取的游标）。
+  IntColumn get updatedAt => integer()();
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  IntColumn get deletedAt => integer().nullable()();
+
+  /// 最后写入本行的设备 ID。
+  TextColumn get originDeviceId => text()();
+
+  /// 本地修订号。
+  IntColumn get rev => integer().withDefault(const Constant(0))();
+
+  /// 具名约束：同一个节日 key 至多一行。
+  @override
+  List<String> get customConstraints => const [
+    'CONSTRAINT festival_pref_key_unique UNIQUE (key)',
+  ];
+}
+
+/// 联系人纪念日（schema v14 新增；**同步表**）。
+///
+/// 一行 = 某个联系人的一个纪念日（生日 / 结婚纪念 / 自定义）。纪念日按
+/// `(month, day)` 每年重复，`year` 可空（出生年之类的可选信息）。
+///
+/// 与 [FestivalPref] 同属「日程提醒」特性，但语义不同：节全球共用，
+/// 纪念日按联系人个性化，故不共用表。
+@TableIndex(name: 'idx_contact_event_updated_at', columns: {#updatedAt})
+@TableIndex(
+  name: 'idx_contact_event_month_day',
+  columns: {#month, #day},
+)
+class ContactEvent extends Table {
+  /// 表名。
+  @override
+  String get tableName => 'contact_event';
+
+  /// 主键。
+  @override
+  Set<Column> get primaryKey => {id};
+
+  /// 行 ID。
+  TextColumn get id => text()();
+
+  /// 联系人标识（与联系人源对齐的外键式键；不建外键）。
+  TextColumn get contactKey => text()();
+
+  /// 联系人显示名（冗余存储：联系人源可能被删除或改名）。
+  TextColumn get contactName => text()();
+
+  /// 纪念日类型（如 `'birthday'`、`'anniversary'`）。
+  TextColumn get eventType => text()();
+
+  /// 月份（1..12）。
+  IntColumn get month => integer()();
+
+  /// 日（1..31）。
+  IntColumn get day => integer()();
+
+  /// 年份（可空；NULL = 只记月日，不记年份）。
+  IntColumn get year => integer().nullable()();
+
+  /// PC 端是否提醒（0 = 否，1 = 是）。
+  IntColumn get notifyPc => integer().withDefault(const Constant(0))();
+
+  /// 移动端是否提醒（0 = 否，1 = 是）。
+  IntColumn get notifyMobile => integer().withDefault(const Constant(0))();
+
+  /// 提前提醒分钟数（0..1439；NULL = 用默认提醒时刻）。
+  IntColumn get remindMinute => integer().nullable()();
+
+  /// 来源引用（可空；指向联系人源的原始记录）。
+  TextColumn get sourceRef => text().nullable()();
+
+  /// 创建时刻（Unix 毫秒）。
+  IntColumn get createdAt => integer()();
+
+  /// 最后更新时刻（Unix 毫秒；同步增量拉取的游标）。
+  IntColumn get updatedAt => integer()();
+
+  /// 删除时刻（Unix 毫秒）；非空 = 墓碑。
+  IntColumn get deletedAt => integer().nullable()();
+
+  /// 最后写入本行的设备 ID。
+  TextColumn get originDeviceId => text()();
+
+  /// 本地修订号。
+  IntColumn get rev => integer().withDefault(const Constant(0))();
+
+  /// 具名约束：同一联系人的同一纪念日类型至多一行（upsert 幂等的依据）。
+  @override
+  List<String> get customConstraints => const [
+    'CONSTRAINT contact_event_contact_event_type_unique '
+        'UNIQUE (contact_key, event_type)',
   ];
 }
 

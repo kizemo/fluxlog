@@ -3,7 +3,9 @@
 // =============================================================================
 // 职责：
 //   1. 维护循环任务规则（`recurring_task`）；
-//   2. 把规则**幂等**物化成某一天的计划条目（`recurring_occurrence` + plan_item）。
+//   2. 把规则**幂等**物化成某一天的计划条目（`recurring_occurrence` + plan_item）；
+//   3. B90 起：规则的生效区间（`start_date` / `end_date`）在物化前过滤，
+//      规则勾了提醒通道时给物化出的 plan_item 写一条 reminder（锚点 = plan_item）。
 //
 // 幂等性怎么保证（两层，缺一不可）：
 //   · 应用层：物化前在同一个事务里查一次 `(task_id, date)` 是否已存在；
@@ -61,6 +63,13 @@ final class RecurringTaskRepository {
   final OplogWriter _oplog;
   final PlanItemRepository _planItem;
 
+  /// 提醒仓储（B90 · D-1：提醒只经 `reminder` 表、锚点固定 `plan_item`）。
+  ///
+  /// 在这里**内部构造**而不是加构造形参：`ReminderRepository` 只依赖
+  /// `(_db, _oplog)`，两者本仓储都已持有；多一个必填形参会破坏既有调用方，
+  /// 而这条写入路径没有任何需要注入替身的场景（提醒本身已是薄壳）。
+  late final ReminderRepository _reminder = ReminderRepository(_db, _oplog);
+
   /// 订阅所有启用中的循环任务（按开始时刻排序）。
   Stream<List<RecurringTaskData>> watchActive() {
     return _activeQuery().watch();
@@ -103,6 +112,15 @@ final class RecurringTaskRepository {
   ///
   /// 校验全部在这里做（而不是只信 UI）：这些值直接进 CHECK 约束，界面与
   /// 仓储各挡一次，才能保证错误是「一句可读的中文」而不是 SQLite 原文。
+  ///
+  /// B90 新增四个**可选**命名形参（既有调用方一字不改也能编译）：
+  /// · [startDate]：生效起始日 `YYYY-MM-DD`；**留空 / 空白 ⇒ 落「创建当天」**
+  ///   （口径由域层 [effectiveRecurringStartDate] 定义，不许各写一份）；
+  /// · [endDate]：截止日 `YYYY-MM-DD`；留空 / null ⇒ 无截止日期（永久不物化截止）；
+  /// · [notifyPc] / [notifyMobile]：规则级提醒开关，默认都关。
+  ///
+  /// 起止日期落库为**文本日期**（与 `plan_item.date`、`learning_plan.start_day`
+  /// 同口径），不存 epoch —— 物化时按日历日比较，跨时区不会漂。
   Future<String> create({
     required String title,
     required int weekdayMask,
@@ -110,6 +128,10 @@ final class RecurringTaskRepository {
     int durationMinutes = 30,
     String note = '',
     String? id,
+    String? startDate,
+    String? endDate,
+    bool notifyPc = false,
+    bool notifyMobile = false,
   }) async {
     final String trimmed = title.trim();
     if (trimmed.isEmpty) {
@@ -137,6 +159,39 @@ final class RecurringTaskRepository {
     }
 
     final int ts = nowMillis();
+    // 起始日：留空 / 空白 ⇒ 创建当天；显式给了但非法 ⇒ 抛中文 ArgumentError，
+    // 不静默吞成今天（那会让「填错日期」表现为「悄悄按今天算」，最难排查）。
+    final String? rawStart = startDate?.trim();
+    if (rawStart != null &&
+        rawStart.isNotEmpty &&
+        parseIsoDate(rawStart) == null) {
+      throw ArgumentError.value(
+        startDate,
+        'startDate',
+        '必须是合法的 YYYY-MM-DD 日历日',
+      );
+    }
+    final String resolvedStartDate = effectiveRecurringStartDate(rawStart, today());
+
+    // 截止日：留空 / 空白 ⇒ NULL（无截止）。给了就必须是合法日历日，
+    // 且不得早于起始日 —— 否则规则永远不会物化，用户却看不出原因。
+    final String? rawEnd = endDate?.trim();
+    final String? resolvedEndDate =
+        (rawEnd == null || rawEnd.isEmpty) ? null : rawEnd;
+    if (resolvedEndDate != null) {
+      if (parseIsoDate(resolvedEndDate) == null) {
+        throw ArgumentError.value(
+          endDate,
+          'endDate',
+          '必须是合法的 YYYY-MM-DD 日历日',
+        );
+      }
+      // 复用域层区间判定（闭区间、null 端不限），不另写字符串比较。
+      if (!isWithinRecurringRange(resolvedEndDate, resolvedStartDate, null)) {
+        throw ArgumentError.value(endDate, 'endDate', '截止日不能早于起始日');
+      }
+    }
+
     final String deviceId = await _oplog.resolveDeviceId();
     final String rowId = id ?? uuidV7();
     await _oplog.writeWithOplog<void>(
@@ -147,6 +202,10 @@ final class RecurringTaskRepository {
         'weekday_mask': weekdayMask,
         'start_minute': startMinute,
         'duration_minutes': durationMinutes,
+        'start_date': resolvedStartDate,
+        'end_date': resolvedEndDate,
+        'notify_pc': notifyPc ? 1 : 0,
+        'notify_mobile': notifyMobile ? 1 : 0,
       },
       write: () => _db.into(_db.recurringTask).insert(
         RecurringTaskCompanion.insert(
@@ -156,6 +215,10 @@ final class RecurringTaskRepository {
           startMinute: startMinute,
           durationMinutes: Value(durationMinutes),
           note: Value(note.trim()),
+          startDate: Value(resolvedStartDate),
+          endDate: Value(resolvedEndDate),
+          notifyPc: Value(notifyPc ? 1 : 0),
+          notifyMobile: Value(notifyMobile ? 1 : 0),
           createdAt: ts,
           updatedAt: ts,
           originDeviceId: deviceId,
@@ -163,6 +226,200 @@ final class RecurringTaskRepository {
       ),
     );
     return rowId;
+  }
+
+  /// 就地修改一条循环任务规则（B93 · A3）。
+  ///
+  /// 与 [create] 的三点差异都是刻意的：
+  /// · [startDate] 留空 / null ⇒ 落 **NULL**（不是「今天」）。「建规则默认今天」
+  ///   只适用于新行；改规则时若照样按今天算，一条 v13 之前的老规则（`start_date`
+  ///   为 NULL = 不限制起点）只要被编辑一次就会被悄悄钉到编辑当天。
+  /// · 行不存在 / 已软删 ⇒ 抛 [StateError]，**绝不**改走插入分支：调用方给的
+  ///   [id] 是身份，静默插入会把「编辑」变成「复制出一份」，用户会看到两条规则。
+  /// · 只写**真的变了**的列（口径同 `PlanItemRepository._patch`）：变化集合为空
+  ///   ⇒ 直接返回，不落空 oplog、不动 `updated_at` / `rev`。
+  ///
+  /// 校验文案与 [create] 逐字一致，避免「同样的错在新建和编辑时是两句话」。
+  ///
+  /// **不回溯物化**：已生成的实例与计划条目保持原样（与 [setActive] 同口径），
+  /// 否则改个标题就会把今天已经排进时间轴的条目抽走。[active] 传 `false` 同样
+  /// 只影响**后续**物化，已生成的实例保留（表注释口径，与 [setActive] 一致）。
+  /// `createdAt` 与 [id] 不变。
+  Future<void> update(
+    String id, {
+    required String title,
+    String note = '',
+    required int weekdayMask,
+    required int startMinute,
+    required int durationMinutes,
+    String? startDate,
+    String? endDate,
+    bool notifyPc = false,
+    bool notifyMobile = false,
+    bool active = true,
+  }) async {
+    final String trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(title, 'title', '标题不能为空');
+    }
+    if (!WeekdayMask.isValid(weekdayMask)) {
+      throw ArgumentError.value(weekdayMask, 'weekdayMask', '星期掩码必须在 0..127');
+    }
+    if (weekdayMask == WeekdayMask.none) {
+      throw ArgumentError.value(weekdayMask, 'weekdayMask', '至少要选一个星期');
+    }
+    if (startMinute < 0 || startMinute >= minutesPerDay) {
+      throw ArgumentError.value(
+        startMinute,
+        'startMinute',
+        '起始时刻必须在 0..1439（一天中的第几分钟）',
+      );
+    }
+    if (durationMinutes <= 0 || durationMinutes > minutesPerDay) {
+      throw ArgumentError.value(
+        durationMinutes,
+        'durationMinutes',
+        '时长必须在 1..1440 分钟',
+      );
+    }
+
+    // 起始日：与 create 不同 —— 留空 / 空白 ⇒ NULL（不落「今天」），
+    // 显式给了但非法照旧抛中文 ArgumentError，不静默吞成 NULL。
+    final String? rawStart = startDate?.trim();
+    final String? resolvedStartDate =
+        (rawStart == null || rawStart.isEmpty) ? null : rawStart;
+    if (resolvedStartDate != null && parseIsoDate(resolvedStartDate) == null) {
+      throw ArgumentError.value(
+        startDate,
+        'startDate',
+        '必须是合法的 YYYY-MM-DD 日历日',
+      );
+    }
+
+    // 截止日：留空 / 空白 ⇒ NULL（无截止）。给了就必须合法且不早于起始日；
+    // 起始日为 NULL（不限制起点）时域层区间判定视为不限，天然通过。
+    final String? rawEnd = endDate?.trim();
+    final String? resolvedEndDate =
+        (rawEnd == null || rawEnd.isEmpty) ? null : rawEnd;
+    if (resolvedEndDate != null) {
+      if (parseIsoDate(resolvedEndDate) == null) {
+        throw ArgumentError.value(
+          endDate,
+          'endDate',
+          '必须是合法的 YYYY-MM-DD 日历日',
+        );
+      }
+      if (!isWithinRecurringRange(resolvedEndDate, resolvedStartDate, null)) {
+        throw ArgumentError.value(endDate, 'endDate', '截止日不能早于起始日');
+      }
+    }
+
+    final String trimmedNote = note.trim();
+    final int pcValue = notifyPc ? 1 : 0;
+    final int mobileValue = notifyMobile ? 1 : 0;
+    final int activeValue = active ? 1 : 0;
+
+    // 先读旧行算差集：changed_fields 必须是**真变化**，否则「打开表单点保存」
+    // 也会往 oplog 里灌一批同值记录，对端白白收敛一轮。
+    final RecurringTaskData? row = await (_db.select(_db.recurringTask)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) {
+      throw StateError('recurring_task $id 不存在');
+    }
+    if (row.deletedAt != null) {
+      throw StateError('recurring_task $id 已删除，不能就地修改');
+    }
+
+    final Map<String, Object?> changedFields = <String, Object?>{};
+    if (row.title != trimmed) {
+      changedFields['title'] = trimmed;
+    }
+    if (row.note != trimmedNote) {
+      changedFields['note'] = trimmedNote;
+    }
+    if (row.weekdayMask != weekdayMask) {
+      changedFields['weekday_mask'] = weekdayMask;
+    }
+    if (row.startMinute != startMinute) {
+      changedFields['start_minute'] = startMinute;
+    }
+    if (row.durationMinutes != durationMinutes) {
+      changedFields['duration_minutes'] = durationMinutes;
+    }
+    if (row.startDate != resolvedStartDate) {
+      changedFields['start_date'] = resolvedStartDate;
+    }
+    if (row.endDate != resolvedEndDate) {
+      changedFields['end_date'] = resolvedEndDate;
+    }
+    if (row.notifyPc != pcValue) {
+      changedFields['notify_pc'] = pcValue;
+    }
+    if (row.notifyMobile != mobileValue) {
+      changedFields['notify_mobile'] = mobileValue;
+    }
+    if (row.active != activeValue) {
+      changedFields['active'] = activeValue;
+    }
+    if (changedFields.isEmpty) {
+      return;
+    }
+
+    final String deviceId = await _oplog.resolveDeviceId();
+    final int ts = nowMillis();
+    await _oplog.writeWithOplog<void>(
+      table: TableNames.recurringTask,
+      id: id,
+      changedFields: changedFields,
+      write: () async {
+        // 事务内重读只为拿最新 `rev`（并发写可能已 bump），口径同 `_patch`。
+        final RecurringTaskData? fresh = await (_db.select(_db.recurringTask)
+              ..where((t) => t.id.equals(id)))
+            .getSingleOrNull();
+        if (fresh == null) {
+          throw StateError('recurring_task $id 不存在');
+        }
+        await (_db.update(_db.recurringTask)..where((t) => t.id.equals(id)))
+            .write(
+              RecurringTaskCompanion(
+                title: row.title != trimmed
+                    ? Value(trimmed)
+                    : const Value.absent(),
+                note: row.note != trimmedNote
+                    ? Value(trimmedNote)
+                    : const Value.absent(),
+                weekdayMask: row.weekdayMask != weekdayMask
+                    ? Value(weekdayMask)
+                    : const Value.absent(),
+                startMinute: row.startMinute != startMinute
+                    ? Value(startMinute)
+                    : const Value.absent(),
+                durationMinutes: row.durationMinutes != durationMinutes
+                    ? Value(durationMinutes)
+                    : const Value.absent(),
+                startDate: row.startDate != resolvedStartDate
+                    ? Value<String?>(resolvedStartDate)
+                    : const Value.absent(),
+                endDate: row.endDate != resolvedEndDate
+                    ? Value<String?>(resolvedEndDate)
+                    : const Value.absent(),
+                notifyPc: row.notifyPc != pcValue
+                    ? Value(pcValue)
+                    : const Value.absent(),
+                notifyMobile: row.notifyMobile != mobileValue
+                    ? Value(mobileValue)
+                    : const Value.absent(),
+                active: row.active != activeValue
+                    ? Value(activeValue)
+                    : const Value.absent(),
+                updatedAt: Value(ts),
+                originDeviceId: Value(deviceId),
+                rev: Value(fresh.rev + 1),
+              ),
+            );
+      },
+    );
   }
 
   /// 启用 / 停用一条规则。
@@ -215,6 +472,12 @@ final class RecurringTaskRepository {
   ///
   /// 重复调用安全：已物化过的 `(task_id, date)` 直接跳过，返回 0。
   /// 它**只增不删** —— 停用规则不会撤掉已经生成的条目（见 [setActive]）。
+  ///
+  /// B90：逐条判断的**第一道**是生效日期区间（[startDate]/[endDate]），
+  /// 发生在星期掩码之前 —— 区间外的日子连「星期几命中」都不该算，
+  /// 否则「截止日之后恰好又是周一」会照样排出来。
+  /// 区间判定复用域层 [isWithinRecurringRange]（闭区间、null 端不限、
+  /// 非法日期判 false），core_data 与 UI 共用一份，不许在这里重写。
   Future<int> materializeDate(String date) {
     final DateTime? parsed = parseIsoDate(date);
     if (parsed == null) {
@@ -228,6 +491,12 @@ final class RecurringTaskRepository {
         final List<RecurringTaskData> tasks = await listActive();
         var created = 0;
         for (final task in tasks) {
+          // ① 生效日期区间（NULL 的 start_date 视为不限 —— v13 之前建的老规则
+          //    没有起始日，必须继续按老口径物化，不能被「默认今天」改变行为）。
+          if (!isWithinRecurringRange(date, task.startDate, task.endDate)) {
+            continue;
+          }
+          // ② 星期掩码。
           if (!WeekdayMask.includes(task.weekdayMask, parsed.weekday)) {
             continue;
           }
@@ -290,6 +559,26 @@ final class RecurringTaskRepository {
       // B44：来源标注，网格据此给循环任务实例上独立底色。
       originRef: 'recurring:${task.id}',
     );
+
+    // B90 · D-1：规则勾了任一通道 ⇒ 为**物化出的这条 plan_item** 写提醒。
+    // 提醒的锚点只能是 `plan_item`（`target_type` 不新增取值、不改 CHECK），
+    // 因此这里必须先有 planItemId。`remindAt` = 当天日期 + `start_minute`
+    // 折算的本地毫秒（与桌面端 `reminder_time.dart` 同口径，见 support.remindAtMillis）。
+    // 两通道都关时**完全不碰** reminder 表（连查都不查）。
+    if (task.notifyPc != 0 || task.notifyMobile != 0) {
+      final int? remindAt = remindAtMillis(
+        date: date,
+        startMinute: task.startMinute,
+      );
+      if (remindAt != null) {
+        await _reminder.upsertForPlanItem(
+          planItemId: planItemId,
+          remindAt: remindAt,
+          notifyPc: task.notifyPc != 0,
+          notifyMobile: task.notifyMobile != 0,
+        );
+      }
+    }
 
     final int ts = nowMillis();
     final String deviceId = await _oplog.resolveDeviceId();

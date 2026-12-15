@@ -6,7 +6,7 @@
 //   都是**表级约束**，SQLite 改不动 ⇒ 必须「建临时表 → 拷数据 → 换名」。
 //   判据全部打在真实库上（新建库 + 造出来的真 v11 库）。
 // 判据（红 = … / 绿 = …）：
-//   1. currentSchemaVersion 不是 12                  ⇒ 红（版本号没抬）
+//   1. currentSchemaVersion 不是 13                  ⇒ 红（版本号没抬）
 //   2. transport = 'webdav' 插不进去                 ⇒ 红（CHECK 没放宽）
 //   3. transport = 'ftp' 能插进去                    ⇒ 红（CHECK 放宽过头）
 //   4. 同机器码 + 不同 transport 插不进第二行         ⇒ 红（UNIQUE 没放宽）
@@ -27,8 +27,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('schema v12 常量', () {
-    test('currentSchemaVersion = 12，v12 增量列是 4 个', () {
-      expect(currentSchemaVersion, 12);
+    test('currentSchemaVersion = 14，v12 增量列是 4 个', () {
+      expect(currentSchemaVersion, 14);
       expect(schemaV12ColumnNames, <String>{
         'endpoint',
         'remote_user',
@@ -221,8 +221,8 @@ void main() {
       await db.customSelect('SELECT 1').get();
     });
 
-    test('升级后 user_version = 12，老行保留且 4 个新列取默认值', () async {
-      expect(await _userVersion(db), 12);
+    test('升级后 user_version = 14，老行保留且 4 个新列取默认值', () async {
+      expect(await _userVersion(db), 14);
 
       final info = await _tableInfo(db, 'sync_peer');
       expect(info, hasLength(20), reason: '重建后必须是 v12 的 20 列');

@@ -147,11 +147,14 @@ class _TodayBody extends ConsumerWidget {
         // 「＋ 从待办池捞」入口已删（Task 45 需求 4）：计划列表上部不再挂这个
         // 入口，也不做替代。两只 `gapCard` 收成一只 —— 否则中间会留下一条
         // 32px 的空带，读起来像「这里本来就缺一块」。
-        const SizedBox(height: AppTokens.gapCard),
+        // B93 需求 5：未排期带挪到方格**之前**。原先它夹在方格与手写区之间，
+        // 首屏根本看不见 —— 用户以为「没有未排期条目」，其实库里躺着好几条。
+        // 带自己负责上下 8px 内距，空列表时整条返回 `SizedBox.shrink`，
+        // 不会在方格上方留出一条空带。
+        const UnscheduledStrip(),
         DayGrid(date: date, minimal: minimal),
         const _TodayHabitMarks(),
         const SizedBox(height: AppTokens.gapCard),
-        const UnscheduledStrip(),
         // 未排期带与「手写一条」是两个语义区：上面是「库里已有、但没排时刻」
         // 的事实，下面是「新写一条」的写入面。原先只隔 12px，读起来像同一团。
         // 这里只补**视觉**分区（段间距 + 1px 装饰线），

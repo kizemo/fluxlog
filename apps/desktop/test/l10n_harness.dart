@@ -877,6 +877,30 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.calendarRailActionReview: (AppLocalizations t) =>
       t.calendarRailActionReview,
   L10nKeys.calendarRailNoGaps: (AppLocalizations t) => t.calendarRailNoGaps,
+  // 日历页当日计划列表 12 条（B90 需求 3）
+  L10nKeys.calendarDayPlanEmpty: (AppLocalizations t) => t.calendarDayPlanEmpty,
+  L10nKeys.calendarDayPlanNoTime: (AppLocalizations t) =>
+      t.calendarDayPlanNoTime,
+  L10nKeys.calendarDayPlanSourceManual: (AppLocalizations t) =>
+      t.calendarDayPlanSourceManual,
+  L10nKeys.calendarDayPlanSourceTodo: (AppLocalizations t) =>
+      t.calendarDayPlanSourceTodo,
+  L10nKeys.calendarDayPlanSourceHabit: (AppLocalizations t) =>
+      t.calendarDayPlanSourceHabit,
+  L10nKeys.calendarDayPlanSourceLearning: (AppLocalizations t) =>
+      t.calendarDayPlanSourceLearning,
+  L10nKeys.calendarDayPlanSourceRecurring: (AppLocalizations t) =>
+      t.calendarDayPlanSourceRecurring,
+  L10nKeys.calendarDayPlanSourceProject: (AppLocalizations t) =>
+      t.calendarDayPlanSourceProject,
+  L10nKeys.calendarDayPlanSourceIncrement: (AppLocalizations t) =>
+      t.calendarDayPlanSourceIncrement,
+  L10nKeys.calendarDayPlanStatusDone: (AppLocalizations t) =>
+      t.calendarDayPlanStatusDone,
+  L10nKeys.calendarDayPlanStatusCancelled: (AppLocalizations t) =>
+      t.calendarDayPlanStatusCancelled,
+  L10nKeys.calendarDayPlanStatusDeferred: (AppLocalizations t) =>
+      t.calendarDayPlanStatusDeferred,
   // common 13 条（Task 63 轮二）
   L10nKeys.commonTitle: (AppLocalizations t) => t.commonTitle,
   L10nKeys.commonSave: (AppLocalizations t) => t.commonSave,
@@ -1149,6 +1173,14 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.dialogTodoPoolEmpty: (AppLocalizations t) => t.dialogTodoPoolEmpty,
   L10nKeys.dialogTodoPulling: (AppLocalizations t) => t.dialogTodoPulling,
   L10nKeys.dialogTodoPull: (AppLocalizations t) => t.dialogTodoPull,
+  L10nKeys.dialogRecurringEndDate: (AppLocalizations t) => t.dialogRecurringEndDate,
+  L10nKeys.dialogRecurringNoEndDate: (AppLocalizations t) =>
+      t.dialogRecurringNoEndDate,
+  L10nKeys.dialogTodoPlanTitle: (AppLocalizations t) => t.dialogTodoPlanTitle,
+  L10nKeys.dialogTodoPlanDate: (AppLocalizations t) => t.dialogTodoPlanDate,
+  L10nKeys.dialogTodoPlanTime: (AppLocalizations t) => t.dialogTodoPlanTime,
+  L10nKeys.dialogLearningReminderAt: (AppLocalizations t) =>
+      t.dialogLearningReminderAt,
   L10nKeys.dialogRecurringWeekdayRequired: (AppLocalizations t) =>
       t.dialogRecurringWeekdayRequired,
   L10nKeys.dialogRecurringTimeInvalid: (AppLocalizations t) =>
@@ -1406,6 +1438,106 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.todoRailGroupDone: (AppLocalizations t) => t.todoRailGroupDone,
   L10nKeys.planItemDeletedNotice: (AppLocalizations t) =>
       t.planItemDeletedNotice,
+  // B93-W2：时间下拉 5 条 + 循环/未排标题 4 条 + 循环窗动作 2 条。
+  L10nKeys.timeFieldSelectHour: (AppLocalizations t) => t.timeFieldSelectHour,
+  L10nKeys.timeFieldSelectMinute: (AppLocalizations t) =>
+      t.timeFieldSelectMinute,
+  L10nKeys.timeFieldClear: (AppLocalizations t) => t.timeFieldClear,
+  L10nKeys.timeFieldHourLabel: (AppLocalizations t) => t.timeFieldHourLabel,
+  L10nKeys.timeFieldMinuteLabel: (AppLocalizations t) => t.timeFieldMinuteLabel,
+  L10nKeys.todoPoolRecurringTitle: (AppLocalizations t) =>
+      t.todoPoolRecurringTitle,
+  L10nKeys.recurringTaskAddTitle: (AppLocalizations t) =>
+      t.recurringTaskAddTitle,
+  L10nKeys.recurringTaskEditTitle: (AppLocalizations t) =>
+      t.recurringTaskEditTitle,
+  L10nKeys.recurringTaskEditAction: (AppLocalizations t) =>
+      t.recurringTaskEditAction,
+  L10nKeys.recurringTaskAddAction: (AppLocalizations t) =>
+      t.recurringTaskAddAction,
+  L10nKeys.unscheduledStripTitle: (AppLocalizations t) =>
+      t.unscheduledStripTitle,
+  // B94：节日名 25 条 + 联系人事件类型 2 条 + 设置页新 tab/面板 14 条。
+  L10nKeys.calendarFestivalNewYear: (AppLocalizations t) =>
+      t.calendarFestivalNewYear,
+  L10nKeys.calendarFestivalValentinesDay: (AppLocalizations t) =>
+      t.calendarFestivalValentinesDay,
+  L10nKeys.calendarFestivalWomensDay: (AppLocalizations t) =>
+      t.calendarFestivalWomensDay,
+  L10nKeys.calendarFestivalTreePlantingDay: (AppLocalizations t) =>
+      t.calendarFestivalTreePlantingDay,
+  L10nKeys.calendarFestivalAprilFoolsDay: (AppLocalizations t) =>
+      t.calendarFestivalAprilFoolsDay,
+  L10nKeys.calendarFestivalLabourDay: (AppLocalizations t) =>
+      t.calendarFestivalLabourDay,
+  L10nKeys.calendarFestivalYouthDay: (AppLocalizations t) =>
+      t.calendarFestivalYouthDay,
+  L10nKeys.calendarFestivalChildrensDay: (AppLocalizations t) =>
+      t.calendarFestivalChildrensDay,
+  L10nKeys.calendarFestivalTeachersDay: (AppLocalizations t) =>
+      t.calendarFestivalTeachersDay,
+  L10nKeys.calendarFestivalNationalDay: (AppLocalizations t) =>
+      t.calendarFestivalNationalDay,
+  L10nKeys.calendarFestivalChristmasEve: (AppLocalizations t) =>
+      t.calendarFestivalChristmasEve,
+  L10nKeys.calendarFestivalChristmasDay: (AppLocalizations t) =>
+      t.calendarFestivalChristmasDay,
+  L10nKeys.calendarFestivalSpringFestival: (AppLocalizations t) =>
+      t.calendarFestivalSpringFestival,
+  L10nKeys.calendarFestivalLanternFestival: (AppLocalizations t) =>
+      t.calendarFestivalLanternFestival,
+  L10nKeys.calendarFestivalDragonHeadDay: (AppLocalizations t) =>
+      t.calendarFestivalDragonHeadDay,
+  L10nKeys.calendarFestivalDragonBoatFestival: (AppLocalizations t) =>
+      t.calendarFestivalDragonBoatFestival,
+  L10nKeys.calendarFestivalQixiFestival: (AppLocalizations t) =>
+      t.calendarFestivalQixiFestival,
+  L10nKeys.calendarFestivalGhostFestival: (AppLocalizations t) =>
+      t.calendarFestivalGhostFestival,
+  L10nKeys.calendarFestivalMidAutumnFestival: (AppLocalizations t) =>
+      t.calendarFestivalMidAutumnFestival,
+  L10nKeys.calendarFestivalDoubleNinthFestival: (AppLocalizations t) =>
+      t.calendarFestivalDoubleNinthFestival,
+  L10nKeys.calendarFestivalLabaFestival: (AppLocalizations t) =>
+      t.calendarFestivalLabaFestival,
+  L10nKeys.calendarFestivalXiaonian: (AppLocalizations t) =>
+      t.calendarFestivalXiaonian,
+  L10nKeys.calendarFestivalChuxi: (AppLocalizations t) =>
+      t.calendarFestivalChuxi,
+  L10nKeys.calendarFestivalQingmingFestival: (AppLocalizations t) =>
+      t.calendarFestivalQingmingFestival,
+  L10nKeys.calendarFestivalWinterSolstice: (AppLocalizations t) =>
+      t.calendarFestivalWinterSolstice,
+  L10nKeys.calendarContactEventBirthday: (AppLocalizations t) =>
+      t.calendarContactEventBirthday,
+  L10nKeys.calendarContactEventAnniversary: (AppLocalizations t) =>
+      t.calendarContactEventAnniversary,
+  L10nKeys.settingsTabFestival: (AppLocalizations t) => t.settingsTabFestival,
+  L10nKeys.settingsTabContacts: (AppLocalizations t) => t.settingsTabContacts,
+  L10nKeys.settingsFestivalHint: (AppLocalizations t) =>
+      t.settingsFestivalHint,
+  L10nKeys.settingsFestivalSelectAll: (AppLocalizations t) =>
+      t.settingsFestivalSelectAll,
+  L10nKeys.settingsFestivalSelectNone: (AppLocalizations t) =>
+      t.settingsFestivalSelectNone,
+  L10nKeys.settingsFestivalNextLabel: (AppLocalizations t) =>
+      t.settingsFestivalNextLabel,
+  L10nKeys.settingsFestivalNextNone: (AppLocalizations t) =>
+      t.settingsFestivalNextNone,
+  L10nKeys.settingsContactsImportHint: (AppLocalizations t) =>
+      t.settingsContactsImportHint,
+  L10nKeys.settingsContactsEmpty: (AppLocalizations t) =>
+      t.settingsContactsEmpty,
+  L10nKeys.settingsContactsRemindPc: (AppLocalizations t) =>
+      t.settingsContactsRemindPc,
+  L10nKeys.settingsContactsRemindMobile: (AppLocalizations t) =>
+      t.settingsContactsRemindMobile,
+  L10nKeys.settingsContactsRemindAt: (AppLocalizations t) =>
+      t.settingsContactsRemindAt,
+  L10nKeys.settingsContactsRemindOff: (AppLocalizations t) =>
+      t.settingsContactsRemindOff,
+  L10nKeys.settingsContactsRemindInvalid: (AppLocalizations t) =>
+      t.settingsContactsRemindInvalid,
 };
 
 /// 列表型 getter（`List<String>`）的访问器表（6 条）。

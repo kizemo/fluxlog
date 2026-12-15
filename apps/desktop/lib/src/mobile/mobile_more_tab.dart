@@ -19,6 +19,8 @@ import '../app_version.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../services/app_update_service.dart';
+import 'contacts_page.dart';
+import 'festival_settings_page.dart';
 import 'mobile_recurring_tab.dart';
 import 'mobile_review_sheet.dart';
 import 'mobile_strings.dart';
@@ -121,6 +123,10 @@ class _MobileMoreTabState extends State<MobileMoreTab> {
         const SizedBox(height: 20),
         const MobileRecurringSection(),
         const SizedBox(height: 20),
+        const _MobileContactsEntry(),
+        const SizedBox(height: 20),
+        const _MobileFestivalEntry(),
+        const SizedBox(height: 20),
         Column(
           key: const ValueKey<String>('mobile-more-update-section'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +183,71 @@ class _MobileReviewEntry extends StatelessWidget {
             );
           },
           child: Text(t.mobileReviewOpen),
+        ),
+      ],
+    );
+  }
+}
+/// 「联系人纪念日」入口（B94 / B5）。
+class _MobileContactsEntry extends StatelessWidget {
+  const _MobileContactsEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations t = L10nScope.of(context);
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      key: const ValueKey<String>('mobile-more-contacts-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(t.mobileMoreContactsTitle, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 2),
+        Text(t.mobileMoreContactsSubtitle, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const ValueKey<String>('mobile-more-contacts-entry'),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext pageContext) =>
+                    const MobileContactsPage(),
+              ),
+            );
+          },
+          child: Text(t.mobileMoreOpen),
+        ),
+      ],
+    );
+  }
+}
+
+/// 「节日设置」入口（B94 / B5）。
+class _MobileFestivalEntry extends StatelessWidget {
+  const _MobileFestivalEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations t = L10nScope.of(context);
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      key: const ValueKey<String>('mobile-more-festival-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(t.mobileMoreFestivalTitle, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 2),
+        Text(t.mobileMoreFestivalSubtitle, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const ValueKey<String>('mobile-more-festival-entry'),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext pageContext) =>
+                    const MobileFestivalSettingsPage(),
+              ),
+            );
+          },
+          child: Text(t.mobileMoreOpen),
         ),
       ],
     );

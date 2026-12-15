@@ -233,6 +233,150 @@ abstract class CalendarL10n {
 
   /// 右栏第二段超出上限时的收尾读数：`8` → `还有 8 天`。
   String calendarRailMoreDays(int count);
+
+  // ---------------------------------------------------------------------------
+  // 当日计划列表（widgets\calendar_day_plan.dart，B90 需求 3）
+  // ---------------------------------------------------------------------------
+  // 为什么标题走方法：要带日期串（`12 月 14 日的计划`），无参 getter 装不下。
+
+  /// 列表标题：`2026-12-14` → `12 月 14 日的计划`。
+  String calendarDayPlanTitle(String date);
+
+  /// 列表空态：这一天还没有计划。
+  String get calendarDayPlanEmpty;
+
+  /// 行内时段占位：这条计划没排时段。
+  String get calendarDayPlanNoTime;
+
+  /// 来源标签：手工添加。
+  String get calendarDayPlanSourceManual;
+
+  /// 来源标签：从待办池拉入。
+  String get calendarDayPlanSourceTodo;
+
+  /// 来源标签：习惯回填。
+  String get calendarDayPlanSourceHabit;
+
+  /// 来源标签：学习计划加入。
+  String get calendarDayPlanSourceLearning;
+
+  /// 来源标签：循环任务生成。
+  String get calendarDayPlanSourceRecurring;
+
+  /// 来源标签：项目增量。
+  String get calendarDayPlanSourceProject;
+
+  /// 来源标签：增量（其它增量来源）。
+  String get calendarDayPlanSourceIncrement;
+
+  /// 状态标签：已完成。
+  String get calendarDayPlanStatusDone;
+
+  /// 状态标签：已取消。
+  String get calendarDayPlanStatusCancelled;
+
+  /// 状态标签：已推迟。
+  String get calendarDayPlanStatusDeferred;
+
+  // ---------------------------------------------------------------------------
+  // 节日名（B94：日历格副文本 + PC/移动端节日设置页）
+  // ---------------------------------------------------------------------------
+  // 25 条与 `packages\core_data` 的 `kFestivalDefinitions[].key` **一一对应**：
+  // getter 名 = key 转大驼峰再加 `calendarFestival` 前缀（`new_year` →
+  // `calendarFestivalNewYear`），key ⇒ getter 的直译表见
+  // `app_localizations.dart` 的 `festivalLabel`。
+  //
+  // 英文态同样实现农历/节气 13 条 —— **实现**不等于**展示**：英文态日历与英文态
+  // 节日设置页都不显示农历组（`includeLunar: false`），但 l10n 漏一条就是编译期
+  // 错误，也会让 `l10n_base_test` 的计数断言红。
+
+  /// 节日：元旦（公历 1-1）。
+  String get calendarFestivalNewYear;
+
+  /// 节日：情人节（公历 2-14）。
+  String get calendarFestivalValentinesDay;
+
+  /// 节日：妇女节（公历 3-8）。
+  String get calendarFestivalWomensDay;
+
+  /// 节日：植树节（公历 3-12）。
+  String get calendarFestivalTreePlantingDay;
+
+  /// 节日：愚人节（公历 4-1）。
+  String get calendarFestivalAprilFoolsDay;
+
+  /// 节日：劳动节（公历 5-1）。
+  String get calendarFestivalLabourDay;
+
+  /// 节日：青年节（公历 5-4）。
+  String get calendarFestivalYouthDay;
+
+  /// 节日：儿童节（公历 6-1）。
+  String get calendarFestivalChildrensDay;
+
+  /// 节日：教师节（公历 9-10）。
+  String get calendarFestivalTeachersDay;
+
+  /// 节日：国庆节（公历 10-1）。
+  String get calendarFestivalNationalDay;
+
+  /// 节日：平安夜（公历 12-24）。
+  String get calendarFestivalChristmasEve;
+
+  /// 节日：圣诞节（公历 12-25）。
+  String get calendarFestivalChristmasDay;
+
+  /// 节日：春节（农历正月初一）。
+  String get calendarFestivalSpringFestival;
+
+  /// 节日：元宵节（农历正月十五）。
+  String get calendarFestivalLanternFestival;
+
+  /// 节日：龙抬头（农历二月初二）。
+  String get calendarFestivalDragonHeadDay;
+
+  /// 节日：端午节（农历五月初五）。
+  String get calendarFestivalDragonBoatFestival;
+
+  /// 节日：七夕节（农历七月初七）。
+  String get calendarFestivalQixiFestival;
+
+  /// 节日：中元节（农历七月十五）。
+  String get calendarFestivalGhostFestival;
+
+  /// 节日：中秋节（农历八月十五）。
+  String get calendarFestivalMidAutumnFestival;
+
+  /// 节日：重阳节（农历九月初九）。
+  String get calendarFestivalDoubleNinthFestival;
+
+  /// 节日：腊八节（农历腊月初八）。
+  String get calendarFestivalLabaFestival;
+
+  /// 节日：小年（农历腊月廿三，北方口径）。
+  String get calendarFestivalXiaonian;
+
+  /// 节日：除夕（农历腊月最后一天）。
+  String get calendarFestivalChuxi;
+
+  /// 节日：清明（节气，公历 4-4/4-5）。
+  String get calendarFestivalQingmingFestival;
+
+  /// 节日：冬至（节气，公历 12-21/12-22）。
+  String get calendarFestivalWinterSolstice;
+
+  // ---------------------------------------------------------------------------
+  // 联系人纪念日的事件类型（B94：日历格副文本 / 设置页 / 提醒标题共用）
+  // ---------------------------------------------------------------------------
+  // 只有两种，与 `com.fluxlog.app/contacts` 通道的 `eventType` 取值一一对应
+  // （`birthday` / `anniversary`）。取值 ⇒ 文案的直译表见
+  // `app_localizations.dart` 的 `contactEventTypeLabel`。
+
+  /// 事件类型：生日（`eventType == 'birthday'`）。
+  String get calendarContactEventBirthday;
+
+  /// 事件类型：纪念日（`eventType == 'anniversary'`）。
+  String get calendarContactEventAnniversary;
 }
 
 /// 日历与日期文案：简体中文（逐字对齐改动前的字面量）。
@@ -448,6 +592,134 @@ mixin CalendarZhL10n implements CalendarL10n {
 
   @override
   String calendarRailMoreDays(int count) => '还有 $count 天';
+
+  // 当日计划列表：中文态用「12 月 14 日的计划」，与右栏的月日写法同源。
+
+  @override
+  String calendarDayPlanTitle(String date) {
+    final DateTime? parsed = parseIsoDate(date);
+    if (parsed == null) {
+      return '$date 的计划';
+    }
+    return '${parsed.month} 月 ${parsed.day} 日的计划';
+  }
+
+  @override
+  String get calendarDayPlanEmpty => '这一天还没有计划';
+
+  @override
+  String get calendarDayPlanNoTime => '未排时段';
+
+  @override
+  String get calendarDayPlanSourceManual => '手工';
+
+  @override
+  String get calendarDayPlanSourceTodo => '待办拉入';
+
+  @override
+  String get calendarDayPlanSourceHabit => '习惯回填';
+
+  @override
+  String get calendarDayPlanSourceLearning => '学习加入';
+
+  @override
+  String get calendarDayPlanSourceRecurring => '循环任务';
+
+  @override
+  String get calendarDayPlanSourceProject => '项目';
+
+  @override
+  String get calendarDayPlanSourceIncrement => '增量';
+
+  @override
+  String get calendarDayPlanStatusDone => '已完成';
+
+  @override
+  String get calendarDayPlanStatusCancelled => '已取消';
+
+  @override
+  String get calendarDayPlanStatusDeferred => '已推迟';
+
+  @override
+  String get calendarFestivalNewYear => '元旦';
+
+  @override
+  String get calendarFestivalValentinesDay => '情人节';
+
+  @override
+  String get calendarFestivalWomensDay => '妇女节';
+
+  @override
+  String get calendarFestivalTreePlantingDay => '植树节';
+
+  @override
+  String get calendarFestivalAprilFoolsDay => '愚人节';
+
+  @override
+  String get calendarFestivalLabourDay => '劳动节';
+
+  @override
+  String get calendarFestivalYouthDay => '青年节';
+
+  @override
+  String get calendarFestivalChildrensDay => '儿童节';
+
+  @override
+  String get calendarFestivalTeachersDay => '教师节';
+
+  @override
+  String get calendarFestivalNationalDay => '国庆节';
+
+  @override
+  String get calendarFestivalChristmasEve => '平安夜';
+
+  @override
+  String get calendarFestivalChristmasDay => '圣诞节';
+
+  @override
+  String get calendarFestivalSpringFestival => '春节';
+
+  @override
+  String get calendarFestivalLanternFestival => '元宵节';
+
+  @override
+  String get calendarFestivalDragonHeadDay => '龙抬头';
+
+  @override
+  String get calendarFestivalDragonBoatFestival => '端午节';
+
+  @override
+  String get calendarFestivalQixiFestival => '七夕节';
+
+  @override
+  String get calendarFestivalGhostFestival => '中元节';
+
+  @override
+  String get calendarFestivalMidAutumnFestival => '中秋节';
+
+  @override
+  String get calendarFestivalDoubleNinthFestival => '重阳节';
+
+  @override
+  String get calendarFestivalLabaFestival => '腊八节';
+
+  @override
+  String get calendarFestivalXiaonian => '小年';
+
+  @override
+  String get calendarFestivalChuxi => '除夕';
+
+  @override
+  String get calendarFestivalQingmingFestival => '清明';
+
+  @override
+  String get calendarFestivalWinterSolstice => '冬至';
+
+  @override
+  String get calendarContactEventBirthday => '生日';
+
+  @override
+  String get calendarContactEventAnniversary => '纪念日';
 }
 
 /// 日历与日期文案：English。
@@ -689,6 +961,140 @@ mixin CalendarEnL10n implements CalendarL10n {
 
   @override
   String calendarRailMoreDays(int count) => '$count more days';
+
+  // Day plan list: `Dec 14`, same month-name table as the rail gap dates.
+
+  @override
+  String calendarDayPlanTitle(String date) {
+    final DateTime? parsed = parseIsoDate(date);
+    if (parsed == null) {
+      return 'Plan for $date';
+    }
+    return 'Plan for ${_enMonths[parsed.month - 1]} ${parsed.day}';
+  }
+
+  @override
+  String get calendarDayPlanEmpty => 'No plans on this day';
+
+  @override
+  String get calendarDayPlanNoTime => 'No time set';
+
+  @override
+  String get calendarDayPlanSourceManual => 'Manual';
+
+  @override
+  String get calendarDayPlanSourceTodo => 'From to-do';
+
+  @override
+  String get calendarDayPlanSourceHabit => 'Habit';
+
+  @override
+  String get calendarDayPlanSourceLearning => 'From study';
+
+  @override
+  String get calendarDayPlanSourceRecurring => 'Recurring';
+
+  @override
+  String get calendarDayPlanSourceProject => 'Project';
+
+  @override
+  String get calendarDayPlanSourceIncrement => 'Increment';
+
+  @override
+  String get calendarDayPlanStatusDone => 'Done';
+
+  @override
+  String get calendarDayPlanStatusCancelled => 'Cancelled';
+
+  @override
+  String get calendarDayPlanStatusDeferred => 'Deferred';
+
+  // ---------------------------------------------------------------------------
+  // 节日名（B94）。English 态同样实现全部 25 条（守卫要求“接口成员必须有实现”），
+  // 但英文态 UI 不展示农历/节气组 —— 该过滤由日历页的 `includeLunar` 决定，
+  // 不靠文案缺失来实现。
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get calendarFestivalNewYear => 'New Year\'s Day';
+
+  @override
+  String get calendarFestivalValentinesDay => 'Valentine\'s Day';
+
+  @override
+  String get calendarFestivalWomensDay => 'Women\'s Day';
+
+  @override
+  String get calendarFestivalTreePlantingDay => 'Arbor Day';
+
+  @override
+  String get calendarFestivalAprilFoolsDay => 'April Fools\' Day';
+
+  @override
+  String get calendarFestivalLabourDay => 'Labour Day';
+
+  @override
+  String get calendarFestivalYouthDay => 'Youth Day';
+
+  @override
+  String get calendarFestivalChildrensDay => 'Children\'s Day';
+
+  @override
+  String get calendarFestivalTeachersDay => 'Teachers\' Day';
+
+  @override
+  String get calendarFestivalNationalDay => 'National Day';
+
+  @override
+  String get calendarFestivalChristmasEve => 'Christmas Eve';
+
+  @override
+  String get calendarFestivalChristmasDay => 'Christmas Day';
+
+  @override
+  String get calendarFestivalSpringFestival => 'Spring Festival';
+
+  @override
+  String get calendarFestivalLanternFestival => 'Lantern Festival';
+
+  @override
+  String get calendarFestivalDragonHeadDay => 'Dragon Head Raising Day';
+
+  @override
+  String get calendarFestivalDragonBoatFestival => 'Dragon Boat Festival';
+
+  @override
+  String get calendarFestivalQixiFestival => 'Qixi Festival';
+
+  @override
+  String get calendarFestivalGhostFestival => 'Ghost Festival';
+
+  @override
+  String get calendarFestivalMidAutumnFestival => 'Mid-Autumn Festival';
+
+  @override
+  String get calendarFestivalDoubleNinthFestival => 'Double Ninth Festival';
+
+  @override
+  String get calendarFestivalLabaFestival => 'Laba Festival';
+
+  @override
+  String get calendarFestivalXiaonian => 'Little New Year';
+
+  @override
+  String get calendarFestivalChuxi => 'Lunar New Year\'s Eve';
+
+  @override
+  String get calendarFestivalQingmingFestival => 'Qingming Festival';
+
+  @override
+  String get calendarFestivalWinterSolstice => 'Winter Solstice';
+
+  @override
+  String get calendarContactEventBirthday => 'Birthday';
+
+  @override
+  String get calendarContactEventAnniversary => 'Anniversary';
 }
 
 /// 英文月份短名（1 月起）。

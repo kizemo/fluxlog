@@ -61,8 +61,30 @@ export 'learning_split.dart';
 ///             （endpoint / remote_user 为 `TEXT NOT NULL DEFAULT ''`，
 ///             remote_secret / remote_secret_salt 为可空 BLOB）。
 ///             表级约束改不动 ⇒ 只能「建临时表 → 拷数据 → 换名」。
+/// schema v13 = v12 + **纯加列**：`recurring_task` 追加 `start_date` /
+///             `end_date`（可空 TEXT）与 `notify_pc` / `notify_mobile`
+///             （`INTEGER NOT NULL DEFAULT 0`），`learning_plan` 追加
+///             `notify_pc` / `notify_mobile`（同上）与 `remind_minute`
+///             （可空 INTEGER）。**不加任何 CHECK**（新建库路径也不加，
+///             免得升级库与新建库在约束上分歧）。
+/// schema v14 = v13 + **纯新增表**：两张同步表（festival_pref 节日开关 /
+///             contact_event 联系人纪念日）及各自的索引。既有 25 张表
+///             一行不动、一列不动、一个约束不动。
 /// 改动结构 = 版本号 +1 + 迁移分支，不允许原地改既有表的定义。
-const int currentSchemaVersion = 12;
+const int currentSchemaVersion = 14;
+
+/// v14 新增的 schema 实体（两张表 + 三个索引）。
+///
+/// 与 v2 / v3 / v5 / v10 同款纪律：**索引名必须逐字**写在这里，
+/// 否则升级后的库会缺索引（`Migrator.createTable` 不建索引，
+/// 只有 `createAll` 才会遍历索引实体）。
+const Set<String> schemaV14EntityNames = <String>{
+  'festival_pref',
+  'contact_event',
+  'idx_festival_pref_updated_at',
+  'idx_contact_event_updated_at',
+  'idx_contact_event_month_day',
+};
 
 /// v2 新增的 schema 实体（两张表 + 各自的索引）。
 ///
@@ -174,6 +196,24 @@ const Set<String> schemaV12ColumnNames = <String>{
   'remote_user',
   'remote_secret',
   'remote_secret_salt',
+};
+
+/// v13 增量列：**按表分组**（每组内的顺序即物理列序，全部追加在该表末列之后）。
+///
+/// · `recurring_task`：起止日期 + 两通道开关，追加在 `rev` 之后；
+/// · `learning_plan`：两通道开关 + 每日提醒时刻，追加在 `updated_at` 之后。
+///
+/// 纪律与 v11 的 `schemaV11ColumnNames` 同款：升级路径**只补列、不加 CHECK**
+/// （SQLite 的 ADD COLUMN 不能追加约束），新建库路径这轮也没有为这几列加
+/// CHECK，于是两条路径的列名、列序、约束三者完全一致。
+const Map<String, Set<String>> schemaV13ColumnNames = <String, Set<String>>{
+  'recurring_task': <String>{
+    'start_date',
+    'end_date',
+    'notify_pc',
+    'notify_mobile',
+  },
+  'learning_plan': <String>{'notify_pc', 'notify_mobile', 'remind_minute'},
 };
 
 /// v10 增量：新增 `sync_peer` / `sync_conflict` 两张本机表（纯新增表）。
@@ -297,6 +337,17 @@ MigrationStrategy buildMigrationStrategy({
         await _rebuildSyncPeerForV12(m);
         upgraded = true;
       }
+      if (from < 13 && to >= 13) {
+        // 纯加列：`recurring_task` 补 4 列、`learning_plan` 补 3 列
+        // （ALTER TABLE ADD COLUMN，不加 CHECK）。
+        await _addV13Columns(m);
+        upgraded = true;
+      }
+      if (from < 14 && to >= 14) {
+        // 纯新增表：两张同步表 + 三个索引，逐个按名字建。
+        await _addV14Tables(m);
+        upgraded = true;
+      }
       if (!upgraded) {
         throw StateError('未实现的迁移路径：v$from → v$to');
       }
@@ -307,6 +358,13 @@ MigrationStrategy buildMigrationStrategy({
       await beforeOpenHook?.call();
     },
   );
+}
+
+/// v14 迁移：建出节日开关与联系人纪念日两张同步表（含索引）。
+///
+/// 纯新增表，既有表一行不动；委托给 [_createEntities] 复用其幂等语义。
+Future<void> _addV14Tables(Migrator m) async {
+  await _createEntities(m, schemaV14EntityNames);
 }
 
 /// 按实体名精确建出若干 schema 实体（表 + 索引）。
@@ -457,6 +515,36 @@ Future<void> _addReminderNotifyColumns(Migrator m) async {
 Future<Set<String>> _existingColumnNames(Migrator m, String table) async {
   final rows = await m.database.customSelect('PRAGMA table_info("$table")').get();
   return rows.map((r) => r.data['name']! as String).toSet();
+}
+
+// -----------------------------------------------------------------------------
+// v13 · 纯加列（recurring_task 起止日期 + 两表提醒开关 / 学习提醒时刻）
+// -----------------------------------------------------------------------------
+
+/// v13 增量：给 `schemaV13ColumnNames` 登记的每张表补列。
+///
+/// 纪律与 v11 的 `_addReminderNotifyColumns` 逐条相同：
+///   · **不重建表** —— 只走 `Migrator.addColumn`；
+///   · **不加约束** —— SQLite 的 ADD COLUMN 不能追加 CHECK（本轮新建库
+///     路径也没给这些列加 CHECK，两条路径因此无分歧）；
+///   · **幂等** —— 已存在的列跳过，于是「列加了但 `user_version` 还没落 13」
+///     的库再开一次不会炸在 "duplicate column name"；
+///   · **顺序固定** —— 物理列序取 `tables.dart` 的声明顺序，与新建库一致。
+Future<void> _addV13Columns(Migrator m) async {
+  for (final MapEntry<String, Set<String>> entry
+      in schemaV13ColumnNames.entries) {
+    final table = _schemaTable(m, entry.key);
+    final existing = await _existingColumnNames(m, entry.key);
+    for (final column in table.$columns) {
+      if (!entry.value.contains(column.$name)) {
+        continue;
+      }
+      if (existing.contains(column.$name)) {
+        continue;
+      }
+      await m.addColumn(table, column);
+    }
+  }
 }
 
 // -----------------------------------------------------------------------------

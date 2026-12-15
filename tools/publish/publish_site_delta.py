@@ -25,6 +25,17 @@ The APK is published as a plain file under study/software/ and is referenced
 from version.json -> platforms['android-arm64'].url. That single URL is what
 the in-app Android updater reads, so the app needs no second manifest.
 
+B89 (2026-12-14) hardens the Android channel:
+  * platforms['android-arm64'] carries its OWN 'version' field, so the phone
+    compares against the Android version instead of the top-level (Windows)
+    version -- a Windows release can no longer raise a bogus "new version"
+    prompt on the phone, and an Android-only release still gets offered.
+  * A Windows-only publish (no --apk) now KEEPS the previous android-arm64
+    block instead of dropping it. Before this fix the platforms map was
+    rebuilt from scratch on every run, so the next Windows-only release
+    would silently kill the in-app update channel (the client sees the key
+    missing and quietly stops offering updates).
+
 Both version.json copies are written from ONE byte string, because
 reports/b53-site-version-check.py requires them to be byte-identical.
 
@@ -83,6 +94,70 @@ def md5_of(path):
     return h.hexdigest()
 
 
+# The APK file name carries the Android version: fluxlog-android_<v>_arm64.apk
+APK_NAME_RE = re.compile(r'fluxlog-android_(\d+(?:\.\d+)*)_arm64\.apk')
+
+
+def android_version_from_url(url):
+    """Read the Android version out of an APK file name; None if not readable.
+
+    The published APK name is version stamped, so it is the fallback source
+    when an old manifest's android-arm64 block predates the per-platform
+    'version' field (B89).
+    """
+    if not isinstance(url, str):
+        return None
+    match = APK_NAME_RE.search(url)
+    return match.group(1) if match else None
+
+
+def android_version_of(old_doc):
+    """The Android version the old manifest describes (None if there is none).
+
+    Order: the platform block's own 'version' field -> the version in the APK
+    file name inside its URL. Never falls back to the top-level version: that
+    one is the Windows version and must not be mistaken for an Android one.
+    """
+    platforms = old_doc.get('platforms')
+    if not isinstance(platforms, dict):
+        return None
+    block = platforms.get('android-arm64')
+    if not isinstance(block, dict) or not block:
+        return None
+    version = block.get('version')
+    if isinstance(version, str) and version.strip():
+        return version.strip()
+    return android_version_from_url(block.get('url'))
+
+
+def keep_android_platform(old_doc, platforms):
+    """Carry the previous android-arm64 block into the new manifest.
+
+    A Windows-only publish (no --apk) must not drop the Android channel:
+    the phone reads platforms['android-arm64'] from this very manifest, so
+    dropping the key would silently turn the in-app update off.
+
+    The block is copied verbatim; a missing 'version' field is filled in
+    from the APK file name so the phone always has a version to compare.
+    Returns the version that was kept, or None when there was no block.
+    """
+    platforms_old = old_doc.get('platforms')
+    if not isinstance(platforms_old, dict):
+        return None
+    block = platforms_old.get('android-arm64')
+    if not isinstance(block, dict) or not block:
+        return None
+    kept = dict(block)
+    version = kept.get('version')
+    if not (isinstance(version, str) and version.strip()):
+        derived = android_version_from_url(kept.get('url'))
+        if derived:
+            kept['version'] = derived
+            version = derived
+    platforms['android-arm64'] = kept
+    return version if isinstance(version, str) and version.strip() else None
+
+
 def load_sftp_config(path):
     if not os.path.exists(path):
         print('[ERR] SFTP config missing: %s' % path)
@@ -131,11 +206,18 @@ def build_manifest(old_doc, version, sha256, nbytes, pub_date, notes, apk=None):
     }
     if apk:
         platforms['android-arm64'] = {
+            # B89: the Android version travels with the Android package, so
+            # the phone compares against the Android version and never against
+            # the top-level (Windows) version.
+            'version': version,
             'url': '%s/study/software/%s' % (PUBLIC_BASE, apk['name']),
             'bytes': apk['bytes'],
             'sha256': apk['sha256'],
             'signature': '',
         }
+    else:
+        # B89: a Windows-only publish must not drop the Android channel.
+        keep_android_platform(old_doc, platforms)
     return {
         'version': version,
         'sha256': sha256,
@@ -300,15 +382,22 @@ def main():
             archived = old_path + '.superseded-' + stamp
             os.rename(old_path, archived)
             print('  archived outgoing: %s' % os.path.basename(archived))
-        if apk_info and old_doc.get('version') and old_doc.get('version') != args.version:
-            old_apk = os.path.join(
-                staging, 'study', 'software',
-                'fluxlog-android_%s_arm64.apk' % old_doc.get('version', ''))
-            if os.path.isfile(old_apk):
-                stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
-                archived_apk = old_apk + '.superseded-' + stamp
-                os.rename(old_apk, archived_apk)
-                print('  archived outgoing apk: %s' % os.path.basename(archived_apk))
+        if apk_info:
+            # B89: the outgoing APK is named after the ANDROID version, which
+            # can lag the top-level (Windows) version after a Windows-only
+            # release -- so it is read from the old manifest's android block,
+            # not from the top-level version.
+            old_android_version = android_version_of(old_doc)
+            if old_android_version and old_android_version != args.version:
+                old_apk = os.path.join(
+                    staging, 'study', 'software',
+                    'fluxlog-android_%s_arm64.apk' % old_android_version)
+                if os.path.isfile(old_apk):
+                    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+                    archived_apk = old_apk + '.superseded-' + stamp
+                    os.rename(old_apk, archived_apk)
+                    print('  archived outgoing apk: %s'
+                          % os.path.basename(archived_apk))
 
     if args.dry_run:
         print('=== [3/4] dry run: not uploading ===')

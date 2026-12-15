@@ -101,3 +101,30 @@ String shiftIsoDate(String date, int days) {
 
 /// 昨天（相对 [date]）。
 String previousIsoDate(String date) => shiftIsoDate(date, -1);
+
+/// 把「`YYYY-MM-DD` + 当天第几分钟」折算成 epoch 毫秒（`reminder.remind_at` 口径）。
+///
+/// 与 `apps/desktop/lib/src/reminders/reminder_time.dart` 的 `remindAtMillis` **同口径**：
+/// `DateTime(y, m, d, 0, minute)` 让 Dart 自己做分钟进位的归一化，
+/// 因此 09:00 与 23:59（= 1439）都落在当天的本地时区上，不涉 UTC 换算。
+///
+/// [startMinute] 为 null ⇒ 返回 null（没有开始时刻就没有提醒时刻，
+/// 调用方据此不写提醒，而不是拿 0 点凑一条）。
+/// 日期串非法同样返回 null —— 提醒是计划条目的附属品，
+/// 不该让一个坏日期把「加入计划」整条路径炸掉。
+int? remindAtMillis({required String date, int? startMinute}) {
+  if (startMinute == null) {
+    return null;
+  }
+  final DateTime? day = parseIsoDate(date);
+  if (day == null) {
+    return null;
+  }
+  return DateTime(
+    day.year,
+    day.month,
+    day.day,
+    0,
+    startMinute,
+  ).millisecondsSinceEpoch;
+}

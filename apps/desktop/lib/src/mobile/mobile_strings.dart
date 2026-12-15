@@ -1274,3 +1274,112 @@ extension MobileUpdateStrings on AppLocalizations {
   /// 稍后。
   String get updateLater => _updateEn ? 'Later' : '稍后';
 }
+
+// =============================================================================
+// B94 · 联系人纪念日 / 节日设置（移动端两页）
+// =============================================================================
+// 与 B69 同口径：单独一个扩展，不改既有 `MobileStrings` 的任何一行；
+// 自带 `_en`，不依赖其它扩展的私有成员。
+// 移动端文案按要求**不新增 l10n 键**（B3 末条）。
+// =============================================================================
+
+/// 移动端「联系人纪念日」与「节日设置」两页的文案。
+extension MobileContactsStrings on AppLocalizations {
+  bool get _en => language == AppLanguage.en;
+
+  /// 联系人纪念日页标题。
+  String get mobileContactsTitle => _en ? 'Anniversaries' : '联系人纪念日';
+
+  /// 联系人纪念日页副标题。
+  String get mobileContactsSubtitle => _en
+      ? 'Birthdays and anniversaries imported from your phone contacts. '
+          'Changes sync back to the desktop.'
+      : '从手机通讯录导入的生日与纪念日，改动会同步回电脑。';
+
+  /// 导入按钮。
+  String get mobileContactsImport => _en ? 'Import from contacts' : '从通讯录导入';
+
+  /// 导入中（按钮忙碌态）。
+  String get mobileContactsImporting => _en ? 'Importing…' : '正在导入…';
+
+  /// 导入结果（带条数）。
+  String mobileContactsImported(int count) =>
+      _en ? 'Imported $count entries' : '已导入 $count 条';
+
+  /// 当前平台不支持导入（桌面端 / 缺少插件）。
+  String get mobileContactsUnsupported =>
+      _en ? 'Import is not supported on this platform' : '当前平台不支持导入';
+
+  /// 未授予通讯录权限。
+  String get mobileContactsPermissionDenied =>
+      _en ? 'Contacts permission was not granted' : '未授予通讯录权限';
+
+  /// 读取通讯录失败。
+  String get mobileContactsReadFailed =>
+      _en ? 'Could not read contacts. Please try again.' : '读取通讯录失败，请重试';
+
+  /// 列表为空。
+  String get mobileContactsEmpty => _en
+      ? 'No anniversaries yet. Import them from your phone contacts.'
+      : '还没有联系人纪念日，先从通讯录导入。';
+
+  /// 电脑端提醒开关名。
+  String get mobileContactsRemindPc => _en ? 'Desktop' : '电脑提醒';
+
+  /// 手机端提醒开关名。
+  String get mobileContactsRemindMobile => _en ? 'Phone' : '手机提醒';
+
+  /// 提醒时刻标签。
+  String get mobileContactsRemindAt => _en ? 'Remind at' : '提醒时刻';
+
+  /// 「不提醒」按钮。
+  String get mobileContactsRemindOff => _en ? 'No reminder' : '不提醒';
+
+  /// 时刻格式错误。
+  String get mobileContactsRemindInvalid =>
+      _en ? 'Use HH:mm, e.g. 09:30' : '时间格式应为 HH:mm，例如 09:30';
+
+  /// 一行摘要：姓名 · 事件类型 · 月日。
+  String mobileContactsEventLine(String name, String type, int month, int day) {
+    final String md = _en ? '$month/$day' : '$month月$day日';
+    return '$name · $type · $md';
+  }
+
+  /// 节日设置页标题。
+  String get mobileFestivalTitle => _en ? 'Festival settings' : '节日设置';
+
+  /// 节日设置页副标题。
+  String get mobileFestivalSubtitle => _en
+      ? 'Pick the festivals shown under each day on the calendar.'
+      : '选择要显示在日历格日期下方的节日。';
+
+  /// 全选。
+  String get mobileFestivalSelectAll => _en ? 'Select all' : '全选';
+
+  /// 全不选。
+  String get mobileFestivalSelectNone => _en ? 'Select none' : '全不选';
+
+  /// 下次出现日期。
+  String mobileFestivalNext(String date) =>
+      _en ? 'Next: $date' : '下次：$date';
+
+  /// 「更多」tab 里联系人纪念日入口的标题。
+  String get mobileMoreContactsTitle => _en ? 'Anniversaries' : '联系人纪念日';
+
+  /// 「更多」tab 里联系人纪念日入口的说明。
+  String get mobileMoreContactsSubtitle => _en
+      ? 'Birthdays and anniversaries from your contacts'
+      : '通讯录里的生日与纪念日';
+
+  /// 「更多」tab 里节日设置入口的标题。
+  String get mobileMoreFestivalTitle =>
+      _en ? 'Festival settings' : '节日设置';
+
+  /// 「更多」tab 里节日设置入口的说明。
+  String get mobileMoreFestivalSubtitle => _en
+      ? 'Choose which festivals the calendar shows'
+      : '选择日历上显示的节日';
+
+  /// 入口按钮文案。
+  String get mobileMoreOpen => _en ? 'Open' : '打开';
+}

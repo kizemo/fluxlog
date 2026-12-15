@@ -8,7 +8,7 @@ import 'package:fluxlog/src/theme/app_fonts.dart';
 /// Task 46 · W1 判别性守卫（撤掉本轮修复即红）。
 ///
 /// 两件事：
-/// 1. **版本口径统一到 `1.2.22` + build `20`**（B43 抬版 → Task 46 / D-46-g 再抬 → B49 抬版）：`app_version.dart` 的常量、
+/// 1. **版本口径统一到 `1.2.23` + build `21`**（B43 抬版 → Task 46 / D-46-g 再抬 → B49 抬版）：`app_version.dart` 的常量、
 ///    `pubspec.yaml` 的 `version:`、以及安装器口径必须同源，不许一处 0.1.0。
 /// 2. **随包 CJK 衬线真的覆盖中文字符**：D-6 的根因是 `display` 栈里的
 ///    `Noto Serif SC` 没随包 ⇒ 中文标题落到系统宋体。只断言「文件存在」或
@@ -28,21 +28,21 @@ void main() {
       expect(match, isNotNull, reason: 'pubspec.yaml 里没找到 `version: x.y.z+n` 行');
 
       // B43 抬版 1.2.7+8 → 1.2.8+9（docs\b43-plan.md §216 / §334 由 A 组统一改），
-      // Task 46 / D-46-g 再抬 1.2.8+9（构建号不动）；B49 出包前抬版 1.2.13+10；B50 出包前抬版 1.2.14+11；B52 出包前抬版 1.2.15+12；B66 出包前抬版 1.2.16+13；B74 出包前抬版 1.2.19+16；B75 抬构建号 1.2.19+17（关于页并入设置标签，营销号不变）；B88 抬版 1.2.22+20（营销号 1.2.21→1.2.22，构建号 19→20）；
+      // Task 46 / D-46-g 再抬 1.2.8+9（构建号不动）；B49 出包前抬版 1.2.13+10；B50 出包前抬版 1.2.14+11；B52 出包前抬版 1.2.15+12；B66 出包前抬版 1.2.16+13；B74 出包前抬版 1.2.19+16；B75 抬构建号 1.2.19+17（关于页并入设置标签，营销号不变）；B88 抬版 1.2.22+20（营销号 1.2.21→1.2.22，构建号 19→20）；B94 出包前抬版 1.2.23+21（营销号 1.2.22→1.2.23，构建号 20→21）；
       // 断言跟着盘上真实值同步；四项同源的判别力不变。
       expect(
         match!.group(0)!.trim(),
-        'version: 1.2.22+20',
-        reason: 'pubspec 版本必须逐字是 `version: 1.2.22+20`（安装器 make_installer.ps1 '
+        'version: 1.2.23+21',
+        reason: 'pubspec 版本必须逐字是 `version: 1.2.23+21`（安装器 make_installer.ps1 '
             '默认 -Version 1.0.0，三者必须同口径）',
       );
-      expect(match.group(1), '1.2.22', reason: 'pubspec 的语义化版本段');
-      expect(match.group(2), '20', reason: 'pubspec 的构建号段');
-      expect(kAppVersion, '1.2.22', reason: '应用自报版本必须与 pubspec 同口径');
-      expect(kAppBuildNumber, '20', reason: '构建号');
+      expect(match.group(1), '1.2.23', reason: 'pubspec 的语义化版本段');
+      expect(match.group(2), '21', reason: 'pubspec 的构建号段');
+      expect(kAppVersion, '1.2.23', reason: '应用自报版本必须与 pubspec 同口径');
+      expect(kAppBuildNumber, '21', reason: '构建号');
       expect(
         kAppVersionFull,
-        '1.2.22+20',
+        '1.2.23+21',
         reason: '关于页 / 设置页显示的合并串',
       );
       expect(match.group(1), kAppVersion);

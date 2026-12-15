@@ -215,11 +215,13 @@ mixin AboutZhL10n implements AboutL10n {
   List<String> get aboutChangelog => <String>[
         // 版本串取自 `app_version.dart`（Task 46 起版本口径统一），
         // 不在文案里硬编码 —— 否则关于页会与真实版本脱节。
-        '$kAppVersionFull · 首个可分发版本；仓库尚无对外发布。',
+        '$kAppVersionFull · 已发布的 Windows 安装包与安卓 APK，站内与 GitHub Release 双通道可下载。',
         '今日 / 待办池 / 习惯 / 日历 四个主页面，数据写在本机 SQLite。',
         '中文 / English 双语界面，明暗两套主题。',
         '文字缩放到 200% 时页面不溢出、不截断。',
         '关于页新增：最近变更、数据与隐私、许可证。',
+        '日历格加高，日期下方显示节日；中文界面同时显示农历节日。',
+        '安卓版可导入手机通讯录联系人的生日与纪念日，导入后在日历显示，并可分别设置是否在 PC 端与手机端弹出提醒及提醒时刻。',
       ];
 
   @override
@@ -368,13 +370,14 @@ mixin AboutEnL10n implements AboutL10n {
   @override
   List<String> get aboutChangelog => <String>[
         // 版本串同样取自 `app_version.dart`，与 zh 保持同一真源。
-        '$kAppVersionFull - first distributable build; the repository has no '
-            'public release yet.',
+        '$kAppVersionFull - published Windows installer and Android APK, available from the official site and GitHub Releases.',
         'Four main pages - Today / Todo pool / Habits / Calendar - with data '
             'stored in a local SQLite file.',
         'Chinese / English UI and light / dark themes.',
         'Pages do not overflow or truncate at 200% text scale.',
         'About page additions: recent changes, data & privacy, licenses.',
+        'Calendar cells are taller and show festivals under the date; the Chinese UI also shows lunar-calendar festivals.',
+        'The Android app can import birthdays and anniversaries from the phone contacts; imported dates appear on the calendar, with separate PC / mobile pop-up reminder switches and a reminder time.',
       ];
 
   @override

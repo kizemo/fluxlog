@@ -5,10 +5,12 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.ContactsContract
 import android.util.Log
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -34,6 +36,17 @@ class MainActivity : FlutterActivity() {
     // `kAppUpdateChannelName` 逐字一致。
     private val updateChannelName = "fluxlog/app_update"
 
+    // B94 W3：通讯录生日 / 纪念日。上层（Dart）不碰 ContentProvider，只认这个
+    // 通道交出去的结构化列表。名称必须与 Dart 侧 `kContactsChannelName` 逐字一致。
+    private val contactsChannelName = "com.fluxlog.app/contacts"
+
+    // 专用请求码（既有 5801 给 POST_NOTIFICATIONS），两者不得串用。
+    private val contactsPermissionRequestCode = 4041
+
+    // 一次权限请求可能压着多笔并发读（用户连点导入）：全部记账，回调里一并答复，
+    // 不让任何一笔 Future 悬空。
+    private val pendingContactsResults = mutableListOf<MethodChannel.Result>()
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
@@ -58,6 +71,14 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "installApk" -> handleInstallApk(call, result)
+                    else -> result.notImplemented()
+                }
+            }
+        // B94 W3：读系统通讯录的生日 / 纪念日（与上面三个通道并列）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, contactsChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "readEvents" -> handleReadContactEvents(result)
                     else -> result.notImplemented()
                 }
             }
@@ -141,6 +162,20 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == contactsPermissionRequestCode) {
+            val pending = pendingContactsResults.toList()
+            pendingContactsResults.clear()
+            if (pending.isEmpty()) return
+            if (hasContactsPermission()) {
+                // 用户同意了：把压着的这几笔读直接补上，不让 Dart 重试一次。
+                pending.forEach { queryContactEventsAsync(it) }
+            } else {
+                pending.forEach {
+                    it.error("permission_denied", "READ_CONTACTS not granted", null)
+                }
+            }
+            return
+        }
         if (requestCode != permissionRequestCode) return
         val result = pendingPermissionResult ?: return
         pendingPermissionResult = null
@@ -261,6 +296,223 @@ class MainActivity : FlutterActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
+
+    // ---------------------------------------------------------------- B94 W3 --
+    // 通讯录生日 / 纪念日。契约（与 Dart 侧逐字一致）：
+    //   通道 `com.fluxlog.app/contacts`，方法 `readEvents`，无入参；
+    //   返回 List<Map<String, Object?>>，键固定为
+    //   contactKey / contactName / eventType / month / day / year。
+    // 错误码只有两个：`permission_denied` / `read_failed`。
+
+    /**
+     * B94 W3：`readEvents` 入口。三条分支：
+     * - 已授权 ⇒ 直接进后台查询；
+     * - 未授权 ⇒ 记下这笔 result 并发起运行时权限请求，用户同意后在
+     *   [onRequestPermissionsResult] 里接着查；
+     * - 未授权且用户拒绝 ⇒ `result.error("permission_denied", ...)`。
+     */
+    private fun handleReadContactEvents(result: MethodChannel.Result) {
+        if (hasContactsPermission()) {
+            queryContactEventsAsync(result)
+            return
+        }
+        pendingContactsResults.add(result)
+        // 已有请求在途时不再重复弹窗：回调里会把压着的几笔一起答复。
+        if (pendingContactsResults.size > 1) return
+        requestPermissions(
+            arrayOf(Manifest.permission.READ_CONTACTS),
+            contactsPermissionRequestCode,
+        )
+    }
+
+    private fun hasContactsPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    /**
+     * ContentResolver 查询一律在后台线程做，查完回主线程再答复 ——
+     * MethodChannel.Result 必须在平台线程上调用。
+     *
+     * 任何异常（含权限在请求与查询之间被收回的 SecurityException）都收敛成
+     * `result.error("read_failed", ...)`，不许崩 app。
+     */
+    private fun queryContactEventsAsync(result: MethodChannel.Result) {
+        Thread {
+            try {
+                val events = queryContactEvents()
+                runOnUiThread { result.success(events) }
+            } catch (e: Throwable) {
+                Log.w(LOG_TAG, "读取通讯录纪念日失败", e)
+                val reason = e.message ?: e.javaClass.simpleName
+                runOnUiThread {
+                    result.error("read_failed", "读取通讯录失败：$reason", null)
+                }
+            }
+        }.start()
+    }
+
+    /**
+     * 查 `ContactsContract.CommonDataKinds.Event`，只保留
+     * `TYPE_BIRTHDAY`（生日）与 `TYPE_ANNIVERSARY`（纪念日），自定义类型一律忽略。
+     *
+     * 通讯录里没有生日时返回空列表 —— 那是正常结果，不是错误。
+     */
+    private fun queryContactEvents(): List<Map<String, Any?>> {
+        val events = mutableListOf<Map<String, Any?>>()
+        val identities = HashMap<Long, ContactIdentity>()
+        // 「同一 CONTACT_ID + TYPE 保留第一条」的去重账本。
+        val seen = mutableSetOf<String>()
+        val projection = arrayOf(
+            ContactsContract.CommonDataKinds.Event.CONTACT_ID,
+            ContactsContract.CommonDataKinds.Event.START_DATE,
+            ContactsContract.CommonDataKinds.Event.TYPE,
+        )
+        // 生日 / 纪念日挂在 Data 表里，`Event` 本身不暴露 CONTENT_URI，
+        // 所以查 `Data.CONTENT_URI` 并用 MIMETYPE 限定成事件行（少了这个
+        // 过滤会把电话、邮箱等所有 data 行都当事件读出来）。
+        contentResolver.query(
+            ContactsContract.Data.CONTENT_URI,
+            projection,
+            "${ContactsContract.Data.MIMETYPE} = ?",
+            arrayOf(ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE),
+            null,
+        )?.use { cursor ->
+            val idIndex = cursor.getColumnIndex(
+                ContactsContract.CommonDataKinds.Event.CONTACT_ID,
+            )
+            val dateIndex = cursor.getColumnIndex(
+                ContactsContract.CommonDataKinds.Event.START_DATE,
+            )
+            val typeIndex = cursor.getColumnIndex(
+                ContactsContract.CommonDataKinds.Event.TYPE,
+            )
+            if (idIndex < 0 || dateIndex < 0 || typeIndex < 0) {
+                // 供应商没给这三列 ⇒ 读不出任何条目，按空列表如实返回。
+                Log.w(LOG_TAG, "通讯录 Event 游标缺少 CONTACT_ID/START_DATE/TYPE 列")
+                return@use
+            }
+            while (cursor.moveToNext()) {
+                if (cursor.isNull(idIndex)) continue
+                // 只认生日（TYPE=3）与纪念日（TYPE=4），自定义类型（1/2 等）忽略。
+                val eventType = when (cursor.getInt(typeIndex)) {
+                    ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY -> "birthday"
+                    ContactsContract.CommonDataKinds.Event.TYPE_ANNIVERSARY ->
+                        "anniversary"
+                    else -> null
+                } ?: continue
+                val contactId = cursor.getLong(idIndex)
+                // 先解析再判重：解析不出月日的行本来就要跳过，不该占用
+                // 「保留第一条」的名额，否则后面的有效行会被误吞。
+                val date = parseContactDate(cursor.getString(dateIndex)) ?: continue
+                if (!seen.add("$contactId/$eventType")) continue
+                val identity = identities.getOrPut(contactId) {
+                    contactIdentity(contactId)
+                }
+                val contactKey = identity.lookupKey?.let { "$it/$contactId" }
+                    ?: "id/$contactId"
+                events.add(
+                    mapOf<String, Any?>(
+                        "contactKey" to contactKey,
+                        "contactName" to identity.name,
+                        "eventType" to eventType,
+                        "month" to date.month,
+                        "day" to date.day,
+                        "year" to date.year,
+                    ),
+                )
+            }
+        }
+        return events
+    }
+
+    /**
+     * 联系人的显示名 + `LOOKUP_KEY`。两者取不到都不影响这条纪念日：
+     * 名字退化成空串，键退化成 `id/<CONTACT_ID>`。
+     */
+    private fun contactIdentity(contactId: Long): ContactIdentity {
+        val cursor = contentResolver.query(
+            ContentUris.withAppendedId(
+                ContactsContract.Contacts.CONTENT_URI,
+                contactId,
+            ),
+            arrayOf(
+                ContactsContract.Contacts.DISPLAY_NAME_PRIMARY,
+                ContactsContract.Contacts.LOOKUP_KEY,
+            ),
+            null,
+            null,
+            null,
+        )
+        cursor?.use {
+            if (!it.moveToFirst()) return ContactIdentity("", null)
+            val nameIndex = it.getColumnIndex(
+                ContactsContract.Contacts.DISPLAY_NAME_PRIMARY,
+            )
+            val keyIndex = it.getColumnIndex(ContactsContract.Contacts.LOOKUP_KEY)
+            val name = if (nameIndex >= 0 && !it.isNull(nameIndex)) {
+                it.getString(nameIndex).orEmpty()
+            } else {
+                ""
+            }
+            val lookupKey = if (keyIndex >= 0 && !it.isNull(keyIndex)) {
+                it.getString(keyIndex)?.takeIf { value -> value.isNotBlank() }
+            } else {
+                null
+            }
+            return ContactIdentity(name, lookupKey)
+        }
+        return ContactIdentity("", null)
+    }
+
+    /**
+     * 解析 `START_DATE`，只认三种形态，其余一律返回 null 交由调用方跳过：
+     * - `yyyy-MM-dd`（例 `1990-05-01`）⇒ 带年份；
+     * - `--MM-dd`（例 `--05-01`）⇒ 无年份，每年重复；
+     * - `MM-dd`（例 `05-01`）⇒ 无年份，每年重复。
+     *
+     * `1990-05` 只有年月、没有日 ⇒ 放不进日历，跳过；`--5-1` / `abc` / 空串
+     * 同样跳过。月 / 日要求两位纯数字且在 1..12 / 1..31 内，2 月 29 日合法。
+     */
+    private fun parseContactDate(raw: String?): ContactDateParts? {
+        val text = raw?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        // `--05-01` 拆出来是 ["", "", "05", "01"]：两个前导连字符表示「没有年份」。
+        val parts = text.split('-')
+        val year: Int?
+        val offset: Int
+        when {
+            parts.size == 4 && parts[0].isEmpty() && parts[1].isEmpty() -> {
+                year = null
+                offset = 2
+            }
+            parts.size == 3 -> {
+                year = parseDigits(parts[0], 4) ?: return null
+                offset = 1
+            }
+            parts.size == 2 -> {
+                year = null
+                offset = 0
+            }
+            else -> return null
+        }
+        val month = parseDigits(parts[offset], 2) ?: return null
+        val day = parseDigits(parts[offset + 1], 2) ?: return null
+        if (month !in 1..12 || day !in 1..31) return null
+        return ContactDateParts(month, day, year)
+    }
+
+    /** 定长纯数字段；长度不符或含非数字一律 null（`--5-1` 靠这条判死）。 */
+    private fun parseDigits(raw: String, length: Int): Int? {
+        if (raw.length != length) return null
+        if (raw.any { it !in '0'..'9' }) return null
+        return raw.toIntOrNull()
+    }
+
+    /** 一条纪念日的月 / 日 / 年；`year == null` 表示「每年重复」。 */
+    private data class ContactDateParts(val month: Int, val day: Int, val year: Int?)
+
+    /** 联系人显示名 + `LOOKUP_KEY`（后者可能为 null）。 */
+    private data class ContactIdentity(val name: String, val lookupKey: String?)
 
     private companion object {
         const val LOG_TAG = "FluxLogNotify"

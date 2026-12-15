@@ -137,7 +137,7 @@ void main() {
 
   group('循环任务面板', () {
     test('zh 逐字不变', () {
-      expect(zh.dialogRecurringCreateTitle, '添加循环任务');
+      expect(zh.recurringTaskAddTitle, '新建循环任务');
       expect(zh.dialogRecurringCreateSubtitle, '按星期与开始时刻，自动排进每一天的计划');
       expect(zh.dialogRecurringTitleLabel, '标题（必填）');
       expect(zh.dialogRecurringStartLabel, '开始 HH:mm（06:00 起）');
@@ -165,7 +165,7 @@ void main() {
 
     test('en 不含汉字', () {
       final List<String> values = <String>[
-        en.dialogRecurringCreateTitle,
+        en.recurringTaskAddTitle,
         en.dialogRecurringCreateSubtitle,
         en.dialogRecurringTitleLabel,
         en.dialogRecurringStartLabel,
@@ -179,7 +179,7 @@ void main() {
       for (final String value in values) {
         expect(_cjk.hasMatch(value), isFalse, reason: '漏翻：$value');
       }
-      expect(en.dialogRecurringCreateTitle, 'Add recurring task');
+      expect(en.recurringTaskAddTitle, 'New recurring task');
       expect(en.dialogRecurringSaveConfirm, 'Confirm save');
     });
   });

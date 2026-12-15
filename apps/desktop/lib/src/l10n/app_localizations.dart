@@ -135,6 +135,83 @@ abstract class AppLocalizations
     }
   }
 
+  /// 节日 key ⇒ 本地化节日名（B94）。
+  ///
+  /// 入参是 W1 `kFestivalDefinitions[].key`（`new_year` / `spring_festival` / …）。
+  /// 未知 key ⇒ **原样返回 key**，与 [projectDomainLabel] 同一套纪律：不猜译名、
+  /// 不崩（同步进来的历史数据可能带旧 key）。
+  String festivalLabel(String key) {
+    switch (key) {
+      case 'new_year':
+        return calendarFestivalNewYear;
+      case 'valentines_day':
+        return calendarFestivalValentinesDay;
+      case 'womens_day':
+        return calendarFestivalWomensDay;
+      case 'tree_planting_day':
+        return calendarFestivalTreePlantingDay;
+      case 'april_fools_day':
+        return calendarFestivalAprilFoolsDay;
+      case 'labour_day':
+        return calendarFestivalLabourDay;
+      case 'youth_day':
+        return calendarFestivalYouthDay;
+      case 'childrens_day':
+        return calendarFestivalChildrensDay;
+      case 'teachers_day':
+        return calendarFestivalTeachersDay;
+      case 'national_day':
+        return calendarFestivalNationalDay;
+      case 'christmas_eve':
+        return calendarFestivalChristmasEve;
+      case 'christmas_day':
+        return calendarFestivalChristmasDay;
+      case 'spring_festival':
+        return calendarFestivalSpringFestival;
+      case 'lantern_festival':
+        return calendarFestivalLanternFestival;
+      case 'dragon_head_day':
+        return calendarFestivalDragonHeadDay;
+      case 'dragon_boat_festival':
+        return calendarFestivalDragonBoatFestival;
+      case 'qixi_festival':
+        return calendarFestivalQixiFestival;
+      case 'ghost_festival':
+        return calendarFestivalGhostFestival;
+      case 'mid_autumn_festival':
+        return calendarFestivalMidAutumnFestival;
+      case 'double_ninth_festival':
+        return calendarFestivalDoubleNinthFestival;
+      case 'laba_festival':
+        return calendarFestivalLabaFestival;
+      case 'xiaonian':
+        return calendarFestivalXiaonian;
+      case 'chuxi':
+        return calendarFestivalChuxi;
+      case 'qingming_festival':
+        return calendarFestivalQingmingFestival;
+      case 'winter_solstice':
+        return calendarFestivalWinterSolstice;
+      default:
+        return key;
+    }
+  }
+
+  /// 联系人事件类型 ⇒ 本地化名（B94）。
+  ///
+  /// 取值只有 `birthday` / `anniversary`（与 `com.fluxlog.app/contacts` 通道一一
+  /// 对应）。未知取值按纪念日处理——比崩掉或显示英文码更适合日历格副文本。
+  String contactEventTypeLabel(String eventType) {
+    switch (eventType) {
+      case 'birthday':
+        return calendarContactEventBirthday;
+      case 'anniversary':
+        return calendarContactEventAnniversary;
+      default:
+        return calendarContactEventAnniversary;
+    }
+  }
+
   AppLanguage get language;
 }
 

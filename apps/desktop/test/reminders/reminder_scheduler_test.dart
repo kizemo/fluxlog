@@ -18,7 +18,10 @@
 // 两个通道都用 mock handler 拦截，不依赖任何原生实现。
 // =============================================================================
 
-import 'package:core_data/core_data.dart';
+// `hide remindAtMillis`：B90 起 `core_data` 也导出了同名函数（口径一致，
+// 见 `support.dart`），与下面 `reminder_time.dart` 的同名函数冲突。
+// 本测试测的是 desktop 侧 B79 契约，故隐藏仓储层那份。
+import 'package:core_data/core_data.dart' hide remindAtMillis;
 import 'package:core_db/core_db.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

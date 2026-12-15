@@ -3,7 +3,8 @@
 // =============================================================================
 // 本文件只做两件与 IO 无关的事，因此可以放在领域层并被 UI / 仓储共同复用：
 //   1. `weekday_mask` 的位序换算（**bit0 = 周一** … bit6 = 周日，取值 0..127）；
-//   2. 「一天中的第几分钟」（0..1439）↔ `HH:mm` 文本的互转。
+//   2. 「一天中的第几分钟」（0..1439）↔ `HH:mm` 文本的互转；
+//   3. 生效区间的判定与起始日归一（schema v13 的 `start_date` / `end_date`）。
 //
 // 位序为什么以**周一**为 bit0：
 //   Dart 的 `DateTime.weekday` 是 1=周一 … 7=周日，`bit = 1 << (weekday - 1)`
@@ -15,6 +16,8 @@
 //   `planned_start` / `planned_end` 本来就是毫秒时间戳，分钟数离它更近。
 //   文本形式只在**输入与展示**两个边界出现，边界上各转一次即可。
 // =============================================================================
+
+import 'entities.dart';
 
 /// 星期位掩码工具。
 ///
@@ -135,4 +138,65 @@ int? parseMinuteOfDay(String raw) {
     return null;
   }
   return hour * 60 + minute;
+}
+
+/// 判断某一天是否落在循环规则的生效区间内（**闭区间**）。
+///
+/// 日期一律是 `'YYYY-MM-DD'` 文本（与 schema 的 `start_date` / `end_date` 同口径）。
+/// [startDate] / [endDate] 为 null 表示该侧不设限（null 起点 = 不限起点，
+/// null 终点 = 永不截止）。**非法日期一律判 false**（不抛异常），
+/// 这样物化循环里不会因为一行脏数据整批中断。
+///
+/// 这是 core_data（物化过滤）与 UI（预览）**共用**的唯一实现 —— 不要在别处
+/// 再写一份，否则「区间边界算不算生效」会出现两套口径。
+bool isWithinRecurringRange(String date, String? startDate, String? endDate) {
+  final day = _tryParseCalendarDate(date);
+  if (day == null) {
+    return false;
+  }
+  if (startDate != null) {
+    final start = _tryParseCalendarDate(startDate);
+    if (start == null || day.isBefore(start)) {
+      return false;
+    }
+  }
+  if (endDate != null) {
+    final end = _tryParseCalendarDate(endDate);
+    if (end == null || day.isAfter(end)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// 算出循环规则**实际生效的起始日**（`'YYYY-MM-DD'`）。
+///
+/// [startDate] 为空或非法 ⇒ 返回 [today]（即「留空 = 添加当天」）；
+/// 非空且合法 ⇒ 原样返回 [startDate]。
+///
+/// 与 [isWithinRecurringRange] 同源：物化前先算出生效起点，再判断区间，
+/// 避免「起点留空」在 UI 与物化两处各自解释成不同日子。
+String effectiveRecurringStartDate(String? startDate, String today) {
+  if (startDate != null && _tryParseCalendarDate(startDate) != null) {
+    return startDate;
+  }
+  return today;
+}
+
+/// `'YYYY-MM-DD'` → 当日零点的 `DateTime`；非法（含不存在的日子）返回 null。
+///
+/// 校验规则直接复用 [Validate.calendarDate]（同一套闰年 / 月末判断），
+/// 只是把「抛异常」换成「返回 null」——域层纯函数不该为了判非法而抛。
+DateTime? _tryParseCalendarDate(String value) {
+  final String v;
+  try {
+    v = Validate.calendarDate(value, 'date');
+  } on DomainValidationException {
+    return null;
+  }
+  return DateTime(
+    int.parse(v.substring(0, 4)),
+    int.parse(v.substring(5, 7)),
+    int.parse(v.substring(8, 10)),
+  );
 }

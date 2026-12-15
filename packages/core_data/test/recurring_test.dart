@@ -41,6 +41,7 @@ void main() {
     final String id = await repos.recurring.create(
       title: '晨间复盘',
       weekdayMask: WeekdayMask.workdays,
+      startDate: _date,
       startMinute: 570,
       durationMinutes: 45,
       note: '先写三行',
@@ -64,6 +65,7 @@ void main() {
       repos.recurring.create(
         title: '   ',
         weekdayMask: WeekdayMask.workdays,
+        startDate: _date,
         startMinute: 0,
       ),
       throwsArgumentError,
@@ -72,6 +74,7 @@ void main() {
       repos.recurring.create(
         title: '空掩码',
         weekdayMask: WeekdayMask.none,
+        startDate: _date,
         startMinute: 0,
       ),
       throwsArgumentError,
@@ -80,6 +83,7 @@ void main() {
       repos.recurring.create(
         title: '越界时刻',
         weekdayMask: WeekdayMask.all,
+        startDate: _date,
         startMinute: minutesPerDay,
       ),
       throwsArgumentError,
@@ -88,6 +92,7 @@ void main() {
       repos.recurring.create(
         title: '零时长',
         weekdayMask: WeekdayMask.all,
+        startDate: _date,
         startMinute: 0,
         durationMinutes: 0,
       ),
@@ -100,6 +105,7 @@ void main() {
     final String taskId = await repos.recurring.create(
       title: '晨间复盘',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 570,
       durationMinutes: 30,
     );
@@ -127,6 +133,7 @@ void main() {
     await repos.recurring.create(
       title: '早读',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 510, // 08:30
       durationMinutes: 30,
     );
@@ -145,6 +152,7 @@ void main() {
     await repos.recurring.create(
       title: '深夜收尾',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 1410, // 23:30
       durationMinutes: 60, // 1410 + 60 = 1470 > 1440
     );
@@ -164,6 +172,7 @@ void main() {
     await repos.recurring.create(
       title: '晨间复盘',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 570,
     );
 
@@ -179,6 +188,7 @@ void main() {
     await repos.recurring.create(
       title: '只在周日照看',
       weekdayMask: WeekdayMask.sunday,
+      startDate: _date,
       startMinute: 600,
     );
 
@@ -191,6 +201,7 @@ void main() {
     final String taskId = await repos.recurring.create(
       title: '每天读书',
       weekdayMask: WeekdayMask.all,
+      startDate: _date,
       startMinute: 1200,
     );
     expect(await repos.recurring.materializeDate(_date), 1);
@@ -208,6 +219,7 @@ void main() {
     final String taskId = await repos.recurring.create(
       title: '将要归档',
       weekdayMask: WeekdayMask.all,
+      startDate: _date,
       startMinute: 480,
     );
     await repos.recurring.archive(taskId);
@@ -224,6 +236,7 @@ void main() {
     await repos.recurring.create(
       title: '晨间复盘',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 570,
       durationMinutes: 30,
     );
@@ -243,6 +256,7 @@ void main() {
     await repos.recurring.create(
       title: '深夜收尾',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 1430,
       durationMinutes: 60,
     );
@@ -257,6 +271,7 @@ void main() {
     final String taskId = await repos.recurring.create(
       title: '晨间复盘',
       weekdayMask: WeekdayMask.bitOf(_wednesday),
+      startDate: _date,
       startMinute: 570,
     );
     expect(await repos.recurring.materializeDate(_date), 1);

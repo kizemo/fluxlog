@@ -24,8 +24,8 @@ void main() {
   });
 
   group('白名单', () {
-    test('syncedTables = 14 张同步表', () {
-      expect(syncedTables.length, 14);
+    test('syncedTables = 16 张同步表', () {
+      expect(syncedTables.length, 16);
       expect(
         syncedTables,
         containsAll(<String>[
@@ -45,6 +45,9 @@ void main() {
           // v3：目标与关联都必须同步，否则换设备会看不到自己的目标体系。
           'goal',
           'goal_link',
+          // v14：节日开关与联系人事件也必须同步，否则换设备会丢用户偏好与日程。
+          'festival_pref',
+          'contact_event',
         ]),
       );
     });
@@ -61,7 +64,7 @@ void main() {
         },
       );
       expect(syncedTables.intersection(localOnlyTables), isEmpty);
-      expect(allTables.length, 20);
+      expect(allTables.length, 22);
       expect(isSyncedTable('habit_score'), isFalse);
       expect(isSyncedTable('sync_state'), isFalse);
       expect(isSyncedTable('snapshot_meta'), isFalse);
@@ -170,7 +173,7 @@ void main() {
         await writer.recordUpsert(table, 'id-$index', <String, Object?>{'x': index});
         index++;
       }
-      expect(await db.select(db.oplog).get(), hasLength(14));
+      expect(await db.select(db.oplog).get(), hasLength(16));
     });
   });
 

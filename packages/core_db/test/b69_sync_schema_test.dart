@@ -26,8 +26,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('schema v10 常量', () {
-    test('currentSchemaVersion = 12，v10 实体集合是 2 表 + 3 索引', () {
-      expect(currentSchemaVersion, 12);
+    test('currentSchemaVersion = 14，v10 实体集合是 2 表 + 3 索引', () {
+      expect(currentSchemaVersion, 14);
       expect(schemaV10EntityNames, <String>{
         'sync_peer',
         'sync_conflict',
@@ -50,8 +50,8 @@ void main() {
       await db.customSelect('SELECT 1').get();
     });
 
-    test('升级后 user_version = 12', () async {
-      expect(await _userVersion(db), 12);
+    test('升级后 user_version = 14', () async {
+      expect(await _userVersion(db), 14);
     });
 
     test('sync_peer 列签名与契约 §3.1 逐字一致（20 列，含顺序）', () async {
@@ -151,10 +151,10 @@ void main() {
       );
     });
 
-    test('幂等重开：第二次打开不再迁移，user_version 仍为 12', () async {
+    test('幂等重开：第二次打开不再迁移，user_version 仍为 14', () async {
       final FluxLogDatabase again = FluxLogDatabase(NativeDatabase(file));
       addTearDown(again.close);
-      expect(await _userVersion(again), 12);
+      expect(await _userVersion(again), 14);
       expect((await _tableInfo(again, 'sync_peer')).length, 20);
       expect((await _tableInfo(again, 'sync_conflict')).length, 17);
     });

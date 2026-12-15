@@ -11,6 +11,7 @@ import '../../reminders/reminder_checkboxes.dart';
 import '../../reminders/reminder_selection.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../time_field.dart';
 import 'learning_button_style.dart';
 
 /// 「加入学习计划」弹窗（`b19-plan` §14.9 M7）。
@@ -36,10 +37,20 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
   int? _minutes;
   bool _saving = false;
 
+  /// 提醒时刻（当天第几分钟）；null = 留空 ⇒ 不提醒（B90 · D-4）。
+  ///
+  /// B93-W2（B2）：改由共用控件 [TimeField] 产出，不再手填 `HH:mm`
+  /// —— 也就没有「非法输入」这一态，校验只剩「有没有值」。
+  int? _remindMinute;
+
+  /// 两个提醒通道的勾选态。
+  ReminderSelection _reminder = ReminderSelection.none;
+
   Future<void> _confirm(int? minutes) async {
     if (_days.isEmpty || minutes == null || _saving) {
       return;
     }
+    final int? remindMinute = _remindMinute;
     setState(() => _saving = true);
     int mask = 0;
     for (final int iso in _days) {
@@ -52,6 +63,11 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
       weekdayMask: mask,
       dailyMinutes: minutes,
       startDay: weekStart,
+      // B90（D-4）：三个字段都可缺省 —— 时刻留空 ⇒ 不提醒，行为与今天一致；
+      // 没时刻就没有提醒锚点，两个通道强制为关，不把勾选带出去。
+      remindMinute: remindMinute,
+      notifyPc: remindMinute != null && _reminder.notifyPc,
+      notifyMobile: remindMinute != null && _reminder.notifyMobile,
     );
     await repo.ensureWeek(weekStart);
     if (!mounted) {
@@ -149,13 +165,21 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
                 ),
               ),
             ),
+            const SizedBox(height: 14),
+            // B90（D-4）：提醒时刻可留空。留空 ⇒ 本轮计划一条 `plan_item`
+            // 都不带 `planned_start`，提醒通道逐条置灰（见 `ReminderCheckboxes`
+            // 的 `enabled`）—— 排了时刻才谈得上勾通道。
+            // B93-W2（B2）：手填 `HH:mm` 换成小时/分下拉。
+            TimeField(
+              minuteOfDay: _remindMinute,
+              onChanged: (int? value) => setState(() => _remindMinute = value),
+            ),
             const SizedBox(height: 8),
-            // 「加入学习计划」只写 `learning_session`（按天/时长），不落具体
-            // `plannedStart` ⇒ 没有提醒时刻。禁用态 + 说明文案，避免静默丢弃。
-            const ReminderCheckboxes(
-              value: ReminderSelection.none,
-              onChanged: null,
-              enabled: false,
+            ReminderCheckboxes(
+              value: _reminder,
+              enabled: _remindMinute != null,
+              onChanged: (ReminderSelection value) =>
+                  setState(() => _reminder = value),
             ),
           ],
         ),

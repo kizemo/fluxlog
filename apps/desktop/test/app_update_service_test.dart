@@ -6,6 +6,8 @@
 //     `checkForUpdate()` 对任何异常都只能返回 null（UI 静默的契约）；
 //   * 下载必须真的校验字节数与 sha256，失败时**不留半截文件**；
 //   * sha256 用公开已知向量自证 —— 否则「哈希校验」等于什么都没验。
+//   * B89：安卓版本以平台块 `version` 为准（缺失 / 脏数据才回退顶层）⇒
+//     Windows 发版把顶层版本抬高时，安卓端**不得**误提示更新（D2 回归）。
 // =============================================================================
 
 import 'dart:convert';
@@ -160,6 +162,137 @@ void main() {
         ),
       ).checkForUpdate();
       expect(info, isNull);
+    });
+  });
+
+  group('B89 W1 · 安卓版本真源（平台块 version 优先 / 缺失回退顶层）', () {
+    test(
+        '::B89-U1:: 平台块 version 与顶层同高 ⇒ 返回该更新'
+        '（安卓版本独立于 Windows 版本）', () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.9.9',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.9.9'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
+    });
+
+    test('::B89-U2:: D2 回归：顶层版本更高、平台块 version 与本机相同 ⇒ null',
+        () async {
+      // Windows 发版把顶层版本抬到 1.9.9，安卓包其实还是 1.2.22 ⇒ 不许提示更新。
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.9.9',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.2.22'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNull);
+    });
+
+    test('::B89-U3:: 平台块 version 更高 ⇒ info.version 等于平台块版本（不是顶层版本）',
+        () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.2.22',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.9.9'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
+      // 顶层那个（Windows 版）没被当成安卓版本用。
+      expect(info.version, isNot('1.2.22'));
+    });
+
+    test('::B89-U4:: 平台块没有 version 字段 ⇒ 回退顶层：顶层更高 ⇒ 返回更新', () async {
+      // 线上旧清单就长这样（platforms 里没有 version）⇒ 升级通道不能被关掉。
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(version: '1.9.9'),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
+    });
+
+    test('::B89-U5:: 平台块 version 是脏数据（1.2.x）⇒ 按缺失回退顶层，通道不关',
+        () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.9.9',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.2.x'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
+    });
+
+    test('::B89-U5b:: 平台块 version 是脏数据（abc）⇒ 同上：回退顶层不判 null',
+        () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.9.9',
+          android: <String, Object?>{'url': _apkUrl, 'version': 'abc'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
+    });
+
+    test('::B89-U6:: 平台块 version 与本机相同、顶层更高 ⇒ null（U2 的另一写法）',
+        () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.2.23',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.2.22'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNull);
+    });
+
+    test('::B89-U7:: 平台块 version 更旧 ⇒ null（不提示倒退升级）', () async {
+      final AppUpdateInfo? info = await buildService(
+        manifest: _manifestJson(
+          version: '1.2.23',
+          android: <String, Object?>{'url': _apkUrl, 'version': '1.2.10'},
+        ),
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNull);
+    });
+
+    test('::B89-U8:: 顶层缺 version、平台块 version 合法 ⇒ 仍返回更新（平台块自足）',
+        () async {
+      final String raw = jsonEncode(<String, Object?>{
+        'platforms': <String, Object?>{
+          kAppUpdatePlatformKey: <String, Object?>{
+            'url': _apkUrl,
+            'version': '1.9.9',
+          },
+        },
+        'notes': 'B89 test',
+      });
+      final AppUpdateInfo? info = await buildService(
+        manifest: raw,
+        currentVersion: '1.2.22',
+      ).checkForUpdate();
+
+      expect(info, isNotNull);
+      expect(info!.version, '1.9.9');
     });
   });
 

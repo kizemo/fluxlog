@@ -83,6 +83,47 @@ abstract class CommonL10n {
 
   /// B79：没有开始时刻时，提醒勾选框的说明文案。
   String get commonReminderNoStartTime;
+
+  // ---------------------------------------------------------------------------
+  // B93 · 时间下拉控件 5 条（W2 独占）
+  // ---------------------------------------------------------------------------
+
+  /// 时间控件：小时下拉未选时的提示。
+  String get timeFieldSelectHour;
+
+  /// 时间控件：分钟下拉未选时的提示。
+  String get timeFieldSelectMinute;
+
+  /// 时间控件：清除按钮的 tooltip。
+  String get timeFieldClear;
+
+  /// 时间控件：小时下拉的标签。
+  String get timeFieldHourLabel;
+
+  /// 时间控件：分钟下拉的标签。
+  String get timeFieldMinuteLabel;
+
+  // ---------------------------------------------------------------------------
+  // B93 · 循环任务入口 5 条 + 未排时段 1 条（W2 落键，W3 引用）
+  // ---------------------------------------------------------------------------
+
+  /// 待办池里循环任务分组的标题。
+  String get todoPoolRecurringTitle;
+
+  /// 新建循环任务对话框的标题。
+  String get recurringTaskAddTitle;
+
+  /// 编辑循环任务对话框的标题。
+  String get recurringTaskEditTitle;
+
+  /// 循环任务行的「编辑」动作。
+  String get recurringTaskEditAction;
+
+  /// 「添加循环任务」动作。
+  String get recurringTaskAddAction;
+
+  /// 时间轴右侧未排时段抽屉的标题。
+  String get unscheduledStripTitle;
 }
 
 /// 跨页共用文案：简体中文。
@@ -155,6 +196,39 @@ mixin CommonZhL10n implements CommonL10n {
 
   @override
   String get commonReminderNoStartTime => '未设置开始时刻，无法设置提醒';
+
+  @override
+  String get timeFieldSelectHour => '选择小时';
+
+  @override
+  String get timeFieldSelectMinute => '选择分钟';
+
+  @override
+  String get timeFieldClear => '清除时间';
+
+  @override
+  String get timeFieldHourLabel => '小时';
+
+  @override
+  String get timeFieldMinuteLabel => '分钟';
+
+  @override
+  String get todoPoolRecurringTitle => '循环任务';
+
+  @override
+  String get recurringTaskAddTitle => '新建循环任务';
+
+  @override
+  String get recurringTaskEditTitle => '编辑循环任务';
+
+  @override
+  String get recurringTaskEditAction => '编辑';
+
+  @override
+  String get recurringTaskAddAction => '添加循环任务';
+
+  @override
+  String get unscheduledStripTitle => '未排时段';
 }
 
 /// 跨页共用文案：English。
@@ -228,4 +302,37 @@ mixin CommonEnL10n implements CommonL10n {
   @override
   String get commonReminderNoStartTime =>
       'Set a start time first to add a reminder';
+
+  @override
+  String get timeFieldSelectHour => 'Select hour';
+
+  @override
+  String get timeFieldSelectMinute => 'Select minute';
+
+  @override
+  String get timeFieldClear => 'Clear time';
+
+  @override
+  String get timeFieldHourLabel => 'Hour';
+
+  @override
+  String get timeFieldMinuteLabel => 'Minute';
+
+  @override
+  String get todoPoolRecurringTitle => 'Recurring tasks';
+
+  @override
+  String get recurringTaskAddTitle => 'New recurring task';
+
+  @override
+  String get recurringTaskEditTitle => 'Edit recurring task';
+
+  @override
+  String get recurringTaskEditAction => 'Edit';
+
+  @override
+  String get recurringTaskAddAction => 'Add recurring task';
+
+  @override
+  String get unscheduledStripTitle => 'Unscheduled';
 }

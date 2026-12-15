@@ -52,6 +52,7 @@ The value of a logbook is not in the writing, it is in the looking-back. That is
 | Learning: a resource library (category, material, section) plus a study plan that spreads a rate across days. | Input gets a rhythm and leaves a trace, so month-end reading can be counted rather than recalled. | Finishing a section backfills a timeline record with the real reading time, so there is no separate "what I studied today" note. |
 | Review: three questions at the end of the day, saved as they are typed. | The day's record gains an explanation, so the next change starts from a cause instead of a feeling. | The answers sit on the same day as the plan and the actual record, and a conclusion can be pushed into a project. |
 | State of mind: five 0-10 scores with trend lines, three daily and two weekly. | A vague "today was fine" becomes a number that can be compared across weeks. | Unscored items stay blank instead of being filled with zero, and the curves read from the same ledger as the day's plan. |
+| Festivals and contact dates: solar and lunar festivals under the date, plus the birthdays and anniversaries imported from the phone address book. | A date carries its own meaning, so the calendar answers "what is today" without a separate lookup. | Festival visibility is one tick in the settings, and an imported birthday can remind you on the PC, on the phone, or on both - without a second copy of the date anywhere. |
 
 All of it runs on one local SQLite file with no account system, so the ledger works on a machine with the network unplugged.
 
@@ -81,7 +82,7 @@ Theory is held to account only for what **actually ships**: every module below s
 
 - The local SQLite database is the **single source of truth**; being offline is the normal case, not a degraded mode;
 - **No account system** — no sign-up, no upload, and every feature works with the network unplugged;
-- Sync is designed as a **record-level `oplog` delta** (the write layer is already in place; the sync engine is a later milestone).
+- Sync runs as a **record-level `oplog` delta**: the write layer, the delta engine and the LAN / WebDAV transports are all in place, and the sync page lives inside Settings.
 
 > This document describes only what **actually exists** in the repository. Anything unimplemented is marked "not started", and anything without a citable screenshot is marked "to be added" — planning notes are never presented as finished work.
 
@@ -163,6 +164,32 @@ Below the date bar on the home page, a random famous quote or proverb appears (t
 ### Calendar: today stands out, non-working days recede
 
 The month view now uses the `isWeekend` flag that had been computed but unused: **today** is marked with at least two signals (border plus background/label, plus a distinct ValueKey), and **non-working days** are weakened in a recognisable way. When today happens to be a weekend, the two signals stack without conflict.
+
+### Calendar: taller cells, festivals under the date
+
+The month cells are **taller than before at every density level**, so a date can carry a second line. Under the date number the cell now shows the festivals that fall on that day:
+
+- **12 solar festivals**, shown in every language - New Year's Day, Valentine's Day, Women's Day, Tree Planting Day, April Fools' Day, Labour Day, Youth Day, Children's Day, Teachers' Day, National Day, Christmas Eve and Christmas Day;
+- **13 lunar-calendar festivals**, shown in the **Chinese interface** - Spring Festival, Lantern Festival, Dragon Head Raising Day, Qingming, Dragon Boat Festival, Qixi, Ghost Festival, Mid-Autumn Festival, Double Ninth Festival, Laba Festival, Little New Year, Chinese New Year's Eve and the Winter Solstice.
+
+The lunar dates are computed **inside the app** from a built-in table, so the calendar needs no network call and pulls in no extra dependency. The English interface implements every lunar getter as well, so switching the UI language never leaves a festival name untranslated or blank.
+
+The same second line is where **contact birthdays and anniversaries** appear (see below). A cell keeps a single line and ends it with an ellipsis when more than one entry would fit, so the grid height never changes with the content.
+
+### Festival settings: on by default, one tick to hide
+
+Settings carries a **Festival settings** page that lists every festival - the 12 solar ones plus, in the Chinese interface, the 13 lunar ones. **All of them are ticked by default**; unticking one removes it from every calendar cell, and ticking it again brings it back. The choice lives in the local database (`festival_pref`) and travels with the oplog delta like every other row, so a synced second client shows the same calendar.
+
+### Contact birthdays and anniversaries (Android import)
+
+The Android app can read the **birthdays and anniversaries already stored in the device address book** and import them into the ledger. The import asks for the *read contacts* permission once; the names and dates it reads are written to the local database and never uploaded.
+
+An imported entry shows up on the calendar under the date, right next to the festivals. Every entry carries **two independent switches**:
+
+- **PC reminder** - a pop-up on the Windows client;
+- **mobile reminder** - a scheduled notification on the phone.
+
+With a reminder switched on, **the time of day it fires at** can be set as well. Importing the same contact again does not create a duplicate row, and it does not overwrite the reminder settings the user has already made.
 
 ### Theme: warm brown-grey, all the blue removed
 
@@ -274,13 +301,13 @@ Four layers, dependencies pointing strictly downward:
 
 | Decision | Choice | Reason |
 |---|---|---|
-| Client | Flutter 3.47.9 / Dart 3.13.7 | One codebase covers Windows (Android is P6) |
+| Client | Flutter 3.47.9 / Dart 3.13.7 | One codebase ships both clients - the Windows desktop app and the Android app |
 | Database | drift + SQLite | Type-safe, versionable migrations; the generated `*.g.dart` is a type-level mirror of the schema |
 | State management | Riverpod | Dependency injection and test friendliness, fitting the "local database + sync engine" dual data source |
 | Source of truth | **local SQLite, sole authority** | The server only relays and backs up; offline must be fully usable |
-| Sync | **record-level oplog delta** | Every write leaves a trace (upsert / delete + lamport + device id); it has to be built in from day one |
+| Sync | **record-level oplog delta** | Every write leaves a trace (upsert / delete + lamport + device id); it has to be built in from day one - the delta engine and the LAN / WebDAV transports are in place |
 | Accounts | **none** | Personal tool; sync goes over LAN direct connection or your own WebDAV |
-| Schema | v1 **FROZEN** ([`docs/schema_v1.sql`](docs/schema_v1.sql)) | 14 tables; changing them needs an explicit migration, no casual edits |
+| Schema | **migrated, never edited in place** ([`docs/schema_v1.sql`](docs/schema_v1.sql) is the v1 snapshot) | The database is at **v14**; every change lands as an explicit migration with its own test, never as a casual edit |
 
 **Why the domain layer is a separate package**: the only reliable way to keep two clients consistent is to have "exactly one copy of the domain logic". Writing the entities and enums twice diverges at some boundary value sooner or later, and in a sync scenario that kind of bug shows up as **silent data corruption**, not a crash.
 
@@ -302,9 +329,7 @@ fluxlog/
 │   ├── core_domain/                 # pure Dart domain model (zero IO)
 │   ├── core_db/                     # drift schema + migrations + oplog write layer
 │   ├── core_data/                   # repositories and business logic
-│   ├── core_sync/                   # oplog sync protocol (not started)
-│   ├── core_backup/                 # snapshot / export / import (not started)
-│   └── core_ui/                     # shared UI components (not started)
+│   └── core_sync/                   # oplog delta engine + LAN / WebDAV transports
 ├── tools/
 │   ├── bootstrap.ps1                # idempotent environment setup (find SDK / set mirrors / pub get)
 │   ├── gates/                       # quality gates G1–G3
@@ -388,33 +413,35 @@ pwsh -File tools/build/make_installer.ps1
 **The one package that may be distributed right now**:
 
 ```
-release\fluxlog-Setup-1.2.21.exe     23,411,201 B
-version = 1.2.21 (build 19)
-sha16 (first 16 hex digits) = 1C9F73B64DC56376
-sha256 = 1C9F73B64DC56376BBD1FA22CE1BBBDA042CE7BE7F867A6625E844C3ACB3D2FB
-built  = 2026-12-11 10:09:00
+release\fluxlog-Setup-1.2.23.exe     23,681,175 B
+version = 1.2.23 (build 21)
+sha16 (first 16 hex digits) = 4D46EE1C449C8C05
+sha256 = 4D46EE1C449C8C05D893B47376694D54681D7CD182D3162F6A84036AAEF4EE67
+built  = 2026-12-15 13:38:34
 ```
 
 **The one Android package that may be distributed right now** (GitHub Release asset only - the official site has no APK channel):
 
 ```
-release\fluxlog-android-1.2.21-arm64.apk     41,755,536 B
-version = 1.2.21 (build 19)
+release\fluxlog-android-1.2.23-arm64.apk     42,507,793 B
+version = 1.2.23 (build 21)
 abi = arm64-v8a
-sha16 (first 16 hex digits) = C6F0FB639E7142FB
-sha256 = C6F0FB639E7142FBFB2099B5E34B35135357F78232256D9E4BF6C8539802ECBB
-built  = 2026-12-11 14:28:50
+sha16 (first 16 hex digits) = 09249A581E87AD73
+sha256 = 09249A581E87AD737DEE1328F56F2F7D7B861D95CCC897BFD46A3BE6F0A7F093
+built  = 2026-12-15 13:41:23
 ```
 
 > The APK targets arm64-v8a. The `armeabi-v7a` and `x86_64` folders inside it are stub libraries carried over from earlier builds - the real native payload is arm64-v8a only.
 
-> `release\` holds **exactly one executable — the one above**. The immediately previous package, `fluxlog-Setup-1.2.20.exe`, was renamed into `release\_archive\`; every older package lives in that same archive folder. **Superseded packages must no longer be distributed.**
+> `release\` holds **exactly one executable — the one above**. Every superseded package (1.2.18, 1.2.21, 1.2.22) was renamed in place with the suffix `.published-kept`; nothing was deleted. **Superseded packages must no longer be distributed.**
 >
-> The official site already serves this release: both `version.json` copies (root and `study/software/`) report version 1.2.21 with the byte size and sha256 of the package above, and `download.php` redirects to it. Every gate run now re-checks this automatically - the site manifest is compared against the single package in `release\` and the gate fails if the two drift apart.
+> The official site already serves this release: both `version.json` copies (root and `study/software/`) report version 1.2.23 with the byte size and sha256 of the package above, and `download.php` redirects to it. Every gate run now re-checks this automatically - the site manifest is compared against the single package in `release\` and the gate fails if the two drift apart.
+
+**Screenshots of this release** (captured from the installed 1.2.23 build on a 175% DPI display): [the calendar with the festivals under the dates](docs/b94/screenshots/b94-calendar-zh.png), [the festival settings page with all 25 festivals ticked by default](docs/b94/screenshots/b94-festival-settings-zh.png), [the anniversary settings tab](docs/b94/screenshots/b94-anniversary-settings-zh.png) and [the settings overview](docs/b94/screenshots/b94-settings-zh.png).
 
 The install check is not "it opens after installing" but **binary identity**: the sha16 of `data\app.so` in the install directory must equal the build artifact's, and every user data file must hash identically (zero loss). The scripts live in `tools/verify/`, and the running record is [the acceptance record](docs/B1_%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md).
 
-The package cleared for distribution is published on the official site: the download page is <https://www.aiec.fun/fluxlog/study/software/>, the always-latest direct link is <https://www.aiec.fun/fluxlog/download.php>, and <https://www.aiec.fun/fluxlog/version.json> carries the machine-readable record of it (version, byte size, sha256 and release notes). The same cleared package is additionally mirrored as a GitHub Release asset under `v<version>` tags (first one: v1.2.15; latest: v1.2.21); the official site remains the primary download channel. The Android package ships as a second asset of the same GitHub release; the official site has no APK channel. The APK is built from the same Flutter codebase as the Windows installer (the separate `apps/android` project is still P6, not started). Each round's state is recorded in this README's package block, the gate results below and the roadmap.
+The package cleared for distribution is published on the official site: the download page is <https://www.aiec.fun/fluxlog/study/software/>, the always-latest direct link is <https://www.aiec.fun/fluxlog/download.php>, and <https://www.aiec.fun/fluxlog/version.json> carries the machine-readable record of it (version, byte size, sha256 and release notes). The same cleared package is additionally mirrored as a GitHub Release asset under `v<version>` tags (first one: v1.2.15; latest: v1.2.23); the official site remains the primary download channel. The Android package ships as a second asset of the same GitHub release; the official site has no APK channel. The APK is built from the same Flutter codebase as the Windows installer (the separate `apps/android` project is still P6, not started). Each round's state is recorded in this README's package block, the gate results below and the roadmap.
 
 ---
 
@@ -431,10 +458,10 @@ The package cleared for distribution is published on the official site: the down
 
 | Target | Baseline |
 |---|---|
-| `apps/desktop` (`flutter test`) | `+1401` |
-| `packages/core_data` (`dart test`) | `+355` |
-| `packages/core_db` | `+177` |
-| `packages/core_domain` | `+94` |
+| `apps/desktop` (`flutter test`) | `+1906` |
+| `packages/core_data` (`dart test`) | `+487` |
+| `packages/core_db` | `+238` |
+| `packages/core_domain` | `+110` |
 
 Three hard rules:
 
@@ -450,6 +477,7 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs G1, G2 and G3 a
 
 - **Zero network by default**: no sign-up, no upload, no telemetry. Every feature works on a machine with the network cut.
 - **The ledger lives on your own disk**: one SQLite file that any tool can open, back up, or migrate.
+- **Contact data stays on the device**: the Android import reads the address book locally, asks for the read-contacts permission once, and writes the names and dates into the local database - nothing is uploaded.
 - **You choose the sync target**: a LAN direct connection or your own WebDAV. There is no "you must trust our server".
 - **Upgrades never overwrite the ledger**: the installer renames the install directory in place and keeps `userdata` where it is; old `userdata` and old database names stay readable, and the migration prints `ACTLOG_MIGRATE=RENAME_OK` as evidence that the migration succeeded.
 
@@ -467,9 +495,13 @@ On the product rename (`practilog` → `actlog`): this was an **in-place rename,
 | Projects page P2 "project statistics aggregated by domain" | Delivered (Task 59 / Task 60) | Domain statistics panel on the projects page (Task 59) plus an inline domain editor on every project card — existing projects can be re-domained or cleared (Task 60); zero schema change |
 | **Task 41 dark theme** | Next round | Architecture-level token work: a second token set plus roughly **724** `AppTokens.*` reference changes across 41 files; `timeline_contrast_test.dart` pins the four state colours with an epsilon of 0.005, so mixing it into another round would leave half-dark, half-light UI — it is therefore scheduled on its own |
 | Visual details beyond the dark theme | Not started | See P1 / P2 in [module optimisation suggestions](docs/task40/%E6%A8%A1%E5%9D%97%E4%BC%98%E5%8C%96%E5%BB%BA%E8%AE%AE.md) |
-| `apps/android` | Not started | P6; the domain layer and schema are already designed for two-client consistency |
-| `core_sync` / `core_backup` | Not started | P5 (sync protocol) / P4 (snapshot, export, import) |
-| G4–G8 gates | Not started | Export equivalence / sync idempotence / two-client consistency / offline usability / snapshot recoverability |
+| **B93 - main-page plans, recurring rules, drop-down time pickers** | **Delivered** | A to-do sent to the main page now lands on the day the journal is showing; the to-do pool lists the recurring rules and edits them in place; every time editor became a drop-down instead of a typed field; the main-page task dialog gained PC / mobile reminder switches; the "visible in the calendar but not on the journal page" defect was fixed |
+| **B94 - festivals on the calendar, address-book import** | **Delivered (1.2.23)** | Taller calendar cells with the festivals under the date (12 solar plus 13 lunar in the Chinese interface), a festival settings page with everything ticked by default, and an Android import of address-book birthdays and anniversaries with separate PC / mobile reminder switches and a reminder time |
+| `apps/android` | **Delivered (B88 / B89 / B93 / B94)** | The Android client is built from the same Flutter codebase as the Windows installer and ships the Today / To-do pool / More surfaces, the in-app updater and - as of 1.2.23 - the address-book birthday import |
+| `core_sync` | **Delivered (B76 / B81)** | The oplog delta engine, peer pairing, the LAN and WebDAV transports and the sync page inside Settings are all in place |
+| `core_backup` | Not started | P4 (snapshot, export, import); the package does not exist yet |
+| G4 | **Delivered (B53)** | Site manifest vs the single package in `release\` - the two must not drift apart |
+| G5–G8 | Not started | Export equivalence / sync idempotence / two-client consistency / offline usability / snapshot recoverability |
 | Coverage threshold | Not enforced | Planned at ≥ 70%; requires the `coverage` package |
 
 **Known issues that do not affect usage**:
@@ -478,14 +510,14 @@ On the product rename (`practilog` → `actlog`): this was an **in-place rename,
 2. `window_manager` / `tray_manager` still use the legacy bridge API (officially marked deprecated); the native API migration is left for later.
 3. The tray icon only exists while the process is alive; if you cannot see it under the taskbar `^`, the first suspect is that **the process is not running** — check with `tools/verify/tray_alive_check.ps1`.
 4. High DPI: real-machine frame capture at 125% / 100% display scaling is not finished yet; only 150% is covered.
-5. The Android client has not started, so "two-client consistency" is currently guaranteed only at the level of the domain model and the database contract, with no second client measured.
+5. The Android client runs from the same codebase but is not feature-identical: the calendar month view stays desktop-only, so "two-client consistency" is guaranteed at the domain-model and database-contract level rather than by comparing the two pixels side by side.
 
 ---
 
 ## Contributing
 
 1. Read [`AGENTS.md`](AGENTS.md) (the engineering rules) and [the development plan](docs/%E5%BC%80%E5%8F%91%E8%AE%A1%E5%88%92.md) (milestones and criteria) before changing anything; when they conflict, the assignment contract of the current round wins.
-2. **`docs/schema_v1.sql` is FROZEN**: no new tables, no changed columns, no changed constraints. If a table really must change, land a migration script and a migration test first.
+2. **The schema only moves through migrations**: [`docs/schema_v1.sql`](docs/schema_v1.sql) is the v1 snapshot and the live database is at **v14**. A new table, a changed column or a changed constraint has to land as a migration script plus its own migration test first - never as a casual edit.
 3. **No new dependencies** unless you can show that the existing ones cannot do the job.
 4. Run at least this before committing:
 

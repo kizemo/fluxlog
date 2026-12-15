@@ -147,6 +147,28 @@ abstract class DialogL10n {
   String get dialogTodoPull;
 
   // ---------------------------------------------------------------------------
+  // 「循环任务起止日」「待办加入主页计划」「学习提醒时刻」（出处：B90 批次）
+  // ---------------------------------------------------------------------------
+
+  /// 字段名：循环任务的截止日期（起始日期复用 `dialogHabitStartDate`）。
+  String get dialogRecurringEndDate;
+
+  /// 截止日留空时的说明文案。
+  String get dialogRecurringNoEndDate;
+
+  /// 面板标题：把待办加入主页计划。
+  String get dialogTodoPlanTitle;
+
+  /// 字段名：加入计划的日期。
+  String get dialogTodoPlanDate;
+
+  /// 字段名：加入计划的开始时刻（留空即不排具体时刻）。
+  String get dialogTodoPlanTime;
+
+  /// 字段名：学习计划的每日提醒时刻。
+  String get dialogLearningReminderAt;
+
+  // ---------------------------------------------------------------------------
   // 「添加循环任务」面板（出处：`widgets\recurring_task_dialog.dart`）
   // ---------------------------------------------------------------------------
 
@@ -564,6 +586,30 @@ mixin DialogZhL10n implements DialogL10n {
   /// 旧代码：`widgets\quick_todo_dialog.dart:431` —— `'捞入'`。
   @override
   String get dialogTodoPull => '捞入';
+
+  /// B90：循环任务截止日（起始日期沿用 `'起始日期'`）。
+  @override
+  String get dialogRecurringEndDate => '截止日期';
+
+  /// B90：截止日留空的口径说明。
+  @override
+  String get dialogRecurringNoEndDate => '不限';
+
+  /// B90：待办加入主页计划的面板标题。
+  @override
+  String get dialogTodoPlanTitle => '加入主页计划';
+
+  /// B90：加入计划的日期字段名。
+  @override
+  String get dialogTodoPlanDate => '计划日期';
+
+  /// B90：加入计划的开始时刻字段名（留空即不排具体时刻）。
+  @override
+  String get dialogTodoPlanTime => '开始时刻';
+
+  /// B90：学习计划的每日提醒时刻字段名。
+  @override
+  String get dialogLearningReminderAt => '提醒时刻';
 
   /// 旧代码：`widgets\recurring_task_dialog.dart:112` —— `'至少要选一个星期'`。
   @override
@@ -1011,6 +1057,24 @@ mixin DialogEnL10n implements DialogL10n {
 
   @override
   String get dialogTodoPull => 'Pull in';
+
+  @override
+  String get dialogRecurringEndDate => 'End date';
+
+  @override
+  String get dialogRecurringNoEndDate => 'None';
+
+  @override
+  String get dialogTodoPlanTitle => 'Add to main plan';
+
+  @override
+  String get dialogTodoPlanDate => 'Plan date';
+
+  @override
+  String get dialogTodoPlanTime => 'Start time';
+
+  @override
+  String get dialogLearningReminderAt => 'Reminder time';
 
   @override
   String get dialogRecurringWeekdayRequired => 'Pick at least one weekday';

@@ -34,6 +34,8 @@ class CalendarMonthView extends StatelessWidget {
     required this.days,
     this.today,
     this.onPickDay,
+    this.festivalLabels = const <String, List<String>>{},
+    this.contactLabels = const <String, List<String>>{},
   });
 
   /// 月份 `YYYY-MM`。
@@ -48,6 +50,17 @@ class CalendarMonthView extends StatelessWidget {
   /// 点某天的回调。
   final void Function(String date)? onPickDay;
 
+  /// 日期 `YYYY-MM-DD` ⇒ 当天**已本地化**的节日名（B94）。
+  ///
+  /// 已关掉的节日、英文态下的农历/节气节日，都在上游（日历页 + W1 的
+  /// `festivalsOn(includeLunar:)`）就滤掉，控件只负责画。空/缺项 ⇒ 该行不渲染。
+  final Map<String, List<String>> festivalLabels;
+
+  /// 日期 `YYYY-MM-DD` ⇒ 当天**已本地化**的联系人纪念日短标签（B94）。
+  ///
+  /// 形如 `张三·生日`；多条由控件用 `、` 连接并省略号截断。空/缺项 ⇒ 不渲染。
+  final Map<String, List<String>> contactLabels;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -61,42 +74,57 @@ class CalendarMonthView extends StatelessWidget {
     final pick = onPickDay;
     final CalendarMonthTally tally = CalendarMonthTally.of(days, month);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.calendarMonthLabel(month), style: theme.textTheme.titleLarge),
-        const SizedBox(height: AppTokens.gapCard),
-        _summaryLine(theme, t, density, l10n, tally),
-        const SizedBox(height: AppTokens.gapCard),
-        Row(
-          children: [
-            for (final label in l10n.calendarWeekdaysShort)
-              Expanded(
-                child: Center(
-                  child: Text(label, style: theme.textTheme.labelSmall),
+    // 网格按 68/76/84 加高后，这个部件的自然高度已可能超过父级给它的固定高度
+    // （生产里 600 高的窄视口、宽松档会溢出 52px）。包一层滚动容器只为让自身在
+    // 任意高度约束下都不溢出 —— 几何、key、`shrinkWrap` 全不变，页面真正的滚动
+    // 仍由外层 `LedgerPaper`（`calendar_page`）提供。
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.calendarMonthLabel(month),
+            style: theme.textTheme.titleLarge,
+          ),
+          const SizedBox(height: AppTokens.gapCard),
+          _summaryLine(theme, t, density, l10n, tally),
+          const SizedBox(height: AppTokens.gapCard),
+          Row(
+            children: [
+              for (final label in l10n.calendarWeekdaysShort)
+                Expanded(
+                  child: Center(
+                    child: Text(label, style: theme.textTheme.labelSmall),
+                  ),
                 ),
-              ),
-          ],
-        ),
-        GridView.count(
-          key: const ValueKey('month-grid'),
-          crossAxisCount: 7,
-          mainAxisExtent: density.calendarCellExtent,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final cell in grid)
-              _DayCell(
-                key: ValueKey('day-${cell.date}'),
-                cell: cell,
-                summary: byDate[cell.date],
-                onTap: pick == null ? null : () => pick(cell.date),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppTokens.gapCard),
-        _legend(theme, t, density, l10n),
-      ],
+            ],
+          ),
+          GridView.count(
+            key: const ValueKey('month-grid'),
+            crossAxisCount: 7,
+            mainAxisExtent: density.calendarCellExtent,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final cell in grid)
+                _DayCell(
+                  key: ValueKey('day-${cell.date}'),
+                  cell: cell,
+                  summary: byDate[cell.date],
+                  // 按格取，**不按格 N+1 查**：两张映射都是「日期 → 已本地化
+                  // 文本」，缺键即「这天没有可显示的行」，控件不回头问仓储。
+                  festivalLabels:
+                      festivalLabels[cell.date] ?? const <String>[],
+                  contactLabels:
+                      contactLabels[cell.date] ?? const <String>[],
+                  onTap: pick == null ? null : () => pick(cell.date),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.gapCard),
+          _legend(theme, t, density, l10n),
+        ],
+      ),
     );
   }
 
@@ -444,11 +472,23 @@ class _DayCell extends StatelessWidget {
     super.key,
     required this.cell,
     required this.summary,
+    required this.festivalLabels,
+    required this.contactLabels,
     required this.onTap,
   });
 
   final CalendarCell cell;
   final CalendarDaySummary? summary;
+
+  /// 第一行副文本：节日名（中文态含农历节日），**已本地化**。
+  ///
+  /// 控件只负责「一行、最多一条、放不下省略号」；哪些节日该出现（关掉的
+  /// 节日、英文态的农历节日）由上游 `calendar_page` 过滤完再传进来。
+  final List<String> festivalLabels;
+
+  /// 第二行副文本：联系人纪念日（`张三·生日`），**已本地化**。
+  final List<String> contactLabels;
+
   final VoidCallback? onTap;
 
   /// 今天：`calendar-cell-today` 定位，格子本身的墨环是 `calendar-today-marker`。
@@ -545,6 +585,7 @@ class _DayCell extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           _numberLine(theme, t, density, l10n, number),
+          ..._subLines(theme, t, density),
           if (showSpine) ...<Widget>[
             const SizedBox(height: AppTokens.calendarStackGap),
             // 批注线的位置**恒定**留出来：设计稿里赭石线是浮在日号与脊线
@@ -696,6 +737,78 @@ class _DayCell extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.accent,
         borderRadius: BorderRadius.circular(1),
+      ),
+    );
+  }
+
+  /// 两行副文本：第一行节日、第二行联系人纪念日。
+  ///
+  /// 只在**本月格**渲染。补白格（上/下月的灰日）本就不参与本月口径，给它挂
+  /// 节日本身就自相矛盾；而且补白格的日期串属于相邻月份，上游按本月过滤时
+  /// 本来也不会给它备数据 —— 两处一起守住，免得哪天上游放松过滤就漏出来。
+  ///
+  /// 同一行有多个条目时用中文顿号 `、` 连接成一句（派工书 B1.4）：格宽放不下
+  /// 的部分由 `maxLines: 1` + 省略号截断，而不是把后面的条目整条丢掉 ——
+  /// 丢掉会让「今天既是元旦又是某人生日」这类信息静默消失。
+  /// 两行都空时返回空列表，调用点据此不渲染任何副文本行。
+  List<Widget> _subLines(
+    ThemeData theme,
+    ThemeTokens t,
+    DensityProfile density,
+  ) {
+    if (!cell.inMonth) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      if (festivalLabels.isNotEmpty)
+        _subLine(
+          theme,
+          t,
+          density,
+          key: const ValueKey('calendar-festival-row'),
+          text: festivalLabels.join('、'),
+        ),
+      if (contactLabels.isNotEmpty)
+        _subLine(
+          theme,
+          t,
+          density,
+          key: const ValueKey('calendar-contact-row'),
+          text: contactLabels.join('、'),
+        ),
+    ];
+  }
+
+  /// 单行副文本：高度写死 `calendarSubRowExtent`，占满格宽、居中、超长省略。
+  ///
+  /// 高度必须由外层 `SizedBox` 定，不能靠 `Text` 自然高度：`height: 1` 只锁住
+  /// 一行内部的行距，锁不住这一行实际占多高（中文字体按字号回推 ascent /
+  /// descent）。不写死就无法把三档排版预算算准，也就会出现「某一档把脊线挤出
+  /// 格子」这种只在某个字号下才犯的病。
+  Widget _subLine(
+    ThemeData theme,
+    ThemeTokens t,
+    DensityProfile density, {
+    required Key key,
+    required String text,
+  }) {
+    return SizedBox(
+      key: key,
+      height: density.calendarSubRowExtent,
+      width: double.infinity,
+      child: Center(
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontSize: density.calendarSubTextSize,
+            color: t.ink2,
+            height: 1,
+          ),
+        ),
       ),
     );
   }

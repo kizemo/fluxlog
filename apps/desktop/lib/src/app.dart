@@ -371,10 +371,9 @@ class _ShellHostState extends State<ShellHost> {
       // 只是不再占编号、也不再吃 `Ctrl+N`）。
       'habits' => const HabitsPage(),
       'habit_manager' => const HabitManagerPage(),
-      // 日历页在壳内没有可 pop 的宿主栈，点格子后靠回调回今日。
-      'calendar' => CalendarPage(
-        onDayPicked: () => setState(() => _nav = ShellHost.kTodayNavId),
-      ),
+      // B90 需求 3：日历页点格子后**留在原地**（网格下方换成那天的计划列表），
+      // 不再回今日页，所以这里不再需要 `onDayPicked` 回调。
+      'calendar' => const CalendarPage(),
       'settings' => SettingsPage(
         initialTab: widget.initialSettingsTab ?? 'appearance',
       ),

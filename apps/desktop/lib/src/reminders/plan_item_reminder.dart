@@ -12,7 +12,11 @@
 // 就把「添加到计划」整条路径炸掉。
 // =============================================================================
 
-import 'package:core_data/core_data.dart';
+// `hide remindAtMillis`：B90 起 `core_data` 也导出了同名函数（口径一致，
+// 见 `support.dart`），与本文件依赖的 `reminder_time.dart` 同名冲突。
+// 这里要的是 desktop 侧 B79 契约（`reminder_scheduler_test.dart` 测的就是它），
+// 故显式隐藏仓储层那份，而不是反过来改 `packages/core_data/**`。
+import 'package:core_data/core_data.dart' hide remindAtMillis;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 
