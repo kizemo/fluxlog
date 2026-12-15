@@ -130,11 +130,13 @@
 - [x] W2 派工书落盘并派工
 - [x] W2 收工：PC 日历格 + 两个设置 tab + 移动端两页 + l10n + 提醒排期
 - [x] W4 派工并收工：版本抬到 1.2.23+21（7 个文件）
-- [ ] 控制器亲跑权威门禁：全绿 + 越界比对 0
-- [ ] 真机取证：PC 装机帧 + 安卓真机帧（含日历节日行 / 通讯录导入）
-- [ ] 构建：Windows release + 安装器 + arm64 APK
-- [ ] commit + push（英文 subject）+ annotated tag `v1.2.23`
-- [ ] GitHub Release `v1.2.23`（英文标题与说明）
-- [ ] 站内 `aiec.fun` 发布 + `version.json` 双份字节一致 + 公网回读
-- [ ] README 优化（英文）
-- [ ] 收口：`docs\b81-ledger.md` §49 + `docs\handoff-b94-*.md` + `AGENTS.md` §7.18 + 新坑登记 + `docs\schema_v1.sql` 补两张新表
+- [x] 控制器亲跑权威门禁：全绿 + 越界比对 0
+- [x] 真机取证：PC 装机帧 + 安卓真机帧（含日历节日行 / 通讯录导入）
+- [x] 构建：Windows release + 安装器 + arm64 APK
+- [x] commit + push（英文 subject）+ annotated tag `v1.2.23`
+- [x] GitHub Release `v1.2.23`（英文标题与说明）
+- [x] 站内 `aiec.fun` 发布 + `version.json` 双份字节一致 + 公网回读
+- [x] README 优化（英文）
+- [x] 收口：`docs\b81-ledger.md` §49 + `docs\handoff-b94-*.md` + `AGENTS.md` §7.18 + 新坑登记 + `docs\schema_v1.sql` 补两张新表
+
+> **schema_v1.sql 裁决（2026-12-15 控制器）**：`docs\schema_v1.sql` 是 **v1 FROZEN 参考件**（只列 14 张表），`packages\core_db\test\schema_consistency_test.dart` 对它有两条硬断言 —— ① 参考库表数 `expect(referenceTables.length, 14)`；② drift 减参考库的差集必须**恰好**等于 13 个表名（其中含 `festival_pref` / `contact_event`）。⇒ 往该文件补这两张表会把这两条断言直接打红（core_db 基线 238 破），且 AGENTS.md 第 6 节已把该文件登记为数据模型真源（FROZEN，14 表）。**裁决 = 不改 FROZEN 件**：v14 两张表的权威结构以 `packages\core_db\lib\src\tables.dart`（drift 定义）与迁移代码为准，本项按「**登记遗留**」结案（详见台账 49.11 节）。

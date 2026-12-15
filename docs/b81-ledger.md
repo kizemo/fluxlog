@@ -2864,3 +2864,113 @@ summary 落盘：`reports\task51-gate\summary.txt`（LEN=6296 / sha16 `56BCD2641
 - **R4 复核**：`release\` 顶层 **exe = 1 / apk = 1**；`.published-kept` 归档 6 件（1.2.18 / 1.2.21 / 1.2.22 的 exe + apk）**未删**。
 - **R4 口径澄清（源码重构，非禁删对象）**：W2 把 `apps\desktop\lib\src\widgets\calendar_side_rail.dart`（17,426 B）与 `apps\desktop\test\calendar_side_rail_test.dart`（17,757 B）重构为 `calendar_day_plan.dart` / `calendar_day_plan_test.dart`（git 记为 A/D）。R4「一律不删只可改名归档」的对象是**字体、许可证、安装包本体、用户数据**，不含源码；且两份旧文件字节**已归档留证** —— `reports\b94\archived-src-calendar_side_rail.dart.txt`（17,426 B / sha16 `820DA92268720390`）、`reports\b94\archived-src-calendar_side_rail_test.dart.txt`（17,757 B / sha16 `CD6490AC1E5D743E`），并完整留存于 git 历史 `7bb3ee0` ⇒ **无内容丢失**。
 **真源**：台账 `docs\b81-ledger.md` §49｜交接 `docs\handoff-b94-20261215.md`｜证据 `reports\b94\`（含 `git-closeout.txt`）｜计划 `docs\b94-plan.md`。
+
+### 49.11 B94 尾段：core_sync 抖动定性、门禁第 4/5/6 轮与最终处置
+
+**背景**：B94 的产品成果（commit `c13a41a`）、tag `v1.2.23`、GitHub Release、站内发布全部完成并已 push；
+台账与 AGENTS.md 的 git 收口补登（commit `85a080c`）也已 push。收口后控制器在**最终树**上复跑权威门禁，
+第 4 轮判 FAIL，唯一红项落在 `packages/core_sync`。
+
+**第 4 轮读数**（`reports\b94\gate-round4.txt`，RUN_AT=2026-12-15 14:32:29，树 = `85a080c`）：
+
+- `GATE_VERDICT=FAIL`，`GATE_FAILURES=3`，三个 FAIL_ITEM 全部指向 core_sync：
+  `core_sync.test:EXIT=1`、`core_sync.test:RESULT=FAIL`、`core_sync.test:COUNT=176 EXPECT=177`。
+- 其余全绿：desktop **1906**（`DESKTOP_EXPECTED=1906`）、core_data **487**、core_db **238**、core_domain **110**；
+  五处 analyze 全部逐字 `No issues found!`；`VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_NEW_NON_ASCII=0` /
+  `PS1_ASCII_VIOLATIONS=0` / `SITE_VERSION_CHECK=PASS`；`STATUS_LINES=0`（工作树干净）/ `HEAD=85a080c` / `AHEAD=0`。
+
+**失败面只有一条**（盘上证据 `reports\task51-gate\core_sync.test.txt` 第 300–302 行，提取件
+`reports\b94\core-sync-gate4-detail.txt`）：
+
+```
+L300: 00:08 +143 -1: test\discovery_test.dart: repeated replies from one device collapse by deviceId [E]
+L301: Expected: <2>
+L302: Actual: <1>
+L371: 00:25 +176 -1: Some tests failed.
+```
+
+即：三条应答（dev-dup ×2 + dev-other ×1）应当按 deviceId 收敛成 **2** 条，实测只收敛出 **1** 条，
+有一整轮应答没有进入 `found`。
+
+**与 B94 无因果关系**：B94 的产品 commit `c13a41a` 对 `packages/` 的改动只有 `core_db` / `core_data` /
+`core_domain`，**没有碰 `core_sync` 一个字节**；门禁第 2、3 轮跑的是同一份 `core_sync` 代码，均 177 全绿；
+整包复跑也通过（`reports\b94\core-sync-suite-rerun.txt`，`00:25 +177: All tests passed!`）⇒ 属**间歇性**问题。
+
+**口径订正（作废上一轮的错误结论）**：上一轮记的「单跑该文件稳定失败」是**坏命令造出来的假象**。
+当时用的命令 `dart test test/discovery_test.dart --plain-name "repeated replies from one device collapse by deviceId"`
+在 shell 层**引号被吞**，句子被拆成 7 个独立词，`dart test` 把每个词当成一个测试文件路径，于是产生 7 条
+`Failed to load "<word>": Does not exist.`；末行 `+1 -7` 里的 **`+1` 说明目标用例每次都通过**，
+那 7 个 `-` 全是加载错误。证据见 `reports\b94\core-sync-flake-run1.txt` ~ `core-sync-flake-run5.txt`。
+⇒ 真实失败面是「**整包并发**时才偶发」，属既有 UDP 用例时序 / 隔离问题，不是功能缺陷。
+
+**处置（不靠放宽判据）**：派 W5 worker 修确定性，写集 = `packages\core_sync\test\discovery_test.dart`
+（必要时 `packages\core_sync\lib\src\discovery.dart`），派工书 `docs\b94-dispatch-w5-core-sync-flake.md`。
+硬约束：**整包用例总数必须仍为 177**（门禁 `EXPECT=177` 是硬数字，不许增减用例）、不许改门禁脚本的
+任何期望值或阈值、不许削弱断言语义（必须仍断言 `found.length == 2` 且 `dev-dup` 恰好出现 1 次，
+不许换成 `isNotEmpty` / `greaterThan(1)`）、不许引入新依赖。
+
+**本棒唯一一次 R8 偏离（已登记）**：AGENTS.md 第 2 节 R8 登记的子会话模型键
+`custom_provider:provider-aa5659/deepseek-v4.1-flash-1017` **已不在当前运行时模型目录**，
+且本运行时要求 `provider/model` 语法、拒绝 `custom_provider:` 形式；W5 改为「**不覆盖模型 = 继承本会话模型**」
++ 显式 `effort=max` 派工，并在派工书首段向 worker 声明该口径。已三处留档：派工书首段、
+AGENTS.md 第 2 节 R8 条目（2026-12-15 补记）、本节。
+
+**W5 处置结果（worker 已终态，控制器盘上复核通过）**：
+
+- **根因定性 = 环境性丢包**：一次扫描的应答组若未全部落进 3000 ms 超时窗口，`discoverLanDevices`
+  只返回部分设备集（实测 1 个而非 2 个），而用例只扫一次就断言「恰好 2 个」。产品侧去重语义本身正确
+  ⇒ **`packages\core_sync\lib\src\discovery.dart` 未改一字节**。
+- **改动仅 `packages\core_sync\test\discovery_test.dart`**（+30 / −9）：① 假对端应答发送包
+  `try/catch SocketException`（不可达应答地址上的挂起 ICMP 错误不得掐断收包循环）；② 扫描重试至收齐
+  （`for attempt < 4`，单次窗口仍是原样 3000 ms）。**断言语义一字未改**（仍断言 `found.length == 2`
+  且 `dev-dup` 恰好出现 1 次），**整包用例总数仍 177**。
+- **W5 验收实测**（`reports\b94\w5-core-sync-acceptance.md`，18,153 B）：A1 整包连跑 5 次 = 5/5
+  `+177: All tests passed!`；A2 单文件连跑 5 次 = 5/5 `+10`；A4 `dart analyze` = `No issues found!`；
+  A5 用例总数 = 177（该文件仍 10 条）。
+- **A3 降级（如实记，不记 PASS）**：判据要求的「3 个整包进程同时起」在本机**不具备条件**，两条互相独立的原因：
+  ① **native-asset 文件占用** —— 同一 workspace 内运行中的测试进程独占 `.dart_tool\lib\sqlite3.dll`
+  （独占打开探针实测 `because it is being used by another process`），第二个 `dart test` 启动期删不掉它
+  ⇒ `PathAccessException (OS Error 5 / 拒绝访问)`；`dart test` 无 `--packages` 选项、dartdev 也没有
+  环境变量可改 native asset 输出目录；② **沙箱隔离需联网重下 native asset**，本机 TLS 建立后 165 s 零输出。
+  实测装置 v1（3 进程同时起，9 次）与 v2（错峰启动，9 次）里，**失败全部发生在启动期**（末行停在
+  `Running build hooks...`），**没有任何用例失败**；成功的 4 次末行均为 `+177: All tests passed!`。
+  **降级装置**：A3b（单进程 `-j 20`，3 轮，3/3 绿）+ A3c（单进程 `-j 20` + 随机化交错，3 轮，3/3 绿）。
+- **鉴别力自证**：同一故障注入下，改前复现 `Expected: <2> / Actual: <1>`
+  （`reports\b94\w5-repro-fault.out.txt`，与门禁日志逐字同形），改后同一注入
+  `00:11 +10: All tests passed!`（`reports\b94\w5-fix-faultcheck.out.txt`）。
+- **控制器盘上复核**：`git status` 仅三处（`AGENTS.md` + `packages/core_sync/test/discovery_test.dart`
+  + `docs/b94-dispatch-w5-core-sync-flake.md`），**`lib\src\discovery.dart` 零改动**；插桩扫描
+  `NO_DIAG_LEFT=True`；diff 逐行读过、断言未削弱；`packages/` 与沙箱内 reparse point = 0；
+  源码卫生 `bytes=10462 / BOM=False / CR=0 / NUL=0 / print_count=0 / test_cases=10`。
+
+**沙箱残留（R4 登记，未删）**：A3 装置 v3 的沙箱目录 `reports\b94\conc-sb`（**174 文件 / 104,263,392 B**）
+已用 `Move-Item` **改名**为 `reports\b94\conc-sb.archived-20261215`（`ARCHIVED=OK`），**未删**；
+目录联接已先拆除以免误伤真实包。`reports\` 整目录被 `.gitignore` 忽略 ⇒ 证据只落盘、不进 git。
+
+**第 5 轮门禁（树 `e2d0ff7`，W5 修复后）**（`reports\b94\gate-round5.txt`，RUN_AT=2026-12-15 15:30:06）：
+
+- **所有测试与五处 analyze 全绿**：desktop **1906**（`DESKTOP_TEST_ATTEMPTS=1` / `RETRY=NONE`）/ core_data **487** / core_db **238** / core_domain **110** / **core_sync 177**（W5 修复生效，本轮未复现抖动）；五处 analyze 逐字 `No issues found!`（VERBATIM ×5）；`VIOLATIONS=0` / `OUT_OF_SET=0` / `SITE_VERSION_CHECK=PASS`；`STATUS_LINES=0` / `HEAD=e2d0ff7` / `AHEAD=0`。
+- **但整轮仍判 FAIL（1 项）**：`GATE_VERDICT=FAIL` / `GATE_FAILURES=1` / `FAIL_ITEM=PS1_ASCII_VIOLATIONS=2` —— W5 留在 `reports\b94\` 的两个 A3 装置脚本（`w5-a3-run.ps1` / `w5-a3-sandbox.ps1`）带**中文注释**，违反本仓库「`.ps1` 纯 ASCII + CRLF + 无 BOM」纪律；**与产品代码、与 W5 修复、与 core_sync 全部无关**（该轮测试与 analyze 当时已全绿）。
+
+**第 6 轮门禁（PS1 红项处置后，权威终判）**（`reports\b94\gate-round6.txt`，RUN_AT=2026-12-15 15:40:36，树 = `e2d0ff7`）：
+
+- `GATE_VERDICT=PASS` / `GATE_FAILURES=0`；desktop **1906**（`DESKTOP_TEST_ATTEMPTS=1` / `RETRY=NONE`）/ core_data **487** / core_db **238** / core_domain **110** / **core_sync 177**；五处 analyze 逐字 `No issues found!`（VERBATIM ×5）。
+- `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_SCAN_EXIT=0` / `PS1_SCANNED=859` / `PS1_NON_ASCII_TOTAL=62`（全在基线内）/ `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`；`SITE_CHECK_EXIT=0` / `SITE_VERSION_CHECK=PASS`；`STATUS_LINES=1`（= 控制器当轮对 `AGENTS.md` 的坑 270/271 补记；`AGENTS.md` 已在门禁 `$patterns` 白名单内 ⇒ `OUT_OF_SET=0`）；`HEAD=e2d0ff7` / `AHEAD=0`。
+- **PS1 红项处置**：两个 A3 装置脚本改写为**纯 ASCII + CRLF + 无 BOM**（中文注释段改写为英文并指回本验收报告，执行代码未改；仅一条 `Write-Output` 的中文格式串改为 `next process start reason`）；改完先用 `reports\task57-ps1-ascii-scan.ps1 -Root <仓库根>` 单独复扫（秒级）得 `PS1_ASCII_VIOLATIONS=0`，再复跑整轮门禁 ⇒ PASS。**未放宽任何阈值**（坑 254 口径：只对齐事实、不改判据）。
+- **门禁失败项清单（全量）**：`$failures` 只认 10 条硬判据（各项 `EXIT` / `RESULT` / `ANALYZE` / `COUNT`、`PACKAGES_TOUCHED`、`OUT_OF_SET`、`PS1_ASCII_VIOLATIONS`、`PS1_SCAN_EXIT`、`SITE_VERSION_CHECK`、`ANDROID_GATE`）；`STATUS_LINES` 与 `FP_*` 指纹只是**信息行**，不作判据。
+
+
+
+**第三次提交（已 push）**：commit `e2d0ff7`（**3 文件 / +216 −10**）= `packages\core_sync\test\discovery_test.dart`
+（用例确定性修复）+ `AGENTS.md`（R8 模型键口径 + 坑 269）+ `docs\b94-dispatch-w5-core-sync-flake.md`（W5 派工书）；
+subject 英文 `test: make core_sync discovery dedup case deterministic`；推送 `85a080c..e2d0ff7`，
+**AHEAD=0 / BEHIND=0 / 工作树干净**。
+
+**`docs\schema_v1.sql` 裁决（登记遗留，不改 FROZEN 件）**：B94 计划第 7 节原写「收口时补两张新表」。
+盘上核实：`docs\schema_v1.sql`（24,568 B / 466 行 / LF / 无 BOM）是 **v1 FROZEN 参考件**，只列 14 张表；
+`packages\core_db\test\schema_consistency_test.dart` 对它有两条硬断言 —— ① 参考库表数 `expect(referenceTables.length, 14)`；
+② drift 减参考库的差集必须**恰好**等于 13 个表名（含 `festival_pref` / `contact_event`）。
+该用例另有显式注释：v2 / v3 / v5 / v10 / v14 各版**不另出 docs DDL 文件**，改用「白名单」对照。
+⇒ **往该文件补两表会把这两条断言直接打红**（core_db 基线 238 破），且 AGENTS.md 第 6 节已把
+「`docs\schema_v1.sql`（FROZEN，14 表）」登记为数据模型真源。**裁决 = 不改 FROZEN 件**，v14 两表的
+权威结构留在 `packages\core_db\lib\src\tables.dart`（drift 定义）与迁移代码里，本项按「**登记遗留**」结案。
