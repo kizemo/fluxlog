@@ -2856,4 +2856,11 @@ summary 落盘：`reports\task51-gate\summary.txt`（LEN=6296 / sha16 `56BCD2641
 
 264 `reports\` 脚本里硬编码别的项目绝对路径（`reports\task29-desktop-check.ps1` 原指向 practilog）⇒ 改用 `$PSScriptRoot`；265 `Start-Process -Wait` + `-RedirectStandardOutput` 跑长构建永久阻塞（管道被子进程继承）⇒ 不加 `-Wait` + 轮询日志；266 华为机 `adb install -r` 挂死且无弹窗 ⇒ `adb push` + `adb shell pm install -r -g` + 两段弹窗点按；267 统计改动条数必须 `git status --short --untracked-files=all` + `@($st).Count`；268 站内发布 `--dry-run` 的正常退出码是 **2** 不是 0。
 
-**真源**：台账 `docs\b81-ledger.md` §49｜交接 `docs\handoff-b94-20261215.md`｜证据 `reports\b94\`｜计划 `docs\b94-plan.md`。
+### 49.10 git 收口补登（commit / tag / Release · 盘上回读）
+
+- **git 已提交推送**：产品批 `c13a41a`（**140 文件 / +27,574 −7,363**，subject 英文 `feat: add festival calendar, lunar dates and contact anniversaries (1.2.23+21)`，body 中文）；`origin/main` = `7bb3ee0..c13a41a`，**AHEAD=0 / BEHIND=0 / 工作树干净**（盘上回读 `reports\b94\git-closeout.txt`）。
+- **annotated tag `v1.2.23`**：tag 对象 `7a6caec9472209c3a9a356b7c47e9e928f04a60a` → 指向 commit `c13a41a2dbf6ee23bbe56f46e834b8f036a4cb02`；注解英文 `FluxLog 1.2.23 (build 21) - festival calendar, lunar dates, contact anniversaries`；远端 `refs/tags/v1.2.23` 与本地逐字一致（`git ls-remote` 回读）。
+- **GitHub Release 已发布**：https://github.com/kizemo/fluxlog/releases/tag/v1.2.23 （标题 `FluxLog 1.2.23 - Festival Calendar, Lunar Dates and Contact Anniversaries`，`isDraft=false` / `isPrerelease=false`，`publishedAt=2026-12-15T06:20:47Z`）；资产 2 个 = `fluxlog-Setup-1.2.23.exe`（23,681,175 B，服务端 digest `sha256:4d46ee1c449c8c05…`）+ `fluxlog-android-1.2.23-arm64.apk`（42,507,793 B，服务端 digest `sha256:09249a581e87ad73…`）—— **服务端 digest 与盘上 sha256 逐字一致**。
+- **R4 复核**：`release\` 顶层 **exe = 1 / apk = 1**；`.published-kept` 归档 6 件（1.2.18 / 1.2.21 / 1.2.22 的 exe + apk）**未删**。
+- **R4 口径澄清（源码重构，非禁删对象）**：W2 把 `apps\desktop\lib\src\widgets\calendar_side_rail.dart`（17,426 B）与 `apps\desktop\test\calendar_side_rail_test.dart`（17,757 B）重构为 `calendar_day_plan.dart` / `calendar_day_plan_test.dart`（git 记为 A/D）。R4「一律不删只可改名归档」的对象是**字体、许可证、安装包本体、用户数据**，不含源码；且两份旧文件字节**已归档留证** —— `reports\b94\archived-src-calendar_side_rail.dart.txt`（17,426 B / sha16 `820DA92268720390`）、`reports\b94\archived-src-calendar_side_rail_test.dart.txt`（17,757 B / sha16 `CD6490AC1E5D743E`），并完整留存于 git 历史 `7bb3ee0` ⇒ **无内容丢失**。
+**真源**：台账 `docs\b81-ledger.md` §49｜交接 `docs\handoff-b94-20261215.md`｜证据 `reports\b94\`（含 `git-closeout.txt`）｜计划 `docs\b94-plan.md`。
