@@ -219,7 +219,7 @@ desktop **+330** / core_data **+153** / core_db +71 / `VIOLATIONS=0`）。
 
 ### R8 · 派工契约（子会话）
 
-- 新起子会话必须显式指定模型 `custom_provider:provider-aa5659/deepseek-v4.1-flash-1017`，且**必须显式给 `effort`**（只接受 `high` / `max`）。
+- 新起子会话必须显式指定模型，且**必须显式给 `effort`**（只接受 `high` / `max`）。**模型键以当前运行时目录为准**：登记过的 `custom_provider:provider-aa5659/deepseek-v4.1-flash-1017` 已于 2026-12-15（B94 尾段）从目录移除，且本运行时要求 `provider/model` 语法、拒绝 `custom_provider:` 前缀形式（会直接拒绝派工）。键不可用时**不许猜键重试**，改为「**不覆盖模型 = 继承本会话模型**」+ 显式 `effort`，并在派工书首段向 worker 声明该口径、在台账登记这是对 R8 的偏离。
 - 派工书（brief）是**唯一实现契约**，比计划正文优先。worker 拿到派工书后不得自行扩大范围。
 - 波形：写集互不重叠才并行；重叠则串行，同一文件只允许一个写者。
 
@@ -704,6 +704,8 @@ practilog/
 267. **统计工作区改动条数必须用 `git status --short --untracked-files=all` 收进数组再 `@($st).Count`**（2026-12-15 B94 实测）：`git status --porcelain | Measure-Object -Line` 与 `Select-Object` 混用会**吞掉输出**，得到与实际不符的条数；默认不加 `-uall` 还会漏掉未跟踪目录里的新文件；正确做法 = `git -c core.quotepath=false status --short --untracked-files=all`，并把原始数组整段落盘留证（如 `reports\b94\git-status-precommit.txt`）。
 
 268. **站内发布脚本的 `--dry-run` 正常退出码是 2，不是 0**（2026-12-15 B94 实测）：`tools\publish\publish_site_delta.py --dry-run` 在校验通过后以 **exit 2** 结束（含义是「预演通过、等待真发」），若按「exit≠0 即失败」判断会误判成发布脚本坏了；正确做法 = 先读 dry-run 输出里的逐项校验行（两份 `version.json` 逐字一致、旧包被**改名**归档为 `.superseded-*` 而非删除），确认后再去掉 `--dry-run` 真发（真发 exit=0，且每个上传文件都要做服务端 md5 回验）。
+
+269. **`dart test --plain-name "<多词用例名>"` 的引号在 shell 层可能被吞 ⇒ 用例名被拆成多个「测试路径」**（2026-12-15 B94 实测）：引号被吞后 `dart test` 会把每个词当成一个测试文件路径，产生 N 条 `Failed to load "<word>": Does not exist.`，末行形如 `+1 -7: Some tests failed.` —— **`-7` 是加载错误数，不是用例失败数**，而 `+1` 说明目标用例其实每次都通过了。定性「某用例是否失败」之前必须先核对输出头部的用例名；正确做法 = 用 `-ArgumentList` 数组传参（元素含空格时由 PowerShell 自动加引号）并复核输出头部。本项目此坑曾把「整包并发偶发失败」误判成「单跑稳定失败」，据此写下的结论必须作废重判。
 
 ## 6. 权威文档导航（哪件事以谁为准）
 
