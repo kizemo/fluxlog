@@ -4320,3 +4320,8 @@ worker 报告：按钮文案原写「在今日页打开这一天 / Open this day
 #### 64.8 真源
 
 派工书 `docs\b109-plan.md`｜台账本节 §64｜`AGENTS.md` §7.33｜交接 `docs\handoff-b109-20261219.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b109\gate-b109-run1.txt`）｜发布证据 `reports\b109\publish-dryrun.txt` / `publish-site.txt`｜日志 `reports\b109\build-windows.log` / `build-apk4.log`。
+#### 64.9 git / GitHub 收口补登（盘上回读）
+
+- **产品批 commit**：`45deb8ca4135e2043098476fea06030c078307ab`（129 文件 / +20,564 −540，subject 英文 `feat: export documents, enable date, calendar polish and installer fix (1.2.25+23)`）；`git push origin main` ⇒ `223b5cb..45deb8c`；`release\` 与 `reports\` 未入库。
+- **annotated tag `v1.2.25`**：tag 对象 `edf9182e44d227607b81c0b99a3c10d8eff00c6a` → 指向 `45deb8c`；注解英文 `FluxLog 1.2.25 (build 23) - document export, enable date, calendar polish and installer fix`；远端 `refs/tags/v1.2.25` 已推送。
+- **GitHub Release**：https://github.com/kizemo/fluxlog/releases/tag/v1.2.25 ，标题 `FluxLog 1.2.25 - Document Export, Enable Date and Calendar Polish`，`isDraft=false` / `isPrerelease=false`，`publishedAt=2026-12-19T03:51:47Z`；资产 2 个：`fluxlog-Setup-1.2.25.exe`（24,219,742 B，digest `sha256:48689c35e6e083d1…`）、`fluxlog-android-1.2.25-arm64.apk`（44,164,898 B，digest `sha256:b0de5ba1a0bfa792…`），服务端 digest 与盘上 sha256 逐字一致。
