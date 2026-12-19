@@ -13,6 +13,10 @@
 //      原先没有标题，用户看不出这堆芯片是什么、也不知道有几条。
 //   2. 点芯片 ⇒ 打开与格子芯片同一份详情窗（`showPlanItemDetailDialog`），
 //      补上「只加点、不改内容」的缺口；拖拽排期照旧可用。
+//
+// B95 · W2（D-②）：开详情窗时**不再塞 09:00 落位**（`defaultStart` /
+//   `defaultEnd` 传 `null`）。旧口径下「不动直接保存」会把该条写成 09:00 ⇒
+//   它离开本带、静默进了方格 —— 用户只是看了一眼就被改了排期。
 // =============================================================================
 
 import 'package:core_db/core_db.dart';
@@ -25,16 +29,6 @@ import '../../theme/app_tokens.dart';
 import '../priority_hover_bubble.dart';
 import 'plan_item_detail_dialog.dart';
 import 'plan_item_detail_save.dart';
-
-/// 未排期条目库里没有起止 ⇒ 详情窗的「开始」只能给一个落位默认值。
-///
-/// 不拿 0 兜底：方格口径是 06:00–24:00（与 `recurring_task_dialog.dart` 的
-/// `_timelineFirstMinute` 同一条），0 点在格外的区域，用户点开就会看到一个
-/// 屏幕上并不存在的时刻。
-const int _fallbackStartMinute = 9 * 60;
-
-/// 未排期条目没有时长 ⇒ 「结束」默认比「开始」晚这么多（与新建对话框默认一致）。
-const int _fallbackDurationMinutes = 30;
 
 /// 「未排期」带：只列还没有起止时间的条目，可拖进格子排期。
 class UnscheduledStrip extends ConsumerWidget {
@@ -121,21 +115,22 @@ class UnscheduledStrip extends ConsumerWidget {
   /// 打开条目详情窗：与格子芯片同一份 `showPlanItemDetailDialog` + 同一份
   /// `savePlanItemDetails`，不另造第二套表单。
   ///
-  /// 未排期条目没有起止，`defaultStart` / `defaultEnd` 取 09:00 / 09:30 兜底；
-  /// 用户不动时间直接保存 ⇒ 该条被写成这个落位，从而离开本带、进入方格。
+  /// B95 · W2：**不再塞 09:00 落位**。未排期条目两列皆空 ⇒ `defaultStart` /
+  /// `defaultEnd` 传 `null` ⇒ 窗内显示「未排时段」空态。旧口径（塞 09:00 /
+  /// 09:30）会让「不动直接保存」把该条静默排进 09:00，从而离开本带 —— 那正是
+  /// D-② 缺陷本身。
   Future<void> _openDetail(
     BuildContext context,
     WidgetRef ref,
     PlanItemData row,
   ) async {
     final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
-    final int start = row.plannedStart ?? _fallbackStartMinute;
     final result = await showPlanItemDetailDialog(
       context,
       item: row,
       todayIso: ref.read(todayProvider),
-      defaultStart: start,
-      defaultEnd: row.plannedEnd ?? start + _fallbackDurationMinutes,
+      defaultStart: null,
+      defaultEnd: null,
     );
     if (result == null) {
       return;

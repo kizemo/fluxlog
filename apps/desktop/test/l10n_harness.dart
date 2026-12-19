@@ -70,6 +70,73 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.settingsResetHint: (AppLocalizations t) => t.resetPreferencesHint,
   L10nKeys.settingsResetDone: (AppLocalizations t) => t.resetDone,
   L10nKeys.settingsFootnote: (AppLocalizations t) => t.settingsFootnote,
+  // B104：导出记录为文档 / 启用日期 24 条
+  L10nKeys.settingsExportRecordsAction: (AppLocalizations t) =>
+      t.exportRecordsAction,
+  L10nKeys.settingsExportRecordsHint: (AppLocalizations t) =>
+      t.exportRecordsHint,
+  L10nKeys.settingsExportDialogTitle: (AppLocalizations t) =>
+      t.exportDialogTitle,
+  L10nKeys.settingsExportContentCategories: (AppLocalizations t) =>
+      t.exportContentCategories,
+  L10nKeys.settingsExportCategoryJournal: (AppLocalizations t) =>
+      t.exportCategoryJournal,
+  L10nKeys.settingsExportCategoryPlan: (AppLocalizations t) =>
+      t.exportCategoryPlan,
+  L10nKeys.settingsExportCategoryHabit: (AppLocalizations t) =>
+      t.exportCategoryHabit,
+  L10nKeys.settingsExportCategoryTodo: (AppLocalizations t) =>
+      t.exportCategoryTodo,
+  L10nKeys.settingsExportCategoryProject: (AppLocalizations t) =>
+      t.exportCategoryProject,
+  L10nKeys.settingsExportCategoryGoal: (AppLocalizations t) =>
+      t.exportCategoryGoal,
+  L10nKeys.settingsExportDateRange: (AppLocalizations t) => t.exportDateRange,
+  L10nKeys.settingsExportStartDate: (AppLocalizations t) => t.exportStartDate,
+  L10nKeys.settingsExportEndDate: (AppLocalizations t) => t.exportEndDate,
+  L10nKeys.settingsExportFormat: (AppLocalizations t) => t.exportFormat,
+  L10nKeys.settingsExportFormatMarkdown: (AppLocalizations t) =>
+      t.exportFormatMarkdown,
+  L10nKeys.settingsExportFormatWord: (AppLocalizations t) => t.exportFormatWord,
+  L10nKeys.settingsExportFormatPdf: (AppLocalizations t) => t.exportFormatPdf,
+  L10nKeys.settingsExportRun: (AppLocalizations t) => t.exportRun,
+  L10nKeys.settingsExportNoCategory: (AppLocalizations t) => t.exportNoCategory,
+  L10nKeys.settingsExportDone: (AppLocalizations t) => t.exportDone,
+  L10nKeys.settingsExportFailed: (AppLocalizations t) => t.exportFailed,
+  L10nKeys.settingsExportSavedTo: (AppLocalizations t) => t.exportSavedTo,
+  L10nKeys.settingsEnableDate: (AppLocalizations t) => t.enableDate,
+  L10nKeys.settingsEnableDateHint: (AppLocalizations t) => t.enableDateHint,
+  L10nKeys.settingsEnableDateChanged: (AppLocalizations t) =>
+      t.enableDateChanged,
+  L10nKeys.settingsEnableDatePick: (AppLocalizations t) => t.enableDatePick,
+  // B104：导出正文用的状态 / 字段标签 11 条
+  L10nKeys.settingsExportStatusPending: (AppLocalizations t) =>
+      t.exportStatusPending,
+  L10nKeys.settingsExportStatusDone: (AppLocalizations t) => t.exportStatusDone,
+  L10nKeys.settingsExportStatusCancelled: (AppLocalizations t) =>
+      t.exportStatusCancelled,
+  L10nKeys.settingsExportStatusDeferred: (AppLocalizations t) =>
+      t.exportStatusDeferred,
+  L10nKeys.settingsExportStatusSkipped: (AppLocalizations t) =>
+      t.exportStatusSkipped,
+  L10nKeys.settingsExportStatusFailed: (AppLocalizations t) =>
+      t.exportStatusFailed,
+  L10nKeys.settingsExportFieldDetail: (AppLocalizations t) =>
+      t.exportFieldDetail,
+  L10nKeys.settingsExportFieldResult: (AppLocalizations t) => t.exportFieldResult,
+  L10nKeys.settingsExportFieldNote: (AppLocalizations t) => t.exportFieldNote,
+  L10nKeys.settingsExportFieldStatus: (AppLocalizations t) => t.exportFieldStatus,
+  L10nKeys.settingsExportFieldValue: (AppLocalizations t) => t.exportFieldValue,
+  // B104：补齐待办状态 + 日志可控项字段 5 条
+  L10nKeys.settingsExportStatusOpen: (AppLocalizations t) => t.exportStatusOpen,
+  L10nKeys.settingsExportStatusArchived: (AppLocalizations t) =>
+      t.exportStatusArchived,
+  L10nKeys.settingsExportFieldControllable: (AppLocalizations t) =>
+      t.exportFieldControllable,
+  L10nKeys.settingsExportFieldUncontrollable: (AppLocalizations t) =>
+      t.exportFieldUncontrollable,
+  L10nKeys.settingsExportFieldNextAction: (AppLocalizations t) =>
+      t.exportFieldNextAction,
   // B72 数据快照 21 条
   L10nKeys.settingsSectionSnapshots: (AppLocalizations t) => t.sectionSnapshots,
   L10nKeys.settingsSnapshotBackupNow: (AppLocalizations t) =>
@@ -845,6 +912,14 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.calendarStateFuture: (AppLocalizations t) => t.calendarStateFuture,
   L10nKeys.calendarStateOtherMonth: (AppLocalizations t) =>
       t.calendarStateOtherMonth,
+  // 月视图抬头「格律」稿 5 条（B101）
+  L10nKeys.calendarStatElapsed: (AppLocalizations t) => t.calendarStatElapsed,
+  L10nKeys.calendarStatSealed: (AppLocalizations t) => t.calendarStatSealed,
+  L10nKeys.calendarStatGaps: (AppLocalizations t) => t.calendarStatGaps,
+  L10nKeys.calendarStatUnrecorded: (AppLocalizations t) =>
+      t.calendarStatUnrecorded,
+  L10nKeys.calendarLegendUnrecorded: (AppLocalizations t) =>
+      t.calendarLegendUnrecorded,
   // 日历页右栏 16 条（B87 第三批）
   L10nKeys.calendarRailTitleMonth: (AppLocalizations t) =>
       t.calendarRailTitleMonth,
@@ -901,6 +976,8 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
       t.calendarDayPlanStatusCancelled,
   L10nKeys.calendarDayPlanStatusDeferred: (AppLocalizations t) =>
       t.calendarDayPlanStatusDeferred,
+  L10nKeys.calendarDayPlanOpenToday: (AppLocalizations t) =>
+      t.calendarDayPlanOpenToday,
   // common 13 条（Task 63 轮二）
   L10nKeys.commonTitle: (AppLocalizations t) => t.commonTitle,
   L10nKeys.commonSave: (AppLocalizations t) => t.commonSave,

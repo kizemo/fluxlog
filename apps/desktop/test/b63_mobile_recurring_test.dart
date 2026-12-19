@@ -3,7 +3,7 @@
 // B63 W2（B 组）判别性测试。锁七件事：
 //  1. 没有规则时显示空态（不是假装有数据）；
 //  2. 新建规则真的写库：掩码 / 起始时刻 / 时长 / 启用位都对；
-//     `2026-12-05` 是周六，默认掩码 = 工作日 ∪ 今天，再点周日 ⇒ 全部七天；
+//     「今天」是周六，默认掩码 = 工作日 ∪ 今天，再点周日 ⇒ 全部七天；
 //  3. 保存时 `materializeDate(today)` 真把今天的条目排进 `plan_item`；
 //  4. 起始时刻早于 06:00 被夹到 360（桌面时间轴起算点），并在界面上告知；
 //     同一用例再建一条 07:30 的规则 ⇒ 450 原样落库（反证「恒夹 / 夹值丢失」）；
@@ -36,8 +36,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 固定「今天」：2026-12-05 是周六（ISO weekday 6，掩码位 1<<5 = 32）。
-const String _today = '2026-12-05';
+/// 固定「今天」：**相对真实今天的下一个周六（含今天）**（ISO weekday 6，
+/// 掩码位 1<<5 = 32）。
+///
+/// 两件事必须同时成立：① B104 起新建规则的生效下界 = 规则创建当日 ⇒ 这天
+/// 不能早于真实今天；② 默认掩码 = 工作日 ∪ {今天}，再点周日 ⇒ 必须补上
+/// 周六才凑齐七天 ⇒ 这天必须落在周六。合起来 = 「今天起的下一个周六」。
+final String _today = _nextWeekday(DateTime.saturday);
+
+/// 相对真实今天的下一个指定星期（ISO 1..7，含今天）。
+String _nextWeekday(int isoWeekday) {
+  final DateTime now = DateTime.now();
+  final int offset = (isoWeekday - now.weekday + 7) % 7;
+  return isoDate(now.add(Duration(days: offset)));
+}
 
 class _Harness {
   _Harness(this.db, this.repos, this.container);

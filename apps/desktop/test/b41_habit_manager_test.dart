@@ -466,6 +466,13 @@ void main() {
     ) async {
       _useTallSurface(tester);
       final _Harness harness = _Harness.create();
+      // B105：启用日期**必须显式**落 `settings` KV。不落的话，启用日期会退化成
+      // 「库里的最早内容日」= 本夹具唯一那条打卡日（= 今天 `2026-11-09`），
+      // 于是统计区间被夹成 1 天 ⇒ 7 / 30 / 90 三档的横轴起点与点数全变。
+      // 显式落一个**早于区间起点**的值（本夹具 90 天档起点是 `2026-08-12`，
+      // 早于它 ⇒ 三档都回到「不夹」口径），本用例的判别力（切档后坐标与点数
+      // 都变）保持不变。
+      await harness.repos.settings.set(settingsKeyEnableDate, '2026-01-01');
       final String habitId = await harness.addHabit('晨读');
       await harness.repos.habit.upsertCheckin(habitId: habitId, date: _today);
       await harness.mountPage(tester);

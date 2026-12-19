@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import '../app_paths.dart';
 import '../data/snapshot_service.dart';
+import '../export/export_dialog.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_fonts.dart';
@@ -192,6 +193,57 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Future<void> _setPriorityMode(PriorityDisplayMode mode) async {
     await ref.read(repositoriesProvider).settings.setPriorityDisplayMode(mode);
     ref.invalidate(priorityDisplayModeProvider);
+  }
+
+  /// 写启用日期（手输框回车 / 日期选择器都走这里）。
+  ///
+  /// 非法日期**直接忽略**：宁可让用户看到「没变」，也不要写坏值进 KV。
+  Future<void> _applyEnableDate(String raw) async {
+    final String value = raw.trim();
+    if (!_isCalendarDate(value)) {
+      return;
+    }
+    final AppLocalizations t = ref.read(appLocalizationsProvider);
+    await ref.read(preferencesStoreProvider).setEnableDate(value);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _status = t.enableDateChanged;
+    });
+  }
+
+  /// 用日期选择器改启用日期。
+  Future<void> _pickEnableDate(String current) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.tryParse(current) ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    await _applyEnableDate(_formatCalendarDay(picked));
+  }
+
+  /// `'YYYY-MM-DD'` 是不是合法日历日（`2026-02-31` 这类要判假）。
+  bool _isCalendarDate(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
+      return false;
+    }
+    final DateTime? parsed = DateTime.tryParse(value);
+    if (parsed == null) {
+      return false;
+    }
+    return _formatCalendarDay(parsed) == value;
+  }
+
+  /// `DateTime` → `'YYYY-MM-DD'`。
+  String _formatCalendarDay(DateTime value) {
+    final String month = value.month.toString().padLeft(2, '0');
+    final String day = value.day.toString().padLeft(2, '0');
+    return '${value.year}-$month-$day';
   }
 
   Future<void> _confirmReset() async {
@@ -489,6 +541,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final ThemeTokens tokens = context.tokens;
     final AppPreferences prefs = ref.watch(currentPreferencesProvider);
     final AppLocalizations t = ref.watch(appLocalizationsProvider);
+    // B104：启用日期（显式值优先，否则是「第一次填写内容的日期」派生默认值）。
+    final String enableDate =
+        ref.watch(enableDateProvider).asData?.value ?? ref.watch(todayProvider);
     // 该 provider 是 `FutureProvider`：首帧还没有值时按默认档（四象限）渲染，
     // 值到了再重建 —— 不让设置页为一次数据库读取卡成空屏。
     final PriorityDisplayMode priorityMode =
@@ -838,6 +893,73 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     onTap: () => _setPriorityMode(PriorityDisplayMode.abc),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.gapSec),
+            // B104 · 启用日期：统计与导出的默认起点（D1）。
+            // 可读（当前值）、可改（手输 `YYYY-MM-DD` 回车，或走日期选择器）。
+            _SettingRow(
+              label: t.enableDate,
+              hint: t.enableDateHint,
+              control: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    enableDate,
+                    key: const ValueKey<String>('settings-enable-date-value'),
+                    style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontFamilyFallback: AppFonts.bodyFallback,
+                      fontSize: 13,
+                      color: tokens.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 220,
+                    child: TextField(
+                      key: const ValueKey<String>('settings-enable-date-field'),
+                      style: TextStyle(
+                        fontFamily: AppFonts.body,
+                        fontFamilyFallback: AppFonts.bodyFallback,
+                        fontSize: 13,
+                        color: tokens.ink,
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: enableDate,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: _applyEnableDate,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: _ActionButton(
+                      buttonKey: const ValueKey<String>(
+                        'settings-enable-date-pick',
+                      ),
+                      label: t.enableDatePick,
+                      onTap: () => _pickEnableDate(enableDate),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.gapSec),
+            // B104 · 导出记录为文档（入口放在「其它」标签区，不新增设置标签页）。
+            _SettingRow(
+              label: t.exportRecordsAction,
+              hint: t.exportRecordsHint,
+              control: Align(
+                alignment: Alignment.centerLeft,
+                child: _ActionButton(
+                  buttonKey: const ValueKey<String>('settings-export-records'),
+                  label: t.exportRecordsAction,
+                  onTap: () => showExportRecordsDialog(context),
+                ),
               ),
             ),
             const SizedBox(height: AppTokens.gapSec),

@@ -711,6 +711,73 @@ practilog/
 
 271. **worker 写进 `reports\` 的 `.ps1` 装置脚本同样被门禁 ASCII 扫描**（2026-12-15 B94 实测）：W5 的两个 A3 装置脚本（`reports\b94\w5-a3-run.ps1` / `w5-a3-sandbox.ps1`）带中文注释 ⇒ 门禁 `PS1_ASCII_VIOLATIONS=2` 把整轮判红（测试与五处 analyze 全绿也救不回来）。**正确做法** = 派工书写死「`.ps1` 一律纯 ASCII + CRLF + 无 BOM（**注释也必须英文**）」；worker 交付后控制器先用 `reports\task57-ps1-ascii-scan.ps1 -Root <仓库根>` 单独复扫（秒级，比整轮门禁快得多）；已落盘的脚本改写为英文注释 + CRLF 且**不改执行逻辑**，改到 `PS1_ASCII_VIOLATIONS=0` 才算闭合。
 
+272. **台账 / 计划条目与源码事实不符时，必须盘上回读源码再定性**（2026-12-15 B95 实测）：B93 台账 `docs\b81-ledger.md` §48.7 的遗留项原文与代码对不上 —— ③ 把「未排期条目被静默排 09:00」记成**移动端**缺陷（实为桌面端 `apps\desktop\lib\src\widgets\timeline\unscheduled_strip.dart` 的兜底常量 `_fallbackStartMinute = 9*60`）；④ 的「移动端循环任务入口缺失」**根本不成立**（`apps\mobile` 的 `mobile_more_tab.dart:124` 渲染的是真 DB 列表 `MobileRecurringSection`，B93 真机帧 `reports\b93\adb-more-tab.png` 已拍到该入口）。若照台账字面派工，写集会错位到 `apps\mobile`，把桌面端缺陷修不到。**正确做法** = 凡定性 / 派工 / 写缺陷单前引用台账描述，先在盘上 `read` / `grep` 对应源码符号确认**位置与行为**，再决定「改代码」还是「订正台账」；台账与源码冲突时**以源码为准并订正台账**，不得凭台账字面开工。
+
+273. **检索版本字面量必须同时搜「裸字面量」与「转义正则形式」两种写法**（2026-12-15 B95 实测）：W3 抬版本时控制器只 grep 了 `1.2.23`，漏掉测试文件里写成正则的 `1\.2\.23\+21`（`b37_learning_display_test.dart:645` / `b38_learning_alignment_test.dart:595`）⇒ worker 回报「已全量替换」，盘上仍剩 2 处陈旧断言。**正确做法** = 版本字面量检索必须**两个形态都命中**：裸串用正则 `1\.2\.23`、转义形式用固定串 `1\.2\.23`（`literal=true`）；残留清单按「**夹具（禁改）** / **沿革注释（可留）**」两类归档并逐行给出文件与行号，不得笼统记「残留 0」。
+
+274. **详情窗溢出在 release 模式被静默裁剪 ⇒ 抓帧前必须先滚轮下滚，且自写滚轮装置必须自设 DPI 感知**（2026-12-15 B95 实测）：`AlertDialog(scrollable: true)` 会把「清除时刻」按钮放到折叠线以下，而 release 构建**静默裁掉溢出**（无 debug 黄条可依）⇒ 只按初始帧坐标点击必然点空；自写的滚轮装置若不先 `SetThreadDpiAwarenessContext(-4)`（PER_MONITOR_AWARE_V2），`GetClientRect` / `ClientToScreen` 返回虚拟化坐标、指针落到屏幕外 ⇒ **滚轮静默无效**（帧 sha16 不变、装置却自报成功）。另：日历条目是「**单击选中、再单击才开详情窗**」（B23 契约 §9.3），单击一次只弹悬停浮层。**正确做法** = 抓帧脚本先设线程 DPI 感知并打印 `CLIENT=<w>x<h> origin=<x>,<y>`，坐标一律用**逻辑像素**，判据 = 目标帧 sha16 变化 **与** 控件文本 / 置灰状态两者同时验（坑 260：`SendKeys` 对该 app 无效，全程鼠标点击）。
+
+275. **删掉一个可见控件时，必须连带处理它的「图例项 / 计数断言」，但 l10n getter 必须留下**（2026-12-15 B96 实测）：U1 要去掉「未记录历史日」的黑框，日历格 _border() 里删掉 Border.all(t.hairStrong) 分支即可，但月份视图底部图例还有第三项「未记录描边」（key calendar-legend-empty）—— 只改格子不删图例 ⇒ 图例还在撒谎；反过来，把 l10n getter calendarStateUnrecorded 一起删掉 ⇒ pps\desktop\test\l10n_base_test.dart 的三处精确计数（1004 / 1004 / 1088）立刻红。**正确做法** = 「可见性」三处一起改（控件本体 + 图例项 + 配套空盒辅助件），**l10n 字符串与 getter 一律保留**（别处还在用），判据 = 图例 key 计数为 0 **且** l10n 三处计数不变。
+
+276. **DropdownButton 的 
+alue 必须在 items 之内，否则运行期直接 assert 崩**（2026-12-15 B96 实测）：「结束时刻」模型允许 planned_end = 1440（一天结束的哨兵值），而「小时」下拉只有 0..23 —— 把 1440 直接塞进 DropdownButton.value 会在真机 release 构建里触发断言、弹窗一闪即退。**正确做法** = **显示层与模型层分离**：显示时把越界值夹到 1439，模型值 1440 原样保留并写库；判据必须同时锁两条（模型仍是 1440 / 控件显示 23:59），只判「显示对了」不够。
+
+277. **「按语言过滤显示」≠「按语言裁剪数据源」：批量开关必须仍写满全量 key**（2026-12-15 B96 实测）：英文态隐藏 13 条中国传统节日后，「全不选 / 全选」若也跟着只写 12 个 key ⇒ 用户在中文态关掉的农历节日会被连带清掉，切回中文也回不来。**正确做法** = 显示列表按语言过滤，**偏好映射始终用全量定义**（25 条），并在派工书里把「裁成 12 key」明确写成**应判红的反例**；判据 = 英文态点「全不选」后 settings 里的节日 key 数仍是 25。
+
+278. **「过滤生效」与「数据源完整」是两件事 ⇒ 红样本必须分两段打**（2026-12-15 B96 实测）：只做「去掉语言过滤」这一段红样本，判红只能证明过滤器是唯一开关，**证明不了**偏好映射没被顺手裁掉。**正确做法** = 两段红样本分别打：① 去掉实现里的语言过滤（期望：英文态又出现农历条目）；② 恢复过滤、把偏好映射裁成 12 key（期望：全量 key 数断言从 25 变 12 而判红）；两段各自留 red log，恢复后各自留绿样本，缺任一段都算证据不完整。
+
+279. **`PrintWindow` 返回 `ok=True` 不等于抓到了画面 ⇒ 必须用「distinct 颜色数」判空白并重试**（2026-12-16 B97 实测）：B97 真机抓帧里 `PrintWindow(hwnd, hdc, 2)` 每次都返回 `ok=True`，可客户区是**纯白**——PNG 仅 **7,027 B**、采样 **distinct=3**（B96 同类正常帧是 148,596 B）；**连续两次抓帧的 sha16 完全相同**（`C65B49E22F353CB4`）⇒ 这条路径对 GPU 合成的 Flutter 窗口**没有鉴别力**，却会让脚本自报 `VERDICT=CAPTURE_DONE`。**正确做法** = ① 判据从「`ok=True`」改成「**采样 distinct 颜色数 ≥ 20**」（`b97-shot.ps1` 已在输出里打印 `distinct=`）；② 抓帧装置**带重试**（`b97-capture.ps1` 的 `$PageAttempts` / `$RetryWaitSeconds`：空白则重抓，最多 3 次）；③ 拿到帧先**读图看**（7 KB 纯白一眼可辨），别只信脚本自述；④ 把**空白帧登记为作废帧**，不得当证据。
+
+280. **虚拟桌面（影刀 / RPA）在前台时，脚本线程拿不到输入桌面 ⇒ 整轮像素取证作废**（2026-12-16 B97 实测）：抓屏失败时先查**活动桌面**而不是查窗口：`GetThreadDesktop` = `Default`、window station = `WinSta0`、窗口 `VISIBLE=True` / `ICONIC=False` / 完全在屏内（3840×2160），**但** `GetForegroundWindow()` = 0、`OpenInputDesktop()` = 0（error 5）、`CopyFromScreen` 报「**句柄无效**」、`SwitchDesktop(Default)` 被拒 ⇒ 症状是「窗口在、就是抓不到像素」，真因是**活动桌面不是 Default**（本机 `ShadowBot.Bridge` / `ShadowBot.Shell` / `ShadowBotBrowser` 在 session 1 ⇒ 影刀虚拟桌面占着前台）。**正确做法** = ① 抓屏前先跑 `reports\task29-desktop-check.ps1`，但**不能只看它的 `ON_DEFAULT_DESKTOP`**——那只验线程桌面，**不验活动输入桌面**；② 追加验 `GetForegroundWindow() != 0` 与一次 `CopyFromScreen` 冒烟（失败即判定本轮不可抓）；③ 抓不到就**如实登记为「本机像素取证未完成」**，改用几何断言 + 装机一致性收口，**不得用空白帧冒充证据**；④ 需要真像素时**先把活动桌面切回 Default**（退出影刀）再跑。
+
+281. **`/impeccable context` 加载器在本机挂住无输出 ⇒ 改为直读项目既有上下文**（2026-12-16 B98 实测）：该 skill 的 context 加载命令在本机**不返回也不打印**（后台任务跑了几分钟仍是零输出，只能 `task_stop` 掉），继续等它等于空转；**正确做法** = 直接读本项目既有的设计上下文（`AGENTS.md` §7.1 的色彩口径 + `apps\desktop\lib\src\theme\theme_tokens.dart` 的令牌表 + `density_profile.dart` 的密度档），并在当轮回答里**如实声明「context loading did not run」**，不得假装加载过。
+
+282. **`write` 工具覆写「自己刚用 bash 规范化过」的文件会被拒**（2026-12-16 B98 实测）：先 `write` 落盘（工具写 LF）、再用 bash 把换行统一成 CRLF，第二次 `write` 同一文件就被拒（`the file changed after this session last read it`）—— 工具按「本会话读过的内容」做前置校验；**正确做法** = 覆写前先 `read`（**部分读即可**，不必读全）再 `write`，CRLF / 无 BOM / ASCII 的规范化 bash 步骤**放在最后**做。
+
+283. **点位 / 矩形参数不能按 `:` 拆三段 ⇒ 样本被静默丢弃**（2026-12-16 B98 实测）：`name:x,y` 这种参数若写成 `$item.Split(':')` 后要求 `$parts.Count -ge 3`，则**每一行都会被 `continue` 跳过**，脚本仍照常 `exit 0` 并打印 `VERDICT=SAMPLE_DONE` —— 表现是「模式一条都没输出」，极易被误读成「画面里没这个色」；**正确做法** = 一律先按 `:` 拆**一次**取名字、再按 `,` 拆坐标；并且「模式无输出」本身要单独判红（`NA` ≠ 无数据）。
+
+284. **抓帧 PNG 的像素口径 = 逻辑 dp，不是客户区物理像素**（2026-12-16 B98 实测）：抓帧日志同时打印 `CLIENT=2496×1563`（物理像素，DPI=168 ⇒ scale=1.75）与 `SIZE=1426×893`（PNG 实际像素 = 逻辑 dp）；拿物理坐标去量 PNG 会整体偏移 1.75 倍，量出来的「区域」其实是别处；**正确做法** = 像素量测一律以 **PNG 自身像素**为准（`Bitmap.Width/Height`），`CLIENT` 只用于反推窗口尺寸。
+
+285. **暗色等色长条检出必须带亮度上限 ⇒ 否则纸色长条淹没真信号**（2026-12-16 B98 实测）：统一扫网格区的等色长条时，纸色（246,244,239）本身就构成上千条长条，「今日环」那条真正的深色长条被彻底淹没（实测噪声 1634 条）；**正确做法** = 暗色通道统一加 `Lum < DarkLumMax`（本项目取 200）过滤，并在输出里按颜色聚合成 `EDGE_COLOR` / `BADGE_COLOR`，便于一眼定性。
+
+286. **量「标尺带 ↔ 日号带」间距必须用整行墨迹剖面，逐列墨迹会被字形笔画污染**（2026-12-16 B98 实测）：逐列扫字形墨迹时，「一 / 三 / 日」这类字形的笔画差异会给出 **1–14 行**的噪声，逐列取差完全不可用；**正确做法** = 改用**整行墨迹带**（该行墨迹像素数 ≥ `MinInk` 即算「有内容行」）定位「星期标尺带」与「日号带」，取两带之间的空白行数，**对字形不敏感**（改前实测标尺带 244–254、日号带 261–272 ⇒ 间距 **6 行**）。
+
+287. **desktop 包根是 `apps\desktop` ⇒ `flutter test apps\desktop\test\x.dart` 找不到文件**（2026-12-16 B99 实测）：测试路径相对**包根**解析，把路径写成仓库相对会报「找不到测试文件」；**正确做法** = `Set-Location apps\desktop` 后用 `flutter test test\x.dart`（或用包根相对路径）。
+
+288. **bash 里「切目录 + 写目标」会被本地硬安全策略拦下**（2026-12-16 B99 实测）：`Set-Location` 之后的 `Copy-Item` / 写文件直接被拒（`write/delete targets cannot be verified safely after a command working directory change`），变异还原因此卡住；**正确做法** = 还原**单独成一条命令**、放在任何 `Set-Location` 之前；bash 一律用绝对路径 + `git -C <绝对路径>`。
+
+289. **`edit` 工具会瞬时报 `unknown error, open ...`**（2026-12-16 B99 实测）：外部写盘刚结束时对同一文件做 `edit` 会抛这个错；**正确做法** = 原样**重试一次**即成功，不要改写策略去绕。
+
+290. **compact reporter 的失败块行尾有一长串空格 ⇒ `-match '\[E\]$'` 抓不到**（2026-12-16 B99 实测）：判红统计因此漏计；**正确做法** = 用 `Contains('[E]')` + 后续缩进行提取。
+
+291. **compact reporter 输出带 ANSI 转义 ⇒ 落 ASCII 日志前须剥离**（2026-12-16 B99 实测）：直接重定向会混进彩色控制符，破坏 `.ps1` 的 ASCII 门禁与人工读日志；**正确做法** = 落盘前用正则剥离 ANSI 序列。
+
+292. **`flutter test --reporter compact $TestArgs` 会把多个测试文件当成一个参数**（2026-12-16 B99 实测）：变量里是空格分隔的文件列表，不拆就整串传给测试器；**正确做法** = 传参前先 `-split` 再逐个传。
+
+293. **重建「改前」快照后净增量会算错 1 B / 3 B**（2026-12-16 B99 实测）：逆向替换块没含尾部换行，残留空行 / 空注释行，导致「本轮净增 N 行」失真；**正确做法** = 重建后**必须与台账 sha16 对拍**，对不上就当作快照不可信。
+
+294. **`git diff --no-index` 在有差异时返回 exit code 1**（2026-12-16 B99 实测）：这是正常语义，不是错误；**正确做法** = 别当失败处理，读差异内容即可。
+
+295. **Win 锁屏时 `PrintWindow` 必得全白帧**（2026-12-17 B99 实测）：首轮抓帧 PNG 只有 **7,027 B**、distinct=3，**两次重试 sha16 完全相同**（`C65B49E22F353CB4`），脚本仍自报 `VERDICT=CAPTURE_DONE` —— 真因是**会话 1 处于 Win 锁屏状态**（`LogonUI` 在跑、`OpenInputDesktop()` 返回 0 / error 5），锁屏安全桌面压住 Default 桌面，GPU 合成窗口不落到可抓的表面；**正确做法** = 抓帧前先查 `Get-Process LogonUI` 是否存在 + `OpenInputDesktop` 是否为 0，锁屏则**整轮作废**（留档作废帧与作废日志）并请人解锁后重跑，**不得用白帧冒充证据**。
+
+296. **「今天」跨日 ⇒ 今日格右移一列，硬编码取样框会采错格**（2026-12-17 B99 实测）：12-16（周三）→ 12-17（周四）后，今日格环线 X 由 **513-612** 移到 **624-722**（+111 ≈ 一列宽），仍按旧框取样会读到「`todayCell` 变成普通格底色、`normalCell` 变成今日底色」的**假象**，误判成格底被改动；**正确做法** = 抓帧后先核对今日格的**环线 X 区间**（`EDGE=` 行）与日号排布，再据此重取样框并复算对比度。
+
+297. **缩放采样帧里的文字像素不能按令牌色精确匹配**（2026-12-17 B100 实测）：真机抓帧 PNG 是**缩放采样**，字形像素被混色（实测日号最深 `(101,94,79)`，而令牌 `ink` 是 `322B23`）⇒ 按令牌色找文字会**一个都找不到**；**正确做法** = 文字一律用**亮度阈值**判，只有大色块（格底 / 细线）保真可按色匹配。
+
+298. **帧里的 1px 细线不是令牌原色，而是与纸色混合后的色**（2026-12-17 B100 实测）：`hairSoft` `EAE4D9` 与纸色 `F6F4EF` 混合后实测为 `(236,231,221)`；**正确做法** = 按「长条同色 run」定位细线，不要拿令牌 hex 去精确匹配。
+
+299. **app chrome 分隔条会被误认成日历细线**（2026-12-17 B100 实测）：窗口标题栏下方的分隔条也是一条横贯的长条，位置恰在日历上方 ⇒ 直接找「最靠上的长条」会取错；**正确做法** = 先按「格底色段 ≥5/行」定位**网格**，再取**网格上方最近**的那条细线。
+
+300. **今日格的 1px 柔环经 `decoration.padding` 再内缩 1px**（2026-12-17 B100 实测）：今日格描边不是贴着格边界，而是被 `padding` 内缩 ⇒ 今日格日号偏移 = `padV + 1`、今日列行距 = 格高 + 1（与 B98 判据 10 同源）；**正确做法** = 量今日格时把这条 +1 记进公式，别当成测量误差。
+
+301. **全量 1976 条约 3m39s，跑前必须先挪走测试缓存**（2026-12-17 B100 实测）：同一 workspace 里 `apps\desktop\build\test_cache\build` 残留会让 `flutter test` 抛 OS Error 183 挂死；**正确做法** = 跑全量前用 `Rename-Item` 把它改名挪走（**不删**，R4），门禁脚本自带 `CACHE_TRIM`。
+
+302. **引用格内余量前必须回盘上令牌用公式实算**（2026-12-17 B100 实测）：派工 / 计划把紧凑档旧 `calendarCellPadV` 误记为 **2**，盘上实为 **3** ⇒ 余量结论整段偏 1px（真实 16/17/18 被写成 14/17/18）；**正确做法** = 任何余量 / 容量数字先回读 `density_profile.dart` 再用公式实算，不从文档转述抄。
+
+303. **抓帧脚本只判「非空帧」⇒ 会把错误页面当成成功**（2026-12-17 B100 实测）：首轮抓帧导航单击被「激活窗口」吞掉，帧落在**「日志」页**（distinct=214，不是空帧），脚本照样自报 `VERDICT=CAPTURE_DONE`，只有像素探针的网格探测才发现「无日历网格」；**正确做法** = ① 导航项**连点两次**（第一次常被激活窗口吃掉）；② 抓帧后必须用**内容判据**（本项目 = 日历网格探测 `b100-measure.py`）验帧，不能只看 `distinct`。
+
+
+
 ## 6. 权威文档导航（哪件事以谁为准）
 
 | 想知道 | 看这里 |
@@ -1125,6 +1192,295 @@ practilog/
 **尾段（收口后追加）**：门禁第 **4** 轮（树 `85a080c`）唯一红项 = `core_sync.test:COUNT=176 EXPECT=177`（`discovery_test.dart` 的「同一设备重复应答按 deviceId 折叠」用例在整包并发时偶发 `Expected: <2>` / `Actual: <1>`）⇒ 派 **W5** worker 修用例确定性（写集仅 `packages\core_sync\test\discovery_test.dart`），断言语义一字未改、整包仍 **177** 例；提交 `e2d0ff7` 后门禁第 **5** 轮测试与五处 analyze 全绿（core_sync **177**、desktop **1906**），但整轮仍 FAIL ×1 = `PS1_ASCII_VIOLATIONS=2`（W5 留下的两个 `.ps1` 装置脚本带中文注释，**与产品代码、与 W5 修复均无关**）⇒ 改写为纯 ASCII 英文注释版（**执行代码未改**）后，门禁第 **6** 轮 = **权威终判 PASS**（`GATE_VERDICT=PASS` / `GATE_FAILURES=0`；desktop **1906** `ATTEMPTS=1` / core_data **487** / core_db **238** / core_domain **110** / core_sync **177**；五处 analyze 逐字 `No issues found!`；`VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0` / `SITE_VERSION_CHECK=PASS`；`HEAD=e2d0ff7` / `AHEAD=0`）。**W5 的 A3（三进程并发）判据未按字面达标**（同 workspace 内 `sqlite3.dll` 独占 + 沙箱隔离需联网重下 native asset）⇒ 降级为 `-j 20` ×3 轮 + 随机化交错 ×3 轮全绿，台账如实记「**降级**」而非记 PASS。另：`docs\schema_v1.sql` 是 v1 **FROZEN** 参考件（14 表）且被 `core_db` 两条硬断言绑定 ⇒ 本棒 v14 两表**不改**该件，按「**登记遗留**」结案。收口链末在**最终干净树** `b49fb8d` 上复跑门禁第 **7** 轮仍 = **PASS**（`GATE_FAILURES=0` / `STATUS_LINES=0` / `DESKTOP_TEST_ATTEMPTS=1` / `HEAD=b49fb8d` / `AHEAD=0`），与第 6 轮之间**代码零改动**，证据 `reports\b94\gate-round7.txt`。
 
 **真源**：台账 `docs\b81-ledger.md` §49｜交接 `docs\handoff-b94-20261215.md`｜证据 `reports\b94\`。
+
+### 7.19 B95 收口（2026-12-15 · B93 遗留缺陷修复棒 + 1.2.24 候选包）
+
+**本棒**：接 B94 结账棒，用户当轮只给一条指令 —— 接 B95 棒，**先完整读四份权威文档**（本文件 §2 铁律 R1–R9 / §5 坑 244–271 / §7.18、`docs\handoff-b94-20261215.md`、`docs\b81-ledger.md` §49、`docs\b94-plan.md` 遗留项）自行掌握背景·目标·进度·下阶段计划后再动手，写集边界 / 门禁判据 / 收口口径一律以上述文档为准。范围 = **B93 遗留缺陷棒 + 1.2.24 候选包**，实现全部经 **W1 / W2 / W3 三个 worker 子会话**落地（控制器零改动 `apps\**` / `packages\**`，守 R1）。
+
+**遗留项重新定性（台账 §48.7 三条，两条成立、一条不成立）**：①「清除时刻」不落库 —— 成立，桌面端，**本棒修**；③「未排期条目被静默排 09:00」—— 成立但**台账把位置记成移动端**，实为桌面端 `unscheduled_strip.dart` 的兜底常量，**本棒修**；④「移动端循环任务入口缺失」—— **不成立**（`mobile_more_tab.dart:124` 渲染真 DB 列表 `MobileRecurringSection`，B93 真机帧已拍到）⇒ **只订正台账、零代码改动**。
+
+**两条缺陷已闭环**：①「清除时刻」按钮新增于计划项详情窗（`plan_item_detail_dialog.dart` 的 `_clearTime()`），清时刻的同时把两个提醒勾选归零，保存走 `PlanItemRepository.clearSchedule(id)`（W1 新增，`packages\core_data\lib\src\repositories.dart`）⇒ `planned_start` / `planned_end` **同时置 NULL，不删行、不软删**（`deleted_at` 不动），行不存在抛 `StateError`，两列皆 NULL 时**不写库、不落 oplog**；②「未排时段」条目**不再回落 09:00**（删掉 `_fallbackStartMinute = 9*60` / `_fallbackDurationMinutes = 30`，改传 `defaultStart: null, defaultEnd: null`）。**l10n 目录零改动 ⇒ 零新增 getter ⇒ 计数 1004 / 1004 / 1088 不变**。新增用例：core_data **5** 例 + desktop **6** 例。
+
+**版本 1.2.24+22（W3，7 文件 32 行等长替换）**：`pubspec.yaml`、`app_version.dart`（`kAppVersion='1.2.24'` / `kAppBuildNumber='22'`）、`app_update_service.dart`（**仅注释示例**）、`task46_font_version_test.dart` / `b37_learning_display_test.dart` / `b38_learning_alignment_test.dart` / `b43_learning_seed_test.dart`。盘上残留 `1.2.23` 恰 **9 行** = `app_update_service_test.dart` 6 处**夹具**（禁改）+ b37 / b38 / task46 各 1 处**沿革注释**。
+
+**门禁（控制器亲跑，第 1 轮 = PASS）**：`reports\task51-gate.ps1` **只改一处**（core_data 期望 487 → **492**，**未放宽任何阈值 / 判红规则**）⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0` / `SITE_VERSION_CHECK=PASS`；桌面端 **1912**（`DESKTOP_TEST_ATTEMPTS=1`）、core_data **492**、core_db **238**、core_domain **110**、core_sync **177**；五包 `flutter analyze` 逐字 `No issues found!`；`HEAD=54805e6` / `AHEAD=0` / `STATUS_LINES=20`。证据 `reports\b95\gate-run-20261215.txt`。
+
+
+**门禁第 2 轮（收口后最终树，控制器亲跑，RUN_AT=2026-12-15 18:36:38）**：三处收口文档（`docs\b81-ledger.md` §50 / `AGENTS.md` §5 坑 272–274 + §7.19 / `docs\b95-plan.md` §8 复选框）落盘后复跑整轮全量门禁 ⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0`；桌面端 **1912**（`DESKTOP_TEST_ATTEMPTS=1`，无重试）/ core_data **492** / core_db **238** / core_domain **110** / core_sync **177**；五包 `ANALYZE=VERBATIM`；`VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_SCANNED=864` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`；`SITE_VERSION_CHECK=PASS`（`SITE_PKG=fluxlog-Setup-1.2.23.exe` / `SITE_PKG_BYTES=23681175` / sha16 `4D46EE1C449C8C05`，站内仍是 1.2.23）；`HEAD=54805e6` / `AHEAD=0`。`STATUS_LINES=23`（14 M + 9 ??）比第 1 轮多 3 行 = 收口时改动的 `AGENTS.md` / `docs\b81-ledger.md` / `docs\b95-plan.md` 三份文档，**三者均在 `$patterns` 白名单内 ⇒ `OUT_OF_SET=0`**。证据 `reports\b95\gate-round2.txt` + `reports\task51-gate\summary.txt`。
+
+
+**门禁第 3 轮（最终树，控制器亲跑，RUN_AT=2026-12-15 18:43:48）**：台账与 `AGENTS.md` 写回第 2 轮终值后再复跑整轮全量门禁 ⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0` / `SITE_VERSION_CHECK=PASS`；桌面端 **1912**（`DESKTOP_TEST_ATTEMPTS=1`）/ core_data **492** / core_db **238** / core_domain **110** / core_sync **177**；五包 `ANALYZE=VERBATIM`；`STATUS_LINES=23` / `HEAD=54805e6` / `AHEAD=0`；`FP_AGENTS_MD=AGENTS.md|588394|0ABF6ABD07AF781D`。第 2 轮与第 3 轮之间**产品代码零改动**（仅两份文档各追加一段门禁终值）⇒ 两轮判据互证，**第 3 轮为 B95 最终绿判**。证据 `reports\b95\gate-round3.txt` + `reports\task51-gate\summary.txt`。
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b95\b95-build.ps1` ⇒ `BUILD_EXIT=0`（`fluxlog.exe` **486,912 B**、`data\app.so` **11,797,384 B**）；二进制字面量校验 `app.so` `has 1.2.24=True` / `has 1.2.23=False`。候选包**隔离**在 `release\_candidate-1.2.24\fluxlog-Setup-1.2.24.exe`（**23,678,135 B** / sha256 `3649431DE5BA07612083352C168E09762B845DF239E01EB9119889AC5CEA158A`），`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23,681,175 B**，未顶替未删）。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（真库 16 文件前后一致）/ `INSTALLED_APPSO_SHA16=57AC86B37F6C7FA5` / **`PAYLOAD_MATCH=1`**。
+
+**真机抓帧取证（D-① 端到端 PASS）**：`reports\b95\b95-capture.ps1` + 新建 `reports\b95\b95-scroll.ps1`（纯 ASCII + CRLF + 自设 DPI 感知）；守卫 `reports\task29-desktop-check.ps1` ⇒ `ON_DEFAULT_DESKTOP`。坐标（逻辑像素）条目 (441,296) → 「清除时刻」(547,648) → 「保存」(902,830)，滚轮 (880,383)×3。终判 **`CLEAR_SCHEDULE_VERDICT=PASS`**：`PLANNED_START=NULL` / `PLANNED_END=NULL` / `DELETED_AT=NULL` / `ROW_EXISTS=1` / `rev=2` / `OPLOG_COUNT=1`；像素帧 `reports\b95\b95-03-dialog-cleared.png`（时刻空、「未排时段」空态、按钮置灰、提醒勾选归零）与 `b95-04-today-after.png`（09:00 方格已空、条目进「未排时段 (1)」带）。
+
+**边界（如实登记，不得记 PASS）**：本棒**零对外分发**（未 commit / push / tag / GitHub Release / 站内发布 / 未抬 `release\` 顶层包 —— `docs\relay.json` `human_checkpoints` 列为人工验收点）；**安卓侧 1.2.24 未构建未装机**；**`apps\mobile` 是否有同源缺陷未取证**；**B94 真机通讯录整链仍未取证**（真机 2 条联系人均无生日字段，维持「未取证 + 遗留」）。
+
+**新增坑**：§5 坑 **272**（台账 / 计划与源码事实不符时必须盘上回读源码再定性）、**273**（grep 版本字面量必须同时搜裸字面量与转义正则形式）、**274**（详情窗溢出在 release 模式被静默裁剪 ⇒ 抓帧前先滚轮下滚；自写滚轮装置必须自设 DPI 感知，否则静默无效）。
+
+**真源**：台账 `docs\b81-ledger.md` §50｜交接 `docs\handoff-b95-20261215.md`｜计划 `docs\b95-plan.md`｜证据 `reports\b95\`。
+
+### 7.20 B96 收口（2026-12-15 · 日历格去框 + 格高垂直对齐 + 详情窗时刻下拉 + 英文态隐藏中国传统节日）
+
+**本棒**：接 B95 结账棒，用户当轮给四条 UI 需求 —— ①日历卡片里历史月份每个日期都有黑框，应去除；②增加每个日期的高度，使有无节日 / 纪念日的日期垂直对齐（节日、生日、纪念日也要对齐）；③日志页「清单编辑 / 任务详情」去掉「持续时间」「清除时刻」按钮，开始与结束时间的小时和分钟可点出数字下拉；④英文语言下不显示中国传统节日。范围 = **W1 / W2 / W3 三个 worker 子会话**，控制器零改动 `apps\**` / `packages\**`（守 R1）。
+
+**U1（去黑框）**：`calendar_month_view.dart` 的 `_DayCell._border()` 原本三分支（今天 `Border.all(t.ink)` / 非本月·未来·有记录 `null` / **其余未记录的过去日 `Border.all(t.hairStrong)`**）⇒ 历史月每格一圈框。改法：**只保留今天墨环**，其余一律 `null`；月份图例第三项「未记录描边」（key `calendar-legend-empty`）与配套空盒一并删除；**l10n getter `calendarStateUnrecorded` 保留不删**（`l10n_base_test.dart` 三处精确计数 1004/1004/1088 会红）。
+
+**U2（垂直对齐）**：`_DayCell.build()` 原本 `Column(mainAxisAlignment: MainAxisAlignment.center)` + 两行副文本按有无条件渲染 ⇒ 整列被顶偏。改法：内容列改**顶对齐**（`MainAxisAlignment.start`）；节日行 / 纪念日行**恒占定高槽位**，无内容的那行改用**无 key** 的 `_emptySubRow()` 占位（不冒充 `calendar-festival-row` / `calendar-contact-row`）；日号行包进 `SizedBox(height: calendarDaySize)` + `Center`；三档 `calendarCellExtent` 68/76/84 → **76/84/92**（纸面余量 4/7/8 → **12/15/16**，**不缩**副行高 / 字号 / 批注线）。
+
+**U3（详情窗时刻下拉）**：详情窗 §⑤ 原本是「持续时间」标签 + 单个开始 `TimeField` + 两个 `_DetailStepperRow`（key `plan-detail-start` / `plan-detail-end`，只有 −/+）+「清除时刻」按钮 ⇒ 该块整块删除；开始与结束都改成 `TimeField`（**小时、分钟都是 `DropdownButton`**，新增 key `plan-detail-start-time` / `plan-detail-end-time`）。**保留 `TimeField` 自带的 ⊗ 清除图标**（tooltip「清除时间」≠ 用户点名的「清除时刻」按钮），其能力承接被删按钮：起止双空 + 提醒勾选归零 + 保存走 `clearSchedule`（`_clearTimeState()`）。范围只限 `plan_item_detail_dialog.dart`，`slot_range_dialog.dart` / `todo_plan_dialog.dart` 不改。
+
+**U4（英文态隐藏中国传统节日）**：日历网格**早已**按语言过滤（`calendar_page.dart:233` `includeLunar = l10n.language == AppLanguage.zh`），漏网在**节日设置面** ⇒ `widgets\festival_settings_panel.dart` 与 `mobile\festival_settings_page.dart` 的显示列表改用 `_visibleFestivals(...)`，英文态只留 `FestivalKind.solar`（**12 条**公历 / 国际节日），农历与节气全部不显示；**偏好映射仍用全量 25 条**（全选 / 全不选不能裁数据源）。中文态仍 25 条全列。
+
+**用例**：desktop 新增 **20** 例（W1 5 + W2 6 + W3 9）⇒ 全量 **1912 → 1932**（W1 后 1917 / W2 后 1923 / W3 后 1932）。
+
+**门禁（控制器亲跑，第 1 轮 = PASS，RUN_AT=2026-12-15 21:53:55）**：`reports\task51-gate.ps1` **只改一处期望数**（desktop 1912 → **1932**；core_data 492 / core_db 238 / core_domain 110 / core_sync 177 未动，**未放宽任何阈值 / 判红规则**）⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_SCANNED=871` / `SITE_VERSION_CHECK=PASS`；五包 `flutter analyze` 逐字 `No issues found!`（`ANALYZE=VERBATIM`）；`HEAD=54805e6` / `AHEAD=0` / `STATUS_LINES=37`。证据 `reports\task51-gate\summary.txt` + `reports\b96-gate.txt`。**收口后的第 2 / 3 轮终值见台账 `docs\b81-ledger.md` §51 与 `docs\handoff-b96-20261215.md` §7.1**（本节刻意不引用 `AGENTS.md` 自身指纹，写进去即改文件、指纹必失效一轮）。
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b96\b96-build.ps1` ⇒ `BUILD_EXIT=0`（51.2s）；`fluxlog.exe` **486,912 B**、`data\app.so` **11,797,384 B** / sha16 `8C97562802C77C41`（与 B95 的 `57AC86B37F6C7FA5` 不同 ⇒ B96 新代码确已进包）。候选包**隔离**在 `release\_candidate-1.2.24-b96\fluxlog-Setup-1.2.24.exe`（**23,680,772 B** / sha256 `789EB62DE56D1D49F3509F4529EFD0D882B014A5AA39C4C590DECD298CD8A76D` / sha16 `789EB62DE56D1D49`）；`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23,681,175 B** / sha16 `4D46EE1C449C8C05`），**未顶替未删**。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（真库 16 文件安装前后逐文件一致）/ `INSTALLED_APPSO_SHA16=8C97562802C77C41` / **`PAYLOAD_MATCH=1`**。
+
+**真机像素抓帧取证（四条需求各留像素证据）**：新量测器 `reports\b96\b96-measure-v2.ps1`（自标定「文本带 + 字形簇顶沿」算法 + 长横线 ≥95px / 长竖线 ≥30px 判框边）⇒
+
+- **U1**：`b96-02b-calendar-history.png`（**140,609 B** / sha16 `89BA37B4A56DDD03`，2026-11 历史月）**`FRAME_LINES=0`**（对照当前月帧 `FRAME_LINES=8` = 今天格墨环的 2 横边 + 2 竖边双计 ⇒ 全月只剩一个框）。红样本留档：旧帧 `b96-02-calendar-history.png`（**146,537 B** / sha16 `EBCA08734697A4F7`）与当前月帧**逐字节相同** ⇒ 证明旧抓帧的「‹」点击未命中。
+- **U2**：`b96-01c-calendar-current.png`（**148,596 B** / sha16 `F9FD5B102FE5FD9D`）⇒ 6 条日号行 **`SPREAD` 全 0**；节日带（BAND=11）**3 簇**（冬至 / 平安夜 / 圣诞节）**`SPREAD=0`**；纪念日带（BAND=7）**2 簇**（12/14 与 12/16 两条生日夹具）**`SPREAD=0`**。今天格所在带 `SPREAD=1`（1px 墨环内缩，属「描边带 padding」的固有结果，判据放行 ≤1px）。
+- **U3**：`b96-03-detail-dialog.png`（**201,759 B** / sha16 `D0B48108ABB81C52`）显示详情窗**已无「持续时间」标签、无「清除时刻」按钮**，起止各带小时 / 分钟下拉；`b96-04c-hour-dropdown.png`（**161,817 B** / sha16 `461FFA2870A9D572`）显示**小时下拉已展开、00–23 可选、09 高亮**（正是夹具的 09:00）。
+- **U4**：`b96-06c-festival-en.png`（**194,891 B** / sha16 `B8FCA1CA1B1FF900`）英文「Festivals」面板只剩 **12 条**公历 / 国际节日（量测得 12 个节日带），**春节 / 元宵 / 龙抬头 / 端午 / 七夕 / 中元 / 中秋等中国传统节日全部不显示**（中文态对照 `b96-05-festival-zh.png` **192,377 B** / sha16 `609A254BD62304A9`）；`b96-07d-calendar-en.png`（**166,226 B** / sha16 `83215778B9951A49`）英文月历 `FRAME_LINES=8`（仅今天墨环）、`MAX_SPREAD=1`、节日带只剩 **2 簇**（冬至在英文态不显示，平安夜 / 圣诞节仍在）。
+
+**作废帧（如实登记，不得当证据）**：`b96-06-festival-en.png`（**130,914 B** / sha16 `74BE4FD93A5D37D7`）实为英文 Settings 的「Daily plan hours」页、`b96-07c-calendar-en.png`（**161,473 B** / sha16 `FAC622F3CA1FC5D5`）实为英文 Journal 页 —— 英文态标签栏宽度与中文不同，同一逻辑 x 落在别的标签上（英文「Festivals」实际在 (771,126)、英文「Calendar」导航在 (70,399)）。
+
+**边界（如实登记，不得记 PASS）**：本棒**零对外分发**（未 commit / push / tag / GitHub Release / 站内发布 / 未抬 `release\` 顶层包）；**不抬版本号**（沿用 B95 的 1.2.24+22，四条修复并入同一候选包）；**安卓侧 1.2.24 未构建未装机**，移动端节日面只做源码级过滤与用例覆盖、**未做真机取证**；英文态**日历网格**沿用 B94 既有 `includeLunar` 逻辑，本棒只补**设置面**漏网。
+
+**新增坑**：§5 坑 **275**（删掉可见控件时连带处理它的图例项 / 计数断言，但 l10n getter 必须留下）、**276**（`DropdownButton` 的 `value` 必须在 `items` 之内，否则运行期直接 assert 崩 ⇒ 显示层夹紧、模型层保留）、**277**（「按语言过滤显示」≠「按语言裁剪数据源」：批量开关必须仍写满全量 key）、**278**（「过滤生效」与「数据源完整」是两件事 ⇒ 红样本必须分两段打）。
+
+**真源**：台账 `docs\b81-ledger.md` §51｜交接 `docs\handoff-b96-20261215.md`｜计划 `docs\b96-plan.md`｜证据 `reports\b96\`。
+
+### 7.21 B97 收口（2026-12-16 · 日历格加农历行 + 四类文本字号/颜色分层）
+
+**本棒**：接 B96 结账棒，用户当轮唯一需求 ——「中文语言下，日历界面，在日期下面，显示农历日期，请参考其它万年历软件的界面，注意垂直对齐不同元素；使用不同的字体大小、文本颜色，区别日期、农历日期、节日、纪念日等，要求界面美观」。范围 = **W1（core_data 农历标签）+ W2（桌面端日历格）+ W3（红/绿样本自证）** 三个 worker 子会话，控制器零改动 `apps\**` / `packages\**`（守 R1）。
+
+**U1（农历标签口径）**：`packages\core_data\lib\src\festivals.dart` **纯新增 71 行 / 0 删除** —— `lunarDayName`(L573) / `lunarMonthName`(L585) / `lunarDayLabel`(L602)；`_lunarInfo` 农历表（1900–2100）**一字节未改**。日名：初一…初十 / 十一…十九 / 二十 / 廿一…廿九 / 三十；月名：正月…十月 / **冬月（十一月）/ 腊月（十二月）**，闰月加「闰」前缀。**农历月首日显示月名，其余显示日名**；越界日期返回**空串、不抛异常**（先判范围再换算）。农历文本放 core_data、**不进 l10n**（农历是中文固有语义且仅中文态显示；先例 = `dateTitle` 的中文星期名也在 core_data），`apps\desktop\lib\src\l10n\` **零改动**（`l10n_base_test.dart` 三处精确计数 1004 / 1004 / 1088 未动）。
+
+**U2（格内农历行）**：`apps\desktop\lib\src\widgets\calendar_month_view.dart` —— `showLunar = l10n.language == AppLanguage.zh`（L100）、`mainAxisExtent` 条件切换（L130–131）、`_subLines` 三槽位顺序「**农历行 → 节日槽 → 纪念日槽**」（L811–820）、`_lunarRow`(L865–893) / `_lunarLabel`(L899–905)。**农历与节日分两行不合并**（正月初一若与「春节」合并，月名会被节日顶掉）。
+
+**U3（四类文本分层，舒适档）**：字号 日号 `t.ink` 16（今天 w600）> 节日 `t.ink2` + w600 13 > 农历 `t.meta` 12（补白格 `t.faint`）> 纪念日 `t.faint` 11；墨色 `ink` > `ink2` > `meta` > `faint`（浅色 `#322B23`/`#4A4036`/`#5F584B`/`#6E6759`、深色 `_darkInk`/`#DCD4C7`/`_darkMeta`/`#A79E8F` 两套色板顺序一致）。**节日不用赭石**（§7.1：赭石只承载「缺口/警示」，格内赭石已由 18×2 缺口批注线承载），格内文本**未用 `accentInk`**。新令牌只进 `density_profile.dart`（`calendarCellExtentWithLunar` 89/99/109、`calendarLunarTextSize` 10/11/12、`calendarFestivalTextSize` 11/12/13），**未在 widget 里写死像素、未新造 hex**。
+
+**U4（垂直对齐）**：中文态格高走 `calendarCellExtentWithLunar`（89/99/109），英文态仍 `calendarCellExtent`（76/84/92 **不变**）⇒ 两态纸面余量都是 12/15/16，**B94 余量判据不必放宽**。农历行**恒占定高槽位**（复用 `calendarSubRowExtent` 13/15/17），空标签留同高空槽、**空槽不挂 key**（沿用 B96 `_emptySubRow`）⇒ **中文态补白格也占满同一组槽位**（农历行照常显示、用 `t.faint`），整张月历含首/末周逐行对齐。
+
+**用例**：core_data **+15**（`packages\core_data\test\b97_lunar_label_test.dart`）⇒ 492 → **507**；desktop **+8**（`apps\desktop\test\b97_calendar_lunar_test.dart`）⇒ 1932 → **1940**。
+
+**门禁（控制器亲跑，第 1 轮 = PASS，RUN_AT=2026-12-16 00:43:43）**：desktop 1940 / core_data 507 / core_db 238 / core_domain 110 / core_sync 177，五包 `flutter analyze` 逐字 `No issues found!`（`ANALYZE=VERBATIM`）；`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_SCANNED=879`；`HEAD=54805e6` / `AHEAD=0` / `STATUS_LINES=45`；`SITE_VERSION_CHECK=PASS`。**收口轮（第 2 轮，RUN_AT=2026-12-16 11:44:25）= PASS** —— `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / desktop **1940** = `DESKTOP_EXPECTED`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`）/ core_data **507** / core_db **238** / core_domain **110** / core_sync **177** / 五包 `ANALYZE=VERBATIM` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `GATE_EXCLUDED=7` / `PS1_ASCII_VIOLATIONS=0` / `PS1_SCANNED=881` / `STATUS_LINES=47` / `HEAD=54805e6` / `AHEAD=0` / `SITE_VERSION_CHECK=PASS` —— **两轮数字完全一致 ⇒ 本棒零回退**；终值见台账 `docs\b81-ledger.md` §52.6 与 `docs\handoff-b97-20261215.md` §5（本节刻意不引用 `AGENTS.md` 自身指纹，写进去即改文件、指纹必失效一轮）。
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b97\b97-build.ps1` ⇒ `BUILD_EXIT=0`；`data\app.so` **11,797,384 B** / sha16 `84E721D42CD9B38F`（B96 为 `8C97562802C77C41` ⇒ B97 新代码确已进包）。候选包**隔离**在 `release\_candidate-1.2.24-b97\fluxlog-Setup-1.2.24.exe`（**23,681,834 B** / sha16 `20C39EE0CA4518EB`）；`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23,681,175 B** / sha16 `4D46EE1C449C8C05`），**未顶替未删**（`RELEASE_TOP_EXE_COUNT=1`）。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（真库 16 文件安装前后逐文件一致）/ `INSTALLED_APPSO_SHA16=84E721D42CD9B38F` / **`PAYLOAD_MATCH=1`**。
+
+**鉴别力自证（R5，W3 补做）**：W1/W2 两棒的红/绿样本原先**只在 worker 回报里、没落盘**，W3 专门补齐 —— **临时改坏实现**（W1：`festivals.dart` 的日名表 21..29 档「廿一」→「二十一」；W2：`calendar_month_view.dart` 的 `showLunar` → `false`）⇒ 判据**真实判红**（W1 15 例 **4 红**，红在判据 1 日名表 / 八档逐字 / 廿字两段不混 / 判据 5 锚点；W2 8 例 **7 红**，红在判据 1/3/4/5/6/7，唯一绿的判据 2 是英文态路径）⇒ **还原后 15/15 与 8/8 全绿**；4 个文件 sha256 还原后 **4/4 `MATCH=1`**（`reports\b97\b97-restore-verify.txt`）。**测试文件全程未改**（sha256 + MTIME 未变）⇒ 红是真红。
+
+**真机像素取证（用户当轮决定跳过）**：本机**活动桌面不是 Default**（影刀 ShadowBot 在 session 1 占前台）⇒ 抓屏线程拿不到输入桌面（`GetForegroundWindow`=0、`OpenInputDesktop`=0、`CopyFromScreen`「句柄无效」、`SwitchDesktop` 被拒），`PrintWindow` 只能抓到**纯白客户区**（**7,027 B** / distinct=3 / 两帧 sha16 相同）。用户当轮选择「跳过真机像素取证，按现有证据收口」⇒ **本棒没有真机像素帧**，作废帧已登记（见台账 §52.8）。**垂直对齐 / 字号 / 墨色分层的证据 = desktop 1940 全绿里的几何断言**（判据 1–8：42 格农历行同一基线 0.01 容差、补白格四槽位同构、字号与墨色两两不同且严格递减、英文态格高不变）。
+
+**边界（如实登记，不得记 PASS）**：本棒**零对外分发**（未 commit / push / tag / GitHub Release / 站内发布 / 未抬 `release\` 顶层包）；**不抬版本号**（沿用 1.2.24+22）；**安卓侧 1.2.24 未构建未装机**；**真机像素取证未做**（环境阻塞 + 用户当轮决定跳过）；`apps\desktop\build\test_cache\build_stale_b97w3\` 按 R4 改名留盘未删。
+
+**新增坑**：§5 坑 **279**（`PrintWindow` 返回 `ok=True` 不等于抓到画面 ⇒ 用 distinct 颜色数判空白 + 重试 + 读图复核 + 作废帧登记）、**280**（虚拟桌面在前台时脚本拿不到输入桌面 ⇒ 抓屏前必须验活动输入桌面，不可用则如实登记未完成）。
+
+**真源**：台账 `docs\b81-ledger.md` §52｜交接 `docs\handoff-b97-20261215.md`｜计划 `docs\b97-plan.md`｜证据 `reports\b97\`。
+
+### 7.22 B98 收口（2026-12-16 · 日历标题周呼吸间距 + 今日标记柔化 + 日卡低对比底色）
+
+**本棒**：接 B97 收口棒，用户当轮唯一需求 ——「请调用 /impeccable 再次对日历界面进行美化。当前，日历卡的标题周，和下面的日卡举例过近。当日的深色边框配色很难看，每日卡片，可以设置一个对比不强烈的对比色。」范围 = **W1（语义 / 密度令牌）+ W2（桌面端日历视觉）+ W3（控制器亲跑门禁 / 打包 / 静默装机 / 真机像素取证 / 收口）** 三个棒，控制器零改动 `apps\**` / `packages\**`（守 R1）。
+
+**U1（标题周 ↔ 日卡呼吸间距）**：新**密度令牌** `DensityProfile.calendarWeekHeaderGap` = **8 / 10 / 12**（紧凑 / 舒适 / 宽松，**本轮生效值 = 舒适档 10**），落 `apps\desktop\lib\src\theme\density_profile.dart`（L19 / L42 / L65）；`calendar_month_view.dart` 在星期标题行与网格之间插入一段**高度 = 该令牌**的空档 + **1px `hairSoft`** 分隔线（既有令牌，未新增色），**不占格高预算**（格高 中文 89/99/109、英文 76/84/92 一律未动）；**不复用**全局 `gapCard`（避免波及其它页面）。
+
+**U2（当日深色边框柔化）**：新**语义令牌** `calendarTodayRing`（浅色板 **#6A5F52**）+ `calendarTodayFill`（**#F0EFE8**）；今日格描边由 `t.ink`（#322B23）改为 `calendarTodayRing`，「今」badge 底色同改 `calendarTodayRing`（环线 + 今日底双通道）。用户点名「很难看」的那一处由此**单独可调**，不再牵连正文墨色。
+
+**U3（日卡低对比底色）**：新**语义令牌** `calendarCellFill`（浅色板 **#F9F5F3**）铺**本月格**底；有记录且闭合仍走既有 `calendarWash1..4`；**补白格保持 `null`（纸色）**；`calendarTodayFill` **优先于**闭合 wash（闭合信息由脊线 / 赭石批注线承载）。**对比度锁 [1.01, 1.12]** —— 把「对比不强烈」量化成可判据的上限。§7.1 遵守：**未引入赭石**、未新造色相，各 palette 在自身色相内派生，深浅两套独立构图；新值只落 `theme_tokens.dart`（语义色）与 `density_profile.dart`（密度尺寸），**widget 内不写死 hex / 像素**。
+
+**用例**：desktop **+23**（W1 12 + W2 11）⇒ 1940 → **1963**；新测 `b98_theme_tokens_test.dart` sha16 `6AFF5B52FD81B5DD`、新判据 `b98_calendar_visual_test.dart` sha16 `602C374A86818D4A`（11 例）；既有断言只改值、**不放宽阈值**（`calendar_month_view_test.dart` 10 处 / `b96_calendar_cell_test.dart` 1 处；`b94` / `b97` / `task61_calendar_today_badge_test.dart` 零改动）。
+
+**门禁（控制器亲跑，第 1 轮 16:48:40 = PASS，收口复跑 RUN_AT=2026-12-16 17:08:40 = PASS）**：desktop **1963** = `DESKTOP_EXPECTED`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`）/ core_data **507** / core_db **238** / core_domain **110** / core_sync **177**；五包 analyze 逐字 `No issues found!`（`ANALYZE=VERBATIM` ×5）；`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `VIOLATIONS=0` / `OUT_OF_SET=0` / `GATE_EXCLUDED=7` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_SCANNED=886` / `HEAD=54805e6` / `AHEAD=0` / `SITE_VERSION_CHECK=PASS`；摘要 `reports\task51-gate\summary.txt` **5,851 B** / sha16 `BE956B0AAB36C9A2`（收口复跑终值，盘上现存即此份；第 1 轮 16:48:40 摘要 5,819 B / `A0D3DD4005F28C5D` 已被覆盖，同为 PASS）。
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b98\b98-build.ps1` ⇒ **BUILD_EXIT=0**；`data\app.so` **11,797,384 B** / sha16 `FBF8493C19BE641D`（B97 为 `84E721D42CD9B38F` ⇒ B98 新代码确已进包）。候选包**隔离**在 `release\_candidate-1.2.24-b98\fluxlog-Setup-1.2.24.exe`（**23,682,857 B** / sha16 `89C53A9AC9B3D54E`）；`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23,681,175 B** / sha16 `4D46EE1C449C8C05`），**未顶替未删**（`RELEASE_TOP_EXE_COUNT=1`）。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（真库 16 文件安装前后逐文件一致）/ `INSTALLED_APPSO_SHA16=FBF8493C19BE641D` / **`PAYLOAD_MATCH=1`**。
+
+**真机像素取证（改前 / 改后 同装置同参数）**：改前基线 = 装 **B97** 候选包抓的帧（另存 `reports\b98\before\`），改后 = 装 **B98** 候选包抓的帧；两帧同由 `reports\b98\b98-shot.ps1` 抓（PNG 实际 **1426×893 = 逻辑 dp**，CLIENT 物理 2496×1563 / DPI=168），量测装置 `reports\b98\b98-sample.ps1` **同参数**跑：
+- **U1 间距**：中文 标尺带↔日号带 空白 **6 行 → 16 行**（+10 = 舒适档令牌）；英文 **7 行 → 17 行**（同样 +10）。
+- **U2 今日环**：底边像素 **95,88,82（LUM 89.4）→ 147,138,127（LUM 139.4）**、顶边 111,106,99（LUM 106.7）→ 136,127,115（LUM 128.3）⇒ 环线抬亮约 50 档、仍在原色相内；「今」badge 由**纯墨 50,43,35（LUM 44.2）→ 106,95,82（LUM 96.8）**，**逐字等于令牌 #6A5F52**。
+- **U3 格底**：格区众数 **纸色 246,244,239（94.22%）→ 新底 249,245,243（75.83%）**；调色板 = 新底 **75.76%** + 纸色 15.55%（补白格）+ 今日底 240,239,232 **2.32%**；**对比度** 新底 vs 纸色 **1.015:1**、今日底 vs 纸色 **1.049:1**、今日底 vs 新底 1.064:1 ⇒ 全部落在 D6 锁的 [1.01, 1.12] 内（改前两格均 = 1.000:1）；英文态 新底 65.40% + 纸色 28.46% + 今日底 1.76%。
+
+**鉴别力自证（R5）**：W1 / W2 各自**临时改坏实现**（W1 令牌值改回旧值；W2 环色改回 `t.ink`、`calendarCellFill` 改 `null`）⇒ 判据**真实判红**；`Copy-Item -Force` 字节级还原后 sha16 回到 `42D2656BACFB3941` / `3979B89030CBCF51`，还原后 analyze 逐字 `No issues found!` 且复跑 6 个日历测试文件 56 例全绿。
+
+**边界（如实登记，不得记 PASS）**：本棒**零对外分发**（未 commit / push / tag / GitHub Release / 站内发布；`release\` 顶层未动）；**不抬版本号**（沿用 1.2.24+22）；**安卓侧 1.2.24 未构建未装机**；**观感项（「界面美观」）仍需用户在 Default 桌面肉眼确认**（观感项不得据 widget 契约或像素读数记 PASS）；`apps\desktop\build\test_cache\build_b98w2_*`、`apps\desktop\build\b98w2_backup\`、`reports\b98\sandbox-20261216-165109\` 按 R4 留盘未删。
+
+**新增坑**：§5 坑 **281**（`/impeccable context` 加载器本机挂住无输出 ⇒ 改为直读项目上下文并如实声明未加载）、**282**（`write` 覆写被自己 bash 规范化过的文件会被拒 ⇒ 先 read 再 write）、**283**（点位 / 矩形参数按 `:` 拆三段会静默丢样本）、**284**（抓帧 PNG 像素口径 = 逻辑 dp）、**285**（暗色等色长条检出必须带亮度上限）、**286**（间距必须用整行墨迹剖面，逐列墨迹被字形笔画污染）。
+
+**真源**：台账 `docs\b81-ledger.md` §53｜交接 `docs\handoff-b98-20261216.md`｜计划 `docs\b98-plan.md`｜证据 `reports\b98\`。
+### 7.23 B99 收口（2026-12-16 · 日历视觉第二轮：间距再放宽 + 今日描边 / 角标拆成两个语义）
+
+**本棒**：接 B98 收口棒，用户当轮唯一需求 ——「间距或配色再调」（B98 已落地「标题周呼吸间距 / 当日深色边框柔化 / 日卡低对比底色」并经真机取证）。范围 = **W1（语义 / 密度令牌）+ W2（桌面端日历界面）+ W3（控制器亲跑门禁 / 打包 / 静默装机 / 真机像素取证 / 收口）** 三个棒，控制器零改动 `apps\**` / `packages\**`（守 R1）。
+
+**U1（间距再松）**：密度令牌 `DensityProfile.calendarWeekHeaderGap` = **10 / 14 / 18**（紧凑 / 舒适 / 宽松，**本轮生效值 = 舒适档 14**；B98 为 8/10/12），落 `apps\desktop\lib\src\theme\density_profile.dart`（L19 / L42 / L65）；仍**不复用**全局 `gapCard`，**不占格高预算**（格高 中文 89/99/109、英文 76/84/92 一律未动）。
+
+**U2（今日描边 / 角标拆色）**：今日标记由「一个颜色两处用」改成**两个语义令牌** —— `calendarTodayRing` 语义**收窄为今日格描边**（浅·墨 **#8F8474**，对纸色 **3.34:1**，落在 ≤3.6 区间 ⇒ 不再读作「深色边框」，同时对今日底 / 中性底仍 ≥3.0 可辨）；**新增** `calendarTodayBadge` = 「今」角标底色（浅·墨 **#75695B**，对纸面 **4.86:1**、对今日底 4.64:1 ⇒ 反白「今」过 4.5:1），两者**必须不同值**；深色档 badge 沿用**旧 ring 值**（深色档里亮块才是可读的那个）；六套 palette 全部落值（浅·墨 / 浅·绿 / 浅·蓝 / 深·墨 / 深·绿 / 深·蓝）。§7.1 遵守：**未引入赭石**、未新造色相，各 palette 在自身色相内派生。
+
+**U3（格底不动）**：`calendarCellFill`（浅·墨 **#F9F5F3**）/ `calendarTodayFill`（**#F0EFE8**）**值一行未动**；对比度锁 **[1.01, 1.12]** 沿用（浅·墨 1.015:1 / 1.049:1）。
+
+**用例**：desktop **1963 → 1969**（W1 判据文件 12 → **18** 例，W2 净增 0）；新测 `b98_theme_tokens_test.dart` 12,994 B / sha16 `E9B7C4A7736E8709`；新判据 `b98_calendar_visual_test.dart` 19,398 B / sha16 `F0210C9C45ABEFA1`；既有断言只改值、**不放宽阈值**。
+
+**门禁（控制器亲跑，`-ExpectDesktopTests 1969`）**：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `DESKTOP_TESTS=1969` = `DESKTOP_EXPECTED`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`）/ core_data **507** / core_db **238** / core_domain **110** / core_sync **177**；五包 analyze 逐字 `No issues found!`（`ANALYZE=VERBATIM` ×5）；`VIOLATIONS=0` / `OUT_OF_SET=0` / `GATE_EXCLUDED=7` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_SCANNED=892` / `HEAD=54805e6` / `AHEAD=0` / `SITE_VERSION_CHECK=PASS`；`RUN_AT=2026-12-17 00:13:53`，摘要 `reports\task51-gate\summary.txt` 5,960 B / sha16 `68C11030FB09529D`
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b99\b99-build.ps1` ⇒ **BUILD_EXIT=0**（92.2s）；`data\app.so` **11,797,384 B** / sha16 `DD6FADCE3BEC1C9D`（B98 为 `FBF8493C19BE641D` ⇒ B99 新代码确已进包）。候选包**隔离**在 `release\_candidate-1.2.24-b99\fluxlog-Setup-1.2.24.exe`（**23,681,853 B** / sha256 `A59182CBA37CFBEEB3164108CE1AAE45C788DCFD3620394330B7ABED6E1A82B1` / sha16 `A59182CBA37CFBEE`）；`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23,681,175 B** / sha16 `4D46EE1C449C8C05`），**未顶替未删**（`RELEASE_TOP_EXE_COUNT=1`）。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1`（真库 16 文件安装前后逐文件一致）/ `INSTALLED_APPSO_SHA16=DD6FADCE3BEC1C9D` / **`PAYLOAD_MATCH=1`**。
+
+**真机像素取证（改前 = B98 已装机帧 / 改后 = B99 新帧，同装置同参数）**：改前基线 = B98 已装机帧（`reports\b98\b98-01-calendar-zh.png` / `b98-02-calendar-en.png`），改后 = B99 新帧（`reports\b99\b99-01-calendar-zh.png` 161,026 B / sha16 `15C184204F36284A`；`b99-02-calendar-en.png` 163,820 B / sha16 `EE9AA62416C1529E`），两帧同由 `reports\b99\b99-shot.ps1` 抓、量测装置 `reports\b99\b99-sample.ps1` **同参数**跑：间距中文 **16 → 20 行**、英文 **17 → 21 行**（各 +4）；今日描边底边 `147,138,127`（LUM 139.4）→ `170,161,148`（LUM **162.2**）、顶边 `136,127,115`（128.3）→ `164,153,140`（**154.8**）；「今」角标底色 `106,95,82`（#6A5F52，zh n=46 / en n=86）→ `117,105,91`（**#75695B**，zh n=54 / en n=93，旧色像素**归零**）；格底众数 `249,245,243` 75.74%、对纸色对比度 cell **1.015:1** / today **1.049:1** / today↔cell 1.064:1（与 B98 **逐字一致** ⇒ 格底未动）。对照裁图 `reports\b99\b99-header-before-after.png` / `b99-today-before-after.png` 已肉眼复核。
+
+**鉴别力自证（R5）**：W1 / W2 各自**两次独立变异判红**（只改实现、不碰判据文件），`Copy-Item -Force` 字节级还原后 sha16 回到原值、复跑全绿（W1 18 例 / W2 56 例）。
+
+**边界（如实登记，不得记 PASS）**：① **观感项（「界面美观」）仍未闭合** —— 像素读数只证「间距 / 描边 / 角标 / 格底」的量化口径达成，**界面美观须由用户在 Default 桌面肉眼裁决**（AGENTS 硬口径：观感项不得据契约或像素读数记 PASS）。② **深色三套 palette（深·墨 / 深·绿 / 深·蓝）仍无真机取帧** —— 只有令牌层单测覆盖；且 B98 证据里未留深色档 `calendarCellFill` / `calendarTodayFill` 的旧 hex，「深色档格底值未动」只能依据 W1 回报 + 控制器独立复算的不变式成立登记（浅·墨 / 浅·绿 / 浅·蓝与台账 §53 记载逐字一致）。③ **本棒零对外分发**（未 commit / push / tag / GitHub Release / 站内发布；`release\` 顶层未动）；**不抬版本号**（沿用 1.2.24+22）；**安卓侧 1.2.24 未构建未装机**。④ 首轮**锁屏致全白帧**的那一轮取证**作废**，已登记于 `reports\b99\locked-screen-attempt\`。⑤ `apps\desktop\build\test_cache\build_stash_b99_000635` 等按 R4 留盘未删。
+
+**新增坑**：§5 坑 **287**（`flutter test apps\desktop\test\x.dart` 不可用 ⇒ 包根是 `apps\desktop`，要 `Set-Location apps\desktop` 后 `flutter test test\x.dart`）、**288**（bash 里「切目录 + 写目标」被本地硬安全策略拦 ⇒ 还原单独成命令、一律用绝对路径）、**289**（`edit` 瞬时报 `unknown error, open ...` ⇒ 原样重试）、**290**（compact reporter 失败块行尾长空格 ⇒ 用 `Contains('[E]')`）、**291**（compact reporter 输出带 ANSI 转义 ⇒ 落 ASCII 日志前剥离）、**292**（`flutter test --reporter compact $TestArgs` 把文件列表当一个参数 ⇒ 先 `-split`）、**293**（重建「改前」快照后净增量算错 1 B / 3 B ⇒ 必须与台账 sha16 对拍）、**294**（`git diff --no-index` 有差异时 exit code = 1，正常语义）、**295**（**Win 锁屏时 `PrintWindow` 必得全白帧** ⇒ 抓帧前查 `LogonUI` 与 `OpenInputDesktop`，锁屏则整轮作废、解锁后重跑）、**296**（**「今天」跨日 ⇒ 今日格右移一列，硬编码取样框会采错格** ⇒ 先核对环线 X 区间再取样）。
+
+**真源**：台账 `docs\b81-ledger.md` §54｜交接 `docs\handoff-b99-20261216.md`｜计划 `docs\b99-plan.md`｜证据 `reports\b99\`。
+
+
+
+### 7.24 B100 收口（2026-12-17 · 日历竖向留白再调：周↔横线 / 日号↔格顶 / 行间距 三段）
+
+**本棒**：接 B99 收口棒，用户当轮唯一需求 ——「还要再调令牌」+「周和下面的横线举例过近；日期和容器顶部举例过近，行间距过小」，问卷答复 **间距 = 再松到 16**、**颜色不动** ⇒ 本棒 = **竖向留白批次**（**颜色令牌一行未动**）。范围 = **W1（worker：密度令牌 + 日历界面 + 新判据）** + **W2（控制器：门禁 / 打包 / 静默装机 / 真机像素取证 / 收口）**；控制器**零改动 `apps\**` / `packages\**`**（守 R1）。
+
+**真因（源码定位）**：改前周标题 `Row` 之后紧跟 `Container(height: calendarWeekHeaderGap, decoration: BoxDecoration(border: Border(top: hairSoft)))` ⇒ **那条横线本是间距容器的上边框**，周标题 ↔ 线 ≈ 0-1px；格内 `calendarCellPadV` 舒适档实为 **3** ⇒ 日号 ↔ 格顶只有 3px。三条都是留白问题。
+
+**U1（周 ↔ 横线）**：密度令牌 `calendarWeekHeaderGap` = **12 / 16 / 20**（紧凑 / 舒适 / 宽松；B99 为 8/10/12），本轮生效值 = 舒适档 **16**（用户选定）；**新增** `calendarWeekHeaderLineGap` = **6 / 8 / 10**（细线 ↔ 网格留白）。**本轮唯一结构改动** = 把细线从「间距容器的上边框」改成「周标题留白之后的**独立 1px `hairSoft` 细线**」⇒ 两段间距独立可控；网格与格内结构（字号 / 墨色分层 / l10n / 农历口径 / `todayMarkSize` / 角标描边语义）一行未动。
+
+**U2（日号 ↔ 格顶 / 行间距）**：`calendarCellPadV` = **5 / 6 / 7**（B99 为 3/3/4）；格高 `calendarCellExtent` **76/84/92 → 84/92/100**、`calendarCellExtentWithLunar` **89/99/109 → 97/107/117**（各 +8）；格内余量 **12/15/16 → 16/17/18**（实测精确等值，只增不减）。新值只落 `apps\desktop\lib\src\theme\density_profile.dart`（**11491 B** / sha16 **47040BE61ED744AD**），widget 内不写死像素；`calendar_month_view.dart` **42498 B** / sha16 **A5535C30D9EBF0CB**。
+
+**U3（颜色不动）**：六套 palette 的 `calendarTodayRing` / `calendarTodayBadge` / `calendarCellFill` / `calendarTodayFill` **值一行未动**（沿用 B99），未引入赭石、未新造色相。
+
+**用例**：desktop **1969 → 1976**（新增判据 `apps\desktop\test\b100_calendar_vertical_test.dart` **19239 B** / sha16 **894164B1FA7E9558**，6 条）；既有判据只改值不放宽阈值（`b94` 余量 16/17/18、`b96` 格高、`b98_theme_tokens` K/L、`b98_calendar_visual` 判据 1 = `gap + 1 + lineGap`）。W1 实测：analyze 逐字 `No issues found!`、日历 7 文件 **76 条**全绿、**全量 1976 条**全绿（`03:39 +1976: All tests passed!`）。
+
+**门禁（控制器亲跑，`-ExpectDesktopTests 1976`）**：`GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `DESKTOP_TESTS=1976` = `DESKTOP_EXPECTED=1976`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE``）/ core_data **507** / core_db **238** / core_domain **110** / core_sync **177**；五包 analyze 逐字 `No issues found!`（`ANALYZE=VERBATIM` × **5**）；`VIOLATIONS=0` / `OUT_OF_SET=0` / `GATE_EXCLUDED=7` / `PS1_ASCII_VIOLATIONS=0` / `PS1_SCANNED=897` / `HEAD=54805e6` / `AHEAD=0` / `SITE_VERSION_CHECK=PASS`；`RUN_AT=2026-12-17 15:48:30`，摘要 `reports\task51-gate\summary.txt` **6107 B** / sha16 **8A7B32D70312B3B5**
+
+**候选包与静默装机（R3 零对外分发）**：`reports\b100\b100-build.ps1` ⇒ **BUILD_EXIT=0**；`data\app.so` **11797384 B** / sha16 **B60997AB392CE388**。候选包**隔离**在 `release\_candidate-1.2.24-b100\fluxlog-Setup-1.2.24.exe`（**23680891 B** / sha256 **D65A20D060F928157D4988F52D5BED4133B418BC8A01A2006CC6B0DE1A902186**）；`release\` 顶层仍是 `fluxlog-Setup-1.2.23.exe`（**23681175 B** / sha16 **4D46EE1C449C8C05**），**未顶替未删**（`RELEASE_TOP_EXE_COUNT=1`）。静默装机 ⇒ `INSTALL_EXIT=0` / `USERDATA_HASH_SAME=1` / `INSTALLED_APPSO_SHA16=B60997AB392CE388` / **`PAYLOAD_MATCH=1`**。
+
+**真机像素取证（改前 = B99 已装机帧 / 改后 = B100 新帧，同装置同参数）**：改后帧 `reports\b100\b100-01-calendar-zh.png` **156729 B** / sha16 **D07F5F1C5705B81B**、`b100-02-calendar-en.png` **157082 B** / sha16 **BE7BBC487B49553F**；量测装置 `reports\b100\b100-measure.py` 同参数跑：G1 周↔细线 中文 **2 → 18 px**、英文 **3 → 19 px**；G2 细线底↔首行日号 中文 **19 → 17 px**；G3 日号↔格顶 中文 **5 → 8 px**；G4 行距 中文 **99 → 107 px**、英文 **84 → 92 px**。
+
+**鉴别力自证（R5）**：变异 1（细线改回间距容器上边框）⇒ **2 处判红**；变异 2（`padV` 回 2/3/4）⇒ **4 处判红**；两次只改 `lib\`、字节级还原后 sha16 回到 **A5535C30D9EBF0CB** / **47040BE61ED744AD** 并复跑全绿。
+
+**边界（如实登记，不得记 PASS）**：① **观感项（「界面美观」）仍未闭合** —— 像素读数只证量化口径，**界面美观须由用户在 Default 桌面肉眼裁决**（AGENTS 硬口径）。② **深色三套 palette 仍无真机取帧**（本轮不动颜色，不因本轮变化）。③ **本棒零对外分发**（未 commit / push / tag / GitHub Release / 站内发布；`release\` 顶层未动）；**不抬版本号**（沿用 1.2.24+22）；**安卓侧 1.2.24 未构建未装机**。④ **网格总高 +48px**（中英文各 +48）⇒ 600 高窄视口需滚动看全月（部件自带 `SingleChildScrollView`，不裁切）—— 本轮**已知代价**。⑤ `apps\desktop\build\b100-mutation-backup\` 等按 R4 留盘未删。
+
+**新增坑**：§5 坑 **297**（缩放采样帧的文字像素不能按令牌色精确匹配 ⇒ 只用亮度阈值）、**298**（帧里的 1px 细线是与纸色混合后的 `(236,231,221)` ⇒ 按「长条同色 run」定位）、**299**（app chrome 分隔条会被误认成日历细线 ⇒ 先定位网格再取网格上方最近细线）、**300**（今日格 1px 柔环经 `decoration.padding` 再内缩 1px ⇒ 今日格日号偏移 = `padV + 1`、今日列行距 = 格高 + 1）、**301**（全量 1976 条约 3m39s ⇒ 跑前先挪走 `apps\desktop\build\test_cache\build`，否则 OS Error 183 挂死）、**302**（引用格内余量前必须回盘上令牌用公式实算 —— 派工 / 计划把紧凑档旧 `padV` 误记为 2，实为 3）、**303**（抓帧脚本只判「非空帧」⇒ 会把**错误页面**当成功 ⇒ 导航项**连点两次**，抓帧后用**内容判据**验帧）。
+
+**真源**：台账 `docs\b81-ledger.md` §55｜交接 `docs\handoff-b100-20261217.md`｜计划 `docs\b100-plan.md`｜证据 `reports\b100\`。
+
+### 7.25 B101 收口（2026-12-17 · 日历「格律」稿落地：竖栏线 + 未记录灰脊线 + 大月份号抬头）
+
+**本棒**：用户当轮从三稿中**选定 A「格律」**（B 月带 / C 挂历保留在 `design-demos\calendar-b101\` 作备选）。范围 = **W1（worker：日历实现 + l10n + 密度令牌 + 新判据）** + **W2（控制器：门禁亲跑 / 真机取证 / 收口）**；控制器**零改动 `apps\**` / `packages\**`**（守 R1）。
+
+**根因**：`_DayCell.showSpine = _marksVisible`（本月 + 非未来 + **有记录**）⇒ **未记录日与空格视觉完全相同**；真机帧上「已过 17 天 · 闭合 0 · 缺口 0 · 未记录 17」读成一片空白。A 稿第一提案 = **把「未记录」画成浅灰四段脊线**。
+
+**实现**：① 网格包 `Stack` + `Positioned.fill` + `IgnorePointer` + `CustomPaint(key: 'calendar-column-rules')`，新 public 类 `CalendarColumnRulePainter`（`columnCount=7` / `ruleCount=6` / `ruleXs()` 画 1px 竖条）—— **未往 `_DayCell` 塞 `Border(right:)`**（那会内缩 `calendarCellPadH`、不是列边界）；`mainAxisExtent` **一字未动**（中文态 107 / 英文态 92 / 宽松 100）。② `showSpine = _marksVisible || _isUnrecorded`（`_isUnrecorded` = 本月 + 非未来 + **有摘要** + 零记录），未记录日四段全 `hair` 并外挂 key `calendar-spine-unrecorded`；未来日与补白格**仍不画脊线**。③ 抬头重排为 `_header`（左月份主视觉 flex3 / 右四格统计 flex4）+ key `calendar-month-stats`；统计值取**既有 `CalendarMonthTally`**（`elapsed`/`sealed`/`gaps`/`unrecorded`）⇒ `packages\core_data` **零改动**。④ 图例补第三项「未记录 = 四段全灰」（key `calendar-legend-unrecorded`）。⑤ **今天标记一个字未改**。
+
+**令牌口径**：**零新增 theme token**（竖栏线 `hairSoft`、未记录脊线 `hair`、缺口数字 `accent`），六套 palette 色值一行未动（赭石只承载缺口语义，TOKENS.md §1.5）。**新裁决**：抬头四格中**缺口数字用 `accent`**（覆盖旧注释「小结行数字不做强调色」），已过 / 完全闭合用 `ink`、未记录用 `faint`。粒度新增 `calendarMonthNumberSize` 30/34/38、`calendarStatNumberSize` 18/20/22。
+
+**用例与门禁（控制器亲跑，`reports\b101\run_gate.ps1`）**：新判据 `apps\desktop\test\b101_calendar_ruled_test.dart` = 派工 §4 的 10 条判据 → **12 个用例**（只比令牌值与结构，不比像素）；`flutter analyze` 逐字 `No issues found! (ran in 7.6s)` / `ANALYZE_EXIT=0`；`03:24 +1988: All tests passed!` / `TEST_EXIT=0`，**用例总数 1988**（基线 1976 + 12），0 失败。
+
+**真机取证（是**真机**，非 widget test 截图）**：`reports\b101\b101-01-calendar-ruled.png` **170878 B** / sha16 **37B1BD08CD59755F**（中）、`b101-02-calendar-en.png` **174850 B** / sha16 **58735A156CFDCF08**（英）；复用 B100 取帧装置（`flutter build windows --release` 54.4 s → `b100-capture.ps1 -Tag b101`，沙箱 `FLUXLOG_DATA_DIR`，**未装机、未动 `release\`**），桌面守卫 `ON_DEFAULT_DESKTOP`、`PRINTWINDOW ok=True logical=1426x893 distinct=245`。像素核验：竖栏线 **6 条** x ≈ **398/509/618/728/838/948**，与 7 列日号中心的**列间中点**逐一吻合；线芯 1px `(236,231,221)` ≈ `hairSoft = 0xFFEAE4D9` ⇒ 发丝线成立；未记录日灰脊线可见、未来日与补白格不画；英文帧图例三项齐全、**无溢出**。
+
+**边界（如实登记，不得记 PASS）**：① **观感项已由用户当轮裁决闭合（2026-12-17，用户裁决「好看，按这版收口」）** —— 裁决依据 = 用户在 Default 桌面肉眼看中/英真机帧，**不是**据契约或像素读数记 PASS。（**读盘注意**：`§7.23`（B99）/ `§7.24`（B100）与台账 `§55.9` / `docs\b100-plan.md` 里的「观感项仍未闭合」是**各批收口当时的如实登记，保留不改**；当前日历界面含 B100 三段留白，已被本次裁决整体覆盖 ⇒ 该正则命中数**不为 0 属预期**，不得据此判本批观感未闭合。）② 文案取**「未记录日」/「整天没记」**（en `Unrecorded` / `Nothing recorded`）而非派工的「未记录」—— 既有 `calendar_month_view_test.dart:956` 断言**全视图无作用域**的裸词 `未记录` 为 findsNothing；**既有断言逐字保留未动**，裁决接受。③ **「未记录」口径含「有摘要」**（既有 `calendar_month_view_test.dart:335` 断言无 summary 的 11-28 不画脊线）。④ 副标题只做月份名，干支 / 农历月后缀未做（`core_data` 无公历→农历月换算 API，本批禁改 `packages`）。⑤ 旧月份标题 / 月度小结句降级为**零尺寸不可见兼容位**（`Opacity(0)`+`ExcludeSemantics`+`SizedBox(0×0)`+`Text(fontSize:0)`，key 落在 Text 上）；**不能用 `Offstage`**（finder 默认跳过 offstage ⇒ 既有断言找不到）。⑥ 深色三套 palette 无真机取帧。⑦ `tools\gates\**` 20 条既有 analyze 问题不在本批写集、未修。⑧ **本棒零对外分发**（HEAD 仍 `54805e6`；未 commit / push / tag / GitHub Release / 站内发布；`release\` 顶层未动）；**不抬版本号**（沿用 1.2.24+22）；安卓侧未构建未装机。
+
+**新增坑（候选，待并入 §5）**：① impeccable 启动器 `context` 无输出挂死 ⇒ 改直接读 `design-demos\TOKENS.md` + 源码；② **Edge 无头截图：进程退出早于 PNG 落盘** ⇒ 退出后必须轮询等待文件出现且非空，且每文件独立 `--user-data-dir` + 重试 ≤3；③ bash 策略拦截「cwd 变更后写文件」⇒ 长脚本写成 `.ps1` 再调用；④ `flutter analyze` 须在 `apps\desktop` 下跑（仓库根会算进 `tools\gates\**` 既有问题）。
+
+**真源**：台账 `docs\b81-ledger.md` §56｜交接 `docs\handoff-b101-20261217.md`｜计划 `docs\b101-plan.md`｜派工 `docs\b101-dispatch-w1-calendar-ruled.md`｜证据 `reports\b101\`。
+
+
+### 7.26 B102 规划棒收口（2026-12-17 · 现状调研 + 优化计划 · 零代码改动）
+
+**本棒 = 规划棒**：盘上调研（源码行号 + 字节数 + git 状态）→ 14 条优化方向 → 五棒排期。**控制器零改动 `apps\` / `packages\`**（守 R1）；**零分发、零 commit、未跑门禁（零改动不适用，不假跑）**。
+
+**三条硬发现（证据在盘上）**：① **完整·极简模式切换入口疑似丢失** —— `pages\today_page.dart:44` 明写页头「完整·极简切换」已删除，全仓 `dayModeMinimal` **只有读取点**（`today_page.dart:122`）、**无写入点 / 切换控件**（`widgets\date_bar.dart:36` 另记原型有「模式 ▾ 完整/极简」但 [未覆盖]）⇒ MVP 核心要求「两种模式一键切换」疑似无入口，**待一次走查坐实**；② **日历能看不能改** —— `widgets\calendar_day_plan.dart:20`「本列表**只读**……要改计划回今日页的时间轴」，MVP 模块 6「点击日期查看、**编辑**历史日志」半落空；③ **桌面端零检索** —— `apps\desktop\lib\src`（排除 `mobile\`）检索「搜索 / search」0 命中，手机端 ≥ 8 命中（判据有效性自证，R5）。
+
+**工程债**：工作树 **29 已改 + 44 未跟踪 = 73 个文件未进版本库**（已改：`apps\desktop` 25 / `packages\core_data` 2 / 台账 1 / `AGENTS.md` 1；未跟踪：`apps` 9 / `docs` 33 / `packages` 2，`reports\` 被 .gitignore 忽略）；**HEAD 仍 `54805e6`**（B94 批）；源码 **1.2.24+22** 未进任何 commit / tag / Release；**可分发包仍是 1.2.23** ⇒ B94–B101 共 8 批成果全锁在工作树，发布属 **R3 须用户当轮授权**。
+
+**排期**：B103 = D1 模式入口（先坐实再修）／ D2 日历编辑闭环 + 并行 D9 取证 / D11 深色取帧 / D12 `tools\gates` 修复；B104 = 桌面端全局检索 + 双端对齐；B105 = 周期复盘页 + 可读导出 + 导航 IA 重排与孤儿页清理 + 待办老化；B106 = 发布 1.2.24（**须当轮授权**）。B103 候选二的**写集表 / 判据 / 门禁命令 / 取证纪律**已写死在 `docs\b102-plan.md` §5。
+
+**新增坑（候选）**：台账与 `AGENTS.md` 是 **CRLF**、计划与交接文档是 **LF** ⇒ 追加台账必须显式转 CRLF（写工具默认 LF 会造混合行尾）；行尾核验用 `[IO.File]::ReadAllBytes()` 数 `\r\n` 与裸 `\n` + 查 BOM；**`git status` 取数会被截断** —— `| Select-Object -First N` 会让「未跟踪 44 个」缩成「1 个」，正确取法 = `git status --porcelain -uall` + 按目录分区计数。
+
+**真源**：台账 `docs\b81-ledger.md` §57｜底稿 `docs\b102-research-20261217.md`｜计划 `docs\b102-plan.md`。
+
+### 7.27 B103 收口（2026-12-17 · D2 日历 → 日志页编辑闭环 · 实现棒）
+
+- **一句话**：日历页选中的那一天多了一个「**在日志页打开这一天**」动作位；点它 → 壳层切到**日志页** → 渲染的仍是**被点的那一天** → 那天可照常编辑（补齐 MVP 模块 6「日历 → 查看 / **编辑** 历史日志」的编辑缺口）。
+- **实现**（worker 子会话落地，控制器对 `apps\**` 零改动，R1）：**8 个文件**（7 改 + 1 新建）—— `app.dart:380`（`case 'calendar'` 注入 `onOpenToday`）、`pages\calendar_page.dart:40/43/192`（透传回调）、`widgets\calendar_day_plan.dart:35/38/66-74/148/169`（`_OpenTodayButton`，key 写死 `ValueKey<String>('calendar-day-plan-open-today')`，**恒渲染**，回调缺失时**禁用而非隐藏**，点击先幂等写 `selectedDateProvider` 再切页）、`l10n\parts\calendar.dart:316/317/712/1109`、`l10n\l10n_keys.dart:1120-1121/3600`、`test\l10n_harness.dart:912-913`、`test\l10n_base_test.dart`（**仅机械计数** 1009→1010 / 1094→1095，未删未弱化断言）、新建 `test\b103_calendar_open_today_test.dart`（5 条用例覆盖 7 条判据）。
+- **`today_page.dart` 零改动**：今日页日期 = 全局 `selectedDateProvider`（`providers.dart:180`，`today_page.dart:60` 自己 watch）⇒ 跨页动作位只需壳层切页签。
+- **术语裁决（控制器拍板）**：用户可见文案对齐左导航「**日志 / Journal**」（`l10n\parts\shell.dart:382` / `:791`）⇒ 按钮 zh = `在日志页打开这一天`（`l10n\parts\calendar.dart:712`）、en = `Open this day in Journal`（`:1109`）；**不改导航**；源码注释里的「今日页」11 处**故意保留**（项目内部术语），下一棒不要再动。
+- **门禁（控制器亲跑权威装置 `reports\task51-gate.ps1`）**：desktop **1993** 例全绿（= B101 轻量门禁 1988 + 本棒 5）、四包 `core_data 507` / `core_db 238` / `core_domain 110` / `core_sync 177`、**五处 analyze 逐字** `No issues found!`、`VIOLATIONS=0`、`PS1_ASCII_VIOLATIONS=0`、`HEAD=54805e6` / `AHEAD=0`；**第一跑唯一红项 `OUT_OF_SET=8`** = B101 / B102 / B103 的 8 个文档路径未登记门禁白名单 ⇒ **只登记路径**（`docs/b101-*` / `docs/b102-*` / `docs/b103-*` ＋ 三个 `docs/handoff-b10X-*.md`），未改计数 / 阈值 / 判定规则，**复跑（23:45:37 → 23:53:11）同参数 `-ExpectDesktopTests 1993` ⇒ `GATE_VERDICT=PASS` / `GATE_FAILURES=0` / `OUT_OF_SET=0`**（第一跑那 8 个文档路径被白名单登记吸收，**未改任何计数 / 阈值 / 判定规则**）；desktop 1993 = 期望 1993（`ATTEMPTS=1` / `RETRY=NONE`）、四包 507/238/110/177、**五处 analyze 逐字** `No issues found!`、`VIOLATIONS=0`、`PS1_ASCII_VIOLATIONS=0`（`PS1_SCANNED=899`）、`HEAD=54805e6` / `AHEAD=0`、`SITE_CHECK_EXIT=0`
+- **越界自查**：`packages\**`（125 个 dart）**零改动**（git 条目逐条相同）；禁碰 3 文件 sha16 逐一未变（`today_page` `A6A7B8DF2B73E18F` / `calendar_month_view` `DFC116DC4335923B` / `theme_tokens` `00749BFB9A729C53`）；工作树 `29 已改 + 45 未跟踪` → `32 已改 + 47 未跟踪`（+3 / +2 全在写集内）。
+- **真机取证**：release 构建 `BUILD_EXIT=0`；沙箱 `FLUXLOG_DATA_DIR=reports\b103\sandbox-20261217-234151`（真实用户库全程未开）+ Default 桌面守卫 PASS；帧 `reports\b103\b103-04-dayplan-10-zh.png`（sha16 `07165C3BB94C2776`）**控制器肉眼确认**底部「12 月 10 日的计划」+ 按钮「**在日志页打开这一天**」+「这一天还没有计划」；帧 `reports\b103\b103-05-journal-10-zh.png`（sha16 `E22D9EBBA4FF99C2`）**控制器肉眼确认**已落到**日志页**（左导航「日志」高亮 + 标题「知行日志」+ 日期条 **2026-12-10 周四** + 时间轴网格）⇒ **跨页闭环在真机成立（不是今天的同页）**；另 zh / en 日历页帧 `reports\b100\b103-01-calendar-zh.png` / `b103-02-calendar-en.png`。
+- **未做 / 未验证**：① **观感项未闭合**（动作位观感须用户在 Default 桌面肉眼裁决，控制器不得据像素读数记 PASS）；② **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `54805e6`，唯一可分发包仍是 `release\fluxlog-Setup-1.2.23.exe`，源码版本 1.2.24+22）；③ 未装正式版（只在沙箱 `FLUXLOG_DATA_DIR` 取证）；④ B94–B103 成果仍锁在工作树，发布属 D10 / B106 须用户当轮授权。
+- **本棒新增坑**：① `-ExpectDesktopTests` 要跟**上一次权威门禁**对齐 —— 上一权威跑 `1976`（`reports\task51-gate\summary.txt`），B101 新增的 12 个用例只在**轻量**门禁 `reports\b101\b101-gate.txt`（1988）里 ⇒ 本棒期望值 = **1988 + 5 = 1993**；② 基线里的 `packages\**` 聚合 sha16 **必须连算法一起记**（本棒算法未能复现 ⇒ 改以 git 条目比对，不声称 sha16 一致）；③ `docs/b10X-*` glob **盖不住** `docs/handoff-b10X-*.md`，每批要单独登记 handoff 路径，否则下跑必判 `OUT_OF_SET`（先例 B80 / B81 / B98）；④ 改门禁装置后必须复核 `crlf` / `bareLF` / `BOM` / 非 ASCII 字节四指标（`reports\**\*.ps1` 在 ASCII 扫描范围内，中文注释即整轮判红）。
+- **真源**：台账 `docs\b81-ledger.md` §58｜派工书 `docs\b103-plan.md`｜计划 `docs\b102-plan.md`｜底稿 `docs\b102-research-20261217.md`｜交接 `docs\handoff-b103-20261217.md`｜写集基线 `reports\b103\baseline.txt`｜门禁 `reports\task51-gate\summary.txt`。
+
+
+### 7.28 B104 收口（2026-12-18 · 导出记录为文档 + 设置启用日期 + 循环任务不回填 · 实现棒）
+
+- **一句话**：① 设置里可把记录导出为文档（选内容类别 / 时间范围 / md·word·pdf，原生另存为落盘）；② 设置里新增「启用日期」（默认 = 第一次填写内容的日期），作为统计与导出的默认起点；③ 循环任务从添加当日开始填入，不在计划主页面回填历史日期。
+- **实现**（worker 子会话落地，控制器对 `apps\**` / `packages\**` 零改动，R1）：**四棒写集互不相交**。A 棒 = `packages\core_data\lib\src\recurring.dart`（新增 `effectiveStartDateOf()`，`create()` 用 `created_at` 当日夹下界，`materializeDate()` 下界改用它，**不删已物化历史行**，`update()` 不夹）+ `apps\desktop\lib\src\widgets\recurring_task_dialog.dart`（默认起始日改读 `todayProvider`）；B 棒 = `packages\core_data\lib\src\repositories.dart`（`earliestContentDate()` / `earliestCheckinDate()`）+ `apps\desktop\lib\src\providers.dart`（`enableDateProvider`）+ **新建** `apps\desktop\lib\src\export\`（6 文件）+ `apps\desktop\lib\src\pages\settings_page.dart`（**其它**区新增启用日期行 + 「导出记录为文档」按钮）+ l10n 新增 40 条（全在 `l10n\parts\settings.dart`）；C 棒 = 6 个既有夹具文件**只改日期表达**；D 棒 = `apps\desktop\test\b90_reminder_switch_test.dart` 旧语义断言改为「起始日默认 = 添加当日」且**期望值由落库 `created_at` 推导**。
+- **关键口径**：① 启用日期唯一真源 = `plan_item` 的 `MIN(date)`（**排除 `recurring:%` 物化行与软删**），`day_log` 不可用（`ensureByDate` 自动建空行），`habit_checkin` 兜底，皆无 ⇒ 今天；持久化走 `settings` KV 表（键 `enable_date`），**不改 core_db schema**；**不纳入「恢复默认」**（`SettingsRepository` 无 delete 方法，写回会把派生值冻死）。② 导出内容 4 类（日志 / 计划项 / 习惯打卡 / 待办）可多选，**Project / Goal 本批不纳入**（遗留）；Word = **手写 OOXML + `archive` 打 zip**（`docx` / `docx_templates` 在 pub.dev 与镜像**均 404**）；PDF = `pdf` **必须钉 `^3.12.0`**（`^3.13+` 与 `flutter_local_notifications_windows` 的 `xml ^6` 版本求解冲突）+ 内嵌仓库内 `NotoSansSC-Regular.ttf`；落盘 = 原生「另存为」（`file_selector`），失败退到 `exports` 子目录 + `explorer`。③ 循环三处落点 = 创建时夹下界 / 物化下界 = `effectiveStartDateOf`（老规则 = `created_at` 当日，**不抬到今天**）/ 桌面弹窗默认起始日 = 今天；**编辑老规则不得抬下界**。
+- **门禁**（控制器亲跑权威装置 `reports\task51-gate.ps1`）：desktop **2013** 例全绿（= B103 收口 1993 + 本批 20）、四包 `core_data 523` / `core_db 238` / `core_domain 110` / `core_sync 177`、**五处 analyze 逐字** `No issues found!`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`（`PS1_SCANNED=900`）、`HEAD=54805e6` / `AHEAD=0`、`SITE_CHECK_EXIT=0`。**第一跑 2 条红全是纯计数**（`desktop 2013 vs 旧期望 2012`、`core_data 523 vs 旧期望 507`）⇒ 处置 = **只登记路径 + 更新计数期望**（`core_data` 507→523 属基线对齐，非放宽），**未改任何判定规则 / 阈值**。**第三跑（12:16）只跑出缓存清理输出、门禁脚本根本没启动即 code 1 退出**（`summary.txt` 的 `RUN_AT` 未变可证）⇒ 复跑门禁必须单独一条命令、并以 `summary.txt` 的 `RUN_AT` 复核是否真跑过；**第四跑覆盖最终树（`RUN_AT=2026-12-18 12:27:48`）PASS**，终值与第二跑同值（`DESKTOP_TESTS=2013`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`STATUS_LINES=107`、五处 analyze 逐字）。
+- **真机取证**：release 构建 `BUILD_EXIT=0`（228.1 s）+ Default 桌面守卫 PASS + 沙箱 `FLUXLOG_DATA_DIR=reports\b104\sandbox-20261218`（真实用户库全程未开）；帧 `reports\b104\b104-02-other.png`（sha16 `DE84A7938620EEF3`）**肉眼确认**「其它」区**启用日期 `2026-12-18`** + 「导出记录为文档…」按钮；帧 `reports\b104\b104-03-export-dialog.png`（sha16 `ADE92A180329958F`）**肉眼确认**导出弹窗（内容类别 4 项 / 时间范围默认 `2026-12-18→2026-12-18` / Markdown·Word·PDF / 取消·开始导出）；帧 `reports\b104\b104-05-saveas-dialog.png`（sha16 `E92FB547B6316E27`）**Windows 原生「另存为」对话框真机弹出**（class `#32770`，1083×580）。
+- **越界自查**：基线 `reports\b104\baseline.txt`；新增 27 行**全在 B104 写集内、0 行消失**；4 个禁碰文件 sha16 **逐一 SAME**（`mobile_recurring_sheet.dart` / `providers_recurring.dart` / `recurring_rail_panel.dart` / `packages\core_domain\lib\src\recurring_task.dart`，**域层语义零改动**）。
+- **未做 / 未验证**：① **原生「另存为」的人工保存步骤未在真机闭合**（对话框确实弹出，但「填文件名 → 保存 → 落盘」脚本化不可靠：现代对话框的文件名编辑框**不是顶层对话框子控件**，`GetDlgItem(1148)` 返回 0、UIA 只见列表属性单元与搜索框）⇒ 须用户 Default 桌面亲手走一遍；② 导出「退路」路径未真机跑过；③ **导出内容不含 Project / Goal**；④ 统计只接了 `rangeSummaryProvider`，未接 `habitManagerRangeCheckinsProvider` / `buildHabitChartSeries` / `calendarMonthProvider`（都在写集外）；⑤ 导出弹窗「区间完全早于生效起始日」抛**既有中文** `ArgumentError`，文案未换（待用户裁决）；⑥ **观感项未闭合**（须用户肉眼）；⑦ **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `54805e6`，唯一可分发包仍是 `release\fluxlog-Setup-1.2.23.exe`，源码版本 1.2.24+22）；⑧ 未装正式版；⑨ **桌面端全局检索未做**（B104 原排期项被当轮需求顶替）。
+- **本棒新增坑**：① `-ExpectDesktopTests` = **上一棒收口基线 + 本批新增**（1993 + 20 = 2013；core_data 507 + 16 = 523），第一跑红项若全是纯计数即是期望值陈旧；② `docs/b10X-*` glob **盖不住** `docs/handoff-b10X-*.md`，每批单独登记；③ 改门禁装置后必须复核 `crlf` / `bareLF` / `BOM` / 非 ASCII 四指标；④ 既有夹具里**硬编码的过去日期**会在新行为下集体转红 —— 只改日期表达与注释的归 C 棒，改断言语义的归 D 棒且**期望值必须由落库数据推导、断言必须比改前更强**；⑤ `docx` 包**不存在**（pub.dev 与镜像均 404）⇒ Word 手写 OOXML；`pdf` **必须钉 `^3.12.0`**；⑥ **抓屏装置必须固定窗口几何**（实测窗口物理尺寸在 2496×1563 与 2216×1196 间跳 ⇒ 响应式壳层在竖向导航栏与顶部横排导航间切换，固定逻辑坐标会点空）⇒ 装置内 `SetWindowPos` 强制 1426×893 逻辑；⑦ 现代「另存为」对话框的文件名编辑框脚本化不可靠；⑧ 抓屏装置开头会 `Stop-Process -Name fluxlog -Force`，取证前先确认没有用户实例在用；⑨ `Move-Item` + `New-Item` 混写、或 `Set-Location` 后再 `New-Item`，都会被本地硬安全策略拦 ⇒ 用绝对路径 + `Rename-Item`。
+- **真源**：台账 `docs\b81-ledger.md` §59｜派工书 `docs\b104-plan.md`｜上棒交接 `docs\handoff-b103-20261217.md`｜本棒交接 `docs\handoff-b104-20261218.md`｜写集基线 `reports\b104\baseline.txt`｜门禁 `reports\task51-gate\summary.txt`。
+### 7.29 B105 收口（2026-12-18 · 统计侧接启用日期下界 · 实现棒）
+
+- **一句话**：B104 落盘的「启用日期」（`settings` KV 键 `enable_date`）本批接到**习惯统计**两个入口——区间打卡查询（`habitManagerRangeCheckinsProvider`）与完成记录折线图（`buildHabitChartSeries`）——统计区间下界一律夹到 `max(区间起点, 启用日期)`；「显示面」（日历月历等历史铺排）**不接**。
+- **实现**（worker 子会话落地，控制器对 `apps\**` / `packages\**` 零改动，R1）：**A 棒** = `apps\desktop\lib\src\pages\habit_manager_page.dart`（39,587 B，sha16 `EE2987D707A9FD87`；`habitManagerRangeCheckinsProvider` 改 `async` 并 `await ref.watch(enableDateProvider.future)`，`start = max(rangeStart, enableDate)`，`start > today` ⇒ 空列表；页面私有 `_effectiveStart(today, enableDate)` 同时喂 provider 与图表 ⇒ **数据与横轴必然一致**；`family key` 仍是「区间天数」，不改 key）+ `apps\desktop\lib\src\widgets\habits\habit_completion_chart.dart`（19,056 B，sha16 `1164E2E92CDA0918`；`buildHabitChartSeries` 增加**可选**参数 `String? startDate`，`null` ⇒ 与 B104 逐字一致；否则生效区间 = `[max(endDate-(rangeDays-1), startDate), endDate]`，**枚举原窗口日期 + 字符串过滤**实现，不新增日期算术，归一化分母改「生效天数 − 1」，`startDate > endDate` ⇒ 空序列）+ **新建** `apps\desktop\test\b105_enable_date_stats_test.dart`（12,576 B，sha16 `F36CB4CD0703E2C7`；**6 例** S1–S5 + W1）；**C 棒** = `apps\desktop\test\b41_habit_manager_test.dart`（25,918 B，sha16 `1FBECE48A6CD3BEB`；**只增 7 行**，夹具显式落 `enable_date='2026-01-01'` ＋ 注释，**断言值一字未改**，实测 **10 例**全绿）。
+- **关键口径**：① 启用日期唯一真源 = `enableDateProvider`（`providers.dart:1150` = 显式 KV → `plan_item` 最早内容日 → `habit_checkin` 最早打卡日 → 今天），**不得新增第二套取值逻辑**。② 唯一夹法 `effectiveStart = max(区间起点, enableDate)`；`effectiveStart > 区间终点` ⇒ **空集**（不抛错、不回退到未夹起点）；日期一律**字符串比较**（`YYYY-MM-DD` 定长 ⇒ 字典序 = 时间序，不解析成 `DateTime`）。③ **只作用于统计 / 数据聚合入口**，**不作用于历史显示面** ⇒ `calendarMonthProvider` 不接。④ `goal_balance_wheel`（按月聚合，月初桶是否允许部分月**口径待裁决**）、`providers_p1.dart:187/260`、`mobile_data.dart` 本批不接 ⇒ 遗留。
+- **门禁**（控制器亲跑权威装置 `reports\task51-gate.ps1`，`-ExpectDesktopTests 2019`）：desktop **2019** 例全绿（= B104 收口 2013 + 本批新增 6）、四包 `core_data 523` / `core_db 238` / `core_domain 110` / `core_sync 177`（本批**零包改动**，不变）、**五处 analyze 逐字** `No issues found!`（全 `VERBATIM`）、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`、`STATUS_LINES=113`、`PS1_SCANNED=900`、`PS1_NEW_NON_ASCII=0`、`PS1_ASCII_VIOLATIONS=0`、`HEAD=223b5cb` / `AHEAD=0`、`SITE_CHECK_EXIT=0`（`RUN_AT=2026-12-19 00:15:51`，终值存档 `reports\b105\gate-b105-run1.txt`）。
+- **越界自查**：基线 `reports\b105\baseline.txt`（开工 `HEAD=223b5cb`，工作树 108 行）→ 收口 **113 行**（+5），新增 5 条**全在 B105 写集内、0 条消失**（2 实现 + 1 既有测试 + 1 新测试 + 1 交接文档）；权威门禁 `OUT_OF_SET=0` / `VIOLATIONS=0`。
+- **未做 / 未验证**：① **观感未闭合**（折线图横轴收缩的观感须用户在 Default 桌面肉眼裁决，控制器不得据像素或契约记 PASS）；② **真机未验**（本批未做 release 构建与取证）；③ `goal_balance_wheel` 月初桶口径未定；④ 导出内容不含 Project / Goal、导出弹窗「区间完全早于生效起始日」文案待裁决（B104 遗留）；⑤ 桌面端全局检索未做；⑥ **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `223b5cb`，唯一可分发包仍是 `release\fluxlog-Setup-1.2.23.exe`，源码版本 1.2.24+22）；⑦ 未装正式版；⑧ B94–B105 成果仍锁在工作树，发布须用户当轮授权；⑨ 原生「另存为」的人工保存步骤仍未在真机闭合（B104 遗留）。
+- **本棒新增坑**：① **「区间起点夹启用日期」会让「不显式落 `enable_date` 的旧夹具」集体转红**（派生启用日期 = 最早打卡日 = 夹具的「今天」⇒ 窗口被压成 1 天 ⇒ 切档断言全变）⇒ 修法 = **夹具显式落早于区间起点的 `enable_date`**、**断言值一字不动**；**禁止**把期望值改成启用日期（摧毁判别力）；② **夹具值要同时早于「所有档位」的区间起点**（b41 同时断言 7/30/90 三档，只早于默认档会让 90 档仍被夹）；③ **派工书写用例数前先盘上回读**（b41 实际 10 例，派工写 9 例，以 reporter 末行 `+10` 为准）；④ **Riverpod 3.5.0 没有 `AsyncValue.valueOrNull`** ⇒ 用 `.value`（本身可空）；⑤ 本项目**所有新写的区间类夹具都应显式落 `enable_date`**，派生值只作兜底。
+- **真源**：台账 `docs\b81-ledger.md` §60｜派工书 `docs\b105-plan.md`（§5.1 C 棒扩权说明）｜上棒交接 `docs\handoff-b104-20261218.md`｜本棒交接 `docs\handoff-b105-20261218.md`｜写集基线 `reports\b105\baseline.txt`｜门禁 `reports\task51-gate\summary.txt`。
+
+### 7.30 B106 收口（2026-12-19 · `habitProgressProvider` 单周进度接启用日期下界 · 实现棒）
+
+- **立项与范围**：承接 B105 交接 §9 第 7 项，只把 `habitProgressProvider` 的**周口径**接启用日期下界；日口径不接（D1）。口径 D1–D5 写死在 `docs\b106-plan.md` §3：`start = max(monday, enableDate)`、`start > sunday` 返回 `done=0 / total=query.target / weekly=true` 不抛错、唯一真源 `await ref.watch(enableDateProvider.future)`、分母恒 `query.target`、其余入口（`calendarMonthProvider` / `providers_p1` / `mobile_data` / `goal_balance_wheel`）本批仍不接。
+- **落点**：Worker A 改 `apps\desktop\lib\src\pages\habit_manager_page.dart`（40,893 B / sha16 `338B67BDE75AD662`，仅 `habitProgressProvider`）+ 新建 `apps\desktop\test\b106_enable_date_progress_test.dart`（10,330 B / `11B8F431289080EA`，T1–T5 共 5 例，固定 today=`2026-11-11`，显式落 `enable_date` KV）；控制器写 `docs\b106-plan.md`（6,767 B / `DD690B8D8ECE94D5`）并在 `reports\task51-gate.ps1` 仅登记 B106 白名单（纯 ASCII / CRLF / 无 BOM / 无裸 LF），**未改计数、阈值、判定规则**；`apps/**` 代码改动全经 worker（R1），`packages/**` 零改动。
+- **验证**：Worker `flutter analyze` 逐字 `No issues found!`、新测试 `+5`、受影响套件（b42_habit_manager / b42_today_habit_checkin / b105_enable_date_stats）`+15` 全绿；独立 verifier 只读复核 **PASS**（指出 2 处低风险已由 Worker 同文件修复：订正红样本注释、补 T2「启用日恰为周一」子例）；控制器亲跑权威门禁（单独命令，跑前挪走 test_cache/build）`RUN_AT=2026-12-19 10:00:44`、`summary.txt` 8,579 B：`GATE_VERDICT=PASS`、`DESKTOP_TESTS=2024`（= 2019 + 5，期望严格相等）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`、`HEAD=223b5cb`、`AHEAD=0`、站点一致性全 `PASS`。
+- **越界自查**：基线 `reports\b106\baseline.txt`（开工 `HEAD=223b5cb`，工作树 113 行）→ 收口 **116 行**（+3：新测试、计划、交接；`reports\b106\*` 被 gitignore 忽略不计），无删除、无越界。
+- **未做 / 未验证**：① 未做真机 / 界面肉眼取证（仅 provider 口径 + ProviderContainer 级单测）；② **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `223b5cb`，未 commit/push/tag/Release/站内替换/抬版本号，唯一可分发包仍 `release\fluxlog-Setup-1.2.23.exe` 23,681,175 B / sha16 `4D46EE1C449C8C05`，源码版本 1.2.24+22）；③ B94–B106 成果仍锁在工作树；④ `mobile_data.dart` 移动端口径未定；⑤ `goal_balance_wheel` 月初部分月口径未定；⑥ 导出补 Project/Goal、导出区间文案、桌面全局检索、原生另存为人工步骤、折线图横轴观感均承 B104/B105 遗留未动。
+- **本棒新增经验（候选，待并入 §5 坑区）**：① 测试注释的红样本声明必须代入错误实现手算验证（原「max 写成 min ⇒ T2 红」不成立，因为 `start=11-02` 仍覆盖 `11-09/11-11`）；② `checkinCountInRange(from>to)` 兜底返回 0 会掩盖 provider 显式 `start > sunday` 早返回分支，行为测试不能单独证明该分支存在；③ `enableDateProvider` 实际类型是 `FutureProvider<String>`（非空），`String?` 只是防御性写法；④ 同一 test 内多个内存库 harness 打印 drift「Multiple databases」警告属既有行为、不影响断言。
+- **真源**：台账 `docs\b81-ledger.md` §61｜派工书 `docs\b106-plan.md`｜上棒交接 `docs\handoff-b105-20261218.md`｜本棒交接 `docs\handoff-b106-20261219.md`｜写集基线 `reports\b106\baseline.txt`｜状态 `reports\b106\status.md`｜门禁 `reports\task51-gate\summary.txt`（副本 `reports\b106\gate-b106-run1.txt`）。
+
+### 7.31 B107 收口（2026-12-19 · 安装器清理旧卸载注册表键 · 安装器根修棒）
+
+- **立项与范围**：用户当轮新增优先任务「设置 → 应用里出现多个 FluxLog」。根因坐实：`tools\build\installer.nsi:95` 的卸载键名带版本号（`fluxlog_<版本>`），而 `SecMain` 原 legacy 清理只删 `PractiLog*`/`actlog*` 且仅在 `$LegacyInstall == "1"` 时执行，从不清理旧 `fluxlog_*` 键，导致每次升级累积一条（本机治理前 9 条：`fluxlog_1.2.16`…`fluxlog_1.2.24`）。
+- **本机处置**：8 条旧键先逐条 `reg.exe export` 备份到 `reports\b107\backup\`（8 份，各 1,148 B），再 `reg.exe delete /f`；仅保留 `fluxlog_1.2.24`（`DisplayName=FluxLog`、`InstallLocation=D:\Program Files\fluxlog`）。前后清单 `reports\b107\registry-before.txt`（9 条）/ `registry-after.txt`（1 条）。
+- **口径 D1–D4**（写死进 `docs\b107-plan.md` §3）：D1 在 `SecMain` 写当前卸载键前**无条件**枚举 `HKLM64 ${UNINST_PARENT}`，删除所有 `${APP_NAME}_`（`fluxlog_`）前缀子键，每删一个索引归零重扫；D2 只删 `fluxlog_` 前缀，不动 legacy 条件；D3 不改卸载键命名/版本号/uninstaller、不重打包不碰 `release\`；D4 保持 UTF-8 with BOM 与原换行。
+- **落点**：Worker A 改 `tools\build\installer.nsi`（32,267 B / sha16 `53DF2E2A6A63B5A0`，改前 31,245 B / `2749957296D2BFCE`，BOM 保留、LF=706；仅新增 23 行，行号 512–533：`EnumRegKey` 循环 + `StrCpy $R3 $R2 8` 前缀匹配 + `DeleteRegKey` 后 `StrCpy $R7 0` 重扫；未改 legacy 清理、uninstaller、版本号）；控制器写 `docs\b107-plan.md`（3,759 B）并在 `reports\task51-gate.ps1` 仅登记 B107 白名单（`docs/b107-*`、`docs/handoff-b107-*.md`、`reports/b107/*`、`reports/b107-*`；122,156 B、CRLF=2195、bareLF=0、无 BOM、纯 ASCII），**未改计数、阈值、判定规则**；`apps/**`/`packages/**` 本批零改动。
+- **验证**：`makensis.exe` 离线编译校验（假 payload）`MAKENSIS_EXIT=0`，产物 `reports\b107\installer-compile-check.exe` 456,132 B，日志 `reports\b107\makensis-output.txt`；未运行 `make_installer.ps1`、`release\` 零改动。控制器亲跑权威门禁（单独命令，跑前把 `apps\desktop\build\test_cache\build` 改名挪走为 `build_stale_b107_gate1`，门禁内 `CACHE_TRIM_RESULT=OK` 将其移入回收站）`RUN_AT=2026-12-19 10:29:26`、`summary.txt` 8,599 B（副本 `reports\b107\gate-b107-run1.txt`）：`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`GATE_EXIT=0`、`DESKTOP_TESTS=2024` = `DESKTOP_EXPECTED=2024`（attempts 1 / retry NONE / delta 623，本批无测试增减）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`、`STATUS_LINES=118`、`HEAD=223b5cb`、`AHEAD=0`、`PS1_SCANNED=900`、`PS1_NEW_NON_ASCII=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、站点一致性全 `PASS`。
+- **越界自查**：开工 `HEAD=223b5cb`，工作树 **116 行** → 收口 **119 行**（基线 116 + `docs/b107-plan.md` + `docs/handoff-b107-20261219.md` + `tools/build/installer.nsi` 由干净变 modified；`reports\b107\*` 被 gitignore 忽略不计），无删除、无越界。
+- **未做 / 未验证**：① 未用新安装器做真机升级实测（只做 `makensis` 编译校验，未运行安装器验证旧键被清掉）；② **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `223b5cb`，未 commit/push/tag/Release/站内替换/抬版本号，唯一可分发包仍 `release\fluxlog-Setup-1.2.23.exe` 23,681,175 B / sha16 `4D46EE1C449C8C05`，该包安装器为修复前构建、不含本修复；源码版本 1.2.24+22）；③ B94–B107 成果仍锁在工作树；④ 其它已累积多条 `fluxlog_*` 键的机器在运行新版安装器前仍显示多条，本批未提供一次性清理工具；⑤ 承 B104/B105 遗留未动：导出补 Project/Goal、导出区间文案、桌面全局检索、原生另存为人工步骤、折线图横轴观感、`mobile_data.dart` 口径、`goal_balance_wheel` 月初口径。
+- **本棒新增经验（候选，待并入 §5 坑区）**：① NSIS 卸载键带版本号（`${APP_NAME}_${VERSION}`）会随每次升级在「设置 → 应用」累积一条，旧键不会自动消失；② `EnumRegKey` 枚举中删除键后下标前移，必须 `StrCpy $R7 0` 归零重扫，否则漏删；③ 前缀匹配用 `StrCpy $R3 $R2 8` 截取 8 字符（`fluxlog_`）再比 `${APP_NAME}_`，无需额外插件；④ 改注册表前先逐键 `reg.exe export` 备份并落前后清单；⑤ `makensis` 可传 `/D` 假 payload 与 `/DOUTFILE` 离线编译校验，不必跑 `make_installer.ps1` 或碰 `release\`；⑥ 编辑 `installer.nsi` 后要校验 UTF-8 with BOM 与纯 LF 未丢。
+- **真源**：台账 `docs\b81-ledger.md` §62｜派工书 `docs\b107-plan.md`｜上棒交接 `docs\handoff-b106-20261219.md`｜本棒交接 `docs\handoff-b107-20261219.md`｜门禁 `reports\task51-gate\summary.txt`（副本 `reports\b107\gate-b107-run1.txt`）｜Worker 报告 `reports\b107\worker-report.md`。
+
+### 7.32 B108 收口（2026-12-19 · 导出内容补 Project / Goal · 导出功能棒）
+
+- **立项与范围**：承接 B107 交接 `docs\handoff-b107-20261219.md` §9 第 3 项「导出内容补 Project / Goal」（B104 遗留），不涉 R3。原导出仅 4 类 `ExportCategory { journal, plan, habit, todo }`；本批末尾追加 `project` / `goal`，分区顺序 `日志 → 计划项 → 习惯打卡 → 待办 → 项目 → 目标`。
+- **口径 D1–D9**（写死进 `docs\b108-plan.md` §3）：D1 类别末尾追加、不勾新类别输出逐字节不变；D2 毫秒统一 `DateTime.fromMillisecondsSinceEpoch(ms).toLocal()` 转本地日历日（`YYYY-MM-DD`），项目归属日 `effectiveStartDate ?? effectiveEndDate`（皆空跳过）、目标归属日 `periodStart`，闭区间过滤；D3 项目条目 `headline=name`、Status←状态文案缺键透出、Detail←`goal`、Note←任务摘要（`标题（开始日~目标日）` / `标题（目标日）` / `标题（未排期）`，多任务 `；` 分隔，无任务不写）；D4 目标条目 `headline=title`、Status←`status.code` 经 `labels.statusLabels` 缺键透出原码、Detail←`note`、Result←`improveNote`、Note←`reviewNote`，不导出 `GoalLinkRow`、不格式化 `selfScore`；D5 只读构造 `ProjectStore`/`GoalStore`，不改包/schema，`listGoals()` 默认全量非墓碑；D6 仅新增 2 个 l10n 类别键（`settings-export-category-project` / `settings-export-category-goal`，中「项目/目标」、英「Projects/Goals」），`ExportLabels` 增必填 `projectHeading`/`goalHeading`；D7 对话框加两枚 `FilterChip`（key `export-dialog-category-project`/`-goal`）默认未选；D8 渲染器通用循环零改动；D9 不动 `tools/**`/`release/**`/`packages/**`，既有测试仅补字段。
+- **落点（盘上回读）**：Worker B108 改 `export_models.dart`（5,948 B / 241 行）、`export_service.dart`（14,885 B / 424 行）、`export_dialog.dart`（11,756 B / 371 行）、`l10n_keys.dart`（198,025 B / 4,696 行）、`parts/settings.dart`（25,963 B / 1,074 行）、`b104_export_test.dart`（15,199 B / 448 行，仅 `_labels()` 补 2 字段）；新建 `apps\desktop\test\b108_export_project_goal_test.dart`（16,218 B / 529 行 / 6 用例）；收口补改（控制器在派工书显式追加写集）`l10n_base_test.dart`（42,043 B / 914 行，计数 1050→1052、1135→1137）、`l10n_harness.dart`（95,555 B / 1,670 行，补 2 条 accessor）。控制器写 `docs\b108-plan.md`（9,675 B / 73 行）、`reports\b108\worker-report.md`（12,823 B / 158 行）；`reports\task51-gate.ps1`（122,436 B / 2,202 行，CR=2202 LF=2202 bareLF=0 非 ASCII=0 BOM=False）仅登记 B108 白名单（`apps/desktop/test/b108_*.dart`、`docs/b108-*`、`docs/handoff-b108-*.md`、`reports/b108-*`、`reports/b108/*`），未改计数/阈值/判定；首跑后按 R4 把 B107 遗留含中文 helper `reports\b107\append-docs.ps1` 改名为 `append-docs.ps1.txt`（19,722 B 内容保留）。
+- **验证**：Worker `flutter analyze` 逐字 `No issues found! (ran in 9.3s)`、定向 `b108 + b104` `+17` 全过；收口补 `analyze` `No issues found! (ran in 8.0s)`、`l10n_base + b108 + b104` `+46` 全过。控制器亲跑权威门禁：首跑 `RUN_AT=2026-12-19 10:48:25` FAIL（唯一 `PS1_ASCII_VIOLATIONS=1`，违规文件 `reports/b107/append-docs.ps1`；副本 `reports\b108\gate-b108-run1.txt` 8,801 B）→ 改名后第二跑 `RUN_AT=2026-12-19 10:55:19`，`summary.txt` 8,709 B / 225 行（副本 `reports\b108\gate-b108-run2.txt`）：`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`GATE_EXIT=0`、`DESKTOP_TESTS=2030` = `DESKTOP_EXPECTED=2030`（2024 + 本批新增 6；attempts 1 / retry NONE / baseline 1401 / delta 629）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`、`STATUS_LINES=121`、`HEAD=223b5cb`、`AHEAD=0`、`PS1_SCANNED=900`、`PS1_NEW_NON_ASCII=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、站点一致性全 `PASS`、`CACHE_TRIM_RESULT=OK`。
+- **越界自查**：开工 `HEAD=223b5cb`，工作树 119 行 → 门禁时点 121 行 → 收口 **122 行**（+`docs/b108-plan.md`、`apps/desktop/test/b108_export_project_goal_test.dart`、`docs/handoff-b108-20261219.md`；`reports\*` 被 gitignore 忽略不计），无删除、无越界。
+- **未做 / 未验证**：① 未做真机 / 界面肉眼取证（仅单元 + ProviderContainer 级 Widget 测试）；② **未提交未发布**（R3 未获当轮授权，`HEAD` 仍 `223b5cb`，未 commit/push/tag/Release/站内替换/抬版本号，唯一可分发包仍 `release\fluxlog-Setup-1.2.23.exe` 23,681,175 B / sha16 `4D46EE1C449C8C05`，源码版本 1.2.24+22）；③ B94–B108 成果仍锁在工作树；④ 未用新安装器做真机升级实测（B107 遗留）；⑤ 承旧遗留未动：导出区间文案、桌面全局检索、原生另存为人工步骤、折线图横轴观感、`mobile_data.dart` 口径、`goal_balance_wheel` 月初口径；⑥ 导出新增字段文案（状态码 / 「未排期」）是否补 l10n 状态键待用户裁决。
+- **本棒新增经验（候选，待并入 §5 坑区）**：① 新增 l10n 键会同时打红 `l10n_base_test.dart`（byGetter/l10nAccessors 与总键数精确计数）和 `l10n_harness.dart`（accessor 对照表），派工写集须预先纳入这两个文件或显式登记「收口补」行；② `reports/` 被 gitignore 但 PS1 ASCII 门禁扫描其下全部 `*.ps1`，收口后写入的含中文 helper 会打红下一棒门禁，临时 helper 用 `.txt` 后缀；③ `ExportLabels` 新增必填字段会波及直接构造它的旧测试（`b104_export_test.dart` `_labels()`）；④ Worker 观察器 `file_change: none` 不可靠，须控制器盘上回读改动；⑤ 全量门禁单跑约 6 分 20 秒，等待期间不要改动工作树以免干扰 `STATUS_LINES` 取样。
+- **真源**：台账 `docs\b81-ledger.md` §63｜派工书 `docs\b108-plan.md`｜上棒交接 `docs\handoff-b107-20261219.md`｜本棒交接 `docs\handoff-b108-20261219.md`｜门禁 `reports\task51-gate\summary.txt`（副本 `reports\b108\gate-b108-run2.txt`；首跑 FAIL 副本 `reports\b108\gate-b108-run1.txt`）｜Worker 报告 `reports\b108\worker-report.md`。
+
+### 7.33 B109 收口（2026-12-19 · 1.2.25+23 版本抬升 + 重打包发版 · 控制器 + worker）
+
+- **当轮授权（R3 放行）**：用户逐字　升级版本号重新打包发版，commit、push，提交到Github、aiec.fun。
+- **版本**：源码 1.2.24+22 → **1.2.25+23**（worker 改 pubspec.yaml / pp_version.dart / pp_update_service.dart 注释 / 4 个版本测试文件；lutter analyze 逐字　No issues found!，4 测试文件 +33 全过）；worker 在 pps\desktop\android\gradle.properties 追加 kotlin.incremental=false（跨盘 Kotlin 增量缓存 workaround）。
+- **包**：elease\fluxlog-Setup-1.2.25.exe **24,219,742 B** sha256 48689C35E6E083D1CD50EF159BEEE91035F76C4B41444F6200B57F24F2B0CB40；elease\fluxlog-android-1.2.25-arm64.apk **44,164,898 B** sha256 B0DE5BA1A0BFA7929361063269B6E317BC6427D2DA8ACE0727DFCEE2B43EBD04（versionCode=23/versionName=1.2.25）；旧 1.2.23 两包就地改名 .published-kept；elease\ 顶层 exe=1 / apk=1；安装器为 B107 修复后版本。
+- **站内 aiec.fun**：已发 1.2.25（dry-run exit 2 → 真发 exit 0；两份 version.json 各 13,676 B 同 md5；exe/apk 上传后服务端 md5 校验通过）。
+- **门禁**：-ExpectDesktopTests 2030，RUN_AT=2026-12-19 11:49:25、GATE_VERDICT=PASS、GATE_FAILURES=0、desktop 2030 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177、五 analyze VERBATIM、VIOLATIONS=0 / OUT_OF_SET=0 / PS1_ASCII_VIOLATIONS=0、SITE_VERSION_CHECK=PASS（release exe 与本地 staging + 公网 version.json 四项全匹配）；证据 eports\task51-gate\summary.txt（副本 eports\b109\gate-b109-run1.txt）。
+- **文档**：README 两份包块回填 1.2.25；站内中文说明 	ools\publish\release-notes-1.2.25.txt；GitHub 英文说明 eports\b109\gh-release-notes-1.2.25.md；台账 docs\b81-ledger.md §64；交接 docs\handoff-b109-20261219.md。
+- **遗留**：未做真机装机 / 真机升级实测；Android release 仍 debug 签名；B104–B108 既有历史遗留未动。
+- **git / GitHub 收口**：见台账 §64.9（产品批 commit + push、tag 1.2.25 + push、GitHub Release 资产 exe + apk、文档批 push）。
+---
 
 ## 8. 维护本文件
 

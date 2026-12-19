@@ -26,6 +26,28 @@ const String _device = 'dev-b93-w1';
 /// 任意日期都命中的掩码（bit0..bit6 全开），把「星期几」这个变量从这些用例里拿掉。
 const int _everyDay = 0x7F;
 
+/// 相对真实今天的第 [offset] 天（本地日历日 `YYYY-MM-DD`）。
+String _day(int offset) {
+  return isoDate(DateTime.now().add(Duration(days: offset)));
+}
+
+/// 夹具里的起止日期一律**相对真实今天**表达，不再硬编码过去的日历日。
+///
+/// B104 起新建规则的有效起始日不得早于创建当日（落库值 = max(所选, 创建当日)）
+/// —— 硬编码过去的起始日会被夹到创建当日，于是「回读一致」「同值保存是 no-op」
+/// 这两类断言全部失真。`+1 天` 起算是因为：夹具日期必须**不早于**创建当日，
+/// 又要避开「跨零点」那一毫秒的抖动。
+final String _seedStart = _day(1);
+final String _seedEnd = _day(30);
+final String _updatedStart = _day(5);
+final String _updatedEnd = _day(60);
+/// 「截止日早于起始日」用例里那个更晚的起始日（配 `_seedStart` 构成非法区间）。
+final String _laterStart = _day(10);
+/// 被物化的那一天。
+final String _materializedDay = _day(2);
+/// 被物化日之后的一天（停用后不应再排）。
+final String _nextDay = _day(3);
+
 void main() {
   late FluxLogDatabase db;
   late FluxLogRepositories repos;
@@ -59,7 +81,8 @@ void main() {
     int weekdayMask = _everyDay,
     int startMinute = 420,
     int durationMinutes = 30,
-    String? startDate = '2026-11-01',
+    // 默认值必须是常量 ⇒ 起始日的默认值在函数体里兜（`?? _seedStart`）。
+    String? startDate,
     String? endDate,
     bool notifyPc = false,
     bool notifyMobile = false,
@@ -70,7 +93,7 @@ void main() {
       weekdayMask: weekdayMask,
       startMinute: startMinute,
       durationMinutes: durationMinutes,
-      startDate: startDate,
+      startDate: startDate ?? _seedStart,
       endDate: endDate,
       notifyPc: notifyPc,
       notifyMobile: notifyMobile,
@@ -85,8 +108,8 @@ void main() {
         weekdayMask: 0x01,
         startMinute: 420,
         durationMinutes: 30,
-        startDate: '2026-11-01',
-        endDate: '2026-12-31',
+        startDate: _seedStart,
+        endDate: _seedEnd,
       );
       final RecurringTaskData before = await rowOf(id);
 
@@ -97,8 +120,8 @@ void main() {
         weekdayMask: 0x03,
         startMinute: 1230,
         durationMinutes: 90,
-        startDate: '2026-11-05',
-        endDate: '2027-01-31',
+        startDate: _updatedStart,
+        endDate: _updatedEnd,
         notifyPc: true,
         notifyMobile: true,
       );
@@ -109,8 +132,8 @@ void main() {
       expect(after.weekdayMask, 0x03);
       expect(after.startMinute, 1230);
       expect(after.durationMinutes, 90);
-      expect(after.startDate, '2026-11-05');
-      expect(after.endDate, '2027-01-31');
+      expect(after.startDate, _updatedStart);
+      expect(after.endDate, _updatedEnd);
       expect(after.notifyPc, 1);
       expect(after.notifyMobile, 1);
       // 身份与生命周期字段不动。
@@ -128,7 +151,7 @@ void main() {
     });
 
     test('判据 7b · 省略 startDate / endDate ⇒ 落 NULL（不落今天）', () async {
-      final String id = await seed(startDate: '2026-11-01', endDate: '2026-12-31');
+      final String id = await seed(startDate: _seedStart, endDate: _seedEnd);
 
       // 只改标题，起止日期都不给。
       await repos.recurring.update(
@@ -157,7 +180,7 @@ void main() {
         weekdayMask: _everyDay,
         startMinute: 420,
         durationMinutes: 30,
-        startDate: '2026-11-01',
+        startDate: _seedStart,
         notifyPc: true,
       );
       final RecurringTaskData before = await rowOf(id);
@@ -170,7 +193,7 @@ void main() {
         weekdayMask: _everyDay,
         startMinute: 420,
         durationMinutes: 30,
-        startDate: '2026-11-01',
+        startDate: _seedStart,
         notifyPc: true,
         notifyMobile: false,
       );
@@ -186,7 +209,7 @@ void main() {
     });
 
     test('判据 7d · 非法参数一律 ArgumentError，且库内一字未改', () async {
-      final String id = await seed(title: '晨跑', startDate: '2026-11-01');
+      final String id = await seed(title: '晨跑', startDate: _seedStart);
       final RecurringTaskData before = await rowOf(id);
       final int oplogsBefore = await oplogRowsOf(id);
 
@@ -196,7 +219,7 @@ void main() {
         int weekdayMask = _everyDay,
         int startMinute = 420,
         int durationMinutes = 30,
-        String? startDate = '2026-11-01',
+        String? startDate,
         String? endDate,
       }) async {
         await expectLater(
@@ -206,7 +229,7 @@ void main() {
             weekdayMask: weekdayMask,
             startMinute: startMinute,
             durationMinutes: durationMinutes,
-            startDate: startDate,
+            startDate: startDate ?? _seedStart,
             endDate: endDate,
           ),
           throwsArgumentError,
@@ -225,8 +248,8 @@ void main() {
       await expectRejected(caseName: '截止日不是日历日', endDate: '2026-13-01');
       await expectRejected(
         caseName: '截止日早于起始日',
-        startDate: '2026-11-10',
-        endDate: '2026-11-01',
+        startDate: _laterStart,
+        endDate: _seedStart,
       );
 
       final RecurringTaskData after = await rowOf(id);
@@ -281,8 +304,8 @@ void main() {
     });
 
     test('判据 7f · active=false 只影响后续物化，已生成的条目保留', () async {
-      final String id = await seed(title: '晨跑', startDate: '2026-11-01');
-      expect(await repos.recurring.materializeDate('2026-11-11'), 1);
+      final String id = await seed(title: '晨跑', startDate: _seedStart);
+      expect(await repos.recurring.materializeDate(_materializedDay), 1);
 
       await repos.recurring.update(
         id,
@@ -290,27 +313,27 @@ void main() {
         weekdayMask: _everyDay,
         startMinute: 420,
         durationMinutes: 30,
-        startDate: '2026-11-01',
+        startDate: _seedStart,
         active: false,
       );
 
       expect((await rowOf(id)).active, 0);
       expect(
-        await repos.recurring.materializeDate('2026-11-12'),
+        await repos.recurring.materializeDate(_nextDay),
         0,
         reason: '停用后不再物化新实例',
       );
       expect(
-        await repos.planItem.listByDate('2026-11-11'),
+        await repos.planItem.listByDate(_materializedDay),
         hasLength(1),
         reason: '已生成的实例不因停用而消失',
       );
     });
 
     test('判据 7g · 编辑规则不回溯改写已物化的 plan_item', () async {
-      final String id = await seed(title: '晨跑', startDate: '2026-11-01');
-      expect(await repos.recurring.materializeDate('2026-11-11'), 1);
-      final PlanItemData before = (await repos.planItem.listByDate('2026-11-11'))
+      final String id = await seed(title: '晨跑', startDate: _seedStart);
+      expect(await repos.recurring.materializeDate(_materializedDay), 1);
+      final PlanItemData before = (await repos.planItem.listByDate(_materializedDay))
           .single;
 
       await repos.recurring.update(
@@ -319,10 +342,10 @@ void main() {
         weekdayMask: _everyDay,
         startMinute: 1230,
         durationMinutes: 90,
-        startDate: '2026-11-01',
+        startDate: _seedStart,
       );
 
-      final PlanItemData after = (await repos.planItem.listByDate('2026-11-11'))
+      final PlanItemData after = (await repos.planItem.listByDate(_materializedDay))
           .single;
       expect(after.id, before.id);
       expect(after.title, '晨跑', reason: '契约：编辑规则不回溯已物化实例');

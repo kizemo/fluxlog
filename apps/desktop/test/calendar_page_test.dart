@@ -225,7 +225,12 @@ void main() {
     final harness = _Harness.create();
     await _openCalendar(tester, harness);
 
-    await tester.tap(find.byKey(const ValueKey<String>('day-2026-11-20')));
+    // B97：中文态格内多一行农历 ⇒ 格高 +13/15/17px ⇒ 「11-20」那一格落到
+    // 视口外了，tap 会落空（断言值与语义都不动，只是先把它滚进视口）。
+    final Finder target = find.byKey(const ValueKey<String>('day-2026-11-20'));
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
     await _settle(tester);
 
     expect(harness.container.read(selectedDateProvider), '2026-11-20');

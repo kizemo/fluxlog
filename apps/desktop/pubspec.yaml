@@ -8,7 +8,7 @@
 name: fluxlog
 description: "FluxLog：面向高绩效人士的每日知行闭环桌面应用。"
 publish_to: 'none'
-version: 1.2.23+21
+version: 1.2.25+23
 
 environment:
   sdk: ^3.13.0
@@ -16,6 +16,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+  # B104：导出 `.docx` —— 手写 OOXML，再用它打 zip（pub.dev 上没有 docx 包）。
+  archive: ^3.6.1
 
   # --- 本地业务层（纯 Dart 包，含 P1 全部业务规则与仓储） ---
   core_data:
@@ -30,11 +33,17 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   drift: ^2.35.0
+  # B104：另存为对话框（导出落盘的首选路径）。
+  file_selector: ^1.1.0
   # P2 才用得上，但先挂上：只有真正参与构建，才能验证 ATL 借用补丁有效。
   flutter_local_notifications: ^19.4.0
   flutter_riverpod: ^3.0.0
   path: ^1.9.0
   path_provider: ^2.1.5
+  # B104：导出 `.pdf`（内嵌随包分发的中文字体，避免中文变方块）。
+  # 钉在 3.12.x：pdf >= 3.13 依赖 xml ^7，与 flutter_local_notifications_windows
+  # 的 xml ^6 冲突，版本求解会直接失败。
+  pdf: ^3.12.0
   # B82-Q：手机扫码配对。桌面端只负责把 fluxlog://pair 链接渲染成二维码，
   # 不参与扫码；二维码内容是明文会话密钥，禁止落盘/进日志。
   qr_flutter: ^4.1.0
@@ -66,6 +75,9 @@ flutter:
     - assets/tray_icon_dark.png
     # 字体许可证（OFL 要求重分发时随包附带）。
     - assets/fonts/licenses/
+    # B104：导出 PDF 时要**按字节**内嵌中文字体；`fonts:` 段只给 Flutter 按字体族
+    # 加载，导出生成器拿不到原始字节，所以同一份 ttf 再作为普通 asset 声明一次。
+    - assets/fonts/NotoSansSC-Regular.ttf
     # 学习资料讲义（B43）：源文件 docs/learning/actlog_guide.md 的**逐字节副本**，
     # 资料行用 `source = asset:assets/learning/actlog_guide.md` 指它。
     - assets/learning/

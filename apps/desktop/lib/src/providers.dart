@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_data/core_data.dart';
-import 'package:core_db/core_db.dart';
+// `Todo` 在 core_db（drift 表）与 core_domain（实体）同名；本文件只用实体那个。
+import 'package:core_db/core_db.dart' hide Todo;
 import 'package:core_domain/core_domain.dart';
 import 'package:core_sync/core_sync.dart';
 import 'package:drift/drift.dart' show Value;
@@ -425,6 +426,12 @@ const String settingsKeyAccent = 'accent';
 /// 设置键：目标页上次停留的页签（`week` / `month` / `year` / `blueprint`）。
 const String settingsKeyGoalsTab = 'goals_tab';
 
+/// 设置键：启用日期（`YYYY-MM-DD`；B104）。
+///
+/// 落 `settings` KV 表（**不改 schema**）。存的是**显式值**：用户在设置页改过
+/// 就以它为准；没改过（KV 里没有这个键）⇒ 走派生默认值（见 [enableDateProvider]）。
+const String settingsKeyEnableDate = 'enable_date';
+
 /// 目标页页签 id：周（默认）。
 const String kGoalsTabWeek = 'week';
 
@@ -475,6 +482,7 @@ class AppPreferences {
     required this.density,
     required this.goalsTab,
     required this.accent,
+    this.enableDate,
   });
 
   /// 默认值 = 参数化之前应用的实际行为。
@@ -516,6 +524,13 @@ class AppPreferences {
   /// 配色档（B14 第 4 条）：默认 [AppAccent.ink]。
   final AppAccent accent;
 
+  /// 启用日期（`YYYY-MM-DD`；`null` = 用户没显式设过）。
+  ///
+  /// 刻意只存**显式值**：派生默认值（第一次填写内容的日期）随库内容变化，
+  /// 把它落进快照就等于把「派生值」冻成「常量」—— 用户补了更早的内容之后，
+  /// 启用日期就再也回不到正确的默认了。派生口径见 [enableDateProvider]。
+  final String? enableDate;
+
   /// 每天计划窗口（网格裁剪用）。
   DayWindow get dayWindow => DayWindow.fromHours(dailyStartHour, dailyEndHour);
 
@@ -532,6 +547,7 @@ class AppPreferences {
     DensityProfile? density,
     String? goalsTab,
     AppAccent? accent,
+    String? enableDate,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -542,6 +558,7 @@ class AppPreferences {
       density: density ?? this.density,
       goalsTab: goalsTab ?? this.goalsTab,
       accent: accent ?? this.accent,
+      enableDate: enableDate ?? this.enableDate,
     );
   }
 
@@ -615,6 +632,7 @@ final appPreferencesProvider = FutureProvider<AppPreferences>((ref) async {
   final String? density = await settings.get(settingsKeyDensity);
   final String? goalsTab = await settings.get(settingsKeyGoalsTab);
   final String? accent = await settings.get(settingsKeyAccent);
+  final String? enableDate = await settings.get(settingsKeyEnableDate);
 
   final int startHour = AppPreferences.parseHour(
     start,
@@ -628,6 +646,7 @@ final appPreferencesProvider = FutureProvider<AppPreferences>((ref) async {
     low: 1,
     high: 24,
   );
+  final String trimmedEnableDate = (enableDate ?? '').trim();
   return AppPreferences(
     themeMode: AppPreferences.parseThemeMode(theme),
     language: AppLanguage.fromCode(locale),
@@ -637,6 +656,7 @@ final appPreferencesProvider = FutureProvider<AppPreferences>((ref) async {
     density: AppPreferences.parseDensity(density),
     goalsTab: AppPreferences.parseGoalsTab(goalsTab),
     accent: AppPreferences.parseAccent(accent),
+    enableDate: trimmedEnableDate.isEmpty ? null : trimmedEnableDate,
   );
 });
 
@@ -709,6 +729,17 @@ class PreferencesStore {
   /// 配色档（B14 第 4 条）。
   Future<void> setAccent(AppAccent accent) =>
       write(settingsKeyAccent, AppPreferences.encodeAccent(accent));
+
+  /// 启用日期（B104）：写**显式值**，并让派生口径一起重算。
+  ///
+  /// 为什么不进 [kAllPreferenceKeys]（即「恢复默认」不碰它）：
+  ///   · `SettingsRepository` 没有 delete 方法，「恢复默认」只能写回，写回就等于
+  ///     把派生默认值**冻成**常量；
+  ///   · 而且启用日期不是「偏好」，是「起点」，把它一并重置会让用户以为历史被裁了。
+  Future<void> setEnableDate(String date) async {
+    await write(settingsKeyEnableDate, date);
+    _ref.invalidate(enableDateProvider);
+  }
 
   /// 恢复默认：把全部偏好键写回默认值（没有 delete 方法，只能写回）。
   Future<void> resetToDefaults() async {
@@ -1098,3 +1129,153 @@ final weekOpenGoalsProvider = FutureProvider<List<GoalRow>>((ref) async {
   final GoalStore store = ref.read(goalStoreProvider);
   return _openOnly(await store.listGoals(kind: GoalKind.weekly));
 });
+
+// =============================================================================
+// B104 · 启用日期（统计与导出的默认起点）
+// =============================================================================
+// 口径（D1 / 派工书 §4.2）：
+//   1. 显式值：`settings.enable_date`（设置页改过 ⇒ 以它为准）；
+//   2. 否则 `MIN(plan_item.date)`，**排除** `origin_ref LIKE 'recurring:%'`；
+//   3. 再否则 `MIN(habit_checkin.date)`；
+//   4. 再否则 = 今天（=「还没填写过任何内容」）。
+//
+// **不得**用 `day_log` 当来源：`DayLogRepository.ensureByDate` 访问某天就会
+// 自动建一行空日志，`day_log` 没有「第一次填写」的语义。
+// =============================================================================
+
+/// 启用日期（`YYYY-MM-DD`）。
+///
+/// 读侧**每次实时算**：显式值优先，否则回落到派生默认值。派生默认值随库内容
+/// 变化，所以它不能被写回 KV（写回就冻死了，见 [AppPreferences.enableDate]）。
+final enableDateProvider = FutureProvider<String>((ref) async {
+  final FluxLogRepositories repos = ref.watch(repositoriesProvider);
+  final String? explicit = await repos.settings.get(settingsKeyEnableDate);
+  final String trimmed = (explicit ?? '').trim();
+  if (trimmed.isNotEmpty) {
+    return trimmed;
+  }
+  final String? plan = await repos.planItem.earliestContentDate();
+  if (plan != null) {
+    return plan;
+  }
+  final String? checkin = await repos.habit.earliestCheckinDate();
+  if (checkin != null) {
+    return checkin;
+  }
+  return ref.watch(todayProvider);
+});
+
+/// 区间统计的查询参数（起止都可省）。
+///
+/// 省掉起止时的默认值：**下界 = 启用日期**，上界 = 今天。
+@immutable
+class RangeQuery {
+  /// 构造一次查询。
+  const RangeQuery({this.start, this.end});
+
+  /// 显式起点（`null` ⇒ 启用日期）。
+  final String? start;
+
+  /// 显式终点（`null` ⇒ 今天）。
+  final String? end;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RangeQuery && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+}
+
+/// 区间统计摘要（各类各多少条）。
+@immutable
+class RangeSummary {
+  /// 构造一次摘要。
+  const RangeSummary({
+    required this.start,
+    required this.end,
+    required this.journalDays,
+    required this.planItems,
+    required this.habitCheckins,
+    required this.todos,
+  });
+
+  /// 实际起点（已把默认值算进去）。
+  final String start;
+
+  /// 实际终点。
+  final String end;
+
+  /// 有内容的日志天数。
+  final int journalDays;
+
+  /// 计划条目数。
+  final int planItems;
+
+  /// 习惯打卡数。
+  final int habitCheckins;
+
+  /// 落在区间内的待办数（`due_date` 非空）。
+  final int todos;
+
+  /// 合计条数。
+  int get total => journalDays + planItems + habitCheckins + todos;
+}
+
+/// 区间统计（**默认下界 = 启用日期**）。
+///
+/// 这是 B104 唯一「接受日期区间参数」的统计入口：导出对话框用它算「这次会导出
+/// 多少条」，因而「启用日期 = 统计与导出的默认起点」这条裁决是被**真用上**的，
+/// 不是挂着一个 provider 名字。
+final rangeSummaryProvider =
+    FutureProvider.family<RangeSummary, RangeQuery>((ref, query) async {
+      final FluxLogRepositories repos = ref.watch(repositoriesProvider);
+      final String start =
+          query.start ?? await ref.watch(enableDateProvider.future);
+      final String end = query.end ?? ref.watch(todayProvider);
+
+      final List<DayLogData> logs = await repos.dayLog.listRange(start, end);
+      final List<PlanItemData> items = await repos.planItem.listRange(
+        start,
+        end,
+      );
+      final List<HabitCheckinData> checkins = await repos.habit
+          .listCheckinsRange(start, end);
+      final List<Todo> todos = await repos.todo.listWithDone();
+
+      final int journalDays = logs.where(_dayLogHasContent).length;
+      final int todoCount = todos.where((Todo todo) {
+        final String? due = todo.dueDate;
+        return due != null &&
+            due.compareTo(start) >= 0 &&
+            due.compareTo(end) <= 0;
+      }).length;
+
+      return RangeSummary(
+        start: start,
+        end: end,
+        journalDays: journalDays,
+        planItems: items.length,
+        habitCheckins: checkins.length,
+        todos: todoCount,
+      );
+    });
+
+/// 这一天有没有真正填过内容（空日志行不算）。
+bool _dayLogHasContent(DayLogData log) =>
+    log.learning.trim().isNotEmpty ||
+    log.good.trim().isNotEmpty ||
+    log.improve.trim().isNotEmpty ||
+    log.controllable.trim().isNotEmpty ||
+    log.uncontrollable.trim().isNotEmpty ||
+    log.nextAction.trim().isNotEmpty ||
+    log.moodNote.trim().isNotEmpty ||
+    log.moodFailed == 1 ||
+    log.mood1 != null ||
+    log.mood2 != null ||
+    log.mood3 != null ||
+    log.mood4 != null ||
+    log.mood5 != null ||
+    log.mood6 != null ||
+    log.mood7 != null ||
+    log.mood8 != null;

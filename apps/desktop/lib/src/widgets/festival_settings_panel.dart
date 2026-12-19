@@ -8,13 +8,16 @@ import '../providers.dart';
 import '../providers_contacts.dart';
 import '../theme/app_fonts.dart';
 
-/// 节日设置面板：25 条内置节日，逐条可开关。
+/// 节日设置面板：内置节日逐条可开关。
 ///
 /// 语义是「**没有行 = 启用**」：仓储只描述被关掉的那些 key，所以这里拿
 /// `disabledKeys` 反着画勾选状态，默认全勾不需要任何初始化写入。
 ///
 /// 顺序严格按 `kFestivalDefinitions`（公历 12 条在前、农历与节气 13 条在后）：
 /// 这是用户核对「有没有漏掉某个节」时唯一的稳定参照，不按名称或日期重排。
+///
+/// 英文语言下**只列公历节日**（B96 · U4）：中国传统节日（农历 / 节气）不在
+/// 英文界面显示，与日历网格的 `includeLunar` 口径一致；中文态仍是 25 条全列。
 class FestivalSettingsPanel extends ConsumerWidget {
   /// 创建节日设置面板。
   const FestivalSettingsPanel({super.key});
@@ -73,7 +76,7 @@ class FestivalSettingsPanel extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              for (final FestivalDefinition def in kFestivalDefinitions)
+              for (final FestivalDefinition def in _visibleFestivals(l10n))
                 _FestivalRow(
                   festivalKey: def.key,
                   label: l10n.festivalLabel(def.key),
@@ -102,6 +105,10 @@ class FestivalSettingsPanel extends ConsumerWidget {
   ///
   /// 走 `setAll` 而不是循环 `setEnabled` —— 仓储一次事务写完，中途失败不会
   /// 留下「前 13 条关了、后 12 条没关」的半截状态。
+  ///
+  /// **无论当前语言显示多少条，这里都写满 25 个 key**：偏好映射是**数据源**，
+  /// 显示列表才是被语言过滤的那一层。英文态看不到农历 / 节气节日，但用户在
+  /// 中文态关掉它们的开关必须原样保留，切回中文还是关着的。
   Future<void> _setAll(WidgetRef ref, {required bool enabled}) async {
     final Map<String, bool> values = <String, bool>{
       for (final FestivalDefinition def in kFestivalDefinitions) def.key: enabled,
@@ -110,6 +117,26 @@ class FestivalSettingsPanel extends ConsumerWidget {
     ref.invalidate(festivalPrefsProvider);
   }
 }
+
+/// 当前语言下**要列出来**的节日定义（B96 · U4）。
+///
+/// - 中文态：25 条全列，顺序 = `kFestivalDefinitions`；
+/// - 英文态：只列公历节日（[FestivalKind.solar]）—— 中国传统节日（农历 / 节气）
+///   不在英文界面显示，与日历网格的 `includeLunar` 口径一致。
+///
+/// 过滤按**定义表的 `kind`** 写，不手抄 12 条名单：节日名单的权威只在
+/// `packages\core_data` 的 `kFestivalDefinitions` 一处，手抄必漂。
+///
+/// 只过滤**显示列表**，不过滤**数据源**：偏好映射仍是 25 个 key。
+///
+/// 移动端设置面（`mobile/festival_settings_page.dart`）有一份同口径的私有副本，
+/// 两处必须同步改（同一需求、同一条规则）。
+List<FestivalDefinition> _visibleFestivals(AppLocalizations l10n) =>
+    l10n.language == AppLanguage.zh
+        ? kFestivalDefinitions
+        : kFestivalDefinitions
+              .where((FestivalDefinition def) => def.kind == FestivalKind.solar)
+              .toList();
 
 /// 一条节日：勾选框 + 名称 + 「下次」。
 class _FestivalRow extends StatelessWidget {

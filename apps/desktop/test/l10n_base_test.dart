@@ -24,7 +24,7 @@ import 'l10n_harness.dart';
 
 void main() {
   group('键表结构', () {
-    test('1004 条 getter 全部登记在对照表里', () {
+    test('1052 条 getter 全部登记在对照表里', () {
       // B76：同步页并入设置 + WebDAV 帮助弹框新增 9 条 getter（900 → 909）。
       // 方案 A 脊线格补齐：格子状态词 5 条（909 → 914）。
       // B87 第三批：日历页右栏文案 16 条（914 → 930）。
@@ -33,8 +33,12 @@ void main() {
       // B90-W2：日历页当日计划列表 12 条（940 → 952）。
       // B93-W2：时间下拉 5 条 + 循环/未排标题 4 条 + 循环窗动作 2 条（952 → 963）。
       // B94-W2：节日名 25 条 + 事件类型 2 条 + 设置页新 tab/面板 14 条（963 → 1004）。
-      expect(L10nKeys.byGetter.length, 1004);
-      expect(l10nAccessors.length, 1004);
+      // B101：月视图抬头「格律」稿四格统计 4 条 + 图例「未记录」1 条（1004 → 1009）。
+      // B103：日历页「在今日页打开这一天」动作位 1 条（1009 → 1010）。
+      // B104：导出记录为文档 / 启用日期 40 条（1010 → 1050）。
+      // B108：导出类别补 project / goal 2 条（1050 → 1052）。
+      expect(L10nKeys.byGetter.length, 1052);
+      expect(l10nAccessors.length, 1052);
       // `byGetter` 是「getter 名 → 键」，访问器表是「键 → 取值」，所以这里比
       // 的是 `byGetter` 的**值**集合（都是 kebab 键）。
       expect(l10nAccessors.keys.toSet(), L10nKeys.byGetter.values.toSet());
@@ -49,8 +53,8 @@ void main() {
       );
     });
 
-    test('78 条插值方法登记在方法表里', () {
-      expect(L10nKeys.byMethod.length, 78);
+    test('79 条插值方法登记在方法表里', () {
+      expect(L10nKeys.byMethod.length, 79);
       expect(L10nKeys.byMethod.keys.toSet(), <String>{
         // 既有 6 条（domain 4 + calendar 2）
         'hoursCount',
@@ -65,6 +69,8 @@ void main() {
         'calendarMonthSummary',
         'calendarLegendSpine',
         'calendarCellStateSemantics',
+        // 月视图抬头「格律」稿（B101）：月份名（抬头左栏副标题）
+        'calendarMonthName',
         // 日历页右栏 5 条（B87 第三批：右栏读数与插值）
         'calendarRailDays',
         'calendarRailGapDate',
@@ -147,13 +153,13 @@ void main() {
       });
     });
 
-    test('全部键值不重复（1004 + 6 + 78 = 1088）', () {
+    test('全部键值不重复（1052 + 6 + 79 = 1137）', () {
       final Set<String> all = <String>{
         ...L10nKeys.byGetter.values,
         ...L10nKeys.byListGetter.values,
         ...L10nKeys.byMethod.values,
       };
-      expect(all.length, 1088);
+      expect(all.length, 1137);
     });
 
     test('键一律 kebab-case（小写字母数字，单横线分隔）', () {

@@ -44,10 +44,29 @@ final habitManagerTodayCheckinsProvider =
 });
 
 /// 区间内的打卡行（折线图数据源），参数为区间天数（含两端）。
+///
+/// B105：区间**下界夹到启用日期**（`enableDateProvider`）—— 统计面不把启用
+/// 日期之前的打卡算进来。夹法（唯一一条，`buildHabitChartSeries` 与页面
+/// 接线用的是同一条）：
+///
+/// ```
+/// effectiveStart = max(区间起点, 启用日期)
+/// effectiveStart > 今天 ⇒ 空集（不抛错、不回退到未夹的起点）
+/// ```
+///
+/// 日期比较用**字符串比较**（`YYYY-MM-DD` 定长 ⇒ 字典序 = 时间序）。
+///
+/// family key 仍是「区间天数」（不改成日期），既有调用方与缓存语义不变。
 final habitManagerRangeCheckinsProvider =
-    FutureProvider.family<List<HabitCheckinData>, int>((ref, int days) {
+    FutureProvider.family<List<HabitCheckinData>, int>((ref, int days) async {
   final String today = ref.watch(todayProvider);
-  final String start = _shiftIsoDate(today, -(days - 1));
+  final String enableDate = await ref.watch(enableDateProvider.future);
+  final String rangeStart = _shiftIsoDate(today, -(days - 1));
+  final String start =
+      rangeStart.compareTo(enableDate) >= 0 ? rangeStart : enableDate;
+  if (start.compareTo(today) > 0) {
+    return const <HabitCheckinData>[];
+  }
   return ref.watch(repositoriesProvider).habit.listCheckinsRange(start, today);
 });
 
@@ -127,15 +146,41 @@ String habitProgressLabel(AppLocalizations l10n, HabitProgress progress) {
 }
 
 /// 单习惯进度。日口径算当天，周口径算当周（周一起、周日止）。
+///
+/// B106（docs\b106-plan.md 口径 D1–D4）：
+/// - D1：仅**周口径**接启用日期下界；日口径保持原样（单日实时完成度，
+///   不是区间聚合，不夹启用日期）。
+/// - D2：唯一夹法 `start = max(monday, enableDate)`；若 `start > sunday`
+///   （`monday + 6`，启用日晚于本周）⇒ 直接返回 `HabitProgress(done: 0,
+///   total: query.target, weekly: true)`，不抛错。日期一律按 ISO
+///   `YYYY-MM-DD` 字符串比较（定长 ⇒ 字典序 = 时间序）。
+/// - D3：启用日期只从唯一真源 [enableDateProvider] 读取
+///   （`await ref.watch(enableDateProvider.future)`），不另起取值逻辑；
+///   读不到启用日期时退回未夹的 `monday`，与现状一致；
+///   family key [HabitProgressQuery] 与对外签名不变。
+/// - D4：分母恒为 `query.target`（只裁计数区间起点，不改用户每周目标）。
 final habitProgressProvider =
     FutureProvider.family<HabitProgress, HabitProgressQuery>((ref, query) async {
   final repository = ref.watch(repositoriesProvider).habit;
   if (query.weekly) {
     final String monday = _mondayOf(query.date);
+    final String sunday = _shiftIsoDate(monday, 6);
+    final String? enableDate = await ref.watch(enableDateProvider.future);
+    final String start =
+        enableDate == null || monday.compareTo(enableDate) >= 0
+        ? monday
+        : enableDate;
+    if (start.compareTo(sunday) > 0) {
+      return HabitProgress(
+        done: 0,
+        total: query.target,
+        weekly: true,
+      );
+    }
     final double done = await repository.checkinCountInRange(
       habitId: query.habitId,
-      from: monday,
-      to: _shiftIsoDate(monday, 6),
+      from: start,
+      to: sunday,
     );
     return HabitProgress(
       done: done.toInt(),
@@ -181,6 +226,8 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
     final ThemeTokens t = context.tokens;
     final AppLocalizations l10n = ref.watch(appLocalizationsProvider);
     final String today = ref.watch(todayProvider);
+    // B105：启用日期变化 ⇒ 区间下界与图表横轴一起重建。
+    final AsyncValue<String> enableDate = ref.watch(enableDateProvider);
     final AsyncValue<List<HabitData>> habits = ref.watch(
       habitManagerListProvider,
     );
@@ -286,7 +333,8 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         habits.when(
           loading: () => const LinearProgressIndicator(),
           error: (Object error, StackTrace stack) => const SizedBox.shrink(),
-          data: (List<HabitData> rows) => _buildChart(rows, today, l10n, t),
+          data: (List<HabitData> rows) =>
+              _buildChart(rows, today, enableDate, l10n, t),
         ),
       ],
     );
@@ -295,6 +343,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
   Widget _buildChart(
     List<HabitData> rows,
     String today,
+    AsyncValue<String> enableDate,
     AppLocalizations l10n,
     ThemeTokens t,
   ) {
@@ -349,11 +398,15 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
           data: (List<HabitCheckinData> rows2) {
+            // B105：数据与横轴用**同一个**生效起点（同一条夹法 + 同一个
+            // 启用日期）⇒ 轴标签与桶必然对得上。
+            final String effectiveStart = _effectiveStart(today, enableDate.value);
             final List<HabitChartSeries> series = buildHabitChartSeries(
               habits: rows,
               checkins: rows2,
               rangeDays: _rangeDays,
               endDate: today,
+              startDate: effectiveStart,
               habitId: selectedId,
               palette: <Color>[
                 t.slotHabit,
@@ -366,7 +419,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
             );
             return HabitCompletionChart(
               series: series,
-              startDate: _shiftIsoDate(today, -(_rangeDays - 1)),
+              startDate: effectiveStart,
               endDate: today,
               l10n: l10n,
             );
@@ -374,6 +427,18 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         ),
       ],
     );
+  }
+
+  /// 生效区间首日 = `max(区间起点, 启用日期)`。
+  ///
+  /// 与 [habitManagerRangeCheckinsProvider] 用的是**同一条**夹法、同一个
+  /// `enableDateProvider` ⇒ 查询到的数据与图表横轴必然一致。
+  String _effectiveStart(String today, String? enableDate) {
+    final String rangeStart = _shiftIsoDate(today, -(_rangeDays - 1));
+    if (enableDate == null || enableDate.isEmpty) {
+      return rangeStart;
+    }
+    return rangeStart.compareTo(enableDate) >= 0 ? rangeStart : enableDate;
   }
 
   Future<void> _openEditor(AppLocalizations l10n, String today) async {

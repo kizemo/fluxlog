@@ -230,6 +230,140 @@ abstract class SettingsL10n {
 
   /// 联系人纪念日：非法提醒时刻（超出 0..1439）。
   String get settingsContactsRemindInvalid;
+
+  // ---------------------------------------------------------------------------
+  // B104：导出记录为文档 / 启用日期（24 条）
+  // ---------------------------------------------------------------------------
+
+  /// 设置页「导出记录为文档…」入口。
+  String get exportRecordsAction;
+
+  /// 导出入口说明。
+  String get exportRecordsHint;
+
+  /// 导出对话框标题。
+  String get exportDialogTitle;
+
+  /// 导出对话框：内容类别分组标题。
+  String get exportContentCategories;
+
+  /// 导出类别：日志。
+  String get exportCategoryJournal;
+
+  /// 导出类别：计划项。
+  String get exportCategoryPlan;
+
+  /// 导出类别：习惯打卡。
+  String get exportCategoryHabit;
+
+  /// 导出类别：待办。
+  String get exportCategoryTodo;
+
+  /// 导出类别：项目。
+  String get exportCategoryProject;
+
+  /// 导出类别：目标。
+  String get exportCategoryGoal;
+
+  /// 导出对话框：时间范围分组标题。
+  String get exportDateRange;
+
+  /// 导出对话框：起始日期。
+  String get exportStartDate;
+
+  /// 导出对话框：结束日期。
+  String get exportEndDate;
+
+  /// 导出对话框：格式分组标题。
+  String get exportFormat;
+
+  /// 导出格式：Markdown。
+  String get exportFormatMarkdown;
+
+  /// 导出格式：Word。
+  String get exportFormatWord;
+
+  /// 导出格式：PDF。
+  String get exportFormatPdf;
+
+  /// 导出对话框：执行按钮。
+  String get exportRun;
+
+  /// 导出：一个类别都没选。
+  String get exportNoCategory;
+
+  /// 导出完成。
+  String get exportDone;
+
+  /// 导出失败。
+  String get exportFailed;
+
+  /// 导出落盘路径前缀（后接路径）。
+  String get exportSavedTo;
+
+  /// 设置页「启用日期」行标题。
+  String get enableDate;
+
+  /// 设置页「启用日期」说明。
+  String get enableDateHint;
+
+  /// 启用日期已更新。
+  String get enableDateChanged;
+
+  /// 启用日期：选择日期按钮。
+  String get enableDatePick;
+
+  // ---------------------------------------------------------------------------
+  // B104：导出正文用的状态 / 字段标签（11 条）
+  // ---------------------------------------------------------------------------
+
+  /// 导出状态：未开始。
+  String get exportStatusPending;
+
+  /// 导出状态：已完成。
+  String get exportStatusDone;
+
+  /// 导出状态：已取消。
+  String get exportStatusCancelled;
+
+  /// 导出状态：已推迟。
+  String get exportStatusDeferred;
+
+  /// 导出状态：已跳过。
+  String get exportStatusSkipped;
+
+  /// 导出状态：未完成。
+  String get exportStatusFailed;
+
+  /// 导出字段名：详情。
+  String get exportFieldDetail;
+
+  /// 导出字段名：结果。
+  String get exportFieldResult;
+
+  /// 导出字段名：备注。
+  String get exportFieldNote;
+
+  /// 导出字段名：状态。
+  String get exportFieldStatus;
+
+  /// 导出字段名：数量。
+  String get exportFieldValue;
+
+  /// 导出状态：待处理（待办 `open`）。
+  String get exportStatusOpen;
+
+  /// 导出状态：已归档（待办 `archived`）。
+  String get exportStatusArchived;
+
+  /// 导出字段名：可控的事。
+  String get exportFieldControllable;
+
+  /// 导出字段名：不可控的事。
+  String get exportFieldUncontrollable;
+
+  /// 导出字段名：下一步可控动作。
+  String get exportFieldNextAction;
 }
 
 /// 设置页文案：简体中文。
@@ -448,6 +582,132 @@ mixin SettingsZhL10n implements SettingsL10n {
 
   @override
   String get settingsContactsRemindInvalid => '时刻格式应为 HH:mm（00:00–23:59）';
+
+  @override
+  String get exportRecordsAction => '导出记录为文档…';
+
+  @override
+  String get exportRecordsHint => '选内容类别、时间范围与格式，导出为 md / word / pdf';
+
+  @override
+  String get exportDialogTitle => '导出记录为文档';
+
+  @override
+  String get exportContentCategories => '内容类别';
+
+  @override
+  String get exportCategoryJournal => '日志';
+
+  @override
+  String get exportCategoryPlan => '计划项';
+
+  @override
+  String get exportCategoryHabit => '习惯打卡';
+
+  @override
+  String get exportCategoryTodo => '待办';
+
+  @override
+  String get exportCategoryProject => '项目';
+
+  @override
+  String get exportCategoryGoal => '目标';
+
+  @override
+  String get exportDateRange => '时间范围';
+
+  @override
+  String get exportStartDate => '起始日期';
+
+  @override
+  String get exportEndDate => '结束日期';
+
+  @override
+  String get exportFormat => '格式';
+
+  @override
+  String get exportFormatMarkdown => 'Markdown（.md）';
+
+  @override
+  String get exportFormatWord => 'Word（.docx）';
+
+  @override
+  String get exportFormatPdf => 'PDF（.pdf）';
+
+  @override
+  String get exportRun => '开始导出';
+
+  @override
+  String get exportNoCategory => '请至少选择一个内容类别';
+
+  @override
+  String get exportDone => '导出完成';
+
+  @override
+  String get exportFailed => '导出失败';
+
+  @override
+  String get exportSavedTo => '已导出到：';
+
+  @override
+  String get enableDate => '启用日期';
+
+  @override
+  String get enableDateHint => '统计与导出的默认起点；默认取第一次填写内容的日期';
+
+  @override
+  String get enableDateChanged => '启用日期已更新';
+
+  @override
+  String get enableDatePick => '选择日期';
+
+  @override
+  String get exportStatusPending => '未开始';
+
+  @override
+  String get exportStatusDone => '已完成';
+
+  @override
+  String get exportStatusCancelled => '已取消';
+
+  @override
+  String get exportStatusDeferred => '已推迟';
+
+  @override
+  String get exportStatusSkipped => '已跳过';
+
+  @override
+  String get exportStatusFailed => '未完成';
+
+  @override
+  String get exportFieldDetail => '详情';
+
+  @override
+  String get exportFieldResult => '结果';
+
+  @override
+  String get exportFieldNote => '备注';
+
+  @override
+  String get exportFieldStatus => '状态';
+
+  @override
+  String get exportFieldValue => '数量';
+
+  @override
+  String get exportStatusOpen => '待处理';
+
+  @override
+  String get exportStatusArchived => '已归档';
+
+  @override
+  String get exportFieldControllable => '可控的事';
+
+  @override
+  String get exportFieldUncontrollable => '不可控的事';
+
+  @override
+  String get exportFieldNextAction => '下一步可控动作';
 }
 
 /// 设置页文案：English。
@@ -682,4 +942,133 @@ mixin SettingsEnL10n implements SettingsL10n {
 
   @override
   String get settingsContactsRemindInvalid => 'Use HH:mm (00:00–23:59)';
+
+  @override
+  String get exportRecordsAction => 'Export records as document…';
+
+  @override
+  String get exportRecordsHint =>
+      'Pick categories, date range and format; export as md / word / pdf';
+
+  @override
+  String get exportDialogTitle => 'Export records as document';
+
+  @override
+  String get exportContentCategories => 'Content categories';
+
+  @override
+  String get exportCategoryJournal => 'Journal';
+
+  @override
+  String get exportCategoryPlan => 'Plan items';
+
+  @override
+  String get exportCategoryHabit => 'Habit check-ins';
+
+  @override
+  String get exportCategoryTodo => 'Todos';
+
+  @override
+  String get exportCategoryProject => 'Projects';
+
+  @override
+  String get exportCategoryGoal => 'Goals';
+
+  @override
+  String get exportDateRange => 'Date range';
+
+  @override
+  String get exportStartDate => 'Start date';
+
+  @override
+  String get exportEndDate => 'End date';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportFormatMarkdown => 'Markdown (.md)';
+
+  @override
+  String get exportFormatWord => 'Word (.docx)';
+
+  @override
+  String get exportFormatPdf => 'PDF (.pdf)';
+
+  @override
+  String get exportRun => 'Export';
+
+  @override
+  String get exportNoCategory => 'Pick at least one content category';
+
+  @override
+  String get exportDone => 'Export complete';
+
+  @override
+  String get exportFailed => 'Export failed';
+
+  @override
+  String get exportSavedTo => 'Saved to: ';
+
+  @override
+  String get enableDate => 'Enable date';
+
+  @override
+  String get enableDateHint =>
+      'Default start for statistics and exports; defaults to the first date '
+      'you filled in';
+
+  @override
+  String get enableDateChanged => 'Enable date updated';
+
+  @override
+  String get enableDatePick => 'Pick a date';
+
+  @override
+  String get exportStatusPending => 'Not started';
+
+  @override
+  String get exportStatusDone => 'Done';
+
+  @override
+  String get exportStatusCancelled => 'Cancelled';
+
+  @override
+  String get exportStatusDeferred => 'Deferred';
+
+  @override
+  String get exportStatusSkipped => 'Skipped';
+
+  @override
+  String get exportStatusFailed => 'Failed';
+
+  @override
+  String get exportFieldDetail => 'Detail';
+
+  @override
+  String get exportFieldResult => 'Result';
+
+  @override
+  String get exportFieldNote => 'Note';
+
+  @override
+  String get exportFieldStatus => 'Status';
+
+  @override
+  String get exportFieldValue => 'Count';
+
+  @override
+  String get exportStatusOpen => 'Open';
+
+  @override
+  String get exportStatusArchived => 'Archived';
+
+  @override
+  String get exportFieldControllable => 'Controllable';
+
+  @override
+  String get exportFieldUncontrollable => 'Uncontrollable';
+
+  @override
+  String get exportFieldNextAction => 'Next actionable step';
 }

@@ -7,7 +7,8 @@
 //     `plannedStart == null` 且两通道恒为 false（勾了也不带出去）；
 //  2. 待办入计划（D-2）：选合法时刻 ⇒ 勾选框可用，勾 PC 通道后出参是
 //     `plannedStart = 570`（09:30）+ `notifyPc = true`；
-//  3. 循环任务（D-3）：起始日默认 = 面板所对选中日，截止日默认「不限」（null），
+//  3. 循环任务（D-3）：起始日默认 = **添加当日**（B104 需求 3：循环任务不再向
+//     计划主页面回填历史日期），截止日默认「不限」（null），
 //     勾 PC 通道保存 ⇒ `recurring_task.notify_pc = 1` / `notify_mobile = 0`；
 //  4. 循环任务（D-3）：不动勾选框 ⇒ 两通道落库都是 0（行为与 B90 之前一致）；
 //  5. 学习计划（D-4）：没选提醒时刻 ⇒ 勾选框禁用 + 分钟下拉禁用；
@@ -319,7 +320,7 @@ void main() {
   });
 
   group('B90 W1 · 循环任务（D-3）', () {
-    testWidgets('起始日默认 = 选中日、截止日不限；勾 PC ⇒ 1/0 落库', (
+    testWidgets('起始日默认 = 添加当日、截止日不限；勾 PC ⇒ 1/0 落库', (
       WidgetTester tester,
     ) async {
       final _Harness harness = _Harness.create();
@@ -331,7 +332,11 @@ void main() {
       await tester.enterText(_byKey('recurring-dialog-title'), 'B90 循环规则');
       await _settle(tester);
       await _tap(tester, 'reminder-pc-checkbox');
+      // 「添加当日」的墙上时钟锚点：保存前后各取一个本地日历日 —— 跨零点时
+      // 规则可能落在其中任一天，两个都接受就不会在午夜边界上假红。
+      final DateTime beforeSave = DateTime.now();
       await _tap(tester, 'recurring-dialog-save');
+      final DateTime afterSave = DateTime.now();
 
       expect(_byKey('recurring-dialog-save'), findsNothing);
       final List<RecurringTaskData> rules = (await tester.runAsync(
@@ -339,8 +344,21 @@ void main() {
       ))!;
       expect(rules, hasLength(1));
       expect(rules.single.title, 'B90 循环规则');
-      // 起始日默认取面板所对选中日；截止日留空 = 不限。
-      expect(rules.single.startDate, _today);
+      // 起始日默认 = **添加当日**（B104 需求 3：循环任务不再向计划主页面回填
+      // 历史日期）；截止日留空 = 不限。
+      //
+      // 期望值由**落库规则自己**的创建时间戳推导 —— 不写死任何具体日期。
+      // 仓储层夹下界时用的 `creationDay` 与行里的 `created_at` 同源（同一次
+      // 写入的时间戳），所以这条断言钉的是「起始日 = 规则诞生的那天」。
+      final String creationDay = isoDate(
+        DateTime.fromMillisecondsSinceEpoch(rules.single.createdAt),
+      );
+      expect(rules.single.startDate, creationDay);
+      // 更强的区分：落库起始日**不得**等于面板所对选中日（`_today` = 2026-12-05）
+      // —— 一旦相等，就说明又退回了「向历史回填」的旧语义。
+      expect(rules.single.startDate, isNot(_today));
+      // 「添加当日」= 规则真的诞生在今天（不只是行里自称的 `created_at`）。
+      expect(creationDay, anyOf(isoDate(beforeSave), isoDate(afterSave)));
       expect(rules.single.endDate, isNull);
       expect(rules.single.notifyPc, 1);
       expect(rules.single.notifyMobile, 0);

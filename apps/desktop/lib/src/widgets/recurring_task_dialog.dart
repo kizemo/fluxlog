@@ -98,8 +98,10 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
   /// 只在两种纠正场景出现：掩码不含创建日所在星期、开始时刻早于 06:00。
   String? _notice;
 
-  /// 生效起始日（`YYYY-MM-DD`）；默认 = 面板所对选中日（见 [initState]）。
+  /// 生效起始日（`YYYY-MM-DD`）；默认 = **今天**（见 [initState]）。
   ///
+  /// B104（需求 3「循环任务不做历史回填」）：新建规则一律从「今天」起生效，
+  /// 不再默认成面板当前选中的那天 —— 那正是「计划主页面被回填历史日期」的根因。
   /// 用户清空（null）时按 D-3 语义交给仓储层落「添加当天」，界面显示
   /// [AppLocalizations.dialogHabitStartDate] 作占位。
   String? _startDate;
@@ -131,16 +133,18 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
       );
       return;
     }
-    // 默认掩码 = 工作日 ∪ {创建日所在星期}：让「今天就出现在计划里」是
+    // 默认掩码 = 工作日 ∪ {今天所在星期}：让「今天就出现在计划里」是
     // 默认结果，而不是保存完才发现当天什么都没发生。
-    final String selected = ref.read(selectedDateProvider);
-    final DateTime? createdOn = parseIsoDate(selected);
+    // B104：与移动端 `mobile_recurring_sheet.dart:92-96` 对齐 —— 掩码与起始日
+    // 都以「今天」为准，**不再**跟着面板当前选中的那天走。
+    final String today = ref.read(todayProvider);
+    final DateTime? createdOn = parseIsoDate(today);
     if (createdOn != null) {
       _mask = WeekdayMask.workdays | WeekdayMask.bitOf(createdOn.weekday);
     }
-    // 起始日默认取「面板所对选中日」——它就是 `materializeDate` 的物化日，
-    // 两者一致才不会出现「规则从 A 日起效、今天却先物化了一条」的错位。
-    _startDate = selected;
+    // 起始日默认取「今天」—— 与提交时 `materializeDate(today)` 的物化日一致，
+    // 也与仓储层「新建规则从创建当日起生效」的下界口径一致（B104 需求 3）。
+    _startDate = today;
   }
 
   @override
@@ -251,25 +255,32 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
     }
 
     final RecurringTaskData? existing = widget.existing;
-    final String date = ref.read(selectedDateProvider);
-    final DateTime? createdOn = parseIsoDate(date);
-    if (createdOn == null) {
-      setState(() => _error = l10n.dialogRecurringBadDate(date));
+    // 选中日仍要校验（界面状态坏了当场拦下）；但**新建**规则的一切口径都按
+    // 「今天」走 —— B104 需求 3：循环任务从添加当日起生效，不向历史回填。
+    final String selectedDate = ref.read(selectedDateProvider);
+    if (parseIsoDate(selectedDate) == null) {
+      setState(() => _error = l10n.dialogRecurringBadDate(selectedDate));
       return;
     }
+    // 物化日 = 今天：规则从今天起生效，今天就该排出一条。物化过去的日子会被
+    // 仓储层的下界挡掉（那正是 B104 要去掉的「回填历史」），等于什么都没发生。
+    final String today = ref.read(todayProvider);
+    final DateTime? todayOn = parseIsoDate(today);
 
-    // 纠正 1 —— 掩码不含创建日所在星期：并入。物化闸门是
+    // 纠正 1 —— 掩码不含「今天」所在星期：并入。物化闸门是
     // `WeekdayMask.includes(...)`，不命中就静默 `continue`，用户看到的就是
     // 「设了也不进计划」。
-    // 仅新建模式：编辑既有规则时「创建日」这个概念已不存在，把今天的星期硬塞
+    // 仅新建模式：编辑既有规则时「今天」这个概念已不存在，把今天的星期硬塞
     // 进用户的掩码属于静默改写、且与本次编辑无关。
     final List<String> notices = <String>[];
     var mask = _mask;
-    if (existing == null && !WeekdayMask.includes(mask, createdOn.weekday)) {
-      mask |= WeekdayMask.bitOf(createdOn.weekday);
+    if (existing == null &&
+        todayOn != null &&
+        !WeekdayMask.includes(mask, todayOn.weekday)) {
+      mask |= WeekdayMask.bitOf(todayOn.weekday);
       notices.add(
         l10n.dialogRecurringMergedWeekday(
-          l10n.domainWeekdayFull[createdOn.weekday - 1],
+          l10n.domainWeekdayFull[todayOn.weekday - 1],
         ),
       );
     }
@@ -319,8 +330,8 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
           notifyPc: _reminder.notifyPc,
           notifyMobile: _reminder.notifyMobile,
         );
-        // 立刻物化「当前选中日」：上面已保证掩码含创建日 ⇒ 今天必出条目（幂等）。
-        await repos.recurring.materializeDate(date);
+        // 立刻物化「今天」：上面已保证掩码含今天 ⇒ 今天必出条目（幂等）。
+        await repos.recurring.materializeDate(today);
       } else {
         // 编辑分支：**不**重跑物化 —— 改规则不补生成历史实例，也不改写已经
         // 存在的条目。`active` 必须显式回传原值：`update` 的默认参数是 true，
@@ -423,8 +434,9 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             ],
           ),
           const SizedBox(height: 8),
-          // 起止日期（D-3）：起始日默认 = 面板所对选中日，截止日默认「不限」。
-          // 两个字段都可点开日历改，也可点尾部 × 清空。
+          // 起止日期（D-3）：起始日默认 = **今天**（B104：不再默认成面板当前
+          // 选中的那天，那正是「计划主页面被回填历史日期」的根因），截止日默认
+          // 「不限」。两个字段都可点开日历改，也可点尾部 × 清空。
           Row(
             children: <Widget>[
               Expanded(

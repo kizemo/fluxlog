@@ -210,9 +210,11 @@ void main() {
     expect(picked, '2026-11-07');
   });
 
-  // 网格线归零这条要求没有变，但「什么都没记录的日子」现在有了语义描边：
-  // 描边只属于「未记录」与「今天」两种语义，不是每格一圈。
-  testWidgets('描边只属于未记录与今天，其余格无框', (tester) async {
+  // B96：网格线归零这条要求没有变，但「什么都没记录的日子」**不再**有语义描边。
+  // 原先「未记录的过去日 ⇒ 一圈 hairStrong 描边」让历史月份整月套着黑框
+  // （历史月里几乎每天都没记录），与当前月观感不同 —— 这条要求由用户当轮
+  // 明确提出。描边现在**只属于今天**一种语义，不是每格一圈。
+  testWidgets('未记录的过去日不再有描边：全月只有今天有框', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -232,22 +234,40 @@ void main() {
       ),
     );
 
-    // 未记录的工作日：1px hairStrong 描边。
-    final Border unrecorded = _cellDecoration(tester, '2026-11-10').border! as Border;
-    expect(unrecorded.top.color, ThemeTokens.light.hairStrong);
-    expect(unrecorded.top.width, 1);
-
+    // 未记录的工作日（2026-11-10）：**无框**。
+    expect(
+      _cellDecoration(tester, '2026-11-10').border,
+      isNull,
+      reason: '未记录的过去日不再有描边（历史月份不再整月套黑框）',
+    );
     // 有记录：无框（靠洗底与脊线说话）。
     expect(_cellDecoration(tester, '2026-11-02').border, isNull);
-    // 未来：无框、无底。
+    // 未来：无框、无洗底（B98 起底色走中性卡底 `calendarCellFill`）。
     expect(_cellDecoration(tester, '2026-11-20').border, isNull);
-    expect(_cellDecoration(tester, '2026-11-20').color, isNull);
-    // 今天：墨环而非 hairStrong（今天什么都没做也是今天）。
+    expect(
+      _cellDecoration(tester, '2026-11-20').color,
+      ThemeTokens.light.calendarCellFill,
+    );
+    // 今天：柔环（今天什么都没做也是今天；B98 起环色 = calendarTodayRing）。
     final Border today = _cellDecoration(tester, '2026-11-03').border! as Border;
-    expect(today.top.color, ThemeTokens.light.ink);
+    expect(today.top.color, ThemeTokens.light.calendarTodayRing);
+    expect(today.top.width, 1);
+
+    // 全月扫一遍：**只有今天**那一格有框（补白格 / 未来日 / 有记录 / 未记录
+    // 全都无框）—— 历史月份的观感与当前月一致。
+    for (final CalendarCell cell in buildMonthGrid('2026-11', today: '2026-11-03')) {
+      if (cell.date == '2026-11-03') {
+        continue;
+      }
+      expect(
+        _cellDecoration(tester, cell.date).border,
+        isNull,
+        reason: '${cell.date} 不该有框',
+      );
+    }
   });
 
-  testWidgets('四档洗底按闭合段数落档，0 段不铺底', (tester) async {
+  testWidgets('四档洗底按闭合段数落档，0 段不铺洗底', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -267,11 +287,12 @@ void main() {
     expect(_cellDecoration(tester, '2026-11-11').color, ThemeTokens.light.calendarWash3);
     expect(_cellDecoration(tester, '2026-11-12').color, ThemeTokens.light.calendarWash4);
 
-    // 闭 0 段但有记录：不铺底，脊线与赭石线照画（缺口仍要看得出）。
+    // 闭 0 段但有记录：不铺洗底（闭 0 段没有档位），落回 B98 的中性卡底，
+    // 脊线与赭石线照画（缺口仍要看得出）。
     expect(
       _cellDecoration(tester, '2026-11-04').color,
-      isNull,
-      reason: '闭 0 段不铺底',
+      ThemeTokens.light.calendarCellFill,
+      reason: '闭 0 段不铺洗底，落回中性卡底',
     );
     expect(_spineIn(tester, '2026-11-04'), findsOneWidget);
     expect(_gapLineIn('2026-11-04'), findsOneWidget);
@@ -372,7 +393,7 @@ void main() {
     expect((line.decoration! as BoxDecoration).color, ThemeTokens.light.accent);
   });
 
-  testWidgets('未来日与补白格：日号 faint，不铺底、不画脊线、不画批注线', (tester) async {
+  testWidgets('未来日与补白格：日号 faint，不画脊线、不画批注线（未来日只铺中性卡底，补白格仍是纸色）', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -394,7 +415,11 @@ void main() {
       ),
     );
 
-    expect(_cellDecoration(tester, '2026-11-20').color, isNull);
+    // 未来日：不铺洗底（B98：只铺中性卡底），闭环信息一样不画。
+    expect(
+      _cellDecoration(tester, '2026-11-20').color,
+      ThemeTokens.light.calendarCellFill,
+    );
     expect(_cellDecoration(tester, '2026-11-20').border, isNull);
     expect(_spineIn(tester, '2026-11-20'), findsNothing);
     expect(_gapLineIn('2026-11-20'), findsNothing);
@@ -446,7 +471,7 @@ void main() {
       findsOneWidget,
     );
     final Border border = _cellDecoration(tester, '2026-11-05').border! as Border;
-    expect(border.top.color, ThemeTokens.light.ink, reason: '今天是 ink 墨环');
+    expect(border.top.color, ThemeTokens.light.calendarTodayRing, reason: '今天是柔环（B98）');
     expect(border.top.width, 1);
 
     // 通道 2 / 3：日号保持墨色（不再反白 —— 实心块没了，反白会白字压纸）+ 加重。
@@ -460,8 +485,11 @@ void main() {
       findsOneWidget,
     );
 
-    // 工作日且无记录 ⇒ 不铺底色（洗底只表达闭环段数，不表达「今天」）。
-    expect(_cellDecoration(tester, '2026-11-05').color, isNull);
+    // 今天有今日底色（B98：`calendarTodayFill` 优先于洗底；洗底仍只表达闭环段数）。
+    expect(
+      _cellDecoration(tester, '2026-11-05').color,
+      ThemeTokens.light.calendarTodayFill,
+    );
 
     // 非今天的工作日：四条通道一条都不成立。
     final Finder other = find.byKey(const ValueKey('day-2026-11-04'));
@@ -480,9 +508,9 @@ void main() {
       findsNothing,
     );
     expect(
-      (_cellDecoration(tester, '2026-11-04').border! as Border).top.color,
-      ThemeTokens.light.hairStrong,
-      reason: '未记录的过去日是 hairStrong 描边，不是墨环',
+      _cellDecoration(tester, '2026-11-04').border,
+      isNull,
+      reason: '未记录的过去日不再有描边（B96），更不是墨环',
     );
     expect(
       _cellText(tester, '2026-11-04', '4').style?.color,
@@ -496,7 +524,7 @@ void main() {
   });
 
   // 周末只弱化「有记录」的格：未记录格已经被 faint + 描边压到底了。
-  testWidgets('周末只弱化日号字色，不铺底色、不标红', (tester) async {
+  testWidgets('周末只弱化日号字色，不铺洗底、不标红（B98 起仍铺中性卡底）', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -589,8 +617,8 @@ void main() {
     expect(number.style?.fontWeight, FontWeight.w600);
     expect(
       (_cellDecoration(tester, '2026-11-07').border! as Border).top.color,
-      ThemeTokens.light.ink,
-      reason: '今天优先：墨环压住 hairStrong',
+      ThemeTokens.light.calendarTodayRing,
+      reason: '今天优先：柔环压住 hairStrong',
     );
     expect(find.descendant(of: cell, matching: find.text('今')), findsOneWidget);
   });
@@ -681,7 +709,9 @@ void main() {
   });
 
   // 三档密度：窄视口整月渲染，任何一档都不许 RenderFlex 溢出。
-  // 格子内容最高的组合 = 日号行 + 3 + 脊线 11 + 2 + 批注线 2 = 34px。
+  // B97：这个用例没套 `L10nScope` ⇒ `CalendarMonthView` 取不到 scope 时回落
+  // **中文态** ⇒ 格内多一行农历（副文本两行 → 三行），格高走
+  // `calendarCellExtentWithLunar`。下面的阈值因此**按中文态抬高**（不放宽）。
   testWidgets('紧凑 / 舒适 / 宽松三档整月渲染都不溢出', (tester) async {
     // 挑「信息最多」的一天进三档密度：闭 3 段 ⇒ 洗底 + 四段脊线 + 批注线全画。
     const List<CalendarDaySummary> busy = _tierDays;
@@ -712,11 +742,20 @@ void main() {
         isNull,
         reason: '${density.name} 档整月渲染不得溢出',
       );
-      // 脊线确实是按该档格高排下来的（格高 ≥ 内容高 34）。
+      // 脊线确实是按该档格高排下来的（中文态格高 ≥ 内容高）。
+      // 内容高 = 上下内边距 + 日号行 + 3×副文本行（农历 / 节日 / 纪念日）
+      //         + 批注间隙(3) + 批注线(2) + 批注线到脊线的间隙(2)。
+      final double contentHeight =
+          2 * density.calendarCellPadV +
+          density.calendarDaySize +
+          3 * density.calendarSubRowExtent +
+          AppTokens.calendarStackGap +
+          AppTokens.calendarGapLineHeight +
+          AppTokens.calendarGapLineGap;
       expect(
-        density.calendarCellExtent,
-        greaterThanOrEqualTo(34),
-        reason: '${density.name} 档格高装不下「日号 + 脊线 + 批注线」',
+        density.calendarCellExtentWithLunar,
+        greaterThanOrEqualTo(contentHeight),
+        reason: '${density.name} 档格高装不下「日号 + 农历 + 节日 + 纪念日 + 脊线 + 批注线」',
       );
     }
   });
@@ -860,7 +899,7 @@ void main() {
     );
   });
 
-  testWidgets('底部图例：脊线示意、赭石短线与描边方块都画出图形', (tester) async {
+  testWidgets('底部图例：脊线示意与赭石短线都画出图形（B96：未记录描边项已删）', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -902,18 +941,19 @@ void main() {
     expect(line.constraints?.maxHeight, AppTokens.calendarGapLineHeight);
     expect((line.decoration! as BoxDecoration).color, t.accent);
 
-    // 描边方块：与「未记录」格同一种描边。
-    final Container box = tester.widget<Container>(
+    // B96：格子不再画「未记录」描边，图例里的「未记录描边」示意**一并删掉**
+    // —— 图例还留着而格子不画，就是撒谎。
+    expect(
       find.byKey(const ValueKey('calendar-legend-empty')),
+      findsNothing,
+      reason: '「未记录」描边示意已随格子描边一起退役',
     );
-    final Border boxBorder = (box.decoration! as BoxDecoration).border! as Border;
-    expect(boxBorder.top.color, t.hairStrong);
-    expect(boxBorder.top.width, 1);
 
-    // 三句说明文案（与格子语义标签同一套词）。
+    // 两句说明文案（与格子语义标签同一套词）。
     expect(find.text('脊线四位 计划 · 回填 · 复盘 · 心态'), findsOneWidget);
     expect(find.text('有记录未闭合'), findsOneWidget);
-    expect(find.text('未记录'), findsOneWidget);
+    // 「未记录」不再出现在图例里（它只活在格子的语义标签与月度小结里）。
+    expect(find.text('未记录'), findsNothing);
 
     // 图例在网格下方。
     expect(

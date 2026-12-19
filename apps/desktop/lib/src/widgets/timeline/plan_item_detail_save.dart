@@ -21,6 +21,12 @@
 // 失败不静默（B5 最后一条）：整段 try/catch 之后返回 `false`，调用方负责提示
 // （`day_grid` 把它转成既有的 SnackBar 通道）。提醒本身也**不**降级成 debugPrint：
 // 它是本次提交的一部分，写不进去就该让用户知道。
+//
+// B95 · W2：时刻列的落库口径从「清空 ⇒ 什么都不写」改成三条分支（见函数体内
+//   的注释）：已排条目清空 ⇒ 调 `TimelineStore.clearSchedule`（两列同时置 NULL，
+//   行不删）；未排条目未选 ⇒ 仍是什么都不写（保持未排期）；选了 ⇒ `reschedule`。
+//   **提醒口径一字未动**（`_syncReminder` 原样）：时刻为空 ⇒ 不新建提醒，既有
+//   活提醒落墓碑。
 // =============================================================================
 
 // `hide remindAtMillis`：`core_data` 与 desktop 侧 `reminders/reminder_time.dart`
@@ -36,6 +42,7 @@ import '../../providers.dart';
 import '../../reminders/plan_item_reminder.dart' show notifyReminderChanged;
 import '../../reminders/reminder_time.dart';
 import 'plan_item_detail_dialog.dart';
+import 'slot_state.dart';
 import 'timeline_store.dart';
 
 /// 把「计划条目编辑对话框」的返回值落库：改 `plan_item` + upsert reminder。
@@ -79,17 +86,32 @@ Future<bool> savePlanItemDetails({
     if (!isFuture && result.resultNote != item.resultNote) {
       await repos.planItem.setResultNote(item.id, result.resultNote);
     }
-    // 时刻：仓储没有「清除 planned_start」的入口（`TimelineStore.reschedule` 两参
-    // 都非空），所以 `result.startMinute == null` 时只能什么都不写 —— 清空时刻的
-    // 落库能力不在本棒写集内。提醒侧另行撤销（见 `_syncReminder`）。
+    // 时刻：B95 · W2 的两条分支（原 D-①/D-② 的根因都在这里）。
+    //   ① 原条目**已排时刻**、用户在窗里清空 ⇒ 调 `clearSchedule`：两列同时
+    //      置 NULL，**行不删** ⇒ 该条回到未排期带（这正是 D-① 说的「清除后
+    //      旧值仍在」）；
+    //   ② 原条目**未排**、用户**未选时间** ⇒ **不写时刻列**、不落 oplog
+    //      （保持未排期；D-② 的根因就是这里曾经把 09:00 写进去）；
+    //   ③ 用户**选了时间** ⇒ 照既有 `reschedule` 写入（id 不变）。
     final int? start = result.startMinute;
-    if (start != null &&
-        (start != item.plannedStart || result.endMinute != item.plannedEnd)) {
-      await store.reschedule(
-        planItemId: item.id,
-        startMinute: start,
-        endMinute: result.endMinute,
-      );
+    final int? end = result.endMinute;
+    if (start == null) {
+      if (item.plannedStart != null || item.plannedEnd != null) {
+        await store.clearSchedule(item.id);
+      }
+      // 本来就没排期 ⇒ 什么都不写：既不改时刻列，也不凭空多出一条 oplog。
+    } else {
+      // 窗内保证「有开始必有结束」；万一被外部构造出「只有开始」，按一格时长
+      // 补齐（与 `SlotRangeDialog` 的「零长条目没有意义」同口径），不让库里
+      // 出现半截区间。
+      final int resolvedEnd = end ?? start + kSlotMinutes;
+      if (start != item.plannedStart || resolvedEnd != item.plannedEnd) {
+        await store.reschedule(
+          planItemId: item.id,
+          startMinute: start,
+          endMinute: resolvedEnd,
+        );
+      }
     }
     await _syncReminder(repos: repos, item: item, result: result);
     return true;

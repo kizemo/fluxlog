@@ -975,6 +975,28 @@ abstract final class L10nKeys {
   static const String calendarCellStateSemantics =
       'calendar-cell-state-semantics';
 
+  // ---------------------------------------------------------------------------
+  // 月视图抬头「格律」稿（B101）
+  // ---------------------------------------------------------------------------
+
+  /// 插值方法：月份名（`yyyy-MM` → 当前语言的月份名）。
+  static const String calendarMonthName = 'calendar-month-name';
+
+  /// 四格统计 · 已过。
+  static const String calendarStatElapsed = 'calendar-stat-elapsed';
+
+  /// 四格统计 · 完全闭合。
+  static const String calendarStatSealed = 'calendar-stat-sealed';
+
+  /// 四格统计 · 有缺口。
+  static const String calendarStatGaps = 'calendar-stat-gaps';
+
+  /// 四格统计 · 未记录日。
+  static const String calendarStatUnrecorded = 'calendar-stat-unrecorded';
+
+  /// 图例 · 未记录示意（四段全灰脊线）的说明。
+  static const String calendarLegendUnrecorded = 'calendar-legend-unrecorded';
+
   /// 右栏第一段标题：本月。
   static const String calendarRailTitleMonth = 'calendar-rail-title-month';
 
@@ -1093,6 +1115,10 @@ abstract final class L10nKeys {
   /// 状态标签：已推迟。
   static const String calendarDayPlanStatusDeferred =
       'calendar-day-plan-status-deferred';
+
+  /// 动作位：在今日页打开这一天（B103 · D2 日历编辑闭环）。
+  static const String calendarDayPlanOpenToday =
+      'calendar-day-plan-open-today';
 
   // ---------------------------------------------------------------------------
   // 方格时间轴（parts\timeline.dart，46 条：34 条 getter + 12 条插值方法）
@@ -3056,6 +3082,156 @@ abstract final class L10nKeys {
   static const String planItemDeletedNotice = 'timeline-plan-item-deleted-notice';
 
   // ---------------------------------------------------------------------------
+  // B104：导出记录为文档 / 启用日期（24 条）
+  //
+  // 键前缀一律 `settings-`：这批文案全部落在 `parts\settings.dart`，
+  // 而 `l10n_base_test` 的「键带模块前缀」白名单里 `settings-` 已在列。
+  // ---------------------------------------------------------------------------
+
+  /// 设置页「导出记录为文档…」入口。
+  static const String settingsExportRecordsAction =
+      'settings-export-records-action';
+
+  /// 导出入口说明。
+  static const String settingsExportRecordsHint = 'settings-export-records-hint';
+
+  /// 导出对话框标题。
+  static const String settingsExportDialogTitle = 'settings-export-dialog-title';
+
+  /// 导出对话框：内容类别分组标题。
+  static const String settingsExportContentCategories =
+      'settings-export-content-categories';
+
+  /// 导出类别：日志。
+  static const String settingsExportCategoryJournal =
+      'settings-export-category-journal';
+
+  /// 导出类别：计划项。
+  static const String settingsExportCategoryPlan = 'settings-export-category-plan';
+
+  /// 导出类别：习惯打卡。
+  static const String settingsExportCategoryHabit =
+      'settings-export-category-habit';
+
+  /// 导出类别：待办。
+  static const String settingsExportCategoryTodo = 'settings-export-category-todo';
+
+  /// 导出类别：项目。
+  static const String settingsExportCategoryProject =
+      'settings-export-category-project';
+
+  /// 导出类别：目标。
+  static const String settingsExportCategoryGoal =
+      'settings-export-category-goal';
+
+  /// 导出对话框：时间范围分组标题。
+  static const String settingsExportDateRange = 'settings-export-date-range';
+
+  /// 导出对话框：起始日期。
+  static const String settingsExportStartDate = 'settings-export-start-date';
+
+  /// 导出对话框：结束日期。
+  static const String settingsExportEndDate = 'settings-export-end-date';
+
+  /// 导出对话框：格式分组标题。
+  static const String settingsExportFormat = 'settings-export-format';
+
+  /// 导出格式：Markdown。
+  static const String settingsExportFormatMarkdown =
+      'settings-export-format-markdown';
+
+  /// 导出格式：Word。
+  static const String settingsExportFormatWord = 'settings-export-format-word';
+
+  /// 导出格式：PDF。
+  static const String settingsExportFormatPdf = 'settings-export-format-pdf';
+
+  /// 导出对话框：执行按钮。
+  static const String settingsExportRun = 'settings-export-run';
+
+  /// 导出：一个类别都没选。
+  static const String settingsExportNoCategory = 'settings-export-no-category';
+
+  /// 导出完成。
+  static const String settingsExportDone = 'settings-export-done';
+
+  /// 导出失败。
+  static const String settingsExportFailed = 'settings-export-failed';
+
+  /// 导出落盘路径前缀（后接路径）。
+  static const String settingsExportSavedTo = 'settings-export-saved-to';
+
+  /// 设置页「启用日期」行标题。
+  static const String settingsEnableDate = 'settings-enable-date';
+
+  /// 设置页「启用日期」说明。
+  static const String settingsEnableDateHint = 'settings-enable-date-hint';
+
+  /// 启用日期已更新。
+  static const String settingsEnableDateChanged = 'settings-enable-date-changed';
+
+  /// 启用日期：选择日期按钮。
+  static const String settingsEnableDatePick = 'settings-enable-date-pick';
+
+  /// 导出状态：未开始（计划 `pending` / 待办 `open`）。
+  static const String settingsExportStatusPending =
+      'settings-export-status-pending';
+
+  /// 导出状态：已完成。
+  static const String settingsExportStatusDone = 'settings-export-status-done';
+
+  /// 导出状态：已取消。
+  static const String settingsExportStatusCancelled =
+      'settings-export-status-cancelled';
+
+  /// 导出状态：已推迟。
+  static const String settingsExportStatusDeferred =
+      'settings-export-status-deferred';
+
+  /// 导出状态：已跳过（打卡 `skip`）。
+  static const String settingsExportStatusSkipped =
+      'settings-export-status-skipped';
+
+  /// 导出状态：未完成（打卡 `failed`）。
+  static const String settingsExportStatusFailed =
+      'settings-export-status-failed';
+
+  /// 导出字段名：详情。
+  static const String settingsExportFieldDetail =
+      'settings-export-field-detail';
+
+  /// 导出字段名：结果。
+  static const String settingsExportFieldResult = 'settings-export-field-result';
+
+  /// 导出字段名：备注。
+  static const String settingsExportFieldNote = 'settings-export-field-note';
+
+  /// 导出字段名：状态。
+  static const String settingsExportFieldStatus = 'settings-export-field-status';
+
+  /// 导出字段名：数量。
+  static const String settingsExportFieldValue = 'settings-export-field-value';
+
+  /// 导出状态：待处理（待办 `open`）。
+  static const String settingsExportStatusOpen = 'settings-export-status-open';
+
+  /// 导出状态：已归档（待办 `archived`）。
+  static const String settingsExportStatusArchived =
+      'settings-export-status-archived';
+
+  /// 导出字段名：可控的事。
+  static const String settingsExportFieldControllable =
+      'settings-export-field-controllable';
+
+  /// 导出字段名：不可控的事。
+  static const String settingsExportFieldUncontrollable =
+      'settings-export-field-uncontrollable';
+
+  /// 导出字段名：下一步可控动作。
+  static const String settingsExportFieldNextAction =
+      'settings-export-field-next-action';
+
+  // ---------------------------------------------------------------------------
   // 对照表
   // ---------------------------------------------------------------------------
 
@@ -3101,6 +3277,50 @@ abstract final class L10nKeys {
     'resetPreferencesHint': settingsResetHint,
     'resetDone': settingsResetDone,
     'settingsFootnote': settingsFootnote,
+    // B104：导出记录为文档 / 启用日期 24 条
+    'exportRecordsAction': settingsExportRecordsAction,
+    'exportRecordsHint': settingsExportRecordsHint,
+    'exportDialogTitle': settingsExportDialogTitle,
+    'exportContentCategories': settingsExportContentCategories,
+    'exportCategoryJournal': settingsExportCategoryJournal,
+    'exportCategoryPlan': settingsExportCategoryPlan,
+    'exportCategoryHabit': settingsExportCategoryHabit,
+    'exportCategoryTodo': settingsExportCategoryTodo,
+    'exportCategoryProject': settingsExportCategoryProject,
+    'exportCategoryGoal': settingsExportCategoryGoal,
+    'exportDateRange': settingsExportDateRange,
+    'exportStartDate': settingsExportStartDate,
+    'exportEndDate': settingsExportEndDate,
+    'exportFormat': settingsExportFormat,
+    'exportFormatMarkdown': settingsExportFormatMarkdown,
+    'exportFormatWord': settingsExportFormatWord,
+    'exportFormatPdf': settingsExportFormatPdf,
+    'exportRun': settingsExportRun,
+    'exportNoCategory': settingsExportNoCategory,
+    'exportDone': settingsExportDone,
+    'exportFailed': settingsExportFailed,
+    'exportSavedTo': settingsExportSavedTo,
+    'enableDate': settingsEnableDate,
+    'enableDateHint': settingsEnableDateHint,
+    'enableDateChanged': settingsEnableDateChanged,
+    'enableDatePick': settingsEnableDatePick,
+    // B104：导出正文用的状态 / 字段标签 11 条
+    'exportStatusPending': settingsExportStatusPending,
+    'exportStatusDone': settingsExportStatusDone,
+    'exportStatusCancelled': settingsExportStatusCancelled,
+    'exportStatusDeferred': settingsExportStatusDeferred,
+    'exportStatusSkipped': settingsExportStatusSkipped,
+    'exportStatusFailed': settingsExportStatusFailed,
+    'exportFieldDetail': settingsExportFieldDetail,
+    'exportFieldResult': settingsExportFieldResult,
+    'exportFieldNote': settingsExportFieldNote,
+    'exportFieldStatus': settingsExportFieldStatus,
+    'exportFieldValue': settingsExportFieldValue,
+    'exportStatusOpen': settingsExportStatusOpen,
+    'exportStatusArchived': settingsExportStatusArchived,
+    'exportFieldControllable': settingsExportFieldControllable,
+    'exportFieldUncontrollable': settingsExportFieldUncontrollable,
+    'exportFieldNextAction': settingsExportFieldNextAction,
     'sectionSnapshots': settingsSectionSnapshots,
     'snapshotBackupNow': settingsSnapshotBackupNow,
     'snapshotBackupHint': settingsSnapshotBackupHint,
@@ -3535,6 +3755,12 @@ abstract final class L10nKeys {
     'calendarStateUnrecorded': calendarStateUnrecorded,
     'calendarStateFuture': calendarStateFuture,
     'calendarStateOtherMonth': calendarStateOtherMonth,
+    // 月视图抬头「格律」稿 5 条（B101：四格统计 4 条 + 图例「未记录」1 条）
+    'calendarStatElapsed': calendarStatElapsed,
+    'calendarStatSealed': calendarStatSealed,
+    'calendarStatGaps': calendarStatGaps,
+    'calendarStatUnrecorded': calendarStatUnrecorded,
+    'calendarLegendUnrecorded': calendarLegendUnrecorded,
     // 日历页右栏 15 条（B87 第三批：右栏三段文案）
     'calendarRailTitleMonth': calendarRailTitleMonth,
     'calendarRailTitleTodo': calendarRailTitleTodo,
@@ -3565,6 +3791,7 @@ abstract final class L10nKeys {
     'calendarDayPlanStatusDone': calendarDayPlanStatusDone,
     'calendarDayPlanStatusCancelled': calendarDayPlanStatusCancelled,
     'calendarDayPlanStatusDeferred': calendarDayPlanStatusDeferred,
+    'calendarDayPlanOpenToday': calendarDayPlanOpenToday,
     // common 13 条（Task 63 轮二）
     'commonTitle': commonTitle,
     'commonSave': commonSave,
@@ -4151,6 +4378,8 @@ abstract final class L10nKeys {
     'calendarMonthSummary': calendarMonthSummary,
     'calendarLegendSpine': calendarLegendSpine,
     'calendarCellStateSemantics': calendarCellStateSemantics,
+    // 月视图抬头「格律」稿（B101）：月份名（抬头左栏副标题）
+    'calendarMonthName': calendarMonthName,
     // 日历页右栏 5 条（B87 第三批：右栏读数与插值）
     'calendarRailDays': calendarRailDays,
     'calendarRailGapDate': calendarRailGapDate,

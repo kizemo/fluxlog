@@ -2,12 +2,23 @@
 // B94 · 桌面日历：格高、副文本两行与排版预算
 // =============================================================================
 // 覆盖派工书 B1.1–B1.4 与 §5.1 前四条：
-//   * 三档 `calendarCellExtent` = 68 / 76 / 84，副文本行高 = 13 / 15 / 17；
+//   * 三档 `calendarCellExtent` = 84 / 92 / 100，副文本行高 = 13 / 15 / 17；
 //   * 排版预算：格高 − 上下 padding − 日号行 − 脊线块 ≥ 2×副文本行高（三档都
 //     留出正余量），并且**实测算出来**的余量与算式一致（不是只有纸面数字）；
 //   * 节日行 / 纪念日行各自渲染；同一行多条用 `、` 连接；空则不渲染该行；
-//   * 紧凑档塞满长文案也不 overflow（68px 是最紧的一档，它过不了别的档更过不了）；
+//   * 紧凑档塞满长文案也不 overflow（84px 是最紧的一档，它过不了别的档更过不了）；
 //   * `festivalsOn` 的农历口径：中文态含农历、英文态不含、被关掉的不返回。
+//
+// B96：用户当轮要求「增加每个日期格的高度」，三档格高由 68 / 76 / 84 抬到
+// 76 / 84 / 92。**「余量为正」的判据不放宽**：纸面余量 12 / 15 / 16 > 0。
+//
+// B97：中文态格内多一行**农历**（农历 / 节日 / 纪念日三行副文本）⇒ 中文态
+// 格高改走 `calendarCellExtentWithLunar`，纸面余量算式里的副文本槽位由
+// 2 行改成 3 行。**余量判据一样不放宽**。
+//
+// B100：竖向留白再调 —— `calendarCellPadV` 3/3/4 → 5/6/7，英文态格高
+// 84 / 92 / 100，中文态格高 **97 / 107 / 117**；纸面余量实测基线
+// **16 / 17 / 18**（精确等值断言，未放宽）。
 // =============================================================================
 
 import 'package:core_data/core_data.dart';
@@ -34,13 +45,20 @@ final double _spineBlock =
     AppTokens.calendarGapLineGap +
     AppTokens.calendarSpineHeight;
 
-/// 纸面余量 = 格高 − 上下 padding − 日号行 − 脊线块 − 两行副文本。
+/// 纸面余量 = 格高 − 上下 padding − 日号行 − 脊线块 − **三行**副文本槽位。
+///
+/// B97：中文态格内多了**农历行**（农历 / 节日 / 纪念日三行），所以格高走
+/// `calendarCellExtentWithLunar`、副文本槽位算 3 行。**余量判据不放宽**：
+/// 期望值 B100 实测基线 = 16 / 17 / 18（只增不减）。
+///
+/// 这是**上界**：算式里的脊线块没算 `calendarSpineGap`（4）；判据仍要求
+/// 实测余量 ≥ 0 且不超过纸面余量。
 double _staticSlack(DensityProfile d) =>
-    d.calendarCellExtent -
+    d.calendarCellExtentWithLunar -
     2 * d.calendarCellPadV -
     d.calendarDaySize -
     _spineBlock -
-    2 * d.calendarSubRowExtent;
+    3 * d.calendarSubRowExtent;
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -83,9 +101,14 @@ Future<void> _pump(
 void main() {
   test('三档格高与副文本行高按 B1.1 / B1.2 落表，纸面余量为正', () {
     expect(DensityProfile.values.length, 3);
-    expect(DensityProfile.compact.calendarCellExtent, 68);
-    expect(DensityProfile.comfortable.calendarCellExtent, 76);
-    expect(DensityProfile.roomy.calendarCellExtent, 84);
+    // B100：中文态格高 97 / 107 / 117；`calendarCellExtent`（84 / 92 / 100）
+    // 保留 = 英文态格高。
+    expect(DensityProfile.compact.calendarCellExtentWithLunar, 97);
+    expect(DensityProfile.comfortable.calendarCellExtentWithLunar, 107);
+    expect(DensityProfile.roomy.calendarCellExtentWithLunar, 117);
+    expect(DensityProfile.compact.calendarCellExtent, 84);
+    expect(DensityProfile.comfortable.calendarCellExtent, 92);
+    expect(DensityProfile.roomy.calendarCellExtent, 100);
 
     expect(DensityProfile.compact.calendarSubRowExtent, 13);
     expect(DensityProfile.comfortable.calendarSubRowExtent, 15);
@@ -94,11 +117,16 @@ void main() {
     // 副文本字号必须小于行高，否则两行会互相咬住（行高不够时 Text 会溢出）。
     for (final DensityProfile d in DensityProfile.values) {
       expect(d.calendarSubTextSize, lessThan(d.calendarSubRowExtent));
+      // B97：农历 / 节日两档字号也必须小于行高。
+      expect(d.calendarLunarTextSize, lessThan(d.calendarSubRowExtent));
+      expect(d.calendarFestivalTextSize, lessThan(d.calendarSubRowExtent));
     }
 
-    expect(_staticSlack(DensityProfile.compact), 4);
-    expect(_staticSlack(DensityProfile.comfortable), 7);
-    expect(_staticSlack(DensityProfile.roomy), 8);
+    // B100：中文态格高 97 / 107 / 117、padV 5 / 6 / 7 ⇒ 纸面余量实测基线
+    // 16 / 17 / 18（精确等值，不放宽）。
+    expect(_staticSlack(DensityProfile.compact), 16);
+    expect(_staticSlack(DensityProfile.comfortable), 17);
+    expect(_staticSlack(DensityProfile.roomy), 18);
     for (final DensityProfile d in DensityProfile.values) {
       expect(_staticSlack(d), greaterThanOrEqualTo(0), reason: d.name);
     }
@@ -121,9 +149,13 @@ void main() {
       expect(cell, findsOneWidget, reason: density.name);
 
       final double cellHeight = tester.getSize(cell).height;
-      expect(cellHeight, density.calendarCellExtent, reason: density.name);
+      expect(
+        cellHeight,
+        density.calendarCellExtentWithLunar,
+        reason: density.name,
+      );
 
-      // 格内直接子 Column 的总高（日号 + 两行副文本 + 脊线块）。
+      // 格内直接子 Column 的总高（日号 + 三行副文本 + 脊线块）。
       final Finder column = find
           .descendant(of: cell, matching: find.byType(Column))
           .first;

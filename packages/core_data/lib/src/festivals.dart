@@ -541,6 +541,77 @@ LunarDate solarToLunar(int year, int month, int day) {
 }
 
 // -----------------------------------------------------------------------------
+// 3.1 农历中文标签（B97）
+// -----------------------------------------------------------------------------
+
+/// 农历日名表（30 条，下标 = 日号 − 1）。
+///
+/// 口径逐字取自 B97 派工书 §2.1：1–10 用「初」字（初一…初十）；11–19 写
+/// 「十一…十九」（**不是**「廿」字）；20 单列「二十」；21–29 用「廿」字
+/// （廿一…廿九）；30 是「三十」。
+const List<String> _lunarDayNames = <String>[
+  '初一', '初二', '初三', '初四', '初五',
+  '初六', '初七', '初八', '初九', '初十',
+  '十一', '十二', '十三', '十四', '十五',
+  '十六', '十七', '十八', '十九', '二十',
+  '廿一', '廿二', '廿三', '廿四', '廿五',
+  '廿六', '廿七', '廿八', '廿九', '三十',
+];
+
+/// 农历月名表（12 条，下标 = 月号 − 1）。
+///
+/// 口径逐字取自 B97 派工书 §2.2：十一月写「冬月」、十二月写「腊月」
+/// （万年历惯例，**不写**「十一月」「十二月」）。
+const List<String> _lunarMonthNames = <String>[
+  '正月', '二月', '三月', '四月', '五月', '六月',
+  '七月', '八月', '九月', '十月', '冬月', '腊月',
+];
+
+/// 农历日名：初一 … 三十。
+///
+/// [day] 必须在 1..30，否则抛 [ArgumentError]。
+String lunarDayName(int day) {
+  if (day < 1 || day > 30) {
+    throw ArgumentError.value(day, 'day', '必须在 1..30');
+  }
+  return _lunarDayNames[day - 1];
+}
+
+/// 农历月名：正月 二月 三月 四月 五月 六月 七月 八月 九月 十月 冬月 腊月。
+///
+/// 闰月在月名前加「闰」（如「闰四月」）。
+///
+/// [month] 必须在 1..12，否则抛 [ArgumentError]。
+String lunarMonthName(int month, {bool isLeapMonth = false}) {
+  if (month < 1 || month > 12) {
+    throw ArgumentError.value(month, 'month', '必须在 1..12');
+  }
+  final name = _lunarMonthNames[month - 1];
+  return isLeapMonth ? '闰$name' : name;
+}
+
+/// 日历格用的农历短标签：
+///   农历**月首日** → 月名（如「正月」「闰四月」）；
+///   其余日        → 日名（如「初十」「廿三」）。
+///
+/// 公历日期超出农历引擎支持范围（1900-01-31..2100-12-31）时返回**空串**
+/// （**不抛**，供日历翻到边界年份时留空槽）。
+///
+/// 范围按**日历日**判定：取 [DateTime] 的年月日分量重建 UTC 日期再比区间，
+/// 因此本地时区与 UTC 传进来的同一个日子结果一致。
+String lunarDayLabel(DateTime date) {
+  final utcDate = DateTime.utc(date.year, date.month, date.day);
+  if (!_inSupportedRange(utcDate)) {
+    return '';
+  }
+  final lunar = solarToLunar(date.year, date.month, date.day);
+  if (lunar.day == 1) {
+    return lunarMonthName(lunar.month, isLeapMonth: lunar.isLeapMonth);
+  }
+  return lunarDayName(lunar.day);
+}
+
+// -----------------------------------------------------------------------------
 // 4. 节气（清明 / 冬至）—— 天文法，见文件头「节气口径」
 // -----------------------------------------------------------------------------
 

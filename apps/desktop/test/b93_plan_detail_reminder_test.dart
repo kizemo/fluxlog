@@ -4,7 +4,9 @@
 //
 // 锁五件事：
 //  1. 勾 PC ⇒ `reminder` 表落 `notify_pc = 1` / `notify_mobile = 0`；
-//  2. 清空时刻 ⇒ **不**写 `planned_start`（仓储无清除入口），既有提醒两通道归零；
+//  2. 清空时刻 ⇒ **两列落成 NULL**（B95 · W2 起仓储有了 `clearSchedule` 入口，
+//     B93 当时「不写 `planned_start`」正是 D-① 缺陷本身），既有活提醒落墓碑
+//     （活动提醒列表里不再有它；通道值按既有契约原样保留）；
 //  3. 未来日 ⇒ 回填（`result_note`）不落库，但排期照落；
 //  4. 今天 ⇒ 回填落库；时刻变化 ⇒ `planned_start` 跟着走；
 //  5. 详情窗真的用上了 `TimeField`，且 `initialReminder` 回填成 PC 勾选。
@@ -147,7 +149,7 @@ void main() {
       });
     });
 
-    testWidgets('清空时刻 ⇒ planned_start 不动，既有提醒两通道归零', (
+    testWidgets('清空时刻 ⇒ 两列落成 NULL，既有活提醒落墓碑', (
       WidgetTester tester,
     ) async {
       final _Harness harness = _Harness.create();
@@ -174,9 +176,12 @@ void main() {
         );
         expect(saved, isTrue);
 
-        // 仓储没有「清除 planned_start」的入口 ⇒ 旧值必须原地不动。
+        // B95 · W2：仓储有了 `clearSchedule` 入口 ⇒ 清空时刻真的把两列写成
+        // NULL（行仍在），不再是「旧值原地不动」。
         final PlanItemData after = await harness.reload(row.id);
-        expect(after.plannedStart, 540);
+        expect(after.plannedStart, isNull);
+        expect(after.plannedEnd, isNull);
+        expect(after.id, row.id, reason: '清除时刻不许删行');
 
         final List<domain.Reminder> rows = await harness.remindersOf(row.id);
         expect(
@@ -277,7 +282,8 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(TimeField), findsOneWidget);
+      // B96 · W2：开始 / 结束两个时刻选择器都是 `TimeField`（各带小时 + 分钟下拉）。
+      expect(find.byType(TimeField), findsNWidgets(2));
       final CheckboxListTile pc = tester.widget<CheckboxListTile>(
         find.byKey(ReminderCheckboxes.pcKey),
       );

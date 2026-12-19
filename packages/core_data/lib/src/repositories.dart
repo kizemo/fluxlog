@@ -66,6 +66,12 @@ const String settingsKeyDefaultDayMode = 'default_day_mode';
 /// 回填行以打卡时刻为结束时刻，向前取这么多分钟作为开始时刻。
 const int kHabitBackfillSpanMinutes = 15;
 
+/// `plan_item.origin_ref` 里「循环任务物化行」的前缀。
+///
+/// 值与 `recurring.dart` 里写库时用的 `'recurring:<taskId>'` 一致（B104 新增
+/// 常量；`recurring.dart` 属于 A 棒写集，本棒不改它，只在此处声明同一口径）。
+const String kRecurringOriginPrefix = 'recurring:';
+
 /// 当前本地时刻折算成的「当日分钟数」（0–1439）。
 int _minuteOfDayNow(int millis) {
   final DateTime local = DateTime.fromMillisecondsSinceEpoch(millis);
@@ -342,6 +348,42 @@ final class PlanItemRepository {
             (t) => OrderingTerm(expression: t.createdAt),
           ]))
         .get();
+  }
+
+  /// 最早的「真实内容行」日期（`plan_item` 口径）。
+  ///
+  /// 口径（B104 派工书 §4.2「第一次填写内容的日期」）：
+  ///  · `MIN(plan_item.date)`；
+  ///  · **排除** `origin_ref LIKE 'recurring:%'` —— 循环物化行是系统按规则
+  ///    生成出来的，不算用户「第一次填写」；
+  ///  · 排除软删行（`deleted_at IS NOT NULL` 的墓碑不是内容）。
+  ///
+  /// 没有符合条件的行时返回 `null`（= 「尚未填写」，由调用方回落到今天）。
+  ///
+  /// **不得**改用 `day_log` 当来源：[DayLogRepository.ensureByDate] 访问某天就会
+  /// 自动建一行空日志，`day_log` 根本没有「第一次填写」的语义（见派工书 §1.1）。
+  ///
+  /// 实现说明：drift 2.35 没有 `notLike()`，所以这里只把**候选行**按日期升序
+  /// 取出来（只读 `date` + `origin_ref` 两列，不整行读），再在 Dart 侧挑掉循环
+  /// 物化行。排序保证第一个非循环行就是最早内容日。
+  Future<String?> earliestContentDate() async {
+    final List<TypedResult> rows = await (_db.selectOnly(_db.planItem)
+          ..addColumns(<Expression<Object>>[
+            _db.planItem.date,
+            _db.planItem.originRef,
+          ])
+          ..where(_db.planItem.deletedAt.isNull())
+          ..orderBy(<OrderingTerm>[
+            OrderingTerm(expression: _db.planItem.date),
+          ]))
+        .get();
+    for (final TypedResult row in rows) {
+      final String? origin = row.read(_db.planItem.originRef);
+      if (origin == null || !origin.startsWith(kRecurringOriginPrefix)) {
+        return row.read(_db.planItem.date);
+      }
+    }
+    return null;
   }
 
   /// 订阅某天的计划条目。
@@ -883,6 +925,42 @@ final class PlanItemRepository {
         updatedAt: Value(ts),
         originDeviceId: Value(deviceId),
         rev: Value(rev),
+      ),
+    );
+  }
+
+  /// Clears the scheduled start/end minutes of a plan item (both set to NULL).
+  ///
+  /// Throws [StateError] when [id] does not exist.
+  /// No-op (no DB write, no oplog entry) when both columns are already NULL.
+  ///
+  /// Writes through the same channel as the existing "write null" path
+  /// ([setQuadrant] with a null quadrant): both columns are set to NULL inside
+  /// [_patch], so the change is recorded in the oplog as a field-level diff and
+  /// the sync side can replay it. Nothing else is touched: the row is neither
+  /// deleted nor soft-deleted, and no other business column is modified.
+  Future<void> clearSchedule(String id) async {
+    final PlanItemData? row = await _rowOf(id);
+    if (row == null) {
+      throw StateError('plan_item $id 不存在');
+    }
+    // 两列都已为空 ⇒ 这次清除没有任何新信息：不写库、不落 oplog
+    // （与 `_rescheduleTodoPlan` 的 `changed.isNotEmpty` 守卫同口径）。
+    if (row.plannedStart == null && row.plannedEnd == null) {
+      return;
+    }
+    await _patch(
+      id,
+      changedFields: <String, Object?>{
+        'planned_start': null,
+        'planned_end': null,
+      },
+      build: (deviceId, ts, rev) => PlanItemCompanion(
+        plannedStart: const Value<int?>(null),
+        plannedEnd: const Value<int?>(null),
+        updatedAt: Value<int>(ts),
+        originDeviceId: Value<String>(deviceId),
+        rev: Value<int>(rev),
       ),
     );
   }
@@ -1858,6 +1936,16 @@ final class HabitRepository {
         .get();
   }
 
+  /// 列出所有未删除的习惯（**含已归档**），供导出按 `habit_id` 取名称。
+  ///
+  /// 与 [listActive] 的差别：打卡记录可能挂在已归档的习惯上，
+  /// 导出时若只取活跃习惯，这类打卡就只剩一个裸 `habit_id`。
+  Future<List<HabitData>> listAllForLookup() {
+    return (_db.select(_db.habit)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+  }
+
   /// 列出某天应当出现的习惯（按排程过滤）。
   Future<List<HabitData>> listScheduledFor(String date) async {
     _requireCalendarDate(date);
@@ -1885,6 +1973,27 @@ final class HabitRepository {
             (t) => OrderingTerm(expression: t.createdAt),
           ]))
         .get();
+  }
+
+  /// 最早的习惯打卡日期（`habit_checkin` 口径）。
+  ///
+  /// 这是「第一次填写内容的日期」的**兜底来源**（B104 派工书 §4.2）：库里
+  /// 一条手填计划项都没有、但打过卡时，用打卡日期当启用日期。
+  ///
+  /// 口径 = `MIN(habit_checkin.date)`，排除软删行。没有打卡时返回 `null`。
+  Future<String?> earliestCheckinDate() async {
+    final List<TypedResult> rows = await (_db.selectOnly(_db.habitCheckin)
+          ..addColumns(<Expression<Object>>[_db.habitCheckin.date])
+          ..where(_db.habitCheckin.deletedAt.isNull())
+          ..orderBy(<OrderingTerm>[
+            OrderingTerm(expression: _db.habitCheckin.date),
+          ])
+          ..limit(1))
+        .get();
+    if (rows.isEmpty) {
+      return null;
+    }
+    return rows.first.read(_db.habitCheckin.date);
   }
 
   /// 自动进计划的默认窗口长度（含起始日）：未来 14 天。

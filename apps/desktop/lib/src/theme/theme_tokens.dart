@@ -67,6 +67,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     required this.calendarWash2,
     required this.calendarWash3,
     required this.calendarWash4,
+    required this.calendarCellFill,
+    required this.calendarTodayFill,
+    required this.calendarTodayRing,
+    required this.calendarTodayBadge,
   });
 
   // --- 别名承载常量 ---
@@ -243,6 +247,57 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
   /// 月历洗底 · 闭 4 段（四段全闭）。
   final Color calendarWash4;
 
+  // --- 月历 · B98 语义底色（低对比底 + 今日环） ---
+  //
+  // 这一组是 B98 新增的**语义底色**，不是新的洗底档位：洗底表达「闭了几段
+  // 脊线」（离散四档），这里表达「这是哪一天」（今天 / 非今天）。
+  //
+  // 派生纪律（三条，缺一不可）：
+  //   1. 同色相 —— 只在各自 palette 自己的色相里派生，不引入新色相；
+  //   2. 不取赭石 —— [accent] / [accentInk] 只承载「缺口 / 警示」语义；
+  //   3. 只增不改 —— 既有的 ink / ink2 / meta / faint / paper /
+  //      calendarWash1..4 一个值都不动。
+
+  /// 月历 · 日卡中性底（B98）。
+  ///
+  /// 低对比底：每格铺一层几乎看不见的底，让「日卡」从纸面上浮起来。对
+  /// [paper] 的对比度必须落在 1.01–1.12（比 [calendarWash1] 更弱）。
+  ///
+  /// 浅色档取**比 [paper] 略亮**的一档（不是更暗）：浅绿 / 浅蓝两个 palette
+  /// 的 [faint] 对 [paper] 本身就只有 4.50 / 4.46:1，落在比纸更暗的底上必然
+  /// 跌破 4.5:1（正文级 WCAG AA）。所以浅色档的 cell 底只能「抬起」到纸面
+  /// 之上，四类墨色才可能同时过关。深色档独立构图（落在 paper 与 wash1 之间）。
+  final Color calendarCellFill;
+
+  /// 月历 · 今日格底（B98）。
+  ///
+  /// 介于 [calendarCellFill] 与 [calendarWash1] 之间：比中性底明显一档
+  /// （两者对 [paper] 的对比度差 ≥ 0.03），比闭合 wash 弱一档 —— 今天的
+  /// 表达主要靠 [calendarTodayRing] 的环线，底色只做「这一格是今天」的暗示。
+  final Color calendarTodayFill;
+
+  /// 月历 · 今日格描边（B98 引入 · B99 收窄语义）。
+  ///
+  /// 取该 palette 的 [ink2] **同色相柔化一档**：纯墨实线框（[ink]）正是
+  /// 用户点名「很难看」的那一处，硬墨压在纸面上也过重。对 [calendarTodayFill]
+  /// 与 [calendarCellFill] 各 ≥ 3:1（WCAG 1.4.11 非文本组件）。
+  ///
+  /// B99：这一档的语义**收窄为「线」** —— 它只画今日格的描边。角标底色改由
+  /// [calendarTodayBadge] 承担：描边是线、角标是字载体，两者共用一个值时，
+  /// 描边必然被角标「反白字要 4.5:1」的要求拽深（看着仍是「深色边框」）。
+  /// 浅色档描边对 [paper] ≤ 3.6:1（不许再回到深色边框）。
+  final Color calendarTodayRing;
+
+  /// 月历 · 「今」角标底色（B99 新增）。
+  ///
+  /// 角标是**字载体**（底色上反白「今」/「Today」），与描边（线）语义不同：
+  /// 角标要足够深才能让反白字达到 4.5:1，描边要足够浅才不像「深色边框」。
+  /// 拆成两个令牌后，两条阈值互不牵连。
+  ///
+  /// 对 [paper] ≥ 4.5:1（反白字可读）；角标实际落在今日格底上，对
+  /// [calendarTodayFill] 同样 ≥ 4.5:1；且**不等于** [calendarTodayRing]。
+  final Color calendarTodayBadge;
+
   /// 浅色档 token（**逐字等于改造前的 `AppTokens.*`**，渲染零变化）。
   static const ThemeTokens light = ThemeTokens(
     paper: LightPalette.paper,
@@ -283,6 +338,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     calendarWash2: LightPalette.calendarWash2,
     calendarWash3: LightPalette.calendarWash3,
     calendarWash4: LightPalette.calendarWash4,
+    calendarCellFill: LightPalette.calendarCellFill,
+    calendarTodayFill: LightPalette.calendarTodayFill,
+    calendarTodayRing: LightPalette.calendarTodayRing,
+    calendarTodayBadge: LightPalette.calendarTodayBadge,
   );
 
   /// 深色档 token（暖墨深褐，设计文档 §4 全表）。
@@ -326,6 +385,14 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     calendarWash2: Color(0xFF292420),
     calendarWash3: Color(0xFF312B25),
     calendarWash4: Color(0xFF3A332B),
+    // 深色档独立构图：cell 落在 paper 与 wash1 之间（比 wash1 更靠近纸底），
+    // today 再向 wash1 走一档，环线是暖灰柔化一档（不把浅色值搬过来）。
+    calendarCellFill: Color(0xFF1D1917),
+    calendarTodayFill: Color(0xFF211D18),
+    // B99：描边收窄为「线」（比纸面更靠近底色，降对比），角标沿用旧的亮值
+    // （深色档里亮块才是可读的那个）。
+    calendarTodayRing: Color(0xFF7C7468),
+    calendarTodayBadge: Color(0xFFA8A093),
   );
 
   /// 按配色档派生的浅色 token。
@@ -357,6 +424,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       calendarWash2: const Color(0xFFE7EBE0),
       calendarWash3: const Color(0xFFDDE3D6),
       calendarWash4: const Color(0xFFD2D9C9),
+      calendarCellFill: const Color(0xFFF6FAF2),
+      calendarTodayFill: const Color(0xFFF1F2EB),
+      calendarTodayRing: const Color(0xFF808A76),
+      calendarTodayBadge: const Color(0xFF656F5B),
       slotPlan: const Color(0xFFF0F3EA),
       slotDone: const Color(0xFFE8EAE2),
       slotBackfill: const Color(0xFFF1F4E9),
@@ -395,6 +466,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       calendarWash2: const Color(0xFFE4EAF1),
       calendarWash3: const Color(0xFFDAE1EA),
       calendarWash4: const Color(0xFFCFD7E2),
+      calendarCellFill: const Color(0xFFF4F7FD),
+      calendarTodayFill: const Color(0xFFEDF1F6),
+      calendarTodayRing: const Color(0xFF7C8899),
+      calendarTodayBadge: const Color(0xFF616D81),
       slotPlan: const Color(0xFFEEF2F7),
       slotDone: const Color(0xFFE6E9EE),
       slotBackfill: const Color(0xFFEFF3F8),
@@ -436,6 +511,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       calendarWash2: const Color(0xFF252B1E),
       calendarWash3: const Color(0xFF2C3325),
       calendarWash4: const Color(0xFF343B2C),
+      calendarCellFill: const Color(0xFF181E14),
+      calendarTodayFill: const Color(0xFF1C2216),
+      calendarTodayRing: const Color(0xFF757C6E),
+      calendarTodayBadge: const Color(0xFF9EA494),
       slotPlan: const Color(0xFF1F2418),
       slotDone: const Color(0xFF363A32),
       slotBackfill: const Color(0xFF232A1B),
@@ -462,6 +541,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       calendarWash2: const Color(0xFF21262D),
       calendarWash3: const Color(0xFF282E36),
       calendarWash4: const Color(0xFF30373F),
+      calendarCellFill: const Color(0xFF17191D),
+      calendarTodayFill: const Color(0xFF1A1D21),
+      calendarTodayRing: const Color(0xFF737C87),
+      calendarTodayBadge: const Color(0xFF96A0AC),
       slotPlan: const Color(0xFF1B2026),
       slotDone: const Color(0xFF33373C),
       slotBackfill: const Color(0xFF1E242B),
@@ -522,6 +605,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
     Color? calendarWash2,
     Color? calendarWash3,
     Color? calendarWash4,
+    Color? calendarCellFill,
+    Color? calendarTodayFill,
+    Color? calendarTodayRing,
+    Color? calendarTodayBadge,
   }) {
     return ThemeTokens(
       paper: paper ?? this.paper,
@@ -562,6 +649,10 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
       calendarWash2: calendarWash2 ?? this.calendarWash2,
       calendarWash3: calendarWash3 ?? this.calendarWash3,
       calendarWash4: calendarWash4 ?? this.calendarWash4,
+      calendarCellFill: calendarCellFill ?? this.calendarCellFill,
+      calendarTodayFill: calendarTodayFill ?? this.calendarTodayFill,
+      calendarTodayRing: calendarTodayRing ?? this.calendarTodayRing,
+      calendarTodayBadge: calendarTodayBadge ?? this.calendarTodayBadge,
     );
   }
 
@@ -634,6 +725,18 @@ class ThemeTokens extends ThemeExtension<ThemeTokens> {
           Color.lerp(calendarWash3, other.calendarWash3, t) ?? calendarWash3,
       calendarWash4:
           Color.lerp(calendarWash4, other.calendarWash4, t) ?? calendarWash4,
+      calendarCellFill:
+          Color.lerp(calendarCellFill, other.calendarCellFill, t) ??
+          calendarCellFill,
+      calendarTodayFill:
+          Color.lerp(calendarTodayFill, other.calendarTodayFill, t) ??
+          calendarTodayFill,
+      calendarTodayRing:
+          Color.lerp(calendarTodayRing, other.calendarTodayRing, t) ??
+          calendarTodayRing,
+      calendarTodayBadge:
+          Color.lerp(calendarTodayBadge, other.calendarTodayBadge, t) ??
+          calendarTodayBadge,
     );
   }
 }
@@ -788,4 +891,27 @@ abstract final class LightPalette {
 
   /// 月历洗底 · 闭 4 段。
   static const Color calendarWash4 = Color(0xFFD6D0C3);
+
+  // --- 月历 · B98 语义底色（浅·墨档） ---
+  //
+  // 浅色档的 cell 底**比 [paper] 略亮**：浅绿 / 浅蓝两个 palette 的 faint
+  // 对 paper 本身就只有 4.50 / 4.46:1，只有更亮的底才可能让四类墨色同时
+  // 过 4.5:1（详见 [ThemeTokens.calendarCellFill] 的说明）。
+
+  /// 日卡中性底 · 浅·墨（对 paper 1.015:1）。
+  static const Color calendarCellFill = Color(0xFFF9F5F3);
+
+  /// 今日格底 · 浅·墨（对 paper 1.049:1）。
+  static const Color calendarTodayFill = Color(0xFFF0EFE8);
+
+  /// 今日格描边 · 浅·墨（对今日底 3.18:1，对中性底 3.39:1，对纸面 3.34:1）。
+  ///
+  /// B99：这一档从「环线 + 角标底色」共用一值收窄为**只画描边**，取值由旧的
+  /// `#6A5F52`（对纸面 4.65:1，视觉上仍是「深色边框」）改浅一档。
+  static const Color calendarTodayRing = Color(0xFF8F8474);
+
+  /// 「今」角标底色 · 浅·墨（对纸面 4.86:1，对今日底 4.64:1）。
+  ///
+  /// B99 新增：角标是字载体（底色上反白「今」），与描边拆开取值。
+  static const Color calendarTodayBadge = Color(0xFF75695B);
 }

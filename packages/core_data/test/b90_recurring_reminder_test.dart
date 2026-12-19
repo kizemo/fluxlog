@@ -20,9 +20,25 @@ import 'package:core_domain/core_domain.dart';
 import 'package:test/test.dart';
 
 const String _device = 'dev-b90-recurring';
-const String _start = '2026-03-10';
-const String _end = '2026-03-12';
+
+/// 生效区间：**相对真实今天**（今天起算）。
+///
+/// B104 起新建规则的生效下界 = 规则创建当日 ⇒ 夹具的起止日期不得早于真实
+/// 今天，否则 `create` 会把起始日夹到创建当日（`row.startDate` 就不再是
+/// `_start`），`end_date` 也会被判「早于起始日」。这里统一用「今天 + N 天」
+/// 表达，不再硬编码过去的日历日。
+final String _start = _todayPlus(1);
+final String _end = _todayPlus(3);
+/// 起始日**之前**的一天（区间过滤的下界外侧）。
+final String _beforeStart = _todayPlus(0);
+/// 截止日**之后**的一天（区间过滤的上界外侧）。
+final String _afterEnd = _todayPlus(4);
 const int _minute = 555;
+
+/// 相对真实今天的第 [offset] 天（本地日历日 `YYYY-MM-DD`）。
+String _todayPlus(int offset) {
+  return isoDate(DateTime.now().add(Duration(days: offset)));
+}
 
 void main() {
   late FluxLogDatabase db;
@@ -75,13 +91,15 @@ void main() {
       ),
       throwsArgumentError,
     );
+    // 显式的非法组合：截止日取起始日**之前**的一天 ⇒ 必被拒
+    //（不靠「整体日期落在过去」碰巧触发）。
     expect(
       () => repos.recurring.create(
         title: '截止日早于起始日',
         weekdayMask: WeekdayMask.workdays,
         startMinute: _minute,
         startDate: _start,
-        endDate: '2026-03-09',
+        endDate: _beforeStart,
       ),
       throwsArgumentError,
     );
@@ -109,10 +127,10 @@ void main() {
       endDate: _end,
     );
 
-    expect(await repos.recurring.materializeDate('2026-03-09'), 0);
+    expect(await repos.recurring.materializeDate(_beforeStart), 0);
     expect(await repos.recurring.materializeDate(_start), 1);
     expect(await repos.recurring.materializeDate(_end), 1);
-    expect(await repos.recurring.materializeDate('2026-03-13'), 0);
+    expect(await repos.recurring.materializeDate(_afterEnd), 0);
 
     final List<PlanItemData> items = await planItemsOf(id);
     expect(items, hasLength(2));

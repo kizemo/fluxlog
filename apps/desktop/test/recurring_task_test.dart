@@ -50,9 +50,20 @@ Future<void> _pickRecurringTime(
   await tester.pump();
 }
 
-/// 2026-11-11 是**周三**（物化命中与否全靠这一点）。
-const String _date = '2026-11-11';
+/// 被选中 / 被物化的那天：**相对真实今天的下一个周三（含今天）**。
+///
+/// B104 起新建规则的生效下界 = 规则创建当日 ⇒ 夹具日期不得早于真实今天；
+/// 物化又要靠星期掩码命中 ⇒ 那天必须落在周三（掩码 = `bitOf(3)`）。
+/// 两个条件合起来就是「今天起的下一个周三」。
+final String _date = _nextWeekday(DateTime.wednesday);
 const int _wednesday = 3;
+
+/// 相对真实今天的下一个指定星期（ISO 1..7，含今天）。
+String _nextWeekday(int isoWeekday) {
+  final DateTime now = DateTime.now();
+  final int offset = (isoWeekday - now.weekday + 7) % 7;
+  return isoDate(now.add(Duration(days: offset)));
+}
 
 /// 内存真库 + 真仓储 + 固定「今天」与选中日。
 final class _Harness {
@@ -157,9 +168,9 @@ void main() {
         startMinute: 570,
         durationMinutes: 30,
         // B90（D-3）：规则带生效区间，`startDate` 留空 ⇒ 落**真实时钟的创建当天**。
-        // 本用例的选中日 `2026-11-11` 早于真实今天，留空就会落在区间外、不再物化 ——
-        // 那是新契约的正确行为，不是回归。这里显式给出区间起点，判据（面板一挂上
-        // 就把区间内该跑的任务物化进计划）一点没松。
+        // 本用例的选中日（今天起的下一个周三）不早于真实今天，留空也会落在
+        // 区间内；这里仍显式给出区间起点，判据（面板一挂上就把区间内该跑的
+        // 任务物化进计划）一点没松。
         startDate: _date,
       ),
     );
@@ -260,7 +271,7 @@ void main() {
         await tester.runAsync(() => harness.repos.recurring.listActive());
     expect(rules, hasLength(1));
     expect(rules!.single.title, '晚间复盘');
-    // 默认选「工作日」∪ {创建日}，2026-11-11 是周三 ⇒ 掩码就是工作日。
+    // 默认选「工作日」∪ {创建日}，创建日是周三 ⇒ 掩码就是工作日。
     expect(rules.single.weekdayMask, WeekdayMask.workdays);
     expect(rules.single.startMinute, 21 * 60);
     expect(rules.single.durationMinutes, 20);

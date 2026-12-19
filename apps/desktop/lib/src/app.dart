@@ -373,7 +373,12 @@ class _ShellHostState extends State<ShellHost> {
       'habit_manager' => const HabitManagerPage(),
       // B90 需求 3：日历页点格子后**留在原地**（网格下方换成那天的计划列表），
       // 不再回今日页，所以这里不再需要 `onDayPicked` 回调。
-      'calendar' => const CalendarPage(),
+      // B103（D2 日历编辑闭环）：当日列表区多了一个「在今日页打开这一天」的
+      // 动作位 —— 点它把壳层切到今日页；今日页的日期态是全局 provider，
+      // 那边显示的仍是那一天，可以照常编辑那天的条目。
+      'calendar' => CalendarPage(
+        onOpenToday: () => setState(() => _nav = ShellHost.kTodayNavId),
+      ),
       'settings' => SettingsPage(
         initialTab: widget.initialSettingsTab ?? 'appearance',
       ),

@@ -165,6 +165,41 @@ abstract class CalendarL10n {
   });
 
   // ---------------------------------------------------------------------------
+  // 月视图抬头「格律」稿（B101 · 稿件 A「格律 Ruled Ledger」）
+  // ---------------------------------------------------------------------------
+  // 抬头从「一行小结句」改成两栏：左栏大月份号（月份主视觉），
+  // 右栏四格统计（已过 / 完全闭合 / 缺口 / 未记录）。
+  // 四个读数仍取既有的 `CalendarMonthTally`，这里只负责**标签文案**。
+
+  /// 月份名：`2026-12` → `十二月` / `December`。
+  ///
+  /// 抬头左栏的副标题用这一条（**不是** [calendarMonthLabel]：中文态那条
+  /// 原样返回 `yyyy-MM`，与左栏的「年份 + 大月份号」重复）。
+  /// 解析失败时原样返回（与 [calendarMonthLabel] 同口径：不猜、不崩）。
+  String calendarMonthName(String yearMonth);
+
+  /// 四格统计 · 已过。
+  String get calendarStatElapsed;
+
+  /// 四格统计 · 完全闭合。
+  String get calendarStatSealed;
+
+  /// 四格统计 · 有缺口。
+  String get calendarStatGaps;
+
+  /// 四格统计 · 未记录日。
+  ///
+  /// 口径 = 「已过但什么都没记」的天数（与 `CalendarMonthTally.unrecorded`
+  /// 同源）。
+  String get calendarStatUnrecorded;
+
+  /// 图例 · 未记录示意（四段全灰脊线）的说明。
+  ///
+  /// 与 [calendarStatUnrecorded] 是**两处不同位置**的同一件事：抬头那格是
+  /// 读数，这一条是图例里那段灰脊线的图注。
+  String get calendarLegendUnrecorded;
+
+  // ---------------------------------------------------------------------------
   // 日历页右栏（widgets\calendar_side_rail.dart）
   // ---------------------------------------------------------------------------
 
@@ -277,6 +312,9 @@ abstract class CalendarL10n {
 
   /// 状态标签：已推迟。
   String get calendarDayPlanStatusDeferred;
+
+  /// 动作位：在日志页打开这一天（B103 · D2 日历编辑闭环）。
+  String get calendarDayPlanOpenToday;
 
   // ---------------------------------------------------------------------------
   // 节日名（B94：日历格副文本 + PC/移动端节日设置页）
@@ -490,6 +528,36 @@ mixin CalendarZhL10n implements CalendarL10n {
   ) =>
       '脊线四位 $plan · $backfill · $review · $mood';
 
+  /// 中文态月份名：`2026-12` → `十二月`。
+  @override
+  String calendarMonthName(String yearMonth) {
+    final int? month = _monthOf(yearMonth);
+    if (month == null) {
+      return yearMonth;
+    }
+    return _zhMonths[month - 1];
+  }
+
+  @override
+  String get calendarStatElapsed => '已过';
+
+  @override
+  String get calendarStatSealed => '完全闭合';
+
+  @override
+  String get calendarStatGaps => '有缺口';
+
+  /// 抬头那格写「未记录**日**」而不是裸的「未记录」——
+  /// 裸词要留给格子的状态词与语义标签（`calendarStateUnrecorded`），
+  /// 两处同词不同物会让人以为抬头那格读的是状态而不是天数。
+  @override
+  String get calendarStatUnrecorded => '未记录日';
+
+  /// 图例那项写「整天没记」：图例里画的是**一格整天没记**的样子
+  /// （四段全灰），与右栏既有的「整天没记」同一套词。
+  @override
+  String get calendarLegendUnrecorded => '整天没记';
+
   /// 中文态：补白格与未来日没有闭环可谈，只报状态；过去日沿用
   /// [calendarCellSemantics] 的「闭环 N/4」，再缀上状态词。
   @override
@@ -639,6 +707,9 @@ mixin CalendarZhL10n implements CalendarL10n {
 
   @override
   String get calendarDayPlanStatusDeferred => '已推迟';
+
+  @override
+  String get calendarDayPlanOpenToday => '在日志页打开这一天';
 
   @override
   String get calendarFestivalNewYear => '元旦';
@@ -855,6 +926,31 @@ mixin CalendarEnL10n implements CalendarL10n {
   ) =>
       'Spine $plan · $backfill · $review · $mood';
 
+  /// English month name: `2026-12` → `December`.
+  @override
+  String calendarMonthName(String yearMonth) {
+    final int? month = _monthOf(yearMonth);
+    if (month == null) {
+      return yearMonth;
+    }
+    return _enMonthsFull[month - 1];
+  }
+
+  @override
+  String get calendarStatElapsed => 'Elapsed';
+
+  @override
+  String get calendarStatSealed => 'Fully closed';
+
+  @override
+  String get calendarStatGaps => 'With gaps';
+
+  @override
+  String get calendarStatUnrecorded => 'Unrecorded';
+
+  @override
+  String get calendarLegendUnrecorded => 'Nothing recorded';
+
   /// English state label: padding and future days have no closure to report,
   /// past days keep the `loops closed N/4` phrasing and add the state word.
   @override
@@ -1009,6 +1105,9 @@ mixin CalendarEnL10n implements CalendarL10n {
   @override
   String get calendarDayPlanStatusDeferred => 'Deferred';
 
+  @override
+  String get calendarDayPlanOpenToday => 'Open this day in Journal';
+
   // ---------------------------------------------------------------------------
   // 节日名（B94）。English 态同样实现全部 25 条（守卫要求“接口成员必须有实现”），
   // 但英文态 UI 不展示农历/节气组 —— 该过滤由日历页的 `includeLunar` 决定，
@@ -1112,3 +1211,50 @@ const List<String> _enMonths = <String>[
   'Nov',
   'Dec',
 ];
+
+/// 英文月份全名（1 月起；抬头左栏的副标题用）。
+const List<String> _enMonthsFull = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// 中文月份名（1 月起；抬头左栏的副标题用）。
+const List<String> _zhMonths = <String>[
+  '一月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+];
+
+/// 从 `yyyy-MM` 里取月份（1–12）；格式不对时返回 null（不猜、不崩）。
+///
+/// 与 [calendarMonthLabel] 的解析口径同源：非法输入一律回落到原串。
+int? _monthOf(String yearMonth) {
+  final List<String> parts = yearMonth.split('-');
+  if (parts.length != 2) {
+    return null;
+  }
+  final int? month = int.tryParse(parts[1]);
+  if (month == null || month < 1 || month > 12) {
+    return null;
+  }
+  return month;
+}

@@ -6,6 +6,10 @@
 //   2. 把规则**幂等**物化成某一天的计划条目（`recurring_occurrence` + plan_item）；
 //   3. B90 起：规则的生效区间（`start_date` / `end_date`）在物化前过滤，
 //      规则勾了提醒通道时给物化出的 plan_item 写一条 reminder（锚点 = plan_item）。
+//   4. B104 起：**新建规则的有效起始日不得早于「创建当日」**（落库前夹住），
+//      老规则（`start_date IS NULL`）的物化下界 = 该规则的 `created_at` 当日 ——
+//      两者合起来就是「循环任务不再向计划主页面回填历史日期」。
+//      下界口径集中在 [RecurringTaskRepository.effectiveStartDateOf]，别处不重写。
 //
 // 幂等性怎么保证（两层，缺一不可）：
 //   · 应用层：物化前在同一个事务里查一次 `(task_id, date)` 是否已存在；
@@ -25,6 +29,13 @@ import 'package:drift/drift.dart';
 
 import 'repositories.dart';
 import 'support.dart';
+
+/// [date] 是否**不早于** [lower]（`YYYY-MM-DD` 文本口径）。
+///
+/// 复用域层 [isWithinRecurringRange]（闭区间、null 端不限、非法日期判 false），
+/// 不在这里另写一份日期比较 —— 两处口径一旦分叉，「下界算不算生效」就有两套答案。
+bool _notBefore(String date, String lower) =>
+    isWithinRecurringRange(date, lower, null);
 
 /// 某一天的循环任务实例 + 它的规则行（右轨面板要同时用到两者）。
 final class RecurringOccurrenceView {
@@ -116,6 +127,9 @@ final class RecurringTaskRepository {
   /// B90 新增四个**可选**命名形参（既有调用方一字不改也能编译）：
   /// · [startDate]：生效起始日 `YYYY-MM-DD`；**留空 / 空白 ⇒ 落「创建当天」**
   ///   （口径由域层 [effectiveRecurringStartDate] 定义，不许各写一份）；
+  ///   B104 起再夹一道下界：**落库的有效起始日不得早于创建当日**
+  ///   （`effectiveStart = max(所选起始日 ?? 创建当日, 创建当日)`）——
+  ///   选了过去的日子也只是「从创建当日起生效」，不回填历史；
   /// · [endDate]：截止日 `YYYY-MM-DD`；留空 / null ⇒ 无截止日期（永久不物化截止）；
   /// · [notifyPc] / [notifyMobile]：规则级提醒开关，默认都关。
   ///
@@ -159,6 +173,12 @@ final class RecurringTaskRepository {
     }
 
     final int ts = nowMillis();
+    // 「创建当日」= 这次写入的 `created_at` 落在哪个**本地**日历日。
+    // 不用「今天」这个墙上时钟词：下界要跟着规则自己的诞生日走（见
+    // [effectiveStartDateOf]），否则老规则会被无声地抬到今天。
+    final String creationDay = isoDate(
+      DateTime.fromMillisecondsSinceEpoch(ts),
+    );
     // 起始日：留空 / 空白 ⇒ 创建当天；显式给了但非法 ⇒ 抛中文 ArgumentError，
     // 不静默吞成今天（那会让「填错日期」表现为「悄悄按今天算」，最难排查）。
     final String? rawStart = startDate?.trim();
@@ -171,7 +191,17 @@ final class RecurringTaskRepository {
         '必须是合法的 YYYY-MM-DD 日历日',
       );
     }
-    final String resolvedStartDate = effectiveRecurringStartDate(rawStart, today());
+    // B104（判据 A1）：新建规则的有效起始日**不得早于创建当日** ——
+    // `effectiveStart = max(用户所选起始日 ?? 创建当日, 创建当日)`。
+    // 用户在面板上选了一个过去的日期时，规则从创建当日起生效，
+    // 不再向历史日期回填（老规则的下界见 [effectiveStartDateOf]）。
+    final String requestedStart = effectiveRecurringStartDate(
+      rawStart,
+      creationDay,
+    );
+    final String resolvedStartDate = _notBefore(requestedStart, creationDay)
+        ? requestedStart
+        : creationDay;
 
     // 截止日：留空 / 空白 ⇒ NULL（无截止）。给了就必须是合法日历日，
     // 且不得早于起始日 —— 否则规则永远不会物化，用户却看不出原因。
@@ -468,6 +498,30 @@ final class RecurringTaskRepository {
     );
   }
 
+  /// 规则的实际生效**下界**（物化时用；也是「这条规则从哪天开始算数」的答案）。
+  ///
+  /// B104（需求 3「循环任务不做历史回填」）口径：
+  ///   · `start_date` 为空（v13 之前建的老规则）⇒ 下界 = 该规则的 `created_at` 当日；
+  ///   · `start_date` 有值 ⇒ 下界 = max(`start_date`, `created_at` 当日) ——
+  ///     起始日早于创建日时以创建日为准（不回填到规则诞生之前）。
+  ///
+  /// 「创建日」取 `created_at`（Unix 毫秒）换算出的**本地**日历日，**不是**「今天」：
+  /// 老规则要能继续补记它创建日之后的日期（派工书 §4.3-4：编辑老规则不得把下界
+  /// 抬到今天）。新建规则在 [create] 里已经把 `start_date` 夹到「≥ 创建当日」，
+  /// 所以两条路径的下界是同一套口径。
+  String effectiveStartDateOf(RecurringTaskData task) {
+    final String creationDay = isoDate(
+      DateTime.fromMillisecondsSinceEpoch(task.createdAt),
+    );
+    final String? start = task.startDate;
+    if (start == null) {
+      return creationDay;
+    }
+    // 复用域层区间判定取「较晚的那个」：`start` 落在 [创建日, ∞) 内就取它。
+    // 非法日期同样落在这里 ⇒ 退回创建日（脏数据不能把历史回填放开）。
+    return _notBefore(start, creationDay) ? start : creationDay;
+  }
+
   /// 把某一天该跑的任务物化成计划条目，返回**本次新建**的条数。
   ///
   /// 重复调用安全：已物化过的 `(task_id, date)` 直接跳过，返回 0。
@@ -478,6 +532,11 @@ final class RecurringTaskRepository {
   /// 否则「截止日之后恰好又是周一」会照样排出来。
   /// 区间判定复用域层 [isWithinRecurringRange]（闭区间、null 端不限、
   /// 非法日期判 false），core_data 与 UI 共用一份，不许在这里重写。
+  ///
+  /// B104：区间判定的**下界**改用 [effectiveStartDateOf]（= 规则的实际生效起点），
+  /// 不再是 `start_date` 原值。下界之前的日子**一律不物化** ——
+  /// 这就是「新建循环任务不再向计划主页面回填历史日期」。
+  /// 已物化出来的历史行**不删**（只增不删，见本方法文档），只是不再新增。
   Future<int> materializeDate(String date) {
     final DateTime? parsed = parseIsoDate(date);
     if (parsed == null) {
@@ -491,9 +550,14 @@ final class RecurringTaskRepository {
         final List<RecurringTaskData> tasks = await listActive();
         var created = 0;
         for (final task in tasks) {
-          // ① 生效日期区间（NULL 的 start_date 视为不限 —— v13 之前建的老规则
-          //    没有起始日，必须继续按老口径物化，不能被「默认今天」改变行为）。
-          if (!isWithinRecurringRange(date, task.startDate, task.endDate)) {
+          // ① 生效日期区间：下界 = 规则的实际生效起点（老规则 = 创建当日，
+          //    起始日早于创建日的规则 = 创建当日），上界 = `end_date`。
+          //    落在下界之前的日子直接跳过 —— 不再回填历史。
+          if (!isWithinRecurringRange(
+            date,
+            effectiveStartDateOf(task),
+            task.endDate,
+          )) {
             continue;
           }
           // ② 星期掩码。

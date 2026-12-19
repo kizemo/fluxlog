@@ -411,33 +411,33 @@ pwsh -File tools/build/make_installer.ps1
 **当前唯一可分发包**：
 
 ```
-release\fluxlog-Setup-1.2.23.exe     23,681,175 B
-version = 1.2.23（构建号 21）
-sha16（前 16 位）= 4D46EE1C449C8C05
-sha256 = 4D46EE1C449C8C05D893B47376694D54681D7CD182D3162F6A84036AAEF4EE67
-built  = 2026-12-15 13:38:34
+release\fluxlog-Setup-1.2.25.exe     24,219,742 B
+version = 1.2.25（构建号 23）
+sha16（前 16 位）= 48689C35E6E083D1
+sha256 = 48689C35E6E083D1CD50EF159BEEE91035F76C4B41444F6200B57F24F2B0CB40
+built  = 2026-12-19 11:27:38
 ```
 
 **当前唯一可分发的安卓包**（只作为 GitHub Release 资产分发，官方站点没有 APK 通道）：
 
 ```
-release\fluxlog-android-1.2.23-arm64.apk     42,507,793 B
-版本 = 1.2.23（构建号 21）
+release\fluxlog-android-1.2.25-arm64.apk     44,164,898 B
+版本 = 1.2.25（构建号 23）
 abi = arm64-v8a
-sha16（前 16 位）= 09249A581E87AD73
-sha256 = 09249A581E87AD737DEE1328F56F2F7D7B861D95CCC897BFD46A3BE6F0A7F093
-built  = 2026-12-15 13:41:23
+sha16（前 16 位）= B0DE5BA1A0BFA792
+sha256 = B0DE5BA1A0BFA7929361063269B6E317BC6427D2DA8ACE0727DFCEE2B43EBD04
+built  = 2026-12-19 11:40:23
 ```
 
 > APK 面向 arm64-v8a；包内的 `armeabi-v7a` 与 `x86_64` 目录是早期构建残留的桩库，真实 native 负载只有 arm64-v8a。
 
-> `release\` 下现共 **1 个 exe，仅此 1 个可分发**。被取代的旧包（1.2.18 / 1.2.21 / 1.2.22）一律就地改名加 `.published-kept` 后缀，一个都没删。**被取代的包一律不可再分发**。
+> `release\` 下现共 **1 个 exe，仅此 1 个可分发**。被取代的旧包（1.2.18 / 1.2.21 / 1.2.22 / 1.2.23）一律就地改名加 `.published-kept` 后缀，一个都没删。**被取代的包一律不可再分发**。
 
 **本版截图**（在 175% 缩放的真机装机版上抓取）：[日历格位下方的节日](docs/b94/screenshots/b94-calendar-zh.png)、[默认全勾选的节日设置页](docs/b94/screenshots/b94-festival-settings-zh.png)、[纪念日设置页](docs/b94/screenshots/b94-anniversary-settings-zh.png)、[设置总览](docs/b94/screenshots/b94-settings-zh.png)。
 
 装机核对的判据不是「装完能点开」，而是**二进制一致**：装机目录 `data\app.so` 与构建产物的 sha16 必须相等，且用户数据文件逐一哈希一致（零丢失）。脚本见 `tools/verify/`，流水记录见 [`docs/B1_验收记录.md`](docs/B1_验收记录.md)。
 
-放行的安装包发布在官方站点：下载页为 <https://www.aiec.fun/fluxlog/study/software/>，始终指向最新版的直链为 <https://www.aiec.fun/fluxlog/download.php>，机器可读记录在 <https://www.aiec.fun/fluxlog/version.json>（版本、字节数、sha256 与更新说明）。同一个放行包会以 `v<版本号>` 标签镜像发布为 GitHub Release 资产（首个为 v1.2.15，最新为 v1.2.23）；官方站点仍是主下载渠道。安卓包作为同一次 GitHub Release 的第二个资产分发，官方站点没有 APK 通道；该 APK 与 Windows 安装包来自同一套 Flutter 代码库（独立的 `apps/android` 项目仍属 P6，未开工）。每一轮的状态记在本 README 的安装包块、下面的门禁结果和路线图里。
+放行的安装包发布在官方站点：下载页为 <https://www.aiec.fun/fluxlog/study/software/>，始终指向最新版的直链为 <https://www.aiec.fun/fluxlog/download.php>，机器可读记录在 <https://www.aiec.fun/fluxlog/version.json>（版本、字节数、sha256 与更新说明）。同一个放行包会以 `v<版本号>` 标签镜像发布为 GitHub Release 资产（首个为 v1.2.15，最新为 v1.2.25）；官方站点仍是主下载渠道。安卓包作为同一次 GitHub Release 的第二个资产分发，官方站点没有 APK 通道；该 APK 与 Windows 安装包来自同一套 Flutter 代码库（独立的 `apps/android` 项目仍属 P6，未开工）。每一轮的状态记在本 README 的安装包块、下面的门禁结果和路线图里。
 
 ---
 

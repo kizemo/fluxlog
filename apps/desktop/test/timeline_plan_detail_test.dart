@@ -5,11 +5,12 @@
 //
 // 九条断言（对应派工书 §3）：
 //   1. 左键点已填任务 ⇒ 出详情窗（标题「任务详情」），不是「成果 / 进展」层；
-//   2. 窗内六块齐备（标题可编辑 / 内容 / 级别 / 回填内容 / 持续时间 / 删除）；
+//   2. 窗内六块齐备（标题可编辑 / 内容 / 级别 / 回填内容 / 起止时刻 / 删除）；
 //   3. 内容可编辑并落库（`plan_item.detail`）；
 //   4. 级别可编辑并落库（Q1 ⇄ 未分级）；
 //   5. 回填内容可编辑并落库（`plan_item.result_note`）；
-//   6. 持续时间可编辑并落库（`planned_start` / `planned_end` + 「共 N 分钟」）；
+//   6. 起止时刻可编辑并落库（`planned_start` / `planned_end`；B96 · W2 起走
+//      「小时 + 分钟」下拉，「持续时间」区块与「清除时刻」按钮已退场）；
 //   7. 删除先二确认：取消不动库、确认后条目消失；
 //   8. chip 上不再有「删除 / 未分级 / 回填」文字；
 //   9. `Enter` 开的也是详情窗。
@@ -29,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxlog/src/providers.dart';
 import 'package:fluxlog/src/widgets/ledger_checkbox.dart';
 import 'package:fluxlog/src/widgets/priority_marks.dart';
+import 'package:fluxlog/src/widgets/time_field.dart';
 import 'package:fluxlog/src/widgets/timeline/day_grid.dart';
 import 'package:fluxlog/src/widgets/timeline/timeline_store.dart';
 import 'package:fluxlog/src/widgets/timeline/todo_rail_panel.dart';
@@ -48,6 +50,10 @@ const ValueKey<String> _kSave = ValueKey<String>('plan-detail-save');
 const ValueKey<String> _kDuration = ValueKey<String>('plan-detail-duration');
 const ValueKey<String> _kStart = ValueKey<String>('plan-detail-start');
 const ValueKey<String> _kEnd = ValueKey<String>('plan-detail-end');
+const ValueKey<String> _kClearTime = ValueKey<String>('plan-detail-clear-time');
+// B96 · W2：起止时刻改成两个「小时 + 分钟」下拉，各带一个稳定锚点。
+const ValueKey<String> _kStartTime = ValueKey<String>('plan-detail-start-time');
+const ValueKey<String> _kEndTime = ValueKey<String>('plan-detail-end-time');
 const ValueKey<String> _kTitle = ValueKey<String>('plan-detail-title');
 const ValueKey<String> _kPickerImportant = ValueKey<String>(
   'priority-mark-picker-important',
@@ -196,6 +202,30 @@ Future<void> _save(WidgetTester tester) async {
   await _settle(tester);
 }
 
+/// 某个时刻选择器里的小时下拉（B96 · W2：两个 `TimeField` 共用同一组下拉 Key）。
+Finder _hourOf(Key fieldKey) => find.descendant(
+  of: find.byKey(fieldKey),
+  matching: find.byKey(TimeField.hourKey),
+);
+
+/// 某个时刻选择器里的分钟下拉。
+Finder _minuteOf(Key fieldKey) => find.descendant(
+  of: find.byKey(fieldKey),
+  matching: find.byKey(TimeField.minuteKey),
+);
+
+/// 在某个下拉里点一个数字（真开菜单、真点条目）。
+Future<void> _pickInDropdown(
+  WidgetTester tester,
+  Finder dropdown,
+  String text,
+) async {
+  await tester.tap(dropdown);
+  await _settle(tester);
+  await tester.tap(find.text(text).last);
+  await _settle(tester);
+}
+
 void main() {
   testWidgets('1. 左键点已填任务 ⇒ 出详情窗（不是「成果 / 进展」层）', (tester) async {
     _useTallSurface(tester);
@@ -214,7 +244,7 @@ void main() {
     await _flushTimers(tester);
   });
 
-  testWidgets('2. 窗内六块齐备：标题 / 内容 / 级别 / 回填 / 持续 / 删除', (tester) async {
+  testWidgets('2. 窗内六块齐备：标题 / 内容 / 级别 / 回填 / 起止时刻 / 删除', (tester) async {
     _useTallSurface(tester);
     final _Harness harness = _Harness.create(selected: _today);
     await _seedPlan(harness, title: '六块都在', startMinute: 9 * 60);
@@ -243,10 +273,14 @@ void main() {
     );
     // ④ 回填内容
     expect(find.byKey(_kNote), findsOneWidget, reason: '缺回填内容框');
-    // ⑤ 持续时间：开始 / 结束 / 分钟数
-    expect(find.byKey(_kStart), findsOneWidget, reason: '缺开始时间');
-    expect(find.byKey(_kEnd), findsOneWidget, reason: '缺结束时间');
-    expect(tester.widget<Text>(find.byKey(_kDuration)).data, '共 15 分钟');
+    // ⑤ 起止时刻（B96 · W2）：两个「小时 + 分钟」下拉；「持续时间」区块与
+    //    「清除时刻」按钮**退场**（断言「找不到」，不是删掉整条用例）。
+    expect(find.byKey(_kStartTime), findsOneWidget, reason: '缺开始时刻选择器');
+    expect(find.byKey(_kEndTime), findsOneWidget, reason: '缺结束时刻选择器');
+    expect(find.byKey(_kDuration), findsNothing, reason: '「持续时间」文本应退场');
+    expect(find.byKey(_kStart), findsNothing, reason: '开始步进行应退场');
+    expect(find.byKey(_kEnd), findsNothing, reason: '结束步进行应退场');
+    expect(find.byKey(_kClearTime), findsNothing, reason: '「清除时刻」按钮应退场');
     // ⑥ 删除
     expect(find.byKey(_kDelete), findsOneWidget, reason: '缺删除按钮');
 
@@ -335,7 +369,7 @@ void main() {
     await _flushTimers(tester);
   });
 
-  testWidgets('6. 持续时间可编辑并落库（planned_start / planned_end）', (tester) async {
+  testWidgets('6. 起止时刻可编辑并落库（planned_start / planned_end）', (tester) async {
     _useTallSurface(tester);
     final _Harness harness = _Harness.create(selected: _today);
     await _seedPlan(harness, title: '改时长', startMinute: 9 * 60);
@@ -347,31 +381,29 @@ void main() {
     expect(plan.plannedEnd, 9 * 60 + 15);
 
     await _openDetail(tester, plan.id);
-    expect(tester.widget<Text>(find.byKey(_kDuration)).data, '共 15 分钟');
-    // 结束 +1 格 ⇒ 09:30，共 30 分钟。
-    await tester.tap(find.byTooltip('结束 加一格'));
-    await tester.pump();
-    expect(
-      tester.widget<Text>(find.byKey(_kEnd)).data,
-      '09:30',
-      reason: '结束时间没按 15 分钟粒度走',
-    );
-    expect(tester.widget<Text>(find.byKey(_kDuration)).data, '共 30 分钟');
-    // 开始 +1 格 ⇒ 09:15，共 15 分钟。
-    await tester.tap(find.byTooltip('开始 加一格'));
-    await tester.pump();
-    expect(tester.widget<Text>(find.byKey(_kStart)).data, '09:15');
-    expect(tester.widget<Text>(find.byKey(_kDuration)).data, '共 15 分钟');
-    // 再推结束到 09:45，最终区间 09:15–09:45。
-    await tester.tap(find.byTooltip('结束 加一格'));
-    await tester.pump();
-    expect(tester.widget<Text>(find.byKey(_kDuration)).data, '共 30 分钟');
+
+    // B96 · W2：开始 / 结束都是「小时 + 分钟」下拉（各带一个稳定锚点）。
+    expect(tester.widget<DropdownButton<int>>(_hourOf(_kStartTime)).value, 9);
+    expect(tester.widget<DropdownButton<int>>(_hourOf(_kEndTime)).value, 9);
+
+    // 结束改成 10:45（点小时 → 点分钟，两次都是真开菜单点数字）。
+    await _pickInDropdown(tester, _hourOf(_kEndTime), '10');
+    await _pickInDropdown(tester, _minuteOf(_kEndTime), '45');
+    expect(tester.widget<DropdownButton<int>>(_hourOf(_kEndTime)).value, 10);
+    expect(tester.widget<DropdownButton<int>>(_minuteOf(_kEndTime)).value, 45);
+
+    // 开始改成 08:30。
+    await _pickInDropdown(tester, _hourOf(_kStartTime), '08');
+    await _pickInDropdown(tester, _minuteOf(_kStartTime), '30');
+    expect(tester.widget<DropdownButton<int>>(_hourOf(_kStartTime)).value, 8);
+    expect(tester.widget<DropdownButton<int>>(_minuteOf(_kStartTime)).value, 30);
+
     await _save(tester);
 
     final PlanItemData row = await _onlyPlan(tester, harness);
-    expect(row.plannedStart, 9 * 60 + 15);
-    expect(row.plannedEnd, 9 * 60 + 45);
-    expect(row.id, plan.id, reason: '改时长不该新建行');
+    expect(row.plannedStart, 8 * 60 + 30);
+    expect(row.plannedEnd, 10 * 60 + 45);
+    expect(row.id, plan.id, reason: '改时刻不该新建行');
 
     await _flushTimers(tester);
   });

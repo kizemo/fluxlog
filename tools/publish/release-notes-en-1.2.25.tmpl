@@ -1,0 +1,36 @@
+## Packages
+
+| Asset | Size | SHA256 |
+|---|---|---|
+| `fluxlog-Setup-1.2.25.exe` (Windows x86_64 installer) | {{EXE_BYTES}} B | `{{EXE_SHA256}}` |
+| `fluxlog-android-1.2.25-arm64.apk` (Android arm64-v8a) | {{APK_BYTES}} B | `{{APK_SHA256}}` |
+
+Site mirror: https://www.aiec.fun/fluxlog/
+
+## Added
+
+- **Export records as documents (Markdown / DOCX / PDF).** Pick any of six categories - journal, plan items, habit check-ins, to-dos, projects and goals - together with a date range, and export them as a document.
+- **Enable date in Settings.** Statistics and the weekly habit progress only count from the enable date onwards; earlier data is no longer back-filled.
+- **Recurring tasks no longer back-fill.** New recurring rules start from their start date instead of generating entries before the enable date.
+- **Edit a day from the calendar.** Clicking a calendar cell opens the journal page for that day directly.
+
+## Changed
+
+- Calendar polish across the board: borderless cells, a lunar-date line, clearer type scale and colour hierarchy, and ruled vertical guides.
+- Time pickers in the plan detail dialog are drop-downs; the English interface hides traditional Chinese festivals.
+- Version bumped to `1.2.25+23`.
+
+## Fixed
+
+- **"Clear time" in the plan detail dialog was not saved to the database.** It now writes the cleared state through the regular oplog path.
+- **Unscheduled entries were silently placed at 09:00.** They now stay in the "unscheduled" strip.
+- **The installer now removes stale uninstall registry keys**, so Windows "Apps & features" no longer accumulates one FluxLog entry per upgrade.
+
+## Notes
+
+- The Android package is a single arm64-v8a architecture build, which covers the vast majority of Android phones.
+
+## Verification
+
+- Desktop test suite {{DESKTOP_TESTS}} tests; `flutter analyze` verbatim `No issues found!`.
+- Full gate: `VIOLATIONS=0`, `OUT_OF_SET=0`, `PS1_ASCII_VIOLATIONS=0`.

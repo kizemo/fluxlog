@@ -254,6 +254,16 @@ class TimelineStore {
     );
   }
 
+  /// 清除某条计划条目的时刻：`planned_start` / `planned_end` 同时置 NULL。
+  ///
+  /// B95 · W2：委托给 `PlanItemRepository.clearSchedule`（core_data · W1 交付），
+  /// **不在桌面层复制数据逻辑**。契约：行不存在抛 `StateError`；两列已是 NULL
+  /// 时不写库、不落 oplog；行不删、不软删、其它列不动；走 oplog 通道（同步侧
+  /// 收得到）。
+  Future<void> clearSchedule(String planItemId) {
+    return repos.planItem.clearSchedule(planItemId);
+  }
+
   /// 某天已经排过期的待办（`todo.id` → 排期事实）。
   ///
   /// 判据与待办池一致：存在**未删除**的 `plan_item` 且 `source_todo_id = todo.id`。

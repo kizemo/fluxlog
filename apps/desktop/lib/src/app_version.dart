@@ -6,10 +6,10 @@
 // 两边一致，只改一处就红。
 
 /// 语义化版本号（不含构建号）。
-const String kAppVersion = '1.2.23';
+const String kAppVersion = '1.2.25';
 
 /// 构建号（pubspec 的 `+` 后缀）。
-const String kAppBuildNumber = '21';
+const String kAppBuildNumber = '23';
 
 /// `1.2.5+6` 形式，关于页与设置页都显示这一个。
 const String kAppVersionFull = '$kAppVersion+$kAppBuildNumber';

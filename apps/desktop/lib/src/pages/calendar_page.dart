@@ -27,9 +27,20 @@ import '../widgets/date_bar.dart';
 ///
 /// 与今日页一样，本页**不自建壳**：`Scaffold` / `AppBar` 由 `LedgerShell`
 /// 承担。
+///
+/// B103（D2 日历编辑闭环）：本日历页多一个出口 —— 当日列表区那个
+/// 「在今日页打开这一天」动作位。动作位的回调由壳层注入（[onOpenToday]），
+/// 点它就把壳层切到今日页；今日页的日期态是全局 provider，所以那边显示的
+/// 仍是**这一天**，可以照常编辑那天的条目。
 class CalendarPage extends ConsumerStatefulWidget {
   /// 创建日历页。
-  const CalendarPage({super.key});
+  ///
+  /// [onOpenToday] 是「在今日页打开这一天」的动作回调（壳层注入）；`null`
+  /// ⇒ 当日列表区那个动作位禁用（安全退化，不崩）。
+  const CalendarPage({super.key, this.onOpenToday});
+
+  /// 「在今日页打开这一天」的动作回调（壳层注入）。
+  final VoidCallback? onOpenToday;
 
   @override
   ConsumerState<CalendarPage> createState() => _CalendarPageState();
@@ -176,8 +187,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   onPickDay: _pickDay,
                 ),
                 const SizedBox(height: AppTokens.gapSec),
-                const CalendarDayPlan(
-                  key: ValueKey<String>('calendar-day-plan'),
+                CalendarDayPlan(
+                  key: const ValueKey<String>('calendar-day-plan'),
+                  onOpenToday: widget.onOpenToday,
                 ),
               ],
             ),

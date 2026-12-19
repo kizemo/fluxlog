@@ -20,9 +20,20 @@ import 'package:test/test.dart';
 
 const String _device = 'dev-test';
 
-/// 固定的日历日：2026-11-11 是周三。
-const String _date = '2026-11-11';
+/// 被物化的那天：**相对真实今天的下一个周三（含今天）**。
+///
+/// B104 起新建规则的生效下界 = 规则创建当日 ⇒ 夹具日期不得早于真实今天；
+/// 物化又要靠星期掩码命中 ⇒ 那天必须落在周三（掩码 = `bitOf(3)`）。
+/// 两个条件合起来就是「今天起的下一个周三」。
+final String _date = _nextWeekday(DateTime.wednesday);
 const int _wednesday = 3;
+
+/// 相对真实今天的下一个指定星期（ISO 1..7，含今天）。
+String _nextWeekday(int isoWeekday) {
+  final DateTime now = DateTime.now();
+  final int offset = (isoWeekday - now.weekday + 7) % 7;
+  return isoDate(now.add(Duration(days: offset)));
+}
 
 void main() {
   late FluxLogDatabase db;

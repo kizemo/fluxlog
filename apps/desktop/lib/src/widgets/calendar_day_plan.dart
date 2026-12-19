@@ -19,12 +19,23 @@ import '../theme/density_profile.dart';
 ///
 /// 本列表**只读**：不提供勾选、编辑、拖拽、右键菜单。要改计划回今日页的时间轴，
 /// 这里只负责让用户「在日历上点一天就能看见那天排了什么」。
+///
+/// B103（D2 日历编辑闭环）：列表**本体仍然只读**，但列表区多了一个**动作位**
+/// 「在今日页打开这一天」—— 点它就把壳层切到今日页，今日页因为日期态是全局
+/// [selectedDateProvider]，会渲染**这一天**的方格时间轴，于是「看」接上了「改」。
+/// 回调由壳层注入（`app.dart` 的 `case 'calendar'`）；为 `null` 时动作位**禁用**
+/// （安全退化：不崩，也不假装能跳）。
 class CalendarDayPlan extends ConsumerWidget {
   /// 创建当日计划列表。
   ///
   /// 日期不通过构造参数传：列表自己 [selectedDateProvider]，与页面点格子的写入口
   /// 是同一个 provider，切换日期自动重建，不需要页面再往下传一遍。
-  const CalendarDayPlan({super.key});
+  ///
+  /// [onOpenToday] 是唯一的对外动作口（跳今日页）；`null` ⇒ 动作位禁用。
+  const CalendarDayPlan({super.key, this.onOpenToday});
+
+  /// 「在今日页打开这一天」的动作回调（壳层注入）；`null` ⇒ 动作位禁用。
+  final VoidCallback? onOpenToday;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +60,19 @@ class CalendarDayPlan extends ConsumerWidget {
             height: 1.25,
             color: t.ink,
           ),
+        ),
+        const SizedBox(height: AppTokens.gapCard),
+        // 动作位：标题正下方（列表仍只读，这一位负责「去改」）。
+        _OpenTodayButton(
+          label: l10n.calendarDayPlanOpenToday,
+          onPressed: onOpenToday == null
+              ? null
+              : () {
+                  // 先把选中日钉在列表当前这一天（幂等写回，防「列表已换日、
+                  // 动作位还拿着旧日期」的时序错位），再叫壳层切页。
+                  ref.read(selectedDateProvider.notifier).state = date;
+                  onOpenToday!();
+                },
         ),
         const SizedBox(height: AppTokens.gapCard),
         items.when(
@@ -112,6 +136,61 @@ class CalendarDayPlan extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// 「在今日页打开这一天」动作位（B103 · D2 日历编辑闭环）。
+///
+/// 形状：一张小卡片按钮（`card` 底 + `hairStrong` 边），与日历页页头那套
+/// 按钮同一语言（见 `pages\calendar_page.dart` 的 `_HeaderButton`）。
+/// 禁用态（回调缺失）：底色下沉、字色转 `faint`，点不动 —— 安全退化，不崩。
+class _OpenTodayButton extends StatelessWidget {
+  /// 创建动作位按钮。
+  ///
+  /// 不带 `key`：动作位的 key 挂在里层的 `TextButton` 上（`TextButton` 自己
+  /// 才是可点、可断的那个节点）。
+  const _OpenTodayButton({required this.label, this.onPressed});
+
+  /// 按钮文案（中英各一份，走 l10n）。
+  final String label;
+
+  /// 点击动作；`null` ⇒ 禁用。
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeTokens t = context.tokens;
+    final DensityProfile density = _densityOf(Theme.of(context));
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton(
+        key: const ValueKey<String>('calendar-day-plan-open-today'),
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: t.ink2,
+          disabledForegroundColor: t.faint,
+          backgroundColor: t.card,
+          disabledBackgroundColor: t.sunken,
+          side: BorderSide(color: t.hairStrong, width: 1),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTokens.radius),
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: density.padH,
+            vertical: density.padV,
+          ),
+          minimumSize: Size(0, density.controlMinSize),
+          textStyle: TextStyle(
+            fontFamily: AppFonts.body,
+            fontFamilyFallback: AppFonts.bodyFallback,
+            fontSize: density.labelSize,
+            height: 1.2,
+          ),
+        ),
+        child: Text(label),
+      ),
     );
   }
 }

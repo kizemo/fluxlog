@@ -509,6 +509,29 @@ Section "FluxLog 程序文件" SecMain
   CreateShortCut "$SMPROGRAMS\${SM_FOLDER}\${APP_BRAND}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0 SW_SHOWNORMAL "" "$INSTDIR"
   CreateShortCut "$SMPROGRAMS\${SM_FOLDER}\卸载 FluxLog.lnk" "$INSTDIR\uninstall.exe"
 
+  ; --- 清理本产品旧版本卸载注册表键 -----------------------------------------
+  ; 根因：卸载键名是 ${APP_NAME}_${VERSION}（即 fluxlog_<版本>），每次升级
+  ; 都会写入一条新键名；旧版本的 fluxlog_* 键从不删除，于是「设置 → 应用」
+  ; 里会累积出多个 FluxLog。
+  ; 行为：在写入当前版本的卸载键之前，无条件枚举 Uninstall 父键，删除所有以
+  ; "${APP_NAME}_"（fluxlog_）开头的子键；每删一个就把索引归零重扫（删除后
+  ; 后续索引会移位，与下方 legacy 清理循环同形）。只清 fluxlog_ 前缀，不碰
+  ; PractiLog / actlog 旧产品的键。
+  StrCpy $R7 0
+  EnumFluxLogUninstLoop:
+  EnumRegKey $R2 HKLM64 "${UNINST_PARENT}" $R7
+  ${If} $R2 == ""
+    Goto EnumFluxLogUninstDone
+  ${EndIf}
+  IntOp $R7 $R7 + 1
+  StrCpy $R3 $R2 8
+  ${If} $R3 == "${APP_NAME}_"
+    DeleteRegKey HKLM64 "${UNINST_PARENT}\$R2"
+    StrCpy $R7 0
+  ${EndIf}
+  Goto EnumFluxLogUninstLoop
+  EnumFluxLogUninstDone:
+
   ; --- uninstall registry ---------------------------------------------------
   WriteRegStr   HKLM64 "${UNINST_KEY}" "DisplayName"           "${APP_CN}"
   WriteRegStr   HKLM64 "${UNINST_KEY}" "UninstallDisplayName"  "${APP_CN}"

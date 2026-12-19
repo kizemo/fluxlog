@@ -120,6 +120,13 @@ int habitChartBucketDays(int rangeDays, {bool monthlyOnly = false}) {
 ///
 /// [habitId] 非空时**只画这一条**（B43 / C4：图谱按习惯分开，切到哪个只看哪个）；
 /// 传 `null` 与既有调用完全一致（全部习惯叠加）。
+///
+/// B105：可选的 [startDate]（= 启用日期）把区间**下界**夹住：
+/// 生效区间 = `[max(endDate-(rangeDays-1), startDate), endDate]`；
+/// 横轴起点 = 生效区间首日，桶数 = 生效区间天数（含两端），归一化分母随之
+/// 改成「生效天数 - 1」，**启用日期之前的打卡不计入任何桶**。
+/// [startDate] 为 `null` ⇒ 行为与 B104 **逐字一致**（既有调用方与测试不受影响）；
+/// `startDate > endDate` ⇒ 返回**空序列**（不抛错、不回退到未夹的起点）。
 List<HabitChartSeries> buildHabitChartSeries({
   required List<HabitData> habits,
   required List<HabitCheckinData> checkins,
@@ -127,6 +134,7 @@ List<HabitChartSeries> buildHabitChartSeries({
   required String endDate,
   required List<Color> palette,
   String? habitId,
+  String? startDate,
 }) {
   final List<HabitData> selected = habitId == null
       ? habits
@@ -137,10 +145,33 @@ List<HabitChartSeries> buildHabitChartSeries({
     return const <HabitChartSeries>[];
   }
 
-  // 日期 → 距区间首日的偏移（0 基），插入顺序即时间序。
-  final Map<String, int> offsetOfDate = <String, int>{
+  // B105：启用日期夹住区间下界。日期比较用**字符串比较**
+  // （`YYYY-MM-DD` 定长 ⇒ 字典序 = 时间序），不解析成 `DateTime` 再格式化。
+  //
+  //   生效区间 = `[max(区间起点, startDate), endDate]`
+  //
+  // `startDate == null` ⇒ 生效区间 = 原区间 ⇒ 与 B104 逐字一致。
+  final String rangeStart = _shiftDate(endDate, -(rangeDays - 1));
+  final String effectiveStart = startDate == null
+      ? rangeStart
+      : (rangeStart.compareTo(startDate) >= 0 ? rangeStart : startDate);
+  if (effectiveStart.compareTo(endDate) > 0) {
+    // 生效区间为空（启用日期晚于末日）⇒ 空序列，不抛错、不回退。
+    return const <HabitChartSeries>[];
+  }
+
+  // 生效区间内的日期（升序）→ 距**生效首日**的偏移（0 基），插入顺序即时间序。
+  final List<String> effectiveDates = <String>[
     for (var offset = 0; offset < rangeDays; offset++)
-      _shiftDate(endDate, -(rangeDays - 1 - offset)): offset,
+      _shiftDate(endDate, -(rangeDays - 1 - offset)),
+  ];
+  effectiveDates.removeWhere(
+    (String date) => date.compareTo(effectiveStart) < 0,
+  );
+  final int effectiveDays = effectiveDates.length;
+  final Map<String, int> offsetOfDate = <String, int>{
+    for (var index = 0; index < effectiveDates.length; index++)
+      effectiveDates[index]: index,
   };
 
   // 每习惯每天完成的次数（只算 done；`value` 缺省 1）。
@@ -207,7 +238,7 @@ List<HabitChartSeries> buildHabitChartSeries({
       met.add(value >= target);
       final double center =
           ((bucketFirst[key] ?? 0) + (bucketLast[key] ?? 0)) / 2;
-      positions.add(rangeDays > 1 ? center / (rangeDays - 1) : 0.5);
+      positions.add(effectiveDays > 1 ? center / (effectiveDays - 1) : 0.5);
     }
 
     series.add(
