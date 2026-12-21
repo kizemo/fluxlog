@@ -118,15 +118,15 @@ void main() {
     });
   });
 
-  test('pubspec 登记了 assets/learning/ 且版本号已升到 1.2.25+23', () {
+  test('pubspec 登记了 assets/learning/ 且版本号已升到 1.2.26+24', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
       pubspec.split('\n').map((String line) => line.trim()).toList(),
       contains('- assets/learning/'),
       reason: 'pubspec.yaml 的 flutter.assets 缺少 `- assets/learning/`',
     );
-    expect(pubspec, contains('version: 1.2.25+23'));
-    expect(kAppVersion, '1.2.25');
-    expect(kAppBuildNumber, '23');
+    expect(pubspec, contains('version: 1.2.26+24'));
+    expect(kAppVersion, '1.2.26');
+    expect(kAppBuildNumber, '24');
   });
 }

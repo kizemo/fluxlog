@@ -1,0 +1,28 @@
+## Packages
+
+| Asset | Size | SHA256 |
+|---|---|---|
+| `fluxlog-Setup-1.2.26.exe` (Windows x86_64 installer) | {{EXE_BYTES}} B | `{{EXE_SHA256}}` |
+| `fluxlog-android-1.2.26-arm64.apk` (Android arm64-v8a) | {{APK_BYTES}} B | `{{APK_SHA256}}` |
+
+Site mirror: https://www.aiec.fun/fluxlog/
+
+## Fixed
+
+- **Exported project and goal statuses now follow the interface language.** Statuses `active`, `paused` and `draft` were exported as raw English codes; they now render as localised labels (Active / Paused / Draft, or the Chinese equivalents).
+- **Exported milestone summaries no longer leak Chinese into the English interface.** The "Unscheduled" placeholder, parentheses and multi-item separator are now localised, so English exports use half-width punctuation only.
+- **Recurring-task date validation messages are localised.** In the English interface the dialog no longer shows a raw Chinese error when the end date is earlier than the start date.
+- **New recurring rules explain the effective start date.** When the end date is earlier than the creation day, the dialog now states that new rules take effect on creation day and blocks the save before it reaches the repository.
+
+## Changed
+
+- Version bumped to `1.2.26+24`.
+
+## Notes
+
+- The Android package is a single arm64-v8a architecture build, which covers the vast majority of Android phones.
+
+## Verification
+
+- Desktop test suite {{DESKTOP_TESTS}} tests; `flutter analyze` verbatim `No issues found!`.
+- Full gate: `VIOLATIONS=0`, `OUT_OF_SET=0`, `PS1_ASCII_VIOLATIONS=0`.

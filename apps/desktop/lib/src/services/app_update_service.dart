@@ -92,7 +92,7 @@ class AppUpdateInfo {
     this.notes,
   });
 
-  /// **安卓侧**的新版本号（如 `1.2.25`，已 `trim`）。
+  /// **安卓侧**的新版本号（如 `1.2.26`，已 `trim`）。
   ///
   /// 来源 = 平台块 `platforms['android-arm64'].version`，该字段缺失 / 非法时
   /// 回退清单顶层 `version`（旧清单兼容）。**不是**顶层那个 Windows 版本号。
