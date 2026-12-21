@@ -1532,6 +1532,7 @@ eports\b109\gh-release-notes-1.2.25.md；台账 docs\b81-ledger.md §64；交接
 - **git 收口**：产品批 = `02b824a`（14 文件 / +1,645 −13，subject 英文）**已推送**（`0f0443a..02b824a main -> main`，`PUSH_EXIT=0`，推送后 AHEAD/BEHIND = 0 0）；文档批 = 紧随其后的第二个 commit（`AGENTS.md` + `docs\b81-ledger.md` §69 + `docs\handoff-b110-20261221.md` … `handoff-b114-20261221.md`，7 文件）。**门禁脚本与 `reports\` 证据不进版本库**（`.gitignore` 第 57 行 `reports/`）⇒ `$patterns` 白名单是本机状态，新机器 / 新会话须重新登记否则 `OUT_OF_SET` 判红。
 - **未做 / 未验证**：未抬版本（源码仍 `1.2.25+23`）、未重打包、未发布、未打 tag、未发 GitHub Release、未替换站内包（站内仍是 1.2.25，`release\` 顶层仍唯一 `fluxlog-Setup-1.2.25.exe`）；未做界面肉眼验收；**B111–B113 的修复不在任何已发布安装包里**（要让用户拿到须另走 1.2.26 发版流程，需当轮 R3 授权）；安卓 release 仍 debug 签名（`apps\desktop\android\app\build.gradle.kts:37`）；桌面全局检索未动。
 - **本棒新增经验（候选，待并入 §5 坑区）**：① `reports\` 整目录被 `.gitignore` 忽略 ⇒ 门禁脚本本体与门禁证据不入库，白名单登记是本机状态；② `.gitattributes` 已钉行尾（`*.md text eol=lf`、`*.ps1 text eol=crlf`、`*.dart text eol=lf`），工作树里 `AGENTS.md` / `docs\b81-ledger.md` 仍是旧检出的 CRLF，commit 时按 clean filter 归一为 LF，不产生 diff 噪声；③ commit 用白名单路径逐个 `git add`，不要 `git add -A`；④ 提交分两批（产品批 → 文档批），文档批要写产品批的 sha。
+- **收口补批**：文档批 = `3031005`（7 文件 / +708 −4）已推送（`02b824a..3031005`）；推送后 `origin/main` = 本地 HEAD、AHEAD/BEHIND = 0 0、工作树干净。最终落库序列 `0f0443a` → `02b824a`（产品批）→ `3031005`（文档批）→ 收口补批（sha 见 `git log -1`）。
 - **真源**：台账 `docs\b81-ledger.md` §69｜上棒交接 `docs\handoff-b113-20261221.md`｜本棒交接 `docs\handoff-b114-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b114\gate-b114-run1.txt`）。
 
 ---

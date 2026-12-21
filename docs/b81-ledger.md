@@ -4576,6 +4576,7 @@ worker 报告：按钮文案原写「在今日页打开这一天 / Open this day
   - **产品批 = `02b824a`**（14 文件 / +1,645 −13；subject 英文）：7 个 `apps\desktop` 源文件改（3 个 export + 3 个 l10n + `recurring_task_dialog.dart`）+ 4 个既有测试改 + 3 个新测试文件（`b111_export_labels_test.dart` / `b112_recurring_date_error_test.dart` / `b113_recurring_date_paths_test.dart`）。**已推送**：`git push origin main` ⇒ `0f0443a..02b824a main -> main`，`PUSH_EXIT=0`，推送后 AHEAD/BEHIND = 0 0。
   - **文档批 = 紧随其后的第二个 commit**（7 文件：`AGENTS.md` + `docs\b81-ledger.md` + `docs\handoff-b110-20261221.md` … `handoff-b114-20261221.md`），subject 英文，中文台账节号 / 证据指针放 body；其 sha 与推送结果由「收口补批」记录（§69.3 末条）。
   - **写集**：本棒零 `apps\**` / `packages\**` 源码改动、零 worker；门禁脚本与 `reports\` 证据属本机装置（`reports/` 被 `.gitignore` 忽略），不进版本库。
+- **收口补批（git 写集收尾 · R1「收口补」先例 Task 21）**：**文档批 = `3031005`**（7 文件 / +708 −4；subject 英文）**已推送**（`02b824a..3031005 main -> main`，`PUSH_EXIT=0`）；推送后 `origin/main` = 本地 HEAD、AHEAD/BEHIND = **0 0**、工作树干净（`git status -sb` 仅一行 `## main...origin/main`）。**最终落库序列**：`0f0443a` → `02b824a`（产品批）→ `3031005`（文档批）→ 收口补批（本条所在 commit，sha 见 `git log -1`）；收口补批推送后状态可用 `git -C F:\soft\00selfmade\fluxlog status -sb` 与 `git -C F:\soft\00selfmade\fluxlog rev-list --left-right --count origin/main...HEAD` 复核。
 
 #### 69.4 边界与遗留（如实登记，不得记 PASS）
 
