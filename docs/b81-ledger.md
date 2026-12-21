@@ -4325,3 +4325,271 @@ worker 报告：按钮文案原写「在今日页打开这一天 / Open this day
 - **产品批 commit**：`45deb8ca4135e2043098476fea06030c078307ab`（129 文件 / +20,564 −540，subject 英文 `feat: export documents, enable date, calendar polish and installer fix (1.2.25+23)`）；`git push origin main` ⇒ `223b5cb..45deb8c`；`release\` 与 `reports\` 未入库。
 - **annotated tag `v1.2.25`**：tag 对象 `edf9182e44d227607b81c0b99a3c10d8eff00c6a` → 指向 `45deb8c`；注解英文 `FluxLog 1.2.25 (build 23) - document export, enable date, calendar polish and installer fix`；远端 `refs/tags/v1.2.25` 已推送。
 - **GitHub Release**：https://github.com/kizemo/fluxlog/releases/tag/v1.2.25 ，标题 `FluxLog 1.2.25 - Document Export, Enable Date and Calendar Polish`，`isDraft=false` / `isPrerelease=false`，`publishedAt=2026-12-19T03:51:47Z`；资产 2 个：`fluxlog-Setup-1.2.25.exe`（24,219,742 B，digest `sha256:48689c35e6e083d1…`）、`fluxlog-android-1.2.25-arm64.apk`（44,164,898 B，digest `sha256:b0de5ba1a0bfa792…`），服务端 digest 与盘上 sha256 逐字一致。
+
+### 65. B110 1.2.25 真机装机验收（2026-12-20 · 控制器单棒，零源码改动）
+
+#### 65.1 立项与背景（完整，供新会话直接接手）
+
+- **立项依据**：承 `docs\handoff-b109-20261219.md` §9 第 1 项「真机装机验收 1.2.25（Windows 安装 + 升级旧 1.2.24 观察「应用」列表只剩一条；Android 真机安装）」。
+- **背景**：B109 已发版 1.2.25+23（Windows 安装包 + Android arm64 APK）并完成 aiec.fun 与 GitHub Release，但真机装机验收未做；B107 已根修安装器清理旧 `fluxlog_*` 卸载键但未有真机升级证据；Android 新包未在真机安装取证。
+- **本批目标**：① Windows 盘上复核 1.2.25+23 已安装、卸载注册表仅一条 `fluxlog_1.2.25`；② Android 真机（`88Y0219903000584`）原地升级到 1.2.25 并跑官方安卓门禁；③ 更新台账/交接/AGENTS。
+- **本批明确不做**：不改任何 `apps\**` / `packages\**` 源码（零 worker）；不重打包、不发布、不 commit/push/tag（R3 未触发）；不做 §9 第 2 项（历史遗留裁决）与第 3 项（安卓签名，需用户决策）；不做逐页人工观感验收。
+
+#### 65.2 开局盘上事实（回读）
+
+- `HEAD=0f0443a`（`docs: record B109 gate, release and git closeout for 1.2.25`），前一提交 `45deb8c`（B109 产品批），工作树干净，本地 tag 含 `v1.2.25`。
+- `release\`：`fluxlog-Setup-1.2.25.exe` 24,219,742 B / SHA256 `48689C35E6E083D1CD50EF159BEEE91035F76C4B41444F6200B57F24F2B0CB40`；`fluxlog-android-1.2.25-arm64.apk` 44,164,898 B / SHA256 `B0DE5BA1A0BFA7929361063269B6E317BC6427D2DA8ACE0727DFCEE2B43EBD04`；旧 1.2.18/21/22/23 为 `.published-kept`。
+- Android 设备 `88Y0219903000584`（TAS-AL00 / HUAWEI Mate 30 / Android 12）在线，装前 `versionCode=21` / `versionName=1.2.23` / `firstInstallTime=2026-12-13 19:15:31` / `lastUpdateTime=2026-12-15 13:48:03`；`com.huawei.appmarket` 为 disabled。
+
+#### 65.3 Windows 装机验收（盘上回读）
+
+- 证据：`reports\b110\windows-install-readback.txt`（1,735 B，回读时刻 `2026-12-20 20:55:32`）。
+- 已安装：`D:\Program Files\fluxlog\fluxlog.exe` 486,912 B，mtime 2026-12-19 11:26:52，FileVersion=ProductVersion=`1.2.25+23`，SHA256 `EAA21917D175A4E204FD7D0952D00963C1C01CDE8308910A847E7EAE9B0A4162`；`uninstall.exe` 418,673 B，mtime 2026-12-19 11:53:20（在 B109 发布门禁 RUN_AT=2026-12-19 11:49:25 之后安装/升级，即用 B107 修复后的安装器）；运行中进程 1 个：`fluxlog` PID 17736，启动 2026-12-20 08:26:52。
+- 卸载注册表：HKLM 64 位 `Uninstall` 仅 1 条 `fluxlog_1.2.25`（DisplayName=`FluxLog` / DisplayVersion=`1.2.25` / InstallLocation=`D:\Program Files\fluxlog` / UninstallString=`"D:\Program Files\fluxlog\uninstall.exe"`）；HKLM 32 位 0 条；HKCU 0 条；`HKLM\SOFTWARE\WOW6432Node\FluxLog` InstallDir=`D:\Program Files\fluxlog`。
+- 「升级后只剩一条」举证链：B107 治理前 9 条（§62.2/§62.4；`reports\b107\registry-before.txt` 9 条 fluxlog 行）→ B107 清理后仅 `fluxlog_1.2.24`（`reports\b107\registry-after.txt` 1 条）→ 现仅 `fluxlog_1.2.25`（旧键含 `fluxlog_1.2.24` 已消失）⇒ B107 安装器清理旧 `fluxlog_*` 键已获真机升级证据。
+- 边界：安装动作由用户 2026-12-19 执行，本批只做盘上回读，未在本批重跑安装器；未点开应用界面做肉眼观感验收。
+
+#### 65.4 Android 真机升级验收
+
+- 推送：`adb -s 88Y0219903000584 push release/fluxlog-android-1.2.25-arm64.apk /data/local/tmp/fluxlog-1.2.25-arm64.apk` ⇒ `PUSH_EXIT=0`，28s（`reports\b110\android\push.txt`，133 B）。
+- 安装脚本：`reports\b110\android\install-1.2.25.ps1`（4,331 B，纯 ASCII / CRLF / 无 BOM）：检测应用市场装前已 disabled（`APPSTORE_DISABLE_OUT=ALREADY_DISABLED`）→ 后台 `pm install -r -t -g /data/local/tmp/fluxlog-1.2.25-arm64.apk`（stdout→`pm-install-out.txt`、stderr→`pm-install-err.txt`）→ 每 3s 读 `mCurrentFocus` 做两段继续安装点按（`InstallStaging` 点 (774,2186)；`PackageInstallerActivity` 点 (525,2034)）→ `pm enable com.huawei.appmarket` 并回读。
+- 前后对拍：装前 `versionCode=21 versionName=1.2.23 firstInstallTime=2026-12-13 19:15:31 lastUpdateTime=2026-12-15 13:48:03`；装后 `versionCode=23 minSdk=24 targetSdk=36 versionName=1.2.25 firstInstallTime=2026-12-13 19:15:31（未变 ⇒ 原地升级数据保留） lastUpdateTime=2026-12-20 20:53:23`。
+- 结果：`PM_INSTALL_EXIT_CODE=0`、stdout `Success`（`pm-install-out.txt` 9 B，`pm-install-err.txt` 0 B）；应用市场恢复 `Package com.huawei.appmarket new state: enabled`（`APPSTORE_ENABLED_NOW=True`、`APPSTORE_DISABLED_NOW=False`）；最终焦点 `InstallSuccess`。
+- 签名回读：`C=US, O=Android, CN=Android Debug`，SHA-256 `71845930b5bb5a915acb2dac06a57505d15061aa7f77526e9cae9997c9182592`（与既有 1.2.21/1.2.23 装机签名一致）。
+- 脚本瑕疵（如实登记）：`install-1.2.25-console.err.txt`（484 B）中第 80 行对 0 字节 `pm-install-err.txt` 调 `.Trim()` 报非终止错误 ⇒ `install-1.2.25-summary.txt`（145,530 B）只写到 `PM_INSTALL_OUT`，其后的 `PM_STDERR` / `APPSTORE_*` / `FOCUS_FINAL` 未写入 summary（由当轮 live 命令回读补证）；脚本退出码 0。summary 内 `FOCUS_FINAL` 一行 35,781 字符（轮询全文），查看需截断。
+- 官方安卓门禁：`reports\b57-android-gate.ps1 -Apk release\fluxlog-android-1.2.25-arm64.apk -Serial 88Y0219903000584 -Label b110 -OutDir reports\b110\android -SkipInstall`（经 `Start-Process ... -Wait -PassThru`）⇒ `GATE_SCRIPT_EXIT=0`；`reports\b110\android\gate-b110.txt`（70,209 B）关键行：`MODE=device`、`LABEL=b110`、`APK_BYTES=44164898`、`APK_SHA256=B0DE5BA1A0BFA7929361063269B6E317BC6427D2DA8ACE0727DFCEE2B43EBD04`、`EMULATOR=ONLINE`、`INSTALL_EXIT=SKIPPED`、`J1_INSTALL=PASS`、`APP_PID=29706`、`FATAL_COUNT=0`、`MISSINGPLUGIN_COUNT=0`、`DART_EXCEPTION_COUNT=0`、`DATA_DIR_ERROR_COUNT=0`、`J2_NO_STARTUP_EXCEPTION=PASS`、`J5_MARKER_HITS=1`、`J5_POSITIVE_MARKER=PASS`、`J3_APP_FOREGROUND=PASS`、`J2B_APP_PROCESS=PASS`、`FRAME_WIDTH=1080`、`FRAME_HEIGHT=2340`、`FRAME_DISTINCT_COLORS=42`、`J4_FRAME_SANE=PASS`、`J6_DB_FILE_PRESENT=SKIPPED`（release 包不可 run-as，B62 既有口径）、`GATE_VERDICT=PASS`。
+- 产物：`frame-b110.png`（175,069 B）、`logcat-b110.txt`（395,174 B）、`gate-console.txt`（70,320 B）、`gate-console.err.txt`（0 B）。
+- 边界：J4 只证帧合理，不等同人工肉眼观感确认；未做 Android 逐页肉眼验收；Android 仍 debug 签名。
+
+#### 65.5 门禁与写集
+
+- 门禁脚本白名单（控制器，仅登记）：`reports\task51-gate.ps1` `$patterns` 追加 `'docs/b110-*'`、`'docs/handoff-b110-*.md'`、`'reports/b110-*'`、`'reports/b110/*'`；改后 123,205 B / 2218 行、CR=2218 / LF=2218 / bareLF=0、非 ASCII=0、无 BOM；未改任何计数、阈值、判红规则。
+- 权威门禁：`reports\task51-gate.ps1 -ExpectDesktopTests 2030`；跑前 `Move-Item` 把 `apps\desktop\build\test_cache\build` 改名为 `build_stale_b110_gate1`（门禁末段 `CACHE_TRIM_RESULT=OK`）。
+- 结果（`reports\task51-gate\summary.txt` 盘上回读）：`RUN_AT=2026-12-20 21:08:24`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`GATE_EXIT=0`、`DESKTOP_TESTS=2030` = `DESKTOP_EXPECTED=2030`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE` / `DESKTOP_BASELINE=1401` / `DESKTOP_DELTA=629`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`（仅 relay 装置 6 份 + `docs/b15-plan.md`）、`STATUS_LINES=0`、`HEAD=0f0443a`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCANNED=905` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`；`summary.txt` 盘上回读 104 行。
+
+#### 65.6 边界与遗留（如实登记，不得记 PASS）
+
+① 未做 Windows / Android 界面逐页肉眼观感验收（Android J4 不等同肉眼）。② Windows 安装动作是用户 2026-12-19 做的，本批只回读复核。③ §9 第 2 项（导出弹窗区间文案、导出字段 l10n 状态键、桌面全局检索）与第 3 项（安卓 release 签名规范化，需用户决策/keystore）未动。④ 本批零 `apps\**` / `packages\**` 改动、零重打包、零发布。⑤ 本轮未 commit / push（未获 git 写授权），B110 文档与 `reports\task51-gate.ps1` 白名单登记留在工作树。⑥ Android 升级起点为 1.2.23（设备当时版本），非 1.2.24。
+
+#### 65.7 本棒新增坑（候选，待并入 `AGENTS.md` §5）
+
+① **PowerShell 自定义函数不要叫 `R`**：`r` 是内置别名（`Invoke-History`），函数名让位给别名，调用报「找不到接受自变量…的位置参数」⇒ 改名（如 `Rec`）。② **`Get-Content -Raw` 读 0 字节文件返回 `$null`**，随后 `.Trim()` 报非终止错误并中断后续写盘 ⇒ 先判空。③ **长轮询 dump 不要塞进单行 summary 键**：`FOCUS_FINAL` 一行 35,781 字符把 summary 撑到 145 KB。④ **华为真机装包流程仍有效**：应用市场停用 → `pm install -r -t -g` 后台 + 两段点按（`InstallStaging` 774,2186；`PackageInstallerActivity` 525,2034）→ 恢复应用市场并回读；不把 `adb install` 用在华为机。
+
+#### 65.8 下阶段建议（指针）
+
+- 见 `docs\handoff-b110-20261220.md` §7：① §9 第 2 项历史遗留逐项裁决（需用户拍板）；② §9 第 3 项安卓 release 签名规范化（需用户决策/keystore）；③ 观感类验收（用户肉眼）；④ B110 文档与白名单登记尚未 commit/push（需用户授权 git 写）。
+- 数值起点：`-ExpectDesktopTests 2030`、`HEAD=0f0443a`、工作树含 B110 未提交文档与白名单改动。
+
+#### 65.9 真源
+
+上棒交接 `docs\handoff-b109-20261219.md`｜台账 §64 / §65｜`AGENTS.md` §7.33 / §7.34｜本棒交接 `docs\handoff-b110-20261220.md`｜Windows 复核 `reports\b110\windows-install-readback.txt`｜Android 证据 `reports\b110\android\*`｜门禁终值 `reports\task51-gate\summary.txt`。
+
+### 66. B111 导出字段 l10n 修复（2026-12-21 · 状态码原码透出 + 硬编码中文标点 · 控制器 + worker）
+
+#### 66.1 立项与背景（完整，供新会话直接接手）
+
+- **立项依据**：承 `docs\handoff-b109-20261219.md` §9 第 2 项子项「导出新增字段 l10n 状态键」；B108 交接 §9 与台账 §63.6⑥ 均记载「导出字段可读性（状态码 / 未排期）是否补 l10n 状态键待用户裁决」。按用户既有口径「根因坐实 + 修复方向明确的明显缺陷直接按推荐方案修、不发问卷」直接立项。
+- **背景**：B108 给导出新增 Project / Goal 两类后，`export_dialog.dart` 的 `exportLabelsFromLocalizations` 中 `statusLabels` 只登记 pending/done/cancelled/deferred/open/archived/skip/failed 8 键，缺 `active` / `paused` / `draft` ⇒ 项目状态（active/paused/done/cancelled）与目标状态（active/draft/done/cancelled）导出时原码透出；`export_service.dart` 的 `_milestonesSummary` 硬编码中文 `未排期` 与全角括号 `（）`、全角分号 `；` ⇒ 英文导出也混入中文与全角标点。
+- **本批目标**：① `statusLabels` 补 `active` / `paused` / `draft` 三键（走 l10n）；② 任务摘要的未排期占位、左右括号、多条分隔符全部改由 `ExportLabels` 提供（zh 全角 / en 半角）；③ 保留「表里没有的状态码原样透出」语义；④ 新增 B111 专项测试并更新 l10n 计数与旧测试构造；⑤ 权威门禁 PASS；⑥ 更新台账 / 交接 / `AGENTS.md`。
+- **本批明确不做**：不动 `packages\**`；不做 `docs\handoff-b109-20261219.md` §9 第 2 项其余子项（导出弹窗区间文案——盘上 `export_service.dart` / `export_models.dart` / `export_dialog.dart` 均无 `ArgumentError` 抛点，与 B104 描述不符，留待另查；桌面全局检索）；不做 §9 第 3 项安卓 release 签名（需用户 keystore/决策）；不重打包、不发布、不 commit/push/tag（R3 未授权）。
+
+#### 66.2 开局盘上事实（回读）
+
+- `HEAD=0f0443a`，工作树含 B110 未提交改动：` M AGENTS.md`、` M docs/b81-ledger.md`、`?? docs/handoff-b110-20261220.md`；`reports\task51-gate.ps1` 已含 B110 白名单登记（改前 2218 行）。
+- 桌面用例基线 2030；l10n getter 计数 1052（byGetter / l10nAccessors）、总键数 1137（1052 + 6 + 79）。
+- 盘上 `statusLabels` 键名为 `'skip'`（不是 `skipped`）；`AppLocalizations.zh` / `.en` 为 `static const`。
+
+#### 66.3 实现（worker 写集；控制器零 `apps\**` / `packages\**` 改动）
+
+- l10n 新增 7 条 getter（`apps\desktop\lib\src\l10n\parts\settings.dart` 抽象 + zh + en；`l10n_keys.dart` 常量 + `byGetter`；`test\l10n_harness.dart` accessor；`test\l10n_base_test.dart` 计数）：
+  - `exportStatusActive`：zh `进行中` / en `Active`（键 `settings-export-status-active`）
+  - `exportStatusPaused`：zh `已暂停` / en `Paused`（`settings-export-status-paused`）
+  - `exportStatusDraft`：zh `草稿` / en `Draft`（`settings-export-status-draft`）
+  - `exportMilestoneUnscheduled`：zh `未排期` / en `Unscheduled`（`settings-export-milestone-unscheduled`）
+  - `exportMilestoneOpenParen`：zh `（` / en `(`（`settings-export-milestone-open-paren`）
+  - `exportMilestoneCloseParen`：zh `）` / en `)`（`settings-export-milestone-close-paren`）
+  - `exportMilestoneSeparator`：zh `；` / en 半角分号加空格（`settings-export-milestone-separator`）
+  - 计数实测：`byGetter.length = 1059`、`l10nAccessors.length = 1059`、总键数 `1144`（1059 + 6 + 79）。
+- `apps\desktop\lib\src\export\export_models.dart`：`ExportLabels` 新增 4 个必填字段 `milestoneUnscheduled` / `milestoneOpenParen` / `milestoneCloseParen` / `milestoneSeparator`；`statusLabels` 文档注释扩为覆盖 plan_item / todo / habit_checkin / project / goal 五套状态取值。
+- `apps\desktop\lib\src\export\export_dialog.dart`：`statusLabels` 补 `'active'` / `'paused'` / `'draft'`（取对应 `t.exportStatus*`）；构造 `ExportLabels` 时传入 4 个 milestone 字段。
+- `apps\desktop\lib\src\export\export_service.dart`：`_milestonesSummary(milestones, labels)` 去掉全部硬编码（`未排期`、`（`、`）`、`；`），改取 `labels.milestone*`；调用点 `_projectSection` 传 `labels`；`~` 与日期格式不变；缺键透出 `_statusText` 逻辑未动。
+- 旧测试适配：`apps\desktop\test\b104_export_test.dart` 与 `b108_export_project_goal_test.dart` 的 `_labels()` 补 4 个必填字段（中文值），b108 的「缺键原样透出」断言（`paused` / `draft` 不登记、原码透出）原样保留。
+- 新测试 `apps\desktop\test\b111_export_labels_test.dart`（4 条：L1 zh/en 真实 labels 含 8 旧键 + 3 新键 + 4 标点值；L2 zh 端到端状态中文化 + `Design（2026-01-10~2026-01-15）；Launch（未排期）`；L3 en 端到端 `Status=Active/Paused/Draft` + `Design(2026-01-10~2026-01-15); Launch(Unscheduled)` 且全文无全角/中文；L4 自定义 labels 缺键时仍输出 `Status=paused` / `Status=draft`）。
+- worker 自测：`flutter analyze --no-pub` 逐字 `No issues found! (ran in 11.1s)`；定向测试联跑 `+50: All tests passed!`（l10n_base 29 + b104 11 + b108 6 + b111 4，失败 0）。
+
+#### 66.4 门禁与写集
+
+- 门禁脚本白名单（控制器，仅登记）：`reports\task51-gate.ps1` `$patterns` B110 块后追加 B111 块 `'apps/desktop/test/b111_*.dart'`、`'docs/b111-*'`、`'docs/handoff-b111-*.md'`、`'reports/b111-*'`、`'reports/b111/*'`（`apps/desktop/lib/src/export/*`、`b104_*.dart`、`b108_*.dart`、l10n 相关 4 文件均已由 B104/B108 及更早白名单覆盖，无需重复登记）；改后 123,706 B / 2228 行、CR=2228 / LF=2228、非 ASCII=0、无 BOM；未改任何计数/阈值/判红规则。
+- 权威门禁：`reports\task51-gate.ps1 -ExpectDesktopTests 2034`；跑前 `Move-Item` 把 `apps\desktop\build\test_cache\build` 改名 `build_stale_b111_gate1`。
+- 结果（`reports\task51-gate\summary.txt` 盘上回读，副本 `reports\b111\gate-b111-run1.txt`，4,127 B）：`RUN_AT=2026-12-21 00:18:26`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`GATE_PROCESS_EXIT=0`、`DESKTOP_TESTS=2034` = `DESKTOP_EXPECTED=2034`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE` / `DESKTOP_BASELINE=1401` / `DESKTOP_DELTA=633`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`（仅 relay 装置 6 份 + `docs/b15-plan.md`）、`STATUS_LINES=13`、`HEAD=0f0443a`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCANNED=905` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`（清理 3 个过期测试缓存目录，均由 mavis-trash 回收站处理）；`summary.txt` 盘上 119 行。
+- 写集：worker 10 文件（3 export 源码 + 2 l10n 源码 + l10n_harness/l10n_base_test + b104/b108 测试 + 新 b111 测试）；控制器 `reports\task51-gate.ps1`（白名单）、`reports\b111\gate-b111-run1.txt`、`docs\b81-ledger.md` §66、`docs\handoff-b111-20261221.md`、`AGENTS.md` §7.35。`packages\**` 零改动。
+
+#### 66.5 边界与遗留（如实登记，不得记 PASS）
+
+① 未做界面肉眼验收（本批为导出逻辑修复，无 UI 布局改动；未重打包、未在真机/安装包上验收新导出文本）。② 「缺键原样透出」仍是有意语义（未知状态码不吞），新测试 L4 守住。③ `docs\handoff-b109-20261219.md` §9 第 2 项其余部分未动：导出弹窗区间文案（盘上无 `ArgumentError` 抛点，与 B104 交接描述不符，需另查落点）、桌面全局检索；§9 第 3 项安卓 release 签名规范化未动（需用户决策/keystore）。④ 未 commit / push / tag / 重打包 / 发布（R3 未触发）；B110 + B111 文档、白名单登记与源码改动均留在工作树。⑤ B104 交接 §5.7 与盘上代码不一致（导出弹窗无区间早于起始日的抛错/文案依赖），本批未修未删该历史记载。
+
+#### 66.6 本棒新增坑（候选，待并入 `AGENTS.md` §5）
+
+① **Markdown 导出渲染格式与字段级断言不同**：导出字段在 `ExportDocument` 里是 `label=value` 对，但 `buildExportMarkdown` 渲染成 `- 状态: x` / `- Status: x`（冒号 + 空格），测试须区分字段级与 Markdown 级断言。② **控制器 `Move-Item` 前不要 `Set-Location`**：本机沙箱硬策略会拒绝带工作目录切换的写/移动命令（"write/delete targets cannot be verified safely after a command working directory change"），直接用工作区相对路径即可。③ **派工前盘上 grep 核对既有键名**：`statusLabels` 实际键是 `skip` 不是 `skipped`，按假设写测试会假红。
+
+#### 66.7 下阶段建议（指针）
+
+- 见 `docs\handoff-b111-20261221.md` §7：① §9 第 3 项安卓 release 签名（需用户 keystore/决策）；② §9 第 2 项遗留（导出弹窗区间文案另查落点、桌面全局检索）；③ 若需发布本批修复，需用户 R3 授权重打包与发布；④ 工作树 B110 + B111 改动待用户授权 commit/push。
+- 数值起点：`-ExpectDesktopTests 2034`、`HEAD=0f0443a`、桌面用例 2034、l10n getter 1059 / 总键 1144。
+
+#### 66.8 真源
+
+上棒交接 `docs\handoff-b110-20261220.md`｜台账 §65 / §66｜`AGENTS.md` §7.34 / §7.35｜本棒交接 `docs\handoff-b111-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b111\gate-b111-run1.txt`）｜worker 自测摘要见本 §66.3。
+
+### 67. B112 循环任务起止日校验文案本地化（2026-12-21 · 原中文抛错透出 + 新建夹下界误导 · 控制器 + worker）
+
+#### 67.1 立项与背景（完整，供新会话直接接手）
+
+- **立项依据**：承 `docs\handoff-b111-20261221.md` §7 第 2 项子项「导出弹窗『区间完全早于生效起始日』文案口径（盘上无抛点，需另查落点）」。按用户既有口径「根因坐实 + 修复方向明确的明显缺陷直接按推荐方案修、不发问卷」直接立项。
+- **盘上真实根因（勘误归因）**：抛点不在导出模块，而在 `packages\core_data\lib\src\recurring.dart`：`create()` 把新规则起始日夹到创建当日（`resolvedStartDate = max(requestedStart, creationDay)`，原 ~198–204 行），随后若 `endDate < resolvedStartDate` 抛 `ArgumentError.value(endDate, 'endDate', '截止日不能早于起始日')`（原 ~221 行）；`update()` 在 `startDate` 非空且 `endDate < startDate` 时抛同一句（原 ~343 行）。导出模块 `export_dialog.dart` / `export_service.dart` / `export_models.dart` 全盘 grep 无 `ArgumentError` 抛点、无夹下界：显式早于启用日期的区间照常导出（`resolveStartDate = options.startDate ?? defaultStartDate`）。
+- **缺陷**：`apps\desktop\lib\src\widgets\recurring_task_dialog.dart` 的 `_submit` catch 后走 `_errorMessage(error)`（原 ~868–876 行）把 `ArgumentError.message` 原文显示到 `_error` ⇒ 英文界面漏出中文「截止日不能早于起始日」；且新建时起始日被夹到创建当日后报错，文案未说明「新建规则从创建当日起生效」，误导用户。
+- **本批目标**：① l10n 新增 2 条 getter（新建夹下界场景 / 编辑普通场景）；② `recurring_task_dialog.dart` `_submit` 在调用仓储前做本地化日期区间校验（新建镜像仓储夹下界规则；编辑比较两端），不通过则显示本地化文案且不调仓储；③ catch 中若仓储错误原文为 `截止日不能早于起始日`，按新建/编辑映射到对应本地化 getter，其他错误处理不变；④ 新增 `b112_recurring_date_error_test.dart` 4 条（含导出回归锁定真实行为）；⑤ 权威门禁 PASS；⑥ 更新台账 / 交接 / `AGENTS.md`。
+- **本批明确不做**：不动 `packages\**`；不做桌面全局检索；不做安卓 release 签名规范化（需用户 keystore/决策）；不重打包、不发布、不 commit/push/tag（R3 未授权）；不改 `docs\handoff-b104-*` 等历史文档，仅在 B112 台账/交接记录勘误归因。
+
+#### 67.2 开局盘上事实（回读）
+
+- `HEAD=0f0443a`，工作树含 B110 + B111 未提交改动（`AGENTS.md`、`docs/b81-ledger.md`、B111 源码/测试 10 文件、新 `apps/desktop/test/b111_export_labels_test.dart`，未跟踪 `docs/handoff-b110-20261220.md`、`docs/handoff-b111-20261221.md`）；`reports\task51-gate.ps1` 已含 B110/B111 白名单登记。
+- 桌面用例基线 2034；core_data 523 / core_db 238 / core_domain 110 / core_sync 177；l10n getter 计数 1059（`byGetter` / `l10nAccessors`）、总键数 1144（1059 + 6 + 79）。
+- 既有覆盖：`packages\core_data\test\b104_recurring_backfill_test.dart:132` 已有「夹下界之后，截止日早于生效起始日 ⇒ ArgumentError（不留死规则）」用例。
+
+#### 67.3 实现（worker 写集 6 文件；控制器零 `apps\**` / `packages\**` 改动）
+
+- l10n 新增 2 条 getter（`apps\desktop\lib\src\l10n\parts\dialog.dart` 抽象 + zh + en；`l10n_keys.dart` 常量 + `byGetter`；`test\l10n_harness.dart` accessor；`test\l10n_base_test.dart` 计数 1059→1061、1144→1146）：
+  - `dialogRecurringEndBeforeEffectiveStart`：zh `截止日期不能早于生效起始日（新建规则从创建当日起生效）` / en `End date cannot be earlier than the effective start date (new rules take effect on creation day)`（键 `dialog-recurring-end-before-effective-start`）
+  - `dialogRecurringEndBeforeStart`：zh `截止日期不能早于起始日期` / en `End date cannot be earlier than the start date`（键 `dialog-recurring-end-before-start`）
+  - 计数实证（`l10n_base_test.dart` 通过断言）：`L10nKeys.byGetter.length = 1061`、`l10nAccessors.length = 1061`、唯一键总数 `1146`（1061 + 6 + 79），键集合与访问器键集合一致。
+- `apps\desktop\lib\src\widgets\recurring_task_dialog.dart` `_submit`：调用仓储前本地校验——`rawStart` / `rawEnd` 取 trim 后空串视为 `null`；新建（`existing == null && todayOn != null`）按域层 `effectiveRecurringStartDate(rawStart, creationDay)` + `isWithinRecurringRange(requestedStart, creationDay, null)` 夹出有效起始日（`creationDay = isoDate(todayOn)`，与仓储同口径），`rawEnd` 非空且不在 `[effectiveStart, ∞)` ⇒ `setState(_error = l10n.dialogRecurringEndBeforeEffectiveStart)` 并 return；编辑（`existing != null && startOn != null && endOn != null` 且 `end` 不在 `[start, ∞)`）⇒ `l10n.dialogRecurringEndBeforeStart` 并 return。`catch` 中若 `error is ArgumentError && raw == '截止日不能早于起始日'`，按 `existing == null` 映射到 getter(1) / getter(2)；其他错误仍走 `_errorMessage` 原样。
+  - 校验复用域层函数（而非字符串比较）；`todayProvider` 沿用弹窗既有来源（与 b104 测试夹具同源真实时钟）。
+- 文件属性（盘上回读）：`dialog.dart` 46,147 B / 1,347 行；`l10n_keys.dart` 200,095 B / 4,743 行；`l10n_harness.dart` 96,533 B / 1,689 行；`l10n_base_test.dart` 42,263 B / 916 行；`recurring_task_dialog.dart` 34,983 B / 957 行；`b112_recurring_date_error_test.dart` 14,745 B / 442 行；均 LF、无 BOM、`print(` = 0。
+- 新测试 `apps\desktop\test\b112_recurring_date_error_test.dart`（4 条，≤6）：
+  - T1：英文新建（start=end=昨天，早于创建日）显示英文 getter(1)、无中文字符串、对话框保留、未落库；
+  - T2：中文新建显示中文 getter(1)、未落库；
+  - T3：编辑既有行（直接插库构造 `startDate > endDate`）显示 getter(2)、行未变；
+  - T4：导出回归（`ExportService` 默认起点 = 启用日期；显式 start/end 均早于启用日期不抛错、不夹取，`document.rangeStart/rangeEnd` 等于所选、导出成功）。
+- worker 自测：`flutter analyze --no-pub` 逐字 `No issues found! (ran in 35.2s)`；定向联跑 `b112_recurring_date_error_test.dart` + `l10n_base_test.dart` + `b104_recurring_backfill_test.dart` + `b104_export_test.dart` ⇒ `00:28 +47: All tests passed!`（EXIT=0）。worker 端 `Move-Item` 被本机权限策略拦截未执行，直接跑测试未遇 OS Error 183。
+
+#### 67.4 门禁与写集
+
+- 门禁脚本白名单（控制器，仅登记）：`reports\task51-gate.ps1` `$patterns` B111 块后追加 B112 块 `'apps/desktop/test/b112_*.dart'`、`'docs/b112-*'`、`'docs/handoff-b112-*.md'`、`'reports/b112-*'`、`'reports/b112/*'`（`l10n_keys.dart`、`parts/dialog.dart`、`recurring_task_dialog.dart`、`l10n_base_test.dart`、`l10n_harness.dart` 及 b104 测试均已由此前批次白名单覆盖，无需重复登记）；改后 124,352 B / 2,240 行、CR=2,240 / LF=2,240、非 ASCII=0、无 BOM；未改任何计数/阈值/判红规则。
+- 权威门禁：`reports\task51-gate.ps1 -ExpectDesktopTests 2038`；跑前 `Move-Item` 把 `apps\desktop\build\test_cache\build` 改名 `build_stale_b112_gate1`（门禁收尾 `CACHE_TRIM` 由 `mavis-trash` 回收）。
+- 结果（`reports\task51-gate\summary.txt` 盘上回读，副本 `reports\b112\gate-b112-run1.txt`，4,167 B / 121 行）：`RUN_AT=2026-12-21 08:24:48`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2038` = `DESKTOP_EXPECTED=2038`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE` / `DESKTOP_BASELINE=1401` / `DESKTOP_DELTA=637`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`（仅 relay 装置 6 份 + `docs/b15-plan.md`）、`STATUS_LINES=17`、`HEAD=0f0443a`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCANNED=905` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`（`CACHE_TRIM_TRASHED=1`）；本次 summary 无 `GATE_PROCESS_EXIT` 行（不登记该键）。
+- 写集：worker 6 文件（`parts\dialog.dart`、`l10n_keys.dart`、`l10n_harness.dart`、`l10n_base_test.dart`、`recurring_task_dialog.dart`、新建 `b112_recurring_date_error_test.dart`）；控制器 `reports\task51-gate.ps1`（白名单）、`reports\b112\gate-b112-run1.txt`、`docs\b81-ledger.md` §67、`docs\handoff-b112-20261221.md`、`AGENTS.md` §7.36。`packages\**` 零改动。
+
+#### 67.5 边界与遗留（如实登记，不得记 PASS）
+
+① 未做界面肉眼验收；未重打包、未发布、未 commit/push/tag（R3 未授权）；`HEAD=0f0443a`，B110 + B111 + B112 的文档、白名单与源码改动均留在工作树。② T1/T2/T3 是端到端行为断言：证明界面显示本地化文案且不写库，但若客户端校验被移除，仓储抛错经 `catch` 映射后外部表现相同 ⇒ 未单独分层验证「客户端拦截」与「catch 映射」两条路径，如需分层验证可另加单测。③ 新建校验的「创建当天」沿用弹窗既有 `todayProvider`；与仓储 `nowMillis()` 极端跨午夜时由 `catch` 映射兜底。④ 导出弹窗盘上真实行为已被 T4 锁定（显式早于启用日期的区间不抛错、不夹取）；B104 交接 §5.7 与盘上代码不一致的历史记载未删未改，仅在本节记录归因。⑤ §7 其余项（安卓 release 签名、桌面全局检索、Windows/Android 观感验收）未动。
+
+#### 67.6 本棒新增坑（候选，待并入 `AGENTS.md` §5）
+
+① **worker 子会话同样不得「先 Set-Location 再 Move-Item」**：本机权限策略拦截（worker 尝试挪 `test_cache` 失败，未挪也未触发 OS Error 183）；挪缓存交控制器或直接用工作区相对路径。② **文档记载的「抛点归属」要全盘核实**：B104/B111 记载的「导出弹窗区间文案」真实抛点在 `packages\core_data\lib\src\recurring.dart`，导出模块无抛点；先 grep 全仓再派工。③ **行数口径固定**：`Get-Content` 行数比按 LF 切分少 1（末尾换行），台账登记文件行数时同一文件用同一口径。
+
+#### 67.7 下阶段建议（指针）
+
+- 见 `docs\handoff-b112-20261221.md` §7：① §9 第 3 项安卓 release 签名（需用户 keystore/决策）；② 桌面全局检索（需用户拍板范围）；③ 若需发布 B110–B112 修复，需用户 R3 授权（版本抬升 + 重打包 + 发布）；④ 工作树 B110 + B111 + B112 改动待用户授权 commit/push；⑤ Windows / Android 1.2.25 界面逐页观感验收（用户肉眼）。
+- 数值起点：`-ExpectDesktopTests 2038`、`HEAD=0f0443a`、桌面用例 2038、l10n getter 1061 / 总键 1146。
+
+#### 67.8 真源
+
+上棒交接 `docs\handoff-b111-20261221.md`｜台账 §66 / §67｜`AGENTS.md` §7.35 / §7.36｜本棒交接 `docs\handoff-b112-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b112\gate-b112-run1.txt`）｜worker 自测摘要见本 §67.3。
+### 68. B113 循环任务起止日校验两条路径分层单测（客户端拦截 vs catch 映射 · 控制器 + worker）
+
+#### 68.1 立项与背景（完整，供新会话直接接手）
+
+- **立项依据**：承 `docs\handoff-b112-20261221.md` §7 第 6 项「（可选低风险）为 B112 的『客户端拦截 vs catch 映射』两条路径补分层单测」。该项无需用户决策、无需 R3 授权，按「根因明确 + 代价可逆 + 有判别性测试兜底 ⇒ 直接做」口径直接立项（未发问卷）。
+- **背景缺口**：B112 `b112_recurring_date_error_test.dart` T1–T3 是端到端行为断言：证明界面显示本地化文案且不写库；但若客户端校验被移除，仓储抛 `ArgumentError('截止日不能早于起始日')` 经 `catch` 映射后外部表现相同 ⇒ 两条路径未被判别性区分。
+- **本批目标**：① 把 `recurring_task_dialog.dart` `_submit` 内的客户端日期校验与 catch 映射做零行为变更抽取，成为可纯单测的公开函数；② 新增 `b113_recurring_date_paths_test.dart`（5 条：3 条纯单测 + 2 条判别性 Widget 测试）；③ 权威门禁 PASS（桌面 2038→2043）；④ 更新台账 / 交接 / `AGENTS.md`。
+- **本批明确不做**：不动 `packages\**`；不改 l10n 文案与键；不重打包 / 不发布 / 不 commit / 不 push（R3 未授权）；不做安卓 release 签名、桌面全局检索、观感验收。
+
+#### 68.2 开局盘上事实（回读）
+
+- `HEAD=0f0443a`；工作树含 B110+B111+B112 未提交改动 + 新未跟踪 `apps/desktop/test/b113_recurring_date_paths_test.dart`；桌面用例基线 2038；l10n getter 1061 / 总键 1146（本批未改 l10n，计数不变）。
+- `recurring_task_dialog.dart` 已在 `reports\task51-gate.ps1` 白名单内；B112 原 `_submit` 的校验段与 catch 段均在 `_submit` 内，`_errorMessage` 为私有函数。
+
+#### 68.3 实现（worker 写集 2 文件；控制器零 `apps\**` / `packages\**` 改动）
+
+- **worker 子会话**（task `bg_e6c503fd-2142-4529-9b2c-8d5ab18ca955`，status=succeeded）：
+  - `apps\desktop\lib\src\widgets\recurring_task_dialog.dart`（盘上 36,672 B / 1,011 行，LF、无 BOM、`print(` = 0）：新增公开 `enum RecurringDateRangeError { endBeforeEffectiveStart, endBeforeStart }` 与两个公开纯函数（约 906–978 行）：
+    - `recurringDialogDateRangeError({required bool isEditing, String? startDate, String? endDate, String? today})`：原样镜像 `_submit` 的客户端校验——新建时 `todayOn = parseIsoDate(today)` 为 null 直接放行；`rawEnd` 与 `endOn` 非空时按域层 `effectiveRecurringStartDate(rawStart, creationDay)` + `isWithinRecurringRange(requestedStart, creationDay, null)` 夹出有效起始日，`!isWithinRecurringRange(rawEnd, effectiveStart, null)` ⇒ `endBeforeEffectiveStart`；编辑时 `startOn`、`endOn` 非空且 `!isWithinRecurringRange(rawEnd, rawStart, null)` ⇒ `endBeforeStart`；否则返回 null。
+    - `recurringDialogSubmitErrorMessage({required Object error, required bool isEditing, required AppLocalizations l10n})`：`_errorMessage(error)` 取原文，若 `error is ArgumentError && raw == '截止日不能早于起始日'` 则按 `isEditing` 映射到 `l10n.dialogRecurringEndBeforeStart` / `l10n.dialogRecurringEndBeforeEffectiveStart`，其余返回原文。
+    - `_submit` 改为调用这两个函数（约 270–287 行校验段、约 378–393 行 catch），删掉不再使用的 `rawStart` / `rawEnd` / `startOn` / `endOn`，保留 `todayOn` / `today`。行为等价、零 l10n 改动。
+  - 新建 `apps\desktop\test\b113_recurring_date_paths_test.dart`（盘上 17,969 B / 550 行，LF、无 BOM、`print(` = 0），5 条：
+    - T1 · 纯单测：客户端校验（新建）——`recurringDialogDateRangeError` 新建场景各分支；
+    - T2 · 纯单测：客户端校验（编辑）——`recurringDialogDateRangeError` 编辑场景各分支；
+    - T3 · 纯单测：catch 映射——`recurringDialogSubmitErrorMessage` 的 zh / en 映射与未映射错误原样透出；
+    - T4 · Widget 判别性红样本（客户端拦截）：`Harness` language=en、`todayProvider` override 为真实明天；新建默认起始日=明天，把起始日与截止日都改为真实今天后保存 ⇒ 界面显示英文 `dialogRecurringEndBeforeEffectiveStart`、无仓储中文原文、面板保留、`repos.recurring.listActive()` 为空（断言 reason：客户端拦截发生在调仓储之前）。若移除客户端校验，仓储按真实时钟（创建日=今天）写入成功 ⇒ T4 变红；
+    - T5 · Widget 判别性红样本（catch 映射）：language=en、`todayProvider` override 为真实昨天；不改起始日（默认=昨天）、只把截止日选成昨天后保存 ⇒ 客户端按昨天放行并调用仓储，仓储按真实时钟（创建日=今天）夹下界后抛 `截止日不能早于起始日`，catch 映射为英文 `dialogRecurringEndBeforeEffectiveStart`、无中文原文、面板保留、`listActive()` 为空（断言 reason：仓储抛错不得写库）。
+- **worker 自测**：`flutter analyze --no-pub` 逐字 `No issues found! (ran in 8.0s)`（ANALYZE_EXIT=0）；定向 `flutter test --no-pub test/b113_recurring_date_paths_test.dart test/b112_recurring_date_error_test.dart test/l10n_base_test.dart --reporter compact` ⇒ `00:08 +38: All tests passed!`（TEST_EXIT=0；5 + 4 + 29 = 38）。未改其他文件，未 commit/push。
+
+#### 68.4 门禁与写集
+
+- **门禁脚本白名单**（控制器，仅登记）：`reports\task51-gate.ps1` `$patterns` B112 块后追加 B113 块 `'apps/desktop/test/b113_*.dart'`、`'docs/b113-*'`、`'docs/handoff-b113-*.md'`、`'reports/b113-*'`、`'reports/b113/*'`；改后 124,937 B / CR=2,251 / LF=2,251、非 ASCII=0、无 BOM；未改任何计数/阈值/判红规则。
+- **权威门禁**：`reports\task51-gate.ps1 -ExpectDesktopTests 2043`；跑前 `Move-Item` 把 `apps\desktop\build\test_cache\build` 改名 `build_stale_b113_gate1`（门禁收尾 `CACHE_TRIM` 由 `mavis-trash` 回收，`CACHE_TRIM_TRASHED=1`）。
+- **结果**（`reports\task51-gate\summary.txt` 盘上回读，副本 `reports\b113\gate-b113-run1.txt`，4,257 B / 123 行，CR=123 / LF=123、无 BOM）：`RUN_AT=2026-12-21 08:41:41`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2043` = `DESKTOP_EXPECTED=2043`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE` / `DESKTOP_BASELINE=1401` / `DESKTOP_DELTA=642`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`（仅 relay 装置 6 份 + `docs/b15-plan.md`）、`STATUS_LINES=19`、`HEAD=0f0443a`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCANNED=905` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`；`GATE_INVOKE_EXIT=0` 见后台任务输出尾部（summary 无该键）。
+- **写集**：worker 2 文件（`recurring_task_dialog.dart`、新建 `b113_recurring_date_paths_test.dart`）；控制器 `reports\task51-gate.ps1`（白名单）、`reports\b113\gate-b113-run1.txt`、`docs\b81-ledger.md` §68、`docs\handoff-b113-20261221.md`、`AGENTS.md` §7.37。`packages\**` 零改动。
+
+#### 68.5 边界与遗留（如实登记，不得记 PASS）
+
+① 未做界面肉眼验收；未重打包 / 未发布 / 未 commit / 未 push / 未 tag（R3 未授权）；`HEAD=0f0443a`，B110–B113 改动均留在工作树。② T4/T5 的判别性来自 `todayProvider` 与仓储真实时钟的刻意错位（界面「今天」与仓储「今天」不同日），依赖测试夹具仓储读取真实系统时钟。③ `_errorMessage` 仍为私有，T3 覆盖的是 `recurringDialogSubmitErrorMessage` 的映射分支与未映射透传分支。④ §7 其余项（安卓 release 签名、桌面全局检索、发布、commit/push、观感验收）未动。
+
+#### 68.6 本棒新增坑（候选，待并入 `AGENTS.md` §5）
+
+① **同一条命令里混写文件 + `Move-Item` 会被 MCode 沙箱拒**（报 `recursive write/delete target cannot be verified inside the workspace`）：拆成两条命令、用工作区相对路径（不用 `Join-Path (Get-Location)` 拼绝对目标）即过。② **PowerShell 行内核对换行别把反引号转义拼进双引号字符串**（本机报「字符串缺少终止符」）：改用 `[char]13` / `[char]10` 或按字节 `Where-Object { $_ -eq 10 }` 计数。③ **后台门禁任务 stdout 只在终态后可见**：进度看 `reports\task51-gate\*` 文件 `LastWriteTime` 判断阶段（desktop.analyze → desktop.test → core_* → summary.txt）。
+
+#### 68.7 下阶段建议（指针）
+
+- 见 `docs\handoff-b113-20261221.md` §7：① §9 第 3 项安卓 release 签名（需用户 keystore/决策）；② 桌面全局检索（需用户拍板范围）；③ 若需发布 B110–B113，需用户 R3 授权（版本抬升 + 重打包 + 发布）；④ 工作树 B110–B113 改动待用户授权 commit/push；⑤ Windows / Android 1.2.25 界面逐页观感验收（用户肉眼）。
+- 数值起点：`-ExpectDesktopTests 2043`、`HEAD=0f0443a`、桌面用例 2043、l10n getter 1061 / 总键 1146。
+
+#### 68.8 真源
+
+上棒交接 `docs\handoff-b112-20261221.md`｜台账 §67 / §68｜`AGENTS.md` §7.36 / §7.37｜本棒交接 `docs\handoff-b113-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b113\gate-b113-run1.txt`）｜worker 自测摘要见本 §68.3。
+
+### 69. B114 B110–B113 四批改动提交并推送（清空工作树 · 零新功能 · 控制器单棒）
+
+#### 69.1 立项与背景（完整，供新会话直接接手）
+
+- **立项依据**：承 `docs\handoff-b113-20261221.md` §7 第 4 项「工作树里 B110–B113 的文档、白名单登记与源码改动均未 commit/push（`HEAD=0f0443a`），需用户授权 git 写操作」。用户 2026-12-21 当轮问卷选「提交并推送 B110–B113（推荐）」⇒ 授权范围 = **只提交 + 推送**，明确不含抬版本 / 重打包 / 发布 / 打 tag。
+- **背景**：B110（1.2.25 真机装机验收）、B111（导出字段 l10n 修复）、B112（循环任务起止日校验文案本地化）、B113（两条路径分层单测）四棒各自已跑过权威门禁并 PASS，但成果全部滞留工作树，仓库历史停在 B109 收口的 `0f0443a`，四棒期间持续暴露于误操作丢失风险。
+- **本批目标**：① 控制器亲跑权威门禁复核（`-ExpectDesktopTests 2043`），以 `reports\task51-gate\summary.txt` 的 `RUN_AT` 为准；② 分两批落库（产品批 = 源码 + 测试；文档批 = 台账 / 交接 / `AGENTS.md`，沿用 B68 / B94 先例）；③ `git push origin main`，AHEAD/BEHIND 归零、工作树干净；④ 更新台账 §69 / `AGENTS.md` §7.38 / `docs\handoff-b114-20261221.md`。
+- **本批明确不做**：不抬版本（源码版本仍 `1.2.25+23`）、不重打包、不替换站内包、不打 tag、不发 GitHub Release、不做界面肉眼验收、不动安卓 release 签名、不做桌面全局检索、零 worker、零 `packages\**` 改动。
+
+#### 69.2 开局盘上事实（回读）
+
+- `HEAD=0f0443a`；`git branch -vv` = `main` 跟踪 `origin/main` 且同点；remote = `https://github.com/kizemo/fluxlog.git`。
+- 工作树 tracked 改动 13 文件（`git diff --stat` = **+586 −17**）：`AGENTS.md`、`docs\b81-ledger.md`、`apps\desktop\lib\src\export\export_dialog.dart`、`export_models.dart`、`export_service.dart`、`apps\desktop\lib\src\l10n\l10n_keys.dart`、`l10n\parts\dialog.dart`、`l10n\parts\settings.dart`、`apps\desktop\lib\src\widgets\recurring_task_dialog.dart`、`apps\desktop\test\b104_export_test.dart`、`b108_export_project_goal_test.dart`、`l10n_base_test.dart`、`l10n_harness.dart`。
+- 未跟踪 7 文件：新测试 `apps\desktop\test\b111_export_labels_test.dart`（309 行）、`b112_recurring_date_error_test.dart`（399 行）、`b113_recurring_date_paths_test.dart`（514 行）；新交接 `docs\handoff-b110-20261220.md`（51 行）、`handoff-b111-20261221.md`（53 行）、`handoff-b112-20261221.md`（58 行）、`handoff-b113-20261221.md`（58 行）。
+- **门禁脚本本体不入版本库**：`.gitignore` 第 57 行 `reports/` 整目录被忽略 ⇒ `reports\task51-gate.ps1` 的 `$patterns` 白名单是本机状态，不随 commit 分发。
+- 分发现状（本棒未动）：`release\` 顶层 exe 实测 1 个 = `fluxlog-Setup-1.2.25.exe`（24,219,742 B，sha16 `48689C35E6E083D1`）；站内 aiec.fun 已是 1.2.25（`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS`）；安卓 release 仍用 debug 签名（`apps\desktop\android\app\build.gradle.kts:37` = `signingConfig = signingConfigs.getByName("debug")`）。
+- 上轮门禁终值（盘上回读 `reports\task51-gate\summary.txt`）：`RUN_AT=2026-12-21 08:41:41`、`DESKTOP_TESTS=2043`、`GATE_VERDICT=PASS`、`HEAD=0f0443a`、`AHEAD=0`。
+
+#### 69.3 门禁与写集
+
+- **权威门禁（控制器亲跑）**：`reports\task51-gate.ps1 -ExpectDesktopTests 2043`；跑前控制器 `Move-Item` 把 `apps\desktop\build\test_cache\build` 改名 `build_stale_b114_gate1`（改名不删；门禁收尾 `CACHE_TRIM` 由 `mavis-trash` 回收，`CACHE_TRIM_ITEM=build_stale_b114_gate1 RESULT=TRASHED EXIT=0`）。
+- **结果**（`reports\task51-gate\summary.txt` 盘上回读，副本 `reports\b114\gate-b114-run1.txt`，4,323 B / CR=125 / LF=125、无 BOM）：`RUN_AT=2026-12-21 10:03:06`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2043` = `DESKTOP_EXPECTED=2043`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE` / `DESKTOP_BASELINE=1401` / `DESKTOP_DELTA=642`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=7`、`STATUS_LINES=21`（STATUS_PATHS 列 21 条，含本棒新建 `docs\handoff-b114-20261221.md`）、`HEAD=0f0443a`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCANNED=905` / `PS1_NEW_NON_ASCII=0` / `PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_LOCAL_VERDICT=PASS` / `SITE_PUBLIC_VERDICT=PASS` / `SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`、`GATE_INVOKE_EXIT=0`。
+- **门禁脚本改动（控制器，仅登记）**：`reports\task51-gate.ps1` `$patterns` 追加 B114 段 `'docs/b114-*'`、`'docs/handoff-b114-*.md'`、`'reports/b114-*'`、`'reports/b114/*'`；改后 125,334 B / CR=2,259 / LF=2,259、非 ASCII=0、无 BOM；未改任何计数 / 阈值 / 判红规则。**该脚本位于 `.gitignore` 第 57 行 `reports/` 内 ⇒ 不进版本库**，白名单登记是本机状态。
+- **git 收口（用户当轮授权「提交并推送 B110–B113」，范围仅 commit + push）**：
+  - **产品批 = `02b824a`**（14 文件 / +1,645 −13；subject 英文）：7 个 `apps\desktop` 源文件改（3 个 export + 3 个 l10n + `recurring_task_dialog.dart`）+ 4 个既有测试改 + 3 个新测试文件（`b111_export_labels_test.dart` / `b112_recurring_date_error_test.dart` / `b113_recurring_date_paths_test.dart`）。**已推送**：`git push origin main` ⇒ `0f0443a..02b824a main -> main`，`PUSH_EXIT=0`，推送后 AHEAD/BEHIND = 0 0。
+  - **文档批 = 紧随其后的第二个 commit**（7 文件：`AGENTS.md` + `docs\b81-ledger.md` + `docs\handoff-b110-20261221.md` … `handoff-b114-20261221.md`），subject 英文，中文台账节号 / 证据指针放 body；其 sha 与推送结果由「收口补批」记录（§69.3 末条）。
+  - **写集**：本棒零 `apps\**` / `packages\**` 源码改动、零 worker；门禁脚本与 `reports\` 证据属本机装置（`reports/` 被 `.gitignore` 忽略），不进版本库。
+
+#### 69.4 边界与遗留（如实登记，不得记 PASS）
+
+① **未抬版本 / 未重打包 / 未发布 / 未打 tag / 未发 GitHub Release / 未替换站内包**（R3 未授权；本棒只做 git 提交与推送）。② **未做界面肉眼验收**；Windows / Android 1.2.25 逐页观感仍是遗留项（B110 起未动）。③ **B111–B113 的修复不在任何已发布安装包里**：站内与 GitHub 上的 1.2.25 是 B109 产物，不含 B111（导出字段 l10n）、B112（循环任务日期文案本地化）、B113（分层单测）；要让用户拿到须另走 1.2.26 发版流程。④ **门禁脚本与 `reports\` 证据不入库**：新机器 / 新会话须重新登记 B1xx 白名单，否则 `OUT_OF_SET` 判红。⑤ `packages\**` 零改动；本棒零 worker；未改任何门禁计数 / 阈值 / 判红规则。⑥ 门禁只证明代码树全绿，不等于安装包全绿 —— 本棒未重打包，无新包证据。
+
+#### 69.5 本棒新增坑（候选，待并入 `AGENTS.md` §5）
+
+① **`reports\` 整目录在 `.gitignore` 内 ⇒ 门禁脚本本体与门禁证据都不进版本库**：`$patterns` 白名单是本机状态，新会话 / 新机器必须重新登记 `apps/desktop/test/bNNN_*.dart`、`docs/bNNN-*`、`docs/handoff-bNNN-*.md`、`reports/bNNN-*`、`reports/bNNN/*`，否则 `OUT_OF_SET` 判红。② **`.gitattributes` 已钉死行尾**（`*.md text eol=lf`、`*.ps1 text eol=crlf`、`*.dart text eol=lf`）：工作树里 `AGENTS.md` / `docs\b81-ledger.md` 仍是旧检出的 CRLF，commit 时按 clean filter 归一为 LF，不产生 diff 噪声，git 打印的 `CRLF will be replaced by LF` 提示可忽略。③ **commit 用白名单路径逐个 `git add`**，不要 `git add -A` / `git add .`：本仓本地产物多，逐路径 add 才能杜绝误入库。④ **提交分两批（产品批 → 文档批）**：文档批要写产品批的 sha，顺序反了就写不上；两批 subject 都用英文（R9），中文台账节号 / 证据指针放 body。
+
+#### 69.6 下阶段建议（指针）
+
+- 见 `docs\handoff-b114-20261221.md` §7：① 观感验收（用户肉眼，Windows / Android 1.2.25 逐页）；② 发版 1.2.26（需用户 R3 授权：版本抬升 + 重打包 + 站内 + GitHub Release + tag）；③ 桌面全局检索（需用户拍板范围）；④ 安卓 release 签名规范化（需用户提供 keystore）；⑤ git 写操作授权本棒已用尽，再动 git 需再次授权。
+- 数值起点：`-ExpectDesktopTests 2043`、桌面用例 2043 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177、l10n getter 1061 / 总键 1146、源码版本仍 `1.2.25+23`。
+
+#### 69.7 真源
+
+上棒交接 `docs\handoff-b113-20261221.md`｜台账 §68 / §69｜`AGENTS.md` §7.37 / §7.38｜本棒交接 `docs\handoff-b114-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b114\gate-b114-run1.txt`）。
