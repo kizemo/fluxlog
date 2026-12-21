@@ -4683,7 +4683,8 @@ worker 报告：按钮文案原写「在今日页打开这一天 / Open this day
 
 #### 71.3 文档批与收口
 
-（本节在文档批提交后回填：文档批 sha、push 结果、最终工作树状态。）
+- 文档批 `603dc05`（6 文件 / +498 −0：`AGENTS.md` §7.40、`docs\b81-ledger.md` §71、`docs\b115-plan.md`、`docs\b116-plan.md`、`docs\handoff-b115-20261221.md`、`docs\handoff-b116-20261221.md`；subject `docs: record B116 gate, 1.2.26 release and closeout`）→ push `bcb4e40..603dc05`，`origin/main = 603dc05`，AHEAD/BEHIND = 0 0，工作树干净。
+- 提交历史：`0b9c10d`（B114 收口）→ `bcb4e40`（B116 产品批）→ `603dc05`（B116 文档批）。
 
 #### 71.4 边界与遗留（如实登记，不得记 PASS）
 
