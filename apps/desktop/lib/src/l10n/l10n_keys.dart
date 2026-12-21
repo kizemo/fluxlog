@@ -1842,6 +1842,14 @@ abstract final class L10nKeys {
   static const String dialogRecurringDurationInvalid =
       'dialog-recurring-duration-invalid';
 
+  /// 校验失败：新建规则的截止日早于生效起始日（从创建当日起生效）。
+  static const String dialogRecurringEndBeforeEffectiveStart =
+      'dialog-recurring-end-before-effective-start';
+
+  /// 校验失败：编辑规则的截止日早于起始日。
+  static const String dialogRecurringEndBeforeStart =
+      'dialog-recurring-end-before-start';
+
   /// 字段名：标题（必填）。
   static const String dialogRecurringTitleLabel =
       'dialog-recurring-title-label';
@@ -3231,6 +3239,34 @@ abstract final class L10nKeys {
   static const String settingsExportFieldNextAction =
       'settings-export-field-next-action';
 
+  /// 导出状态：进行中（项目 / 目标 `active`）。
+  static const String settingsExportStatusActive =
+      'settings-export-status-active';
+
+  /// 导出状态：已暂停（项目 `paused`）。
+  static const String settingsExportStatusPaused =
+      'settings-export-status-paused';
+
+  /// 导出状态：草稿（目标 `draft`）。
+  static const String settingsExportStatusDraft =
+      'settings-export-status-draft';
+
+  /// 导出任务摘要：未排期。
+  static const String settingsExportMilestoneUnscheduled =
+      'settings-export-milestone-unscheduled';
+
+  /// 导出任务摘要：左括号。
+  static const String settingsExportMilestoneOpenParen =
+      'settings-export-milestone-open-paren';
+
+  /// 导出任务摘要：右括号。
+  static const String settingsExportMilestoneCloseParen =
+      'settings-export-milestone-close-paren';
+
+  /// 导出任务摘要：多条之间的分隔符。
+  static const String settingsExportMilestoneSeparator =
+      'settings-export-milestone-separator';
+
   // ---------------------------------------------------------------------------
   // 对照表
   // ---------------------------------------------------------------------------
@@ -3321,6 +3357,14 @@ abstract final class L10nKeys {
     'exportFieldControllable': settingsExportFieldControllable,
     'exportFieldUncontrollable': settingsExportFieldUncontrollable,
     'exportFieldNextAction': settingsExportFieldNextAction,
+    // B111：项目 / 目标状态 + 任务摘要标点 7 条
+    'exportStatusActive': settingsExportStatusActive,
+    'exportStatusPaused': settingsExportStatusPaused,
+    'exportStatusDraft': settingsExportStatusDraft,
+    'exportMilestoneUnscheduled': settingsExportMilestoneUnscheduled,
+    'exportMilestoneOpenParen': settingsExportMilestoneOpenParen,
+    'exportMilestoneCloseParen': settingsExportMilestoneCloseParen,
+    'exportMilestoneSeparator': settingsExportMilestoneSeparator,
     'sectionSnapshots': settingsSectionSnapshots,
     'snapshotBackupNow': settingsSnapshotBackupNow,
     'snapshotBackupHint': settingsSnapshotBackupHint,
@@ -4013,6 +4057,9 @@ abstract final class L10nKeys {
     'dialogRecurringWeekdayRequired': dialogRecurringWeekdayRequired,
     'dialogRecurringTimeInvalid': dialogRecurringTimeInvalid,
     'dialogRecurringDurationInvalid': dialogRecurringDurationInvalid,
+    'dialogRecurringEndBeforeEffectiveStart':
+        dialogRecurringEndBeforeEffectiveStart,
+    'dialogRecurringEndBeforeStart': dialogRecurringEndBeforeStart,
     'dialogRecurringTitleLabel': dialogRecurringTitleLabel,
     'dialogRecurringStartLabel': dialogRecurringStartLabel,
     'dialogRecurringDurationLabel': dialogRecurringDurationLabel,

@@ -267,6 +267,25 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
     final String today = ref.read(todayProvider);
     final DateTime? todayOn = parseIsoDate(today);
 
+    // 起止日期范围校验（B112；B113 抽成 [recurringDialogDateRangeError]）：
+    // 与仓储层同口径 —— 新建时先按「创建当日起生效」夹出有效起始日，再拦下
+    // 「截止日早于起始日」；编辑时仅比较两端。通过后仍交给仓储层兜底（非法
+    // 日期格式等由仓储抛错、catch 映射）。
+    final RecurringDateRangeError? dateError = recurringDialogDateRangeError(
+      isEditing: existing != null,
+      startDate: _startDate,
+      endDate: _endDate,
+      today: today,
+    );
+    if (dateError != null) {
+      setState(
+        () => _error = dateError == RecurringDateRangeError.endBeforeEffectiveStart
+            ? l10n.dialogRecurringEndBeforeEffectiveStart
+            : l10n.dialogRecurringEndBeforeStart,
+      );
+      return;
+    }
+
     // 纠正 1 —— 掩码不含「今天」所在星期：并入。物化闸门是
     // `WeekdayMask.includes(...)`，不命中就静默 `continue`，用户看到的就是
     // 「设了也不进计划」。
@@ -362,7 +381,16 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = _errorMessage(error));
+      // 仓储层「截止日早于起始日」的中文原文按新建 / 编辑映射到对应 l10n
+      // 文案（B112；B113 抽成 [recurringDialogSubmitErrorMessage]）；
+      // 其他错误保持 [_errorMessage] 原样展示。
+      setState(
+        () => _error = recurringDialogSubmitErrorMessage(
+          error: error,
+          isEditing: existing != null,
+          l10n: l10n,
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -873,6 +901,80 @@ String _errorMessage(Object error) {
     return '${error.message}';
   }
   return '$error';
+}
+
+/// 面板端起止日期范围校验的结果类别（B113 从 `_submit` 原样抽出，供分层单测）。
+enum RecurringDateRangeError {
+  /// 新建：截止日早于生效起始日（新建规则从创建当日起生效）。
+  endBeforeEffectiveStart,
+
+  /// 编辑：截止日早于起始日。
+  endBeforeStart,
+}
+
+/// 面板端「起止日期范围」校验（B113 从 `_submit` 原样抽出，行为不变）。
+///
+/// 返回 null 表示通过（交给仓储层兜底：非法日期格式等仍由仓储抛错、再经
+/// [recurringDialogSubmitErrorMessage] 映射）。
+RecurringDateRangeError? recurringDialogDateRangeError({
+  required bool isEditing,
+  String? startDate,
+  String? endDate,
+  String? today,
+}) {
+  final String? rawStart =
+      (startDate == null || startDate.trim().isEmpty) ? null : startDate.trim();
+  final String? rawEnd =
+      (endDate == null || endDate.trim().isEmpty) ? null : endDate.trim();
+  final DateTime? startOn = parseIsoDate(rawStart ?? '');
+  final DateTime? endOn = parseIsoDate(rawEnd ?? '');
+  if (!isEditing) {
+    final DateTime? todayOn = parseIsoDate(today ?? '');
+    if (todayOn == null) {
+      return null;
+    }
+    if (rawEnd != null && endOn != null) {
+      final String creationDay = isoDate(todayOn);
+      final String requestedStart = effectiveRecurringStartDate(
+        rawStart,
+        creationDay,
+      );
+      final String effectiveStart = isWithinRecurringRange(
+        requestedStart,
+        creationDay,
+        null,
+      )
+          ? requestedStart
+          : creationDay;
+      if (!isWithinRecurringRange(rawEnd, effectiveStart, null)) {
+        return RecurringDateRangeError.endBeforeEffectiveStart;
+      }
+    }
+    return null;
+  }
+  if (startOn != null &&
+      endOn != null &&
+      !isWithinRecurringRange(rawEnd!, rawStart!, null)) {
+    return RecurringDateRangeError.endBeforeStart;
+  }
+  return null;
+}
+
+/// 仓储异常的展示文案（B113 从 `_submit` 的 catch 原样抽出，行为不变）：
+/// `ArgumentError` 原文为「截止日不能早于起始日」时按新建/编辑映射到对应
+/// l10n 文案；其他错误保持 [_errorMessage] 原样。
+String recurringDialogSubmitErrorMessage({
+  required Object error,
+  required bool isEditing,
+  required AppLocalizations l10n,
+}) {
+  final String raw = _errorMessage(error);
+  if (error is ArgumentError && raw == '截止日不能早于起始日') {
+    return isEditing
+        ? l10n.dialogRecurringEndBeforeStart
+        : l10n.dialogRecurringEndBeforeEffectiveStart;
+  }
+  return raw;
 }
 
 /// 输入框统一外观：4px 圆角 + `hair-strong` 边 + `card` 底。

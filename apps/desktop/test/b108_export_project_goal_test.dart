@@ -71,6 +71,10 @@ ExportLabels _labels() {
       'active': 'Active',
       // 有意不登记 paused / draft：用于验证「缺键原样透出」。
     },
+    milestoneUnscheduled: '未排期',
+    milestoneOpenParen: '（',
+    milestoneCloseParen: '）',
+    milestoneSeparator: '；',
   );
 }
 

@@ -321,7 +321,11 @@ class ExportService {
       final List<ExportField> fields = <ExportField>[];
       _putField(fields, labels.fieldStatus, _statusText(labels, project.status));
       _putField(fields, labels.fieldDetail, project.goal);
-      _putField(fields, labels.fieldNote, _milestonesSummary(project.milestones));
+      _putField(
+        fields,
+        labels.fieldNote,
+        _milestonesSummary(project.milestones, labels),
+      );
       entries.add(
         ExportEntry(date: date, headline: project.name, fields: fields),
       );
@@ -358,8 +362,11 @@ class ExportService {
     return ExportSection(heading: labels.goalHeading, entries: entries);
   }
 
-  /// 任务摘要：按序拼「标题（开始日~目标日）」/「标题（目标日）」/「标题（未排期）」。
-  String _milestonesSummary(List<MilestoneRow> milestones) {
+  /// 任务摘要：按序拼「标题 + 左括号 + 日期段 + 右括号」，多条用分隔符连接。
+  ///
+  /// 日期段为 `开始日~目标日` / `目标日` / 无日期时的未排期占位；
+  /// 未排期占位、括号与分隔符均由 [ExportLabels] 提供，不硬编码语言标点。
+  String _milestonesSummary(List<MilestoneRow> milestones, ExportLabels labels) {
     if (milestones.isEmpty) {
       return '';
     }
@@ -375,11 +382,14 @@ class ExportService {
       } else if (targetDate != null) {
         datePart = targetDate;
       } else {
-        datePart = '未排期';
+        datePart = labels.milestoneUnscheduled;
       }
-      parts.add('$title（$datePart）');
+      parts.add(
+        '$title${labels.milestoneOpenParen}$datePart'
+        '${labels.milestoneCloseParen}',
+      );
     }
-    return parts.join('；');
+    return parts.join(labels.milestoneSeparator);
   }
 
   /// 毫秒时间戳 → 本地日历日（`YYYY-MM-DD`）。

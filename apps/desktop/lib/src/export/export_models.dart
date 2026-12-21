@@ -177,6 +177,10 @@ class ExportLabels {
     required this.fieldStatus,
     required this.fieldValue,
     required this.statusLabels,
+    required this.milestoneUnscheduled,
+    required this.milestoneOpenParen,
+    required this.milestoneCloseParen,
+    required this.milestoneSeparator,
   });
 
   /// 文档标题。
@@ -236,6 +240,19 @@ class ExportLabels {
   /// 字段：完成量。
   final String fieldValue;
 
-  /// 状态码 → 文案（覆盖 plan_item / todo / habit_checkin 三套状态取值）。
+  /// 状态码 → 文案（覆盖 plan_item / todo / habit_checkin / project / goal
+  /// 五套状态取值；表里没有的码原样透出）。
   final Map<String, String> statusLabels;
+
+  /// 任务摘要：无开始日与目标日时的占位文案。
+  final String milestoneUnscheduled;
+
+  /// 任务摘要：日期段左括号。
+  final String milestoneOpenParen;
+
+  /// 任务摘要：日期段右括号。
+  final String milestoneCloseParen;
+
+  /// 任务摘要：多条任务之间的分隔符。
+  final String milestoneSeparator;
 }

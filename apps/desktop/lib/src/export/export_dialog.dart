@@ -49,7 +49,14 @@ ExportLabels exportLabelsFromLocalizations(AppLocalizations t) {
       'archived': t.exportStatusArchived,
       'skip': t.exportStatusSkipped,
       'failed': t.exportStatusFailed,
+      'active': t.exportStatusActive,
+      'paused': t.exportStatusPaused,
+      'draft': t.exportStatusDraft,
     },
+    milestoneUnscheduled: t.exportMilestoneUnscheduled,
+    milestoneOpenParen: t.exportMilestoneOpenParen,
+    milestoneCloseParen: t.exportMilestoneCloseParen,
+    milestoneSeparator: t.exportMilestoneSeparator,
   );
 }
 

@@ -364,6 +364,31 @@ abstract class SettingsL10n {
 
   /// 导出字段名：下一步可控动作。
   String get exportFieldNextAction;
+
+  // ---------------------------------------------------------------------------
+  // B111：项目 / 目标状态 + 任务摘要标点（7 条）
+  // ---------------------------------------------------------------------------
+
+  /// 导出状态：进行中（项目 / 目标 `active`）。
+  String get exportStatusActive;
+
+  /// 导出状态：已暂停（项目 `paused`）。
+  String get exportStatusPaused;
+
+  /// 导出状态：草稿（目标 `draft`）。
+  String get exportStatusDraft;
+
+  /// 导出任务摘要：未排期（无开始日与目标日）。
+  String get exportMilestoneUnscheduled;
+
+  /// 导出任务摘要：左括号。
+  String get exportMilestoneOpenParen;
+
+  /// 导出任务摘要：右括号。
+  String get exportMilestoneCloseParen;
+
+  /// 导出任务摘要：多条之间的分隔符。
+  String get exportMilestoneSeparator;
 }
 
 /// 设置页文案：简体中文。
@@ -708,6 +733,27 @@ mixin SettingsZhL10n implements SettingsL10n {
 
   @override
   String get exportFieldNextAction => '下一步可控动作';
+
+  @override
+  String get exportStatusActive => '进行中';
+
+  @override
+  String get exportStatusPaused => '已暂停';
+
+  @override
+  String get exportStatusDraft => '草稿';
+
+  @override
+  String get exportMilestoneUnscheduled => '未排期';
+
+  @override
+  String get exportMilestoneOpenParen => '（';
+
+  @override
+  String get exportMilestoneCloseParen => '）';
+
+  @override
+  String get exportMilestoneSeparator => '；';
 }
 
 /// 设置页文案：English。
@@ -1071,4 +1117,25 @@ mixin SettingsEnL10n implements SettingsL10n {
 
   @override
   String get exportFieldNextAction => 'Next actionable step';
+
+  @override
+  String get exportStatusActive => 'Active';
+
+  @override
+  String get exportStatusPaused => 'Paused';
+
+  @override
+  String get exportStatusDraft => 'Draft';
+
+  @override
+  String get exportMilestoneUnscheduled => 'Unscheduled';
+
+  @override
+  String get exportMilestoneOpenParen => '(';
+
+  @override
+  String get exportMilestoneCloseParen => ')';
+
+  @override
+  String get exportMilestoneSeparator => '; ';
 }

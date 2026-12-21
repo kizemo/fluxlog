@@ -137,6 +137,21 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
       t.exportFieldUncontrollable,
   L10nKeys.settingsExportFieldNextAction: (AppLocalizations t) =>
       t.exportFieldNextAction,
+  // B111：项目 / 目标状态 + 任务摘要标点 7 条
+  L10nKeys.settingsExportStatusActive: (AppLocalizations t) =>
+      t.exportStatusActive,
+  L10nKeys.settingsExportStatusPaused: (AppLocalizations t) =>
+      t.exportStatusPaused,
+  L10nKeys.settingsExportStatusDraft: (AppLocalizations t) =>
+      t.exportStatusDraft,
+  L10nKeys.settingsExportMilestoneUnscheduled: (AppLocalizations t) =>
+      t.exportMilestoneUnscheduled,
+  L10nKeys.settingsExportMilestoneOpenParen: (AppLocalizations t) =>
+      t.exportMilestoneOpenParen,
+  L10nKeys.settingsExportMilestoneCloseParen: (AppLocalizations t) =>
+      t.exportMilestoneCloseParen,
+  L10nKeys.settingsExportMilestoneSeparator: (AppLocalizations t) =>
+      t.exportMilestoneSeparator,
   // B72 数据快照 21 条
   L10nKeys.settingsSectionSnapshots: (AppLocalizations t) => t.sectionSnapshots,
   L10nKeys.settingsSnapshotBackupNow: (AppLocalizations t) =>
@@ -1264,6 +1279,10 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
       t.dialogRecurringTimeInvalid,
   L10nKeys.dialogRecurringDurationInvalid: (AppLocalizations t) =>
       t.dialogRecurringDurationInvalid,
+  L10nKeys.dialogRecurringEndBeforeEffectiveStart: (AppLocalizations t) =>
+      t.dialogRecurringEndBeforeEffectiveStart,
+  L10nKeys.dialogRecurringEndBeforeStart: (AppLocalizations t) =>
+      t.dialogRecurringEndBeforeStart,
   L10nKeys.dialogRecurringTitleLabel: (AppLocalizations t) =>
       t.dialogRecurringTitleLabel,
   L10nKeys.dialogRecurringStartLabel: (AppLocalizations t) =>

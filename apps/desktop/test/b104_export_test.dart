@@ -68,6 +68,10 @@ ExportLabels _labels() {
       'skip': 'Skipped',
       'failed': 'Failed',
     },
+    milestoneUnscheduled: '未排期',
+    milestoneOpenParen: '（',
+    milestoneCloseParen: '）',
+    milestoneSeparator: '；',
   );
 }
 

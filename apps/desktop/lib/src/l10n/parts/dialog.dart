@@ -190,6 +190,12 @@ abstract class DialogL10n {
   /// 提示：开始时刻早于时间轴下界，已夹到边界。
   String dialogRecurringTimeClamped(String boundary, String actual);
 
+  /// 校验失败：新建规则的截止日早于生效起始日（从创建当日起生效）。
+  String get dialogRecurringEndBeforeEffectiveStart;
+
+  /// 校验失败：编辑规则的截止日早于起始日。
+  String get dialogRecurringEndBeforeStart;
+
   /// 字段名：标题（必填）。
   String get dialogRecurringTitleLabel;
 
@@ -642,6 +648,15 @@ mixin DialogZhL10n implements DialogL10n {
   @override
   String dialogRecurringTimeClamped(String boundary, String actual) =>
       '开始时刻早于 $boundary，已改到 $actual（时间轴只显示 06:00 之后）';
+
+  /// B112：循环任务起止日范围校验（新建规则从创建当日起生效）。
+  @override
+  String get dialogRecurringEndBeforeEffectiveStart =>
+      '截止日期不能早于生效起始日（新建规则从创建当日起生效）';
+
+  /// B112：循环任务起止日范围校验（编辑既有规则）。
+  @override
+  String get dialogRecurringEndBeforeStart => '截止日期不能早于起始日期';
 
   /// 旧代码：`widgets\recurring_task_dialog.dart:217` —— `'标题（必填）'`。
   @override
@@ -1097,6 +1112,15 @@ mixin DialogEnL10n implements DialogL10n {
   @override
   String dialogRecurringTimeClamped(String boundary, String actual) =>
       'Start time was before $boundary, moved to $actual (the timeline only shows after 06:00)';
+
+  @override
+  String get dialogRecurringEndBeforeEffectiveStart =>
+      'End date cannot be earlier than the effective start date '
+      '(new rules take effect on creation day)';
+
+  @override
+  String get dialogRecurringEndBeforeStart =>
+      'End date cannot be earlier than the start date';
 
   @override
   String get dialogRecurringTitleLabel => 'Title (required)';
