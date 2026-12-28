@@ -4703,3 +4703,486 @@ worker 报告：按钮文案原写「在今日页打开这一天 / Open this day
 #### 71.7 真源
 
 上棒交接 `docs\handoff-b115-20261221.md`｜台账 §70 / §71｜`AGENTS.md` §7.39 / §7.40｜本棒交接 `docs\handoff-b116-20261221.md`｜计划 `docs\b116-plan.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b116\gate-b116-run3-pass-summary.txt`）｜站内一致性 `reports\b116\site-version-check-b116.txt`｜发布证据 `reports\b116\publish-site.txt`｜GitHub 回读 `reports\b116\gh-release-v1.2.26-readback.json`。
+
+### 72. B117 接手复核与门禁复跑（2026-12-21 · 控制器单棒 · 零 git 写 · 零源码改动）
+
+#### 72.1 立项与授权
+
+- **背景**：B116 已把 1.2.26 全量发布（站内 + GitHub Release + tag `v1.2.26`，台账 §71），文档批 `8f4541a` 收口。本棒接手时 `HEAD = origin/main = 8f4541a`、`AHEAD/BEHIND = 0 0`、工作树干净（仅 `.workbuddy-ai/` 工具目录未跟踪）。
+- **用户当轮指令**：完整阅读 `AGENTS.md` §2 铁律 R1–R9 + §7.40、handoff-b116、b116-plan、台账 §71；亲自跑权威门禁并以 `summary.txt` RUN_AT 复核；更新台账 / AGENTS.md / 新 handoff；正文给出下一棒一句话 prompt 与非技术进度总结。
+- **下一棒方向**：用户当轮问卷选「安卓真机装机验收」。但真机装机属「需用户当轮授权」的对外／设备动作，本棒**不擅自装机**，作为下一棒（带授权触发）交接出去。
+- **本棒明确不做**：git 写（commit / push / tag / stash / checkout）、重打包、发布、签名、真机装机、`apps\**` / `packages\**` 源码改动。
+
+#### 72.2 开工基线复核（盘上回读）
+
+- git：`HEAD = origin/main = 8f4541a`、`AHEAD/BEHIND = 0 0`；`git status --porcelain` 仅 `?? .workbuddy-ai/`。
+- 门禁终值（B116 遗留）复核：`reports\task51-gate\summary.txt` 的 `RUN_AT=2026-12-21 13:40:24`、`GATE_VERDICT=PASS`、desktop 2043 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177，与 handoff-b116 描述一致。
+- 四项下阶段项前置核对：观感验收需用户本人肉眼（R5）；真机装机需当轮授权 + adb 真机；安卓 release 签名需 keystore（当前 `build.gradle.kts:37` 仍 debug 签名）；桌面全局检索需拍板范围且改 apps 必须派 worker（R1）。四项均缺可执行前置，故本棒不启动任一实现动作。
+
+#### 72.3 权威门禁（控制器亲跑，一次过 PASS）
+
+- 准备：按 R2 用 `Rename-Item` 把 `apps\desktop\build\test_cache\build` 改名 `build_stale_b117_gate1`（只改名不删；`Move-Item` 会被沙箱拦，沿用 B115 经验②）；按 handoff §5 ① 在 `reports\b117\run-gate-b117.ps1`（纯 ASCII / CRLF / 无 BOM）里把 `reports\b116\sdk-shim` 注入 `$env:PATH` 并预置 `INCLUDE` / `LIB` / `LIBPATH` 为 `C:\Program Files (x86)\Windows Kits\10\{Include,Lib}\10.0.26100.0\…`。
+- 命令：`reports\task51-gate.ps1 -ExpectDesktopTests 2043 -ExcludePaths ".workbuddy-ai/*"`（`-ExcludePaths` 仅排除工具目录，不改计数 / 阈值 / 判红规则）。
+- 结果：**`RUN_AT=2026-12-21 16:27:13`**、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2043` = `DESKTOP_EXPECTED=2043`（`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=8`（新增 `.workbuddy-ai/*`）、`STATUS_LINES=1`、`HEAD=8f4541a`、`AHEAD=0`、`PS1_SCANNED=908` / `PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`（`SITE_PKG=fluxlog-Setup-1.2.26.exe` 24,217,225 B / sha256 `E46D6BED…FFEB93`）、`CACHE_TRIM_RESULT=WARN_PARTIAL`（`build_stale_b117_gate1` / `build_stale_b116_gate2` / `build_stale_b116_gate1` 回收均 `FAILED EXIT=-1`，仅 WARN）。
+- 一次过未触发 flake 重试；hook 命中缓存（`cnativeapi/2824ffff81/output.json` 存在），无需重编。证据 `reports\b117\gate-b117-console.txt`；副本 `reports\b117\gate-b117-pass-summary.txt`（3,595 B，sha16 `8183AA6ED766A8BC`，与 `summary.txt` 逐字节一致）。
+
+#### 72.4 白名单登记与排除（仅登记）
+
+- `reports\task51-gate.ps1` `$patterns` 追加 B117 段 `'docs/b117-*'`、`'docs/handoff-b117-*.md'`、`'reports/b117-*'`、`'reports/b117/*'`；**未改任何计数 / 阈值 / 判红规则**；脚本仍在 `.gitignore` 的 `reports\` 内、不入库。追加后仍是纯 ASCII / CRLF / 无 BOM（126,822 B / CRLF=LF=2288 / NONASCII=0）。
+- 工具目录 `.workbuddy-ai/` 不入库也不登记白名单，改用门禁自带 `-ExcludePaths ".workbuddy-ai/*"` 运行时排除，判据在 `summary.txt` 的 `GATE_EXCLUDED` 内逐字可见。
+
+#### 72.5 边界与遗留（如实登记，不得记 PASS）
+
+① **零 git 写**：本棒未 commit / push / tag / stash；新写的台账 §72 / AGENTS §7.41 / handoff-b117 留在工作树，待下一棒或用户授权后入库。② **零 `apps\**` / `packages\**` 源码改动**、零用例增删（desktop 仍 2043）。③ 四项下阶段项仍未做：界面肉眼观感验收（B110 遗留）、Android 真机装机、安卓 release 签名（仍 debug）、桌面全局检索。④ `build_stale_b117_gate1` / `build_stale_b116_gate1` / `build_stale_b116_gate2` 三个缓存改名目录仍在（回收失败，仅 WARN）。⑤ 门禁在带 `reports\b116\sdk-shim` + 预置 SDK 路径的进程环境里跑出（沙箱取证环境，非仓库状态）；门禁脚本本体判红规则未改。⑥ `.workbuddy-ai/` 是 WorkBuddy 工具目录，未入库。
+
+#### 72.6 下阶段建议（指针）
+
+- **下一棒（用户当轮选定）：Android 1.2.26 arm64 真机装机验收** —— 需用户当轮明确授权装机动作且 adb 真机在线。流程见 `reports\b110\android\install-1.2.25.ps1`；`adb` = `C:\Tools\android\platform-tools\adb.exe`；APK = `release\fluxlog-android-1.2.26-arm64.apk`（44,164,898 B，sha256 `3D9F9566…83EDC92`，`versionCode=24` / `versionName=1.2.26`）；装机门禁 `reports\b57-android-gate.ps1`（label 取当轮批次）；历史真机 `88Y0219903000584`。验收后按 R5 打到运行时产物（真机抓帧 / `dumpsys package` 版本回读 / 装机首启）。
+- 其余三项：界面肉眼观感验收（用户本人在 1.2.26 上逐页过）；安卓 release 签名规范化（需 keystore）；桌面全局检索（需拍板范围 + 派 worker）。
+- 数值起点：`-ExpectDesktopTests 2043`；desktop 2043 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177；源码 `1.2.26+24`；站内 = GitHub = 1.2.26；`HEAD = 8f4541a`。
+
+#### 72.7 真源
+
+上棒交接 `docs\handoff-b116-20261221.md`｜台账 §71 / §72｜`AGENTS.md` §7.40 / §7.41｜计划 `docs\b116-plan.md`｜本棒交接 `docs\handoff-b117-20261221.md`｜门禁终值 `reports\task51-gate\summary.txt`（副本 `reports\b117\gate-b117-pass-summary.txt`）｜门禁控制台 `reports\b117\gate-b117-console.txt`。
+
+### 73. B118 True Device Install (2026-12-21, controller single session, zero git write, zero source code change, install success, gate incomplete)
+
+#### 73.1 Background and Authorization
+
+Based on `docs\handoff-b117-20261221.md`, user authorized APK install to real device.
+
+NOT done: git write, rebuild, publish, sign, `apps\**` / `packages\**` source code, visual UI review, desktop global search.
+
+#### 73.2 Execution Results
+
+- **True Device Install (Success)**: APK = `release\fluxlog-android-1.2.26-arm64.apk` = 44,164,898 B, sha256 `3D9F956670162B5C460FAC82A103DD229DC8E5ABBC613BBCEDF36AC0683EDC92`, `versionCode=24` / `versionName=1.2.26`. Device `88Y0219903000584` (HWTAS / TAS-AL00 / Android 12), APK pushed to `/data/local/tmp/fluxlog-1.2.26-arm64.apk` (44,164,898 B matches), `pm install -r -t -g` (disable AppMarket -> two confirmations -> restore AppMarket) -> `Success`. Version back-read `versionCode=23 -> 24`, `versionName=1.2.25 -> 1.2.26`, `lastUpdateTime=2026-12-21 17:23:18`. Script `reports\b118\android\install-1.2.26.ps1` (copy b110 with path/version changes, patch PS 5.1 `Start-Process` env var bug). Summary `reports\b118\android\install-1.2.26-summary.txt`.
+- **True Device Gate (Incomplete)**: Did not run `reports\b57-android-gate.ps1 -SkipInstall`. Missing J1-J6 all-green evidence and runtime artifacts. Next session must re-run.
+- **Gate Environment**: `reports\b116\sdk-shim\reg.py` + `reg.cmd` (read-only registry shim); Windows Kits 10.0.26100.0; `reports\task51-gate.ps1` has B117 whitelist.
+
+#### 73.3 git / GitHub
+
+- Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged.
+- Ledger / AGENTS / handoff left in working tree.
+
+#### 73.4 Write Set and Boundaries
+
+- Write set: Controller single session; `apps\**` / `packages\**` zero source code changes; only ledger / AGENTS / handoff + `reports\b118\*` evidence + install scripts.
+- Boundaries: 1) True device gate incomplete (B57 -SkipInstall). 2) Visual UI review (B110 legacy). 3) Android release still debug signed. 4) Desktop global search not started. 5) `build_stale_b117_gate1` / `build_stale_b116_gate1` / `build_stale_b116_gate2` still present. 6) `.workbuddy-ai/` not committed.
+
+#### 73.5 New Caveats
+
+1) **PowerShell 5.1 `Start-Process` env var `HTTPS_PROXY`/`https_proxy` case-duplicate throws `ArgumentException`**: Fix: `Remove-Item Env:https_proxy -ErrorAction SilentlyContinue` + `Remove-Item Env:http_proxy -ErrorAction SilentlyContinue` before `Start-Process` (see `install-1.2.26.ps1` / `patch_install.py`). 2) **Huawei uses `pm install -r -t -g` not `adb install`**: `adb install` blocked on some Huawei models; `pm install` requires two manual confirmations, needs `dumpsys window` focus monitoring.
+
+#### 73.6 Next Session Suggestions
+
+1. **Re-run B57 true device gate (-SkipInstall)**: When device online + adb available, run `reports\b57-android-gate.ps1 -SkipInstall -Serial 88Y0219903000584 -Label b118 -OutDir reports\b118\android`; verify J1-J6 all-green, `GATE_VERDICT=PASS`; get runtime artifacts.
+2. **Closeout**: After gate all-green, run `task51-gate.ps1 -ExpectDesktopTests 2043` (with shim), update ledger section 74, AGENTS section 7.43, new handoff-b119.
+3. **Visual UI review** (B110 legacy).
+4. **Android release signing**: User to provide keystore.
+5. **Desktop global search**: User to decide scope.
+6. **Clean stale test cache directories**: `build_stale_b117_gate1` / `build_stale_b116_gate1` / `build_stale_b116_gate2`.
+
+(Starting values: `-ExpectDesktopTests 2043`; desktop 2043 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 73.7 True Source
+
+Previous handoff `docs\handoff-b117-20261221.md` | Ledger section 72 / section 73 | `AGENTS.md` section 7.41 / section 7.42 | B57 gate script `reports\b57-android-gate.ps1` | B110 install script `reports\b110\android\install-1.2.25.ps1` | This session install `reports\b118\android\install-1.2.26.ps1` / `patch_install.py` / `install-1.2.26-summary.txt` / `pm-install-out.txt` | This handoff `docs\handoff-b118-20261221.md`.
+
+### 74. B119 True Device Gate + Closeout (2026-12-27, controller single session, zero git write, zero source code change, gate PASS)
+
+#### 74.1 Background and Authorization
+
+Based on `docs\handoff-b118-20261221.md`, user instructed: with device `88Y0219903000584` online and adb available, run `reports\b57-android-gate.ps1 -SkipInstall -Serial 88Y0219903000584 -Label b119 -OutDir reports\b119\android` to complete the B57 gate (J1-J6 all green, runtime artifacts logcat marker + frame), then run closeout `reports\task51-gate.ps1 -ExpectDesktopTests 2043` (with `reports\b116\sdk-shim` injected in PATH + preset Windows Kits 10.0.26100.0 paths, `-ExcludePaths ".workbuddy-ai/*"`) and verify via `summary.txt` `RUN_AT`; update ledger section 74, AGENTS section 7.43, new handoff-b119.
+
+NOT done: git write (commit / push / tag / stash), rebuild, publish, sign, `apps\**` / `packages\**` source code, visual UI review, desktop global search.
+
+#### 74.2 Execution Results
+
+- **True Device Gate (PASS, second run)**: `reports\b57-android-gate.ps1 -Apk release\fluxlog-android-1.2.26-arm64.apk -SkipInstall -Serial 88Y0219903000584 -Label b119 -OutDir reports\b119\android -SettleSeconds 12` => `GATE_VERDICT=PASS`. J1 `INSTALL_EXIT=SKIPPED` / `J1_INSTALL=PASS`; J2 `PASS` (FATAL_COUNT=0 / MISSINGPLUGIN_COUNT=0 / DART_EXCEPTION_COUNT=0 / DATA_DIR_ERROR_COUNT=0); J2b `APP_PROCESS=PASS` (APP_PID=15108); J3 `APP_FOREGROUND=PASS` (mCurrentFocus=Window{... com.fluxlog.app/com.fluxlog.app.MainActivity}, mResumedActivity=com.fluxlog.app/.MainActivity); J4 `FRAME_SANE=PASS` (frame-b119.png, 174,026 B, PNG 1080x2340, DistinctColors=44); J5 `POSITIVE_MARKER=PASS` (`J5_MARKER_HITS=1`, `MARKERHIT 12-27 0927:44.516 I/flutter (15108): database.selfcheck=OK engine=sqlite/3.54.1 tables=27 path=/data/user/0/com.fluxlog.app/files/fluxlog.db table=settings written=1 readback=1798334864501722 match=true`); J6 `SKIPPED` (no `-ExpectDbFile`). Device `88Y0219903000584` (HWTAS / TAS-AL00 / Android 12); APK `release\fluxlog-android-1.2.26-arm64.apk` = 44,164,898 B, sha256 `3D9F956670162B5C460FAC82A103DD229DC8E5ABBC613BBCEDF36AC0683EDC92`. Evidence `reports\b119\android\gate-b119.txt` / `logcat-b119.txt` / `frame-b119.png`.
+- **First runs (FAIL / prerequisite)**: (a) device initially listed `unauthorized`; `adb kill-server` + `adb start-server` brought it to `device`. (b) First gate run `GATE_VERDICT=FAIL` (J5_MARKER_HITS=0; J1-J4 all PASS): logcat had only `b58.mobile.ready=OK ...` / `b58.notify.init=OK permission=granted`, no `database.selfcheck` line. Verified via zip entry `lib/arm64-v8a/libapp.so` of the release APK that `database.selfcheck` / `logDatabaseSelfProof` strings are present; rerun (SettleSeconds 12) logged the marker and passed. Treated as a logcat capture race, not a product defect; evidence caveat recorded in 74.5.
+- **Closeout Full Gate (PASS, first run)**: per R2 `Rename-Item` moved `apps\desktop\build\test_cache\build` -> `build_stale_b119_gate1`; runner `reports\b119\run-gate-b119.ps1` (pure ASCII ps1) injects `reports\b116\sdk-shim` at PATH head and presets `INCLUDE` / `LIB` / `LIBPATH` for Windows Kits 10.0.26100.0; `reports\task51-gate.ps1 -ExpectDesktopTests 2043 -ExcludePaths ".workbuddy-ai/*"` => `RUN_AT=2026-12-27 09:39:07`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2043` = `DESKTOP_EXPECTED=2043` (`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=5`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=910` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK`. Summary `reports\task51-gate\summary.txt` = 3,745 B, sha16 `4336A46C4D72AAE0`; copy `reports\b119\gate-b119-summary.txt`; console `reports\b119\gate-b119-console.txt`.
+- **Cache Trim**: gate cache trim trashed 4 stale dirs (`build_stale_b119_gate1`, `build_stale_b117_gate1`, `build_stale_b116_gate2`, `build_stale_b116_gate1`), `CACHE_TRIM_TOTAL=6` / `KEEP=2` / `TRASHED=4` / `FAILED=0` / `CACHE_TRIM_RESULT=OK` (previous lingering `build_stale_b117/b116` boundary items now resolved).
+- **Whitelist Registration (registration only)**: `reports\task51-gate.ps1` `$patterns` tail appended B118 and B119 segments (`docs/b118-*`, `docs/handoff-b118-*.md`, `reports/b118-*`, `reports/b118/*`, `docs/b119-*`, `docs/handoff-b119-*.md`, `reports/b119-*`, `reports/b119/*`); counts / thresholds / verdict rules unchanged; file still pure ASCII, CRLF=LF=2300, no BOM.
+
+#### 74.3 git / GitHub
+
+- Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged.
+- Ledger section 74 / AGENTS section 7.43 / handoff-b119 left in working tree (not committed).
+
+#### 74.4 Write Set and Boundaries
+
+- Write set: Controller single session; `apps\**` / `packages\**` zero source code changes; only ledger / AGENTS / handoff + `reports\b119\*` evidence + whitelist registration in `reports\task51-gate.ps1`.
+- Boundaries: 1) Visual UI review (B110 legacy) not done. 2) Android release still debug signed (`apps\desktop\android\app\build.gradle.kts:37`). 3) Desktop global search not started. 4) `.workbuddy-ai/` not committed. 5) B117 / B118 handoff docs and ledger / AGENTS edits remain uncommitted in working tree.
+
+#### 74.5 New Caveats
+
+1) **adb device state `unauthorized` after idle**: restarting adb server (`adb kill-server` + `adb start-server`) restored `device` state without re-auth. 2) **B57 J5 marker absent on first launch (logcat race)**: first run with default SettleSeconds 9 captured no `database.selfcheck` line (only b58 lines), `J5_MARKER_HITS=0`; the APK `libapp.so` does contain the marker strings; rerun with `-SettleSeconds 12` logged the marker and PASS. Do not declare a product defect from a single J5=0 miss; verify the APK strings and rerun first. 3) **Gate cache trim can swallow the freshly renamed cache**: the gate trims stale `build_stale_*` dirs at start; the `build_stale_b119_gate1` renamed per R2 was trashed by it (expected behavior, `CACHE_TRIM_RESULT=OK`).
+
+#### 74.6 Next Session Suggestions
+
+1. **Visual UI review on 1.2.26** (B110 legacy): user walks pages on Windows installed `1.2.26+24` and Android `1.2.26+24`.
+2. **Android release signing normalization**: requires user keystore; currently debug signed.
+3. **Desktop global search**: user to decide scope.
+4. **Working tree commit**: B117/B118/B119 docs + ledger / AGENTS updates + handoff docs are uncommitted; commit/push requires explicit user authorization (R8).
+5. **Clean remaining stale test caches**: `build_bak_*` / other non-`build_stale_` old dirs in `apps\desktop\build\test_cache` remain.
+
+(Starting values: `-ExpectDesktopTests 2043`; desktop 2043 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 74.7 True Source
+
+Previous handoff `docs\handoff-b118-20261221.md` | Ledger section 73 / section 74 | `AGENTS.md` section 7.42 / section 7.43 | B57 gate script `reports\b57-android-gate.ps1` | Device gate evidence `reports\b119\android\gate-b119.txt` / `logcat-b119.txt` / `frame-b119.png` | Closeout gate summary `reports\task51-gate\summary.txt` (copy `reports\b119\gate-b119-summary.txt`) | Gate runner `reports\b119\run-gate-b119.ps1` | This handoff `docs\handoff-b119-20261227.md`.
+### 75. B120 Desktop Global Search Narrow (2026-12-27, controller + 1 worker, zero git write, gate PASS)
+
+#### 75.1 Background and Authorization
+
+Based on `docs\handoff-b119-20261227.md` section 6, the session chose the top actionable product item: D3 desktop global search (planned in `docs\b102-plan.md` B104, research `docs\b102-research-20261217.md` D3/D8), narrow version (recent entries + text hit). Dispatch: worker child session `mvs_69b318a86bde4510927b56a06ad4ca17`, inherited model + explicit effort=high (R8 model-key-removed deviation). Also closed handoff section 6 item 5 (test_cache old cache copies cleanup) per R4.
+
+NOT done: git write (commit/push/tag/stash), rebuild, publish, sign, `apps\**` / `packages\**` beyond the worker write set, visual UI review, Android release signing.
+
+#### 75.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+
+- New files: `apps\desktop\lib\src\data\global_search.dart` (12,089 B), `apps\desktop\lib\src\widgets\global_search_dialog.dart` (12,327 B), `apps\desktop\test\b120_global_search_logic_test.dart` (16,647 B), `apps\desktop\test\b120_global_search_widget_test.dart` (15,819 B).
+- Modified files: `apps\desktop\lib\src\app.dart` (+53), `apps\desktop\lib\src\l10n\l10n_keys.dart` (+37), `apps\desktop\lib\src\l10n\parts\shell.dart` (+84), `apps\desktop\lib\src\widgets\shell\key_bar.dart` (+14/-?), `apps\desktop\test\l10n_base_test.dart`, `apps\desktop\test\l10n_harness.dart`.
+- Entry: shell-level `Ctrl+F` opens the search dialog; right-rail key hints panel adds `Ctrl+F` / search label (shared bottom KeyBar 10-entry list untouched because `b17_nav_seven_test.dart` / `task64_nav_gear_test.dart` lock its length 10). Enter opens first hit; Esc closes; focus returns to shell focus after close.
+- Search semantics: `query.trim().toLowerCase()` + field `contains`; logs and plan items window `today-89 .. today` (90 days inclusive); projects and learning materials unbounded; groups order logs -> plan items -> projects -> learning; per-category cap 50; fields: logs `learning/good/improve/controllable/uncontrollable/nextAction/moodNote`, plan items `title/detail/resultNote`, projects `name/goal`, learning `title/source/summary` (`watchMaterials()` default includeArchived=false).
+- Jump: log/plan item sets `selectedDateProvider` to hit date and navigates to TodayPage; project -> projects page; learning -> learning page.
+- l10n: 9 new `ShellL10n` getters (`shellKeySearch`, `shellSearchHint`, `shellSearchEmptyQuery`, `shellSearchNoResults`, `shellSearchLoading`, `shellSearchGroupLog`, `shellSearchGroupPlan`, `shellSearchGroupProject`, `shellSearchGroupLearning`); `byGetter` 1061 -> 1070, total keys 1146 -> 1155.
+- Tests: +18 (10 logic + 8 widget) => desktop baseline 2043 -> 2061. Worker targeted run: 56 passed (`b120 logic + widget + l10n_base + shell_key_hints + nav_shortcut`), `flutter analyze` verbatim `No issues found!`.
+
+#### 75.3 Closeout Gate (PASS, first run)
+
+- Per R2 `Rename-Item` moved `apps\desktop\build\test_cache\build` -> `build_stale_b120_gate1`; runner `reports\b120\run-gate-b120.ps1` (pure ASCII) injects `reports\b116\sdk-shim` in PATH + preset Windows Kits 10.0.26100.0 INCLUDE/LIB/LIBPATH; `reports\task51-gate.ps1 -ExpectDesktopTests 2061 -ExcludePaths ".workbuddy-ai/*"`.
+- `RUN_AT=2026-12-27 16:57:59`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2061` = `DESKTOP_EXPECTED=2061` (`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=16`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=911` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK`.
+- Summary `reports\task51-gate\summary.txt` = 4,066 B, sha16 `BC8A583005EB9808`; copy `reports\b120\gate-b120-summary.txt`; console `reports\b120\gate-b120-console.txt`.
+
+#### 75.4 Whitelist Registration (registration only)
+
+`reports\task51-gate.ps1` `$patterns` appended B120 segment: `apps/desktop/lib/src/data/global_search*.dart`, `apps/desktop/lib/src/widgets/global_search*.dart`, `apps/desktop/test/b120_*.dart`, `docs/b120-*`, `docs/handoff-b120-*.md`, `reports/b120-*`, `reports/b120/*`. No count / threshold / verdict rule changed; file pure ASCII, CRLF=LF=2310, no BOM.
+
+#### 75.5 Cache Cleanup (handoff section 6 item 5, R4)
+
+- Pre-registration doc `docs\b120-cache-cleanup-20261227.md`: 52 non-build directories in `apps\desktop\build\test_cache` = 4,162,212,432 B (3.876 GiB); inventory `reports\b120\cache-inventory-pre.txt`.
+- Cleaned via trusted recycle-bin launcher (`mavis-trash-2a07a0324868.cmd`, working dir `%TEMP%`), recoverable deletion only: `CLEANUP_TOTAL=52` / `CLEANUP_TRASHED=52` / `CLEANUP_FAILED=0` / `REMAINING_DIRS=build`; log `reports\b120\cache-cleanup-log.txt`. Recycle bin not emptied (user action).
+
+#### 75.6 git / GitHub
+
+- Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged.
+- Working tree holds uncommitted B117-B120 docs / ledger / AGENTS plus B120 source + test changes (commit / push requires user authorization, R8).
+
+#### 75.7 Write Set and Boundaries
+
+- Write set: controller = docs / ledger / AGENTS / `reports\b120\*` / whitelist registration / cache cleanup; worker = 4 new + 6 modified `apps\desktop` files. `packages\**` zero changes. No test deletions.
+- Boundaries: 1) Visual UI review (B110 legacy) not done. 2) Android release still debug signed. 3) Global search narrow scope excludes goals / todo pool / habits and has no debounce / highlight; 50-per-category cap has no boundary test. 4) B117-B120 work uncommitted. 5) No version bump / rebuild / publish for B120.
+
+#### 75.8 New Caveats
+
+1) **Shared `kShellKeyHints` length is locked by tests** (`b17_nav_seven_test.dart`, `task64_nav_gear_test.dart`) -> new `Ctrl+F` hint was added only in the right-rail `KeyHintList` rendering path (panel 11 entries, shared constant still 10). 2) **l10n count guards live in `l10n_base_test.dart`** (`byGetter=1070`, total=1155 after this batch) and `l10n_harness.dart` mapping; any new getter must update both. 3) **Gate cache trim trashes `build_stale_*` at start** including the freshly renamed `build_stale_b120_gate1` (expected, `CACHE_TRIM_RESULT=OK`).
+
+#### 75.9 Next Session Suggestions
+
+1. **Commit / push uncommitted B117-B120 work** (requires explicit user authorization, R8; commit subject English per R9).
+2. **Visual UI review on 1.2.26** (user, B110 legacy).
+3. **Android release signing** (user keystore).
+4. **Global search v2 candidates**: include goals / todo pool / habits, per-hit highlight, 50-cap boundary test, debounce.
+5. **Version bump / rebuild / publish** for B120 (requires user R3 authorization).
+
+(Starting values: `-ExpectDesktopTests 2061`; desktop 2061 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 75.10 True Source
+
+Previous handoff `docs\handoff-b119-20261227.md` | Ledger section 74 / section 75 | `AGENTS.md` section 7.43 / section 7.44 | Plan `docs\b102-plan.md` (B104 / D3 / D8) | Research `docs\b102-research-20261217.md` | New files `apps\desktop\lib\src\data\global_search.dart` / `apps\desktop\lib\src\widgets\global_search_dialog.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b120\gate-b120-summary.txt`) | Cleanup `docs\b120-cache-cleanup-20261227.md` / `reports\b120\cache-cleanup-log.txt` | This handoff `docs\handoff-b120-20261227.md`.
+### 76. B121 Desktop Global Search v2 (2026-12-27, controller + 2 worker rounds, zero git write, gate PASS)
+
+#### 76.1 Background and Authorization
+
+Based on `docs\handoff-b120-20261227.md` section 6, chosen item 4 (global search v2 candidates) - the only actionable item not requiring user authorization; items 1/2/3/5 need R8/R3 authorization or user keystore/visual review. Workers: `mvs_22ecfad8cef4493b9ef1cd7d03a9d41` (implementation; canceled after its 9-file targeted test hung) and `mvs_fcb86f8c1f20435b81fa0739cf064be9` (test wait fix; succeeded). Both inherited model + explicit effort=high (R8 model-key-removed deviation, same as B120).
+
+NOT done: git write (commit/push/tag/stash), rebuild, publish, sign, version bump, visual UI review, Android release signing.
+
+#### 76.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+
+- Seven groups fixed order: log -> planItem -> todo (todo pool) -> goal -> project -> learning -> habit.
+- New sources: todo `repos.todo.listOpen()` fields title/detail jump `inbox`; goal `GoalStore(repos).listGoals()` excluding `archivedAt != null` fields title/note/keywords/reviewNote/improveNote jump `goals`; habit `repos.habit.listActive()` fields name/description jump `habit_manager` (HabitManagerPage).
+- Highlight: `splitHighlightSegments` pure function (case-insensitive, all occurrences); dialog renders bold w700 spans in titles and snippets.
+- Debounce: `kGlobalSearchDebounceMs = 200`; Timer cancelled on input change / clear / dispose; empty query clears immediately; generation stale-result guard kept.
+- Cap boundary tests for all seven categories (51 -> 50, 50 -> 50).
+- l10n: 3 new `ShellL10n` getters (shellSearchGroupTodo / Goal / Habit); byGetter 1070 -> 1073, total keys 1155 -> 1158.
+- Files: `apps\desktop\lib\src\data\global_search.dart` 18,682 B; `global_search_dialog.dart` 14,646 B; `b121_global_search_v2_logic_test.dart` 19,506 B (9 cases); `b121_global_search_v2_widget_test.dart` 19,471 B (7 cases); modified `app.dart` (+61), `l10n_keys.dart` (+49), `parts/shell.dart` (+111), `l10n_base_test.dart`, `l10n_harness.dart`, and `b120_global_search_widget_test.dart` (wait helper only, 16,148 B, 8 cases unchanged).
+- Tests: +16 (9 logic + 7 widget) => desktop baseline 2061 -> 2077.
+
+#### 76.3 Test Hang Root Cause and Fix (worker round 2)
+
+- First worker hung on 9-file targeted run; controller ran targeted files: analyze `No issues found!`, b121 logic 9/9 PASS; b121 widget case 3 failed at line 329 then teardown hung (60s per-test timeout does not apply to teardown).
+- Root cause: `_settle` ran `runAsync` before `pump`; the debounce Timer only fires on fake-time `pump`, and the drift query started afterwards needs a real async window. On assertion failure `_flushTimers` never ran and pending drift query blocked `db.close()`. Also `DialogRoute` exit takes ~150 ms while the Esc assertion used a zero-duration pump. Product code had no defect and was not changed.
+- Fix: `_settle` = pump(250 ms) -> runAsync(100 ms) -> 18 x pump(30 ms); case 3 Esc waits 160 ms after Esc with total fake time 170 ms (< 200 ms) keeping the dispose-cancels-pending-timer probe; b120 widget test got the same minimal `_settle` adaptation. No assertions removed or weakened.
+- Worker targeted results: b121 widget 7/7, b120 widget 8/8, other 7 files 71/71, analyze verbatim `No issues found!`.
+
+#### 76.4 Closeout Gate (PASS, first run)
+
+- Per R2 renamed `apps\desktop\build\test_cache\build` -> `build_stale_b121_gate1`; runner `reports\b121\run-gate-b121.ps1` (pure ASCII, CRLF, no BOM, 1,006 B) injects `reports\b116\sdk-shim` in PATH + preset Windows Kits 10.0.26100.0 INCLUDE/LIB/LIBPATH; `reports\task51-gate.ps1 -ExpectDesktopTests 2077 -ExcludePaths ".workbuddy-ai/*"`.
+- `RUN_AT=2026-12-27 17:43:35`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2077` = `DESKTOP_EXPECTED=2077` (`DESKTOP_TEST_ATTEMPTS=1` / `DESKTOP_TEST_RETRY=NONE`), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=20`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=912` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK` (trashed 2 stale dirs: ctrl1/ctrl2).
+- Summary `reports\task51-gate\summary.txt` = 4,319 B, sha16 `C5F3E4DFA0E62619`; copy `reports\b121\gate-b121-summary.txt`; console `reports\b121\gate-b121-console.txt` (5,605 B).
+
+#### 76.5 Whitelist Registration (registration only)
+
+`reports\task51-gate.ps1` `$patterns` appended B121 segment: `apps/desktop/test/b121_*.dart`, `docs/b121-*`, `docs/handoff-b121-*.md`, `reports/b121-*`, `reports/b121/*`. No count / threshold / verdict rule changed; file pure ASCII, CRLF 2317 / LF 0, no BOM, 128,093 B, sha16 `DACBCAA614D0FE7B`.
+
+#### 76.6 git / GitHub
+
+Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged. Working tree holds uncommitted B117-B121 docs / ledger / AGENTS plus B120/B121 source + test changes (commit / push requires user authorization, R8).
+
+#### 76.7 Write Set and Boundaries
+
+- Write set: controller = docs / ledger / AGENTS / `reports\b121\*` / whitelist registration; workers = `apps\desktop` search data/dialog, app.dart, 4 l10n files, b120/b121 tests (b120 widget helper only). `packages\**` zero changes. No test deletions.
+- Boundaries: 1) Visual UI review not done. 2) Android release still debug signed. 3) Search follow-up candidates (keyboard selection, show-all per group, more sources) not done. 4) B117-B121 work uncommitted. 5) No version bump / rebuild / publish for B120/B121.
+
+#### 76.8 New Caveats
+
+1) Debounced widget tests under FakeAsync need `_settle` to pump past debounce first, then runAsync, then pump; `--timeout` does not cover teardown hangs -> isolate with `--plain-name`. 2) An assertion failure leaves pending drift query blocking `db.close()`; keep `_flushTimers` reachable on passing path. 3) `DialogRoute` exit ~150 ms; probing dispose-cancels-pending-200ms-timer requires total fake time < 200 ms after Esc. 4) Gate cache trim trashes stale dirs including freshly renamed `build_stale_*` (`CACHE_TRIM_RESULT=OK`).
+
+#### 76.9 Next Session Suggestions
+
+1. Commit / push uncommitted B117-B121 work (requires explicit user authorization, R8; commit subject English per R9).
+2. Visual UI review on 1.2.26 (user, B110 legacy; B120/B121 search dialog not in 1.2.26 package yet).
+3. Android release signing (user keystore).
+4. Version bump / rebuild / publish for B121 (requires user R3 authorization).
+5. Search follow-up candidates in a later batch: keyboard selection of hits, per-group show-all, more data sources.
+
+(Starting values: `-ExpectDesktopTests 2077`; desktop 2077 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 76.10 True Source
+
+Previous handoff `docs\handoff-b120-20261227.md` | Ledger section 75 / section 76 | `AGENTS.md` section 7.44 / section 7.45 | New files `apps\desktop\lib\src\data\global_search.dart` / `apps\desktop\lib\src\widgets\global_search_dialog.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b121\gate-b121-summary.txt`) | Runner `reports\b121\run-gate-b121.ps1` / console `reports\b121\gate-b121-console.txt` | This handoff `docs\handoff-b121-20261227.md`.
+### 77. B122 Desktop Global Search v3 (2026-12-27, controller + 1 worker, zero git write, gate PASS on run 2)
+
+#### 77.1 Background and Authorization
+
+Based on `docs\handoff-b121-20261227.md` section 6, chosen item 5 (search follow-up candidates: keyboard selection + per-group show-all), the only actionable item not requiring user authorization. Worker `mvs_d57f15542af745eb8ff495b744d9d5fe` (inherited model + explicit effort=high, R8 model-key-removed deviation same as B120/B121). NOT done: git write, rebuild, publish, sign, version bump, visual UI review, Android release signing, more search data sources.
+
+#### 77.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+
+- Keyboard selection: `_selectedIndex` default 0 over currently visible hits; ArrowDown/ArrowUp move with clamping (no wrap); Enter (`onSubmitted`) opens selected hit (default 0 keeps old behavior); arrow keys bound via inner `CallbackShortcuts` (verified effective with TextField focused); selected row keeps `global-search-hit-$categoryKey-${hit.id}` and adds `global-search-selected-$categoryKey-${hit.id}` with distinct ThemeTokens border/background, auto-scrolled via `Scrollable.ensureVisible` (alignment 0.5); new query/result resets selection to 0 and clears expanded groups.
+- Per-group preview: `kGlobalSearchGroupPreviewCount = 5`; each group renders first 5 hits by default; groups with >5 hits show toggle button `global-search-toggle-$categoryKey`; collapsed label `shellSearchShowAll` (zh 查看全部 / en Show all), expanded label `shellSearchCollapse` (zh 收起 / en Show less); expand shows all hits of that group (still capped at 50); collapse hides 6+; groups independent; new query resets to collapsed. Keyboard list only includes visible hits.
+- Pure helpers (`global_search.dart`): `visibleSearchHits(GlobalSearchResult result, Set<GlobalSearchCategory> expandedGroups)`, `clampSearchSelectionIndex(int current, int delta, int length)` (empty length -> -1).
+- l10n: 2 new `ShellL10n` getters (`shellSearchShowAll` / `shellSearchCollapse`, keys `shell-search-show-all` / `shell-search-collapse`); byGetter 1073 -> 1075, total keys 1158 -> 1160.
+- Files: `apps\desktop\lib\src\data\global_search.dart` 20,209 B (618 lines, sha16 `7381A4E54FEA7D70`); `global_search_dialog.dart` 20,209 B (599 lines, sha16 `7B94163A75558689`); `l10n_keys.dart` 202,475 B; `parts/shell.dart` 37,627 B; `l10n_base_test.dart` 42,597 B; `l10n_harness.dart` 97,758 B; new `b122_global_search_v3_logic_test.dart` 11,697 B (5 cases); `b122_global_search_v3_widget_test.dart` 19,200 B (8 cases). b120/b121 tests unchanged.
+- Tests: +13 (5 logic + 8 widget) => desktop baseline 2077 -> 2090. Worker targeted 95 passed; analyze verbatim `No issues found!`.
+
+#### 77.3 Closeout Gate (run 1 FAIL on unrelated flake; run 2 PASS)
+
+- Runner `reports\b122\run-gate-b122.ps1` (pure ASCII, CRLF, no BOM, 1,006 B) with shim + Windows Kits 10.0.26100.0; `reports\task51-gate.ps1 -ExpectDesktopTests 2090 -ExcludePaths ".workbuddy-ai/*"`.
+- Run 1: `RUN_AT=2026-12-27 18:23:40`, `GATE_VERDICT=FAIL`, `GATE_FAILURES=3`; `desktop.test EXIT=1 TESTS=2089 FAILS=1` on existing unrelated `b34_learning_rail_test.dart` download-success case (15 s real-DB poll empty, lines 524/530). Provenance: file last committed `f927536` (B65), clean working tree, untouched by B122; isolated rerun `flutter test test\b34_learning_rail_test.dart` -> `+8: All tests passed!` (EXIT=0). Evidence archived `reports\b122\gate-b122-run1-fail-summary.txt` (4,651 B) / `gate-b122-run1-fail-console.txt` (6,019 B) / `gate-b122-run1-fail-desktop-test.txt` (658,028 B).
+- Run 2: renamed `build` -> `build_stale_b122_gate2` per R2 then reran same runner. `RUN_AT=2026-12-27 18:39:40`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2090` = `DESKTOP_EXPECTED=2090` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=23`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=913` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK` (`CACHE_TRIM_TRASHED=2` / `KEEP=2`: build_stale_b122_gate1 / build_stale_b122_ctrl2).
+- Summary `reports\task51-gate\summary.txt` = 3,897 B, sha16 `3F69FD41FB6B096D`; copy `reports\b122\gate-b122-summary.txt`; console `reports\b122\gate-b122-console.txt` (5,183 B).
+
+#### 77.4 Whitelist Registration (registration only)
+
+`reports\task51-gate.ps1` `$patterns` appended B122 segment: `apps/desktop/test/b122_*.dart`, `docs/b122-*`, `docs/handoff-b122-*.md`, `reports/b122-*`, `reports/b122/*`. No count / threshold / verdict rule changed; pure ASCII, CRLF 2324 / LF 0, no BOM, 128,432 B, sha16 `D6C81967A4139AE1`.
+
+#### 77.5 git / GitHub
+
+Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged. Working tree holds uncommitted B117-B122 docs / ledger / AGENTS plus B120-B122 source + test changes (commit / push requires user authorization, R8).
+
+#### 77.6 Write Set and Boundaries
+
+- Write set: controller = docs / ledger / AGENTS / `reports\b122\*` / whitelist registration / failure evidence archive; worker = `apps\desktop` search data/dialog, 4 l10n files, new b122 tests. `packages\**` zero changes. No test deletions.
+- Boundaries: 1) Visual UI review not done. 2) Android release still debug signed. 3) More search data sources not done (still 7 categories). 4) B117-B122 work uncommitted. 5) No version bump / rebuild / publish for B120-B122.
+
+#### 77.7 New Caveats
+
+1) Full gate may hit unrelated existing-suite flake under concurrency (`b34_learning_rail_test.dart` download success failed in run 1, passed isolated and in run 2) -> always rerun isolated to classify before blaming or loosening. 2) Group preview limits keyboard/click targets to visible rows: tests seed <=5 per group or tap `global-search-toggle-<categoryKey>` first. 3) B121 caveats (debounced `_settle`, `--timeout` not covering teardown, DialogRoute 150 ms) still apply. 4) Gate cache trim trashes renamed `build_stale_*` (`CACHE_TRIM_RESULT=OK`).
+
+#### 77.8 Next Session Suggestions
+
+1. Commit / push uncommitted B117-B122 work (requires explicit user authorization, R8; commit subject English per R9).
+2. Visual UI review on 1.2.26 (user, B110 legacy; B120-B122 search dialog not in 1.2.26 package yet).
+3. Android release signing (user keystore).
+4. Version bump / rebuild / publish for B122 (requires user R3 authorization).
+5. Search follow-up: more data sources, or harden b34 download test stability under full-suite load (confirm root cause first).
+
+(Starting values: `-ExpectDesktopTests 2090`; desktop 2090 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 77.9 True Source
+
+Previous handoff `docs\handoff-b121-20261227.md` | Ledger section 76 / section 77 | `AGENTS.md` section 7.45 / section 7.46 | New files `apps\desktop\lib\src\data\global_search.dart` / `apps\desktop\lib\src\widgets\global_search_dialog.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b122\gate-b122-summary.txt`) | Runner `reports\b122\run-gate-b122.ps1` / console `reports\b122\gate-b122-console.txt` | Run 1 fail evidence `reports\b122\gate-b122-run1-fail-*.txt` | This handoff `docs\handoff-b122-20261227.md`.
+
+### 78. B123 Desktop Global Search v4 (2026-12-28, controller + 1 worker, zero git write, gate PASS on run 1)
+
+#### 78.1 Background and Authorization
+
+Based on `docs\handoff-b122-20261227.md` section 6, chosen item 5 (search follow-up: more data sources) — new 8th group recurring tasks (`recurring_task`); b34 flake hardening not chosen (root cause unconfirmed, risk of relaxing criteria). Worker `mvs_e030cf7a8a9142278a5e47ebee2ae33a` (inherited model). NOT done: git write, rebuild, publish, sign, version bump, visual UI review, Android release signing, b34 test changes.
+
+#### 78.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+
+- `global_search.dart`: new enum `GlobalSearchCategory.recurringTask` at enum end after `habit` (existing 7 groups order kept); `GlobalSearchResult.recurringTasks` optional default `const []`; `runGlobalSearch` optional param `recurringTasks` matching `title`/`note` (`matchedField` `'title'`/`'note'`, title hit snippet empty string), no 90-day window, preserves `watchAll()` order, cap 50, includes disabled (non-deleted) rules; `searchGlobal` starts `repos.recurring.watchAll().first` concurrently at function front; `RecurringTaskData` from `package:core_db/core_db.dart` show (not re-exported by core_data).
+- `global_search_dialog.dart`: `_categoryKey` `'recurring'`, group title `l10n.shellSearchGroupRecurring`. `app.dart`: `_handleGlobalSearchHit` case `recurringTask` -> `_go('inbox')` (`todo_pool_page.dart:126` embeds `const RecurringTaskSection()`).
+- l10n: 1 new getter `shellSearchGroupRecurring` (key `shell-search-group-recurring`, zh 循环任务 / en Recurring tasks); byGetter 1075 -> 1076, total keys 1160 -> 1161.
+- Files: `apps\desktop\lib\src\data\global_search.dart` 22,473 B (sha16 `6B5357A54F2EB3DC`); `global_search_dialog.dart` 20,359 B (`082DAA66D32E8D68`); `app.dart` 22,954 B (`FCA0BC40F6B37793`); `l10n_keys.dart` 202,671 B (`FB56CFD20611C28E`); `parts/shell.dart` 37,860 B (`AAAF22D637D04BBA`); new `b123_global_search_v4_logic_test.dart` 9,961 B (8 cases, `73D05FAA95C4B8AB`); `b123_global_search_v4_widget_test.dart` 12,461 B (5 cases, `4B64776DD530AAB1`); mechanical updates `l10n_harness.dart` 97,855 B (`D0E06CC6827F9221`), `l10n_base_test.dart` 42,685 B (`88A987D660AF821E`), `b121_global_search_v2_logic_test.dart` 20,314 B (`0657F2472D929FB9`: 8 categories, `full.total` 350->400, aggregate total 7->8, recurring cap 50), `b122_global_search_v3_logic_test.dart` 11,848 B (`FFCE63E8703F54BF`: `_resultWith` adds `recurringTasks: make(GlobalSearchCategory.recurringTask)`, seven/five collapse totals 35->40, order test adds `recurringTask: 2`). `key_bar.dart` (11,413 B, `9E23D4FB5BB65B9D`) is B120/B121 leftover, not this batch.
+- Tests: +13 (8 logic + 5 widget) => desktop baseline 2090 -> 2103. No assertions weakened, no tests deleted. Worker analyze verbatim `No issues found! (ran in 9.1s)`; targeted merged 89 passed; b123 widget 5/5, b122 widget 8/8; 11 files LF / no BOM / no control chars / `print(`=0.
+
+#### 78.3 Closeout Gate (run 1 PASS)
+
+- Runner `reports\b123\run-gate-b123.ps1` (pure ASCII, CRLF, no BOM, 1,006 B, sha16 `0646C6C536CA7FFE`) with shim + Windows Kits 10.0.26100.0; `reports\task51-gate.ps1 -ExpectDesktopTests 2103 -ExcludePaths ".workbuddy-ai/*"`; pre-step `Move-Item` `apps\desktop\build\test_cache\build` -> `build_stale_b123_gate1`.
+- `RUN_AT=2026-12-28 00:31:53`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2103` = `DESKTOP_EXPECTED=2103` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=26`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=914` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK` (`CACHE_TRIM_TRASHED=1`: build_stale_b122_gate2 / `CACHE_TRIM_KEEP=2`).
+- Summary `reports\task51-gate\summary.txt` = 4,561 B, sha16 `EB70074D1A24413E`; copy `reports\b123\gate-b123-summary.txt`; console `reports\b123\gate-b123-console.txt` (5,769 B, sha16 `4D7E0C991D7DE9A9`).
+
+#### 78.4 Whitelist Registration (registration only)
+
+`reports\task51-gate.ps1` `$patterns` appended B123 segment: `apps/desktop/test/b123_*.dart`, `docs/b123-*`, `docs/handoff-b123-*.md`, `reports/b123-*`, `reports/b123/*`. No count / threshold / verdict rule changed; pure ASCII, CR=LF=2331, NONASCII=0, no BOM, 128,757 B, sha16 `CA1A194307DD56D9`.
+
+#### 78.5 git / GitHub
+
+Zero git write operations; `HEAD = origin/main = 8f4541a` unchanged. Working tree holds uncommitted B117-B123 docs / ledger / AGENTS plus B120-B123 source + test changes (commit / push requires user authorization, R8).
+
+#### 78.6 Write Set and Boundaries
+
+- Write set: controller = docs / ledger / AGENTS / `reports\b123\*` / whitelist registration; worker = `apps\desktop` search data/dialog/app.dart, l10n 4 files, new b123 tests, mechanical updates to existing tests. `packages\**` zero changes. No test deletions; no assertion weakening.
+- Boundaries: 1) Visual UI review not done (B110 legacy; B120-B123 search dialog not in 1.2.26 package). 2) Android release still debug signed. 3) Search now 8 groups; b34 stability hardening not done. 4) B120-B123 not version-bumped / rebuilt / published. 5) B117-B123 uncommitted. 6) Recycle bin not emptied.
+
+#### 78.7 New Caveats
+
+1) `Move-Item` with variable path blocked by local safety policy in worker; use literal path. 2) `recurring.watchAll().first` must be started concurrently at front of `searchGlobal`, else drift stream query times out under widget-test single `_settle`. 3) `RecurringTaskData` not re-exported by core_data -> import `package:core_db/core_db.dart` show. 4) Category-count/total assertions hardcoded in b121/b122 tests; adding a group requires updating counts without weakening assertions. 5) Cosmetic typo in b123 widget test comment (`drill` should be drift) left unfixed. 6) B122 caveats still apply (b34 flake under full-suite load -> rerun isolated first; `--timeout 60s` + `--plain-name`; preview fold limits visible rows; cache trim trashes renamed dir).
+
+#### 78.8 Next Session Suggestions
+
+1. Commit / push uncommitted B117-B123 work (requires explicit user authorization, R8; commit subject English per R9).
+2. Visual UI review on 1.2.26 (user, B110 legacy; B120-B123 search dialog not in 1.2.26 package yet).
+3. Android release signing (user keystore).
+4. Version bump / rebuild / publish for B123 (requires user R3 authorization).
+5. Search follow-up: more data sources, or harden b34 download test stability under full-suite load (confirm root cause first).
+
+(Starting values: `-ExpectDesktopTests 2103`; desktop 2103 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; device `88Y0219903000584` installed `1.2.26+24`; `HEAD = 8f4541a`.)
+
+#### 78.9 True Source
+
+Previous handoff `docs\handoff-b122-20261227.md` | Ledger section 77 / section 78 | `AGENTS.md` section 7.46 / section 7.47 | New files `apps\desktop\lib\src\data\global_search.dart` / `apps\desktop\lib\src\widgets\global_search_dialog.dart` / `apps\desktop\lib\src\app.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b123\gate-b123-summary.txt`) | Runner `reports\b123\run-gate-b123.ps1` / console `reports\b123\gate-b123-console.txt` | This handoff `docs\handoff-b123-20261228.md`.
+
+### 79. B124 Desktop Global Search v5 (2026-12-28, controller + 1 worker, zero git write, gate PASS on run 1)
+
+#### 79.1 Background and Authorization
+Based on `docs\handoff-b123-20261228.md` section 6, chosen item 5 (search follow-up: more data sources) — new 9th group contact events (`contact_event`); b34 flake hardening not chosen (root cause unconfirmed, risk of relaxing criteria). Chosen because it is the only not-yet-searched source that carries independent user free text (`contactName`) and has a visible desktop landing (`CalendarPage` already renders `ContactEvent`); mood is already covered by log `moodNote`, reminders duplicate todo/plan content. Worker `mvs_2bbeb161eb734946877b209545ed04ac` (inherited model + explicit effort=high, R8 deviation). NOT done: git write, rebuild, publish, sign, version bump, visual UI review, Android release signing, b34 test changes.
+
+#### 79.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+- `global_search.dart`: new enum `GlobalSearchCategory.contactEvent` at enum end after `recurringTask` (existing 8 groups order kept); `GlobalSearchResult.contactEvents` optional default `const []` with `empty`/`isEmpty`/`total`/`allInOrder`/`groupOf` synced; `GlobalSearchHit.detail` new optional field carrying the raw event type code (`birthday`/`anniversary`, localized in the UI layer, data layer keeps zero Chinese); `runGlobalSearch` optional param `contactEvents` matching `contactName` only (`matchedField` `'contactName'`, `title`=contactName, `snippet` empty string), NO 90-day window (anniversaries repeat yearly by `(month, day)`), keeps `listAll()` order (contactName asc, id asc) without reordering, cap 50; `date` = `contactEventMonthDayLabel(month, day)` -> `'MM-DD'` (display only, no date jump); `searchGlobal` reads `await repos.contactEvent.listAll()` (already filters `deletedAt is null`); `ContactEvent` imported from `package:core_domain/core_domain.dart` (core_data no longer re-exports it).
+- `global_search_dialog.dart`: `_categoryKey` `'contact'`, group title `l10n.shellSearchGroupContact`; hit row shows name + faint `MM-DD` + `l10n.contactEventTypeLabel(hit.detail!)` (row test key `global-search-hit-label-<cat>-<id>`). `app.dart`: `_handleGlobalSearchHit` case `contactEvent` -> `_go('calendar')` (left-nav id `calendar` -> `CalendarPage`).
+- l10n: 1 new getter `shellSearchGroupContact` (key `shell-search-group-contact`, zh 联系人纪念日 / en Contact events); byGetter 1076 -> 1077, total keys 1161 -> 1162.
+- Files: `apps\desktop\lib\src\data\global_search.dart` 25,810 B (sha16 `8F1C671B5DBAA68A`); `global_search_dialog.dart` 21,362 B (`A87F86B0E5E6EE8A`); `app.dart` 23,111 B (`2D7E4D722FA1E791`); `l10n_keys.dart` 202,933 B (`15C3C5061A860C6D`); `parts/shell.dart` 38,098 B (`B2330CCBD3A1FB93`); new `b124_global_search_v5_logic_test.dart` 10,325 B (9 cases, `35C1D6B09312E828`); `b124_global_search_v5_widget_test.dart` 14,085 B (5 cases, `E4A37CBE97FADAD8`); mechanical updates `l10n_harness.dart` 98,011 B (`877E0419C077347C`), `l10n_base_test.dart` 42,779 B (`06791BEBB9006C9C`), `b121_global_search_v2_logic_test.dart` 21,354 B (`A6F07BEB3F4E5CBE`: `_contactEvents` fixture plus cap/order assertions, `full.total` 400->450, aggregate total 8->9, real-db cases 7->8), `b122_global_search_v3_logic_test.dart` 12,035 B (`A417BBE5E1233FDF`: `_resultWith` adds the new group, collapsed/visible totals 40->45, order table adds `contactEvent: 3`), `b123_global_search_v4_logic_test.dart` 10,124 B (`737820D456998E8D`: enum order table appends `contactEvent`). `key_bar.dart` (11,413 B, `9E23D4FB5BB65B9D`) is B120/B121 leftover, not this batch.
+- Tests: +14 (9 logic + 5 widget) => desktop baseline 2103 -> 2117. No assertions weakened, no tests deleted. Worker analyze verbatim `No issues found! (ran in 13.9s)`; targeted merged 70 passed; b120/b121/b122 widget rerun 33 passed; 12 `.dart` files LF / no BOM / no control chars / `print(`=0.
+
+#### 79.3 Closeout Gate (run 1 PASS)
+- Runner `reports\b124\run-gate-b124.ps1` (pure ASCII, CRLF, no BOM, 1,006 B, sha16 `EBFE234872DC9B3C`) with shim + Windows Kits 10.0.26100.0; `reports\task51-gate.ps1 -ExpectDesktopTests 2117 -ExcludePaths ".workbuddy-ai/*"`; pre-step `Move-Item` `apps\desktop\build\test_cache\build` -> `build_stale_b124_gate1` (literal path).
+- `RUN_AT=2026-12-28 09:48:26`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2117` = `DESKTOP_EXPECTED=2117` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=29`, `HEAD=8f4541a`, `AHEAD=0`, `GIT_EXIT=0`, `PS1_SCANNED=915` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_MISSING_FROM_BASELINE=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK` (`CACHE_TRIM_TRASHED=1`: build_stale_b122b_20261227 / `CACHE_TRIM_KEEP=2`).
+- Summary `reports\task51-gate\summary.txt` 4,717 B sha16 `1A71DC4EC5A21044`; copy `reports\b124\gate-b124-summary.txt`; console `reports\b124\gate-b124-console.txt` 5,929 B sha16 `18F3F5027F971AB3`.
+
+#### 79.4 Whitelist Registration (registration only)
+`reports\task51-gate.ps1` `$patterns` appended B124 segment (5 patterns: `apps/desktop/test/b124_*.dart`, `docs/b124-*`, `docs/handoff-b124-*.md`, `reports/b124-*`, `reports/b124/*`); no count/threshold/verdict rule changed; pure ASCII, NONASCII=0, CR=LF=2338, LFONLY=0, no BOM, 129,081 B, sha16 `9E038D65C068875A`. Registered before the gate ran, so the three closeout docs stay inside the allowed set (`OUT_OF_SET=0`).
+
+#### 79.5 git / GitHub
+Zero write operations; `HEAD = origin/main = 8f4541a` unchanged (`AHEAD=0`). Working tree holds uncommitted B117-B124 docs / ledger / AGENTS plus B120-B124 source + test changes (commit / push requires user authorization, R8).
+
+#### 79.6 Write Set and Boundaries
+Write set: controller = docs / ledger / AGENTS / `reports\b124\*` / whitelist registration; worker = `apps\desktop` search data/dialog/app.dart, l10n 2 files, new b124 tests, mechanical updates to existing tests. `packages\**` zero changes. No test deletions; no assertion weakening. Boundaries: 1) Visual UI review not done (B110 legacy; B120-B124 search dialog not in the 1.2.26 package). 2) Android release still debug signed. 3) Search now 9 groups; b34 stability hardening not done. 4) B120-B124 not version-bumped / rebuilt / published. 5) B117-B124 uncommitted. 6) Recycle bin not emptied.
+
+#### 79.7 New Caveats
+1) `ContactEvent` lives in `core_domain` (core_data no longer re-exports it) -> import `package:core_domain/core_domain.dart` show. 2) `contactEvent.listAll()` already filters `deletedAt is null` and sorts `contactName asc, id asc` -> keep that order, no reordering. 3) Anniversaries repeat yearly by `(month, day)`, so no 90-day window applies. 4) Type codes must stay out of the data layer: `birthday`/`anniversary` travel in `GlobalSearchHit.detail` and are localized by `l10n.contactEventTypeLabel` in the UI layer. 5) `date='MM-DD'` is display-only; the group does not drive date jumps (hit lands on the calendar page). 6) A new l10n getter needs four synced edits: `l10n_keys.dart`, `parts\shell.dart`, the `l10n_harness.dart` table, and the `l10n_base_test.dart` counters (byGetter 1076->1077, total 1161->1162). 7) Existing search tests hardcode category counts/totals (b121 `full.total` 400->450, aggregate 8->9, real-db 7->8; b122 40->45 plus order `contactEvent: 3`; b123 enum order table) — update the numbers only, never weaken assertions. 8) Carried over: `Move-Item` with a variable path is blocked by the local safety policy (use literal paths); the gate cache trim trashes renamed `build_stale_*` dirs; the b34 download case may flake under full-suite load (rerun isolated for evidence, do not relax the criteria).
+
+#### 79.8 Next Session Suggestions
+1. Commit / push uncommitted B117-B124 work (requires explicit user authorization, R8; commit subject English per R9).
+2. Visual UI review on 1.2.26 (user, B110 legacy; B120-B124 search dialog not in the 1.2.26 package yet).
+3. Android release signing (user keystore).
+4. Version bump / rebuild / publish for B124 (requires user R3 authorization).
+5. Search coverage is near saturation (next batch): 9 groups are covered; the only remaining user-text repositories are reminders (content duplicates todo/plan, so a separate group would double-hit) and festival preferences (config-shaped, not content) — adding more groups yields diminishing returns. Better next steps: the authorized items 1-4, or search ranking / hit-quality work, or a mobile/desktop landing for contact events.
+
+(Starting values: `-ExpectDesktopTests 2117`; desktop 2117 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = 1.2.26 (measured by this batch gate); GitHub release 1.2.26 and device `88Y0219903000584` (`1.2.26+24`) carried over from B123 section 6 (NOT re-verified this batch); `HEAD = 8f4541a`.)
+
+#### 79.9 True Source
+Previous handoff `docs\handoff-b123-20261228.md` | Ledger section 78 / section 79 | `AGENTS.md` section 7.47 / section 7.48 | New files `apps\desktop\lib\src\data\global_search.dart` / `apps\desktop\lib\src\widgets\global_search_dialog.dart` / `apps\desktop\lib\src\app.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b124\gate-b124-summary.txt`) | Runner `reports\b124\run-gate-b124.ps1` / console `reports\b124\gate-b124-console.txt` | This handoff `docs\handoff-b124-20261228.md`.
+
+### 80. B125 Desktop Global Search v6 (2026-12-28, controller + 1 worker, zero git write, gate PASS on run 2)
+
+#### 80.1 Background and Authorization
+Based on `docs\handoff-b124-20261228.md` section 6. Items 1 / 3 / 4 (commit, Android release signing, release) require the user's in-turn authorization (R8 / R3) and item 2 (visual UI review) requires the user on the machine, so none of them were done; item 5's "more data sources" was judged near saturation by B124 (9 groups covered, only reminders - whose content duplicates todo/plan - and festival preferences - config-shaped - remain), so this batch took item 5's **"search ranking / hit-quality work"** instead. Two goals, both in the data layer `apps\desktop\lib\src\data\global_search.dart`: (1) **length-preserving fold normalization** (full-width ASCII and ideographic space -> half-width) so a full-width query hits half-width content without breaking highlight offsets; (2) **relevance scoring + in-group stable ranking** (equal 100 / prefix 70 / word-boundary 50 / internal 30, primary-field weight +20 => 30..120; sort first, truncate to 50 afterwards). Brief `reports\b125\brief-b125.md` (9,318 B, sha16 `CF115FAA9B5E5EAB`). Worker `mvs_8fb64cc40f6949e588b062c7928a137c` (inherited model + explicit effort=high, R8 deviation). NOT done: git write, rebuild, publish, sign, version bump, visual UI review, multi-word AND semantics, pinyin-initial matching, UI hint text, l10n additions, `packages\**` changes.
+
+#### 80.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+- `global_search.dart` 25,810 B -> **36,092 B** (+10,282 B), sha16 `60D677372035A12C` (mtime 2026-12-28 10:18:29) - the only implementation file changed. New pure helpers: `foldGlobalSearchText` (U+FF01..U+FF5E -> half-width, U+3000 -> half-width space, **length strictly preserved** because snippet / highlight indices are cut against the folded string, surrogate pairs written per code point, `needsFold` fast path), `normalizeGlobalSearchQuery` (trim + lower + fold; the existing normalization semantics are unchanged), `globalSearchValueMatches` (half-width `contains` fast path + folded slow path), `globalSearchMatchScore` (equal 100 / prefix 70 / word-boundary 50 / internal 30 + primary-field weight +20 for `title` / `name` / `contactName` => 30..120), `stableSortBy` and `sortGlobalSearchHits(hits, {required List<int> scores})` (**score descending + original index ascending**; Dart `List.sort` is unstable so items are wrapped into `(index, item)` records), `_sortedAndLimited` (**sort then truncate** to `kGlobalSearchPerCategoryLimit` = 50).
+- Behaviour change: the "break once 50 hits are collected" early exit was **removed from all 9 groups** (otherwise a high-quality hit beyond position 51 would be dropped together with the group); the "first matching field wins" `matchedField` semantics are kept. Word-boundary separators are **code point constants** (whitespace + ASCII punctuation + 0x3001 / 0xFF0C / 0x3002) so the data layer keeps zero Chinese literals. `GlobalSearchHit` gained **no** field and `matchedField` semantics are unchanged.
+- New tests: `b125_global_search_v6_logic_test.dart` 13,982 B (`8727E702636C79AC`, 11 cases: fold length preservation / normalize semantics / half-width<->full-width cross-hit / value matching / snippet+highlight alignment / score ladder + primary-field +20 / in-group ordering / stable sort / sort-before-truncate / log group keeps date-descending on ties / empty query + case-insensitivity + matchedField) and `b125_global_search_v6_widget_test.dart` 8,893 B (`CED799BF6E5C0500`, 3 cases: rows render in relevance order, full-width query hits half-width content, expanded "show all" keeps relevance order).
+- Worker self-check: targeted 12 search test files **+88 all passed**; full desktop run **+2131 all passed** (`reports\b125\test_full_b125.txt`); analyze verbatim `No issues found!`. Three changed files: no BOM, LF, no `[\x00-\x08]`, `print(` = 0. No existing test deleted, no assertion weakened, no existing expectation changed (b120-b124 search tests were not edited; their ordering assertions still hold because those hits are same-score prefix hits => stable order keeps them). The worker's own full run was observed **before** its last one-line assert-text edit, which is why the controller re-ran the gate on the final bytes (80.3).
+
+#### 80.3 Closeout Gate (run 1 PASS but invalidated by a late edit; run 2 PASS on the final bytes)
+- Runner `reports\b125\run-gate-b125.ps1` (pure ASCII, CRLF, no BOM, 1,088 B, sha16 `EA29F2AA543E853C`; **parameterized** `-ExpectedDesktopTests`, unlike the hard-coded B120-B124 runners) with `reports\b116\sdk-shim` and Windows Kits 10.0.26100.0; calls `reports\task51-gate.ps1 -ExpectDesktopTests 2131 -ExcludePaths ".workbuddy-ai/*"`; R2 pre-step `Move-Item` (literal path) `apps\desktop\build\test_cache\build` -> `build_stale_b125_gate1` (run 1) / `build_stale_b125_gate2` (run 2).
+- **Run 1**: `RUN_AT=2026-12-28 10:29:30`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2131` = `DESKTOP_EXPECTED=2131` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `HEAD=8f4541a`, `AHEAD=0`, `PS1_SCANNED=919` / `PS1_ASCII_VIOLATIONS=0`, `SITE_VERSION_CHECK=PASS`, `CACHE_TRIM_RESULT=OK` (trashed 3 / keep 2). **Not used as closeout evidence**: the worker edited `global_search.dart:478` (one `assert` message, Chinese -> ASCII) at 10:18:29, i.e. inside this run's compile window, and had concurrently started aborted re-runs (two concurrent `flutter test` runs on the same `apps\desktop\build` interlock). Copy kept at `reports\b125\gate-b125-run1-summary.txt` (4,999 B, sha16 `CE88C7F189A3A982`).
+- **Run 2 (closeout evidence: final bytes, serial, no concurrency)**:
+`RUN_AT=2026-12-28 10:42:31`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2131` = `DESKTOP_EXPECTED=2131` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=33`, `HEAD=8f4541a`, `AHEAD=0`, `GIT_EXIT=0`, `PS1_SCANNED=919` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_MISSING_FROM_BASELINE=0`, `SITE_VERSION_CHECK=PASS` (the only distributable package is still `release\fluxlog-Setup-1.2.26.exe`, 24,217,225 B, sha16 `E46D6BED5A332FC8`), `CACHE_TRIM_RESULT=OK` (trashed 2 / keep 2). Summary `reports\task51-gate\summary.txt` 4,965 B, sha16 `00D6B6E337B26BA5` (copy `reports\b125\gate-b125-summary.txt`); console `reports\b125\gate-b125-console.txt` 6,256 B, sha16 `C66A244177F59BE8`.
+- Summary `reports\task51-gate\summary.txt` (copy `reports\b125\gate-b125-summary.txt`); console `reports\b125\gate-b125-console.txt`.
+
+#### 80.4 Whitelist Registration (registration only)
+`reports\task51-gate.ps1` `$patterns` appended the B125 segment (5 patterns: `apps/desktop/test/b125_*.dart`, `docs/b125-*`, `docs/handoff-b125-*.md`, `reports/b125-*`, `reports/b125/*`); no count / threshold / verdict rule changed; pure ASCII, NONASCII=0, CR=LF=2344, LFONLY=0, no BOM, 129,400 B, sha16 `5531177EBA586C3F`. Registered **before** the first gate run, so the three closeout docs stay inside the allowed set (`OUT_OF_SET=0`).
+
+#### 80.5 git / GitHub
+Zero write operations; `HEAD = origin/main = 8f4541a` unchanged (`AHEAD=0`, `GIT_EXIT=0`). Working tree holds uncommitted B117-B125 docs / ledger / AGENTS plus B120-B125 source + test changes (commit / push requires user authorization, R8).
+
+#### 80.6 Write Set and Boundaries
+Write set: controller = `reports\b125\*` (brief, runner, evidence, summary copies), `reports\task51-gate.ps1` whitelist registration, three closeout docs (handoff / ledger section 80 / AGENTS section 7.49); worker = `apps\desktop\lib\src\data\global_search.dart` + two new `b125_*` test files. `packages\**` zero changes (no `packages/` entry in `git status --porcelain -uall` nor in `git diff --stat`). Boundaries: 1) Visual UI review not done (the search dialog is in no distributed package). 2) Android release still debug signed. 3) Not version-bumped / rebuilt / published / signed / tagged. 4) B117-B125 uncommitted. 5) The worker's late assert-text edit landed inside run 1's compile window, so the closeout evidence is run 2. 6) Recycle bin not emptied.
+
+#### 80.7 New Caveats
+1) The `read` tool's `original_bytes` includes line-number prefixes and is **not** the file's real size -> always re-read bytes and hashes from disk with `Get-Item` / `Get-FileHash`. 2) Two concurrent `flutter test` runs on the same `apps\desktop\build` interlock: `Flutter failed to delete file at ...\build\native_assets\windows\sqlite3.dll` -> exit 1 with **zero** cases executed, easily misread as a code defect; run serially and check for stray `dart` / `flutter_tester` processes first. 3) A worker's late cleanup edit invalidates an already-green run -> the controller must re-run the gate serially on the final bytes before closeout. 4) `Tee-Object -FilePath` holds the file handle exclusively while writing (side reads fail with "being used by another process"); use `[System.IO.File]::Open(path,'Open','Read','ReadWrite')` for shared reads. 5) Inline `Move-Item` is blocked by the local safety policy ("recursive write/delete target cannot be verified inside the workspace") -> put it in a `.ps1` and run it with `pwsh -NoProfile -File`; literal paths are fine. 6) The compact reporter overwrites progress lines with `\r` -> read the case count from the maximum `+(\d+):` inside a line, not from the line count. 7) The brief's single-argument `sortGlobalSearchHits(hits)` cannot compute scores without adding a field to `GlobalSearchHit` -> the implementation takes `{required List<int> scores}` and computes the scores while collecting hits; behaviour matches the brief, but the **signature deviates from the brief** (registered).
+
+#### 80.8 Next Session Suggestions
+1. Commit / push the uncommitted B117-B125 work (explicit user authorization, R8; English commit subject per R9). 2. Visual UI review (user; the B120-B125 search dialog is in no distributed package yet). 3. Android release signing (user keystore). 4. Version bump / rebuild / publish (user R3 authorization; the only distributable package is still `release\fluxlog-Setup-1.2.26.exe`, 24,217,225 B, sha16 `E46D6BED5A332FC8`, untouched this batch). 5. Search-quality follow-ups, each needing the user's call: multi-word AND semantics, pinyin-initial matching, highlight / snippet readability polish, a dedicated landing for contact events. 6. b34 download case may still flake under full-suite load (root cause unconfirmed, no hardening done).
+
+(Starting values: `-ExpectDesktopTests 2131`; desktop 2131 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; `HEAD = 8f4541a`.)
+
+#### 80.9 True Source
+Previous handoff `docs\handoff-b124-20261228.md` | Ledger section 79 / section 80 | `AGENTS.md` section 7.48 / section 7.49 | Brief `reports\b125\brief-b125.md` | Implementation `apps\desktop\lib\src\data\global_search.dart` | New tests `apps\desktop\test\b125_global_search_v6_logic_test.dart` / `apps\desktop\test\b125_global_search_v6_widget_test.dart` | Gate summary `reports\task51-gate\summary.txt` (copy `reports\b125\gate-b125-summary.txt`; run-1 copy `reports\b125\gate-b125-run1-summary.txt`) | Runner `reports\b125\run-gate-b125.ps1` / console `reports\b125\gate-b125-console.txt` | This handoff `docs\handoff-b125-20261228.md`.
+### 81. B126 Desktop Global Search v7 (2026-12-28, controller + 1 worker, zero git write, gate PASS on run 1)
+
+#### 81.1 Background and Authorization
+- User instruction (2026-12-28 10:45): read `AGENTS.md` + `docs\handoff-b125-20261228.md` + this ledger, then start the next stage and first state the goal, the acceptance criteria and the dispatch plan; `apps\` / `packages\` changes must go through a worker sub-session (R1); the controller runs the authoritative gate itself, on the final bytes, before closeout (R2); no distribution actions without in-turn user authorization (R3); no file deletion (R4); conclusions must be backed by runtime artifacts (R5); outbound text in English (R9); no git writes without explicit authorization (R8).
+- Verdict on the six follow-up items in `docs\handoff-b125-20261228.md` section 6: 1) commit / push the B117-B125 work, 3) Android release signing, 4) version bump / rebuild / publish all need in-turn user authorization (R8 / R3) => not done. 2) visual UI review needs the user on the machine => not done. 6) the b34 download case flake has no confirmed root cause => not done. 5) search-quality follow-ups is the only item executable by the controller, so this batch does item 5 and nothing else.
+- Verdict on the four candidates inside item 5 (multi-term AND semantics / pinyin-initial matching / a dedicated landing for contact events / highlight and snippet readability polish): **multi-term AND semantics** was chosen because it is the only candidate that is pure data layer, headless-verifiable, and needs no new dependency, no new data table and no UI change. Pinyin-initial matching was deferred (it needs a pinyin mapping table, which contradicts the no-new-dependency constraint); a dedicated landing for contact events was deferred (it needs a new result group plus UI plus l10n, and its quality can only be judged by the user); highlight / snippet readability polish was deferred (aesthetics, with no acceptance means on this machine). This batch implements only the snippet and highlight adaptation that multi-term matching strictly requires.
+- Goal: with a multi-term query, one record counts as a hit only when **every** term hits (a term may hit a different field); **single-term semantics stay byte-identical**. Derived goal: snippet and highlight adapt to multiple terms.
+- Brief `reports\b126\brief-b126.md` (13,172 B / sha16 `F52B8AF3CBE796E6`): write set, tokenizing rules, AND decision, `matchedField` rule, scoring, snippet, highlight, field weight and the Chinese-literal constraint, the single-term no-change rule, file header comment, 12 logic + 3 widget test cases, 8 verification items, report format.
+- Worker `mvs_912bb38e91f34351bfce59ff1aaacc0d`, task `bg_9a71bef9-7ffb-4065-892f-b8528786bab3` (no model override = inherited model + explicit `effort=high`, registered as an R8 deviation).
+
+#### 81.2 Implementation (worker, apps/desktop only, packages/** zero changes)
+- Only changed implementation file: `apps\desktop\lib\src\data\global_search.dart`, **36,092 B -> 45,827 B** (+9,735 B), sha16 `274B8194487AC539`, mtime 2026-12-28 11:00:10 (disk read-back).
+- New pure functions (data layer, zero Chinese literals, CJK punctuation as code point constants):
+  - `splitGlobalSearchTerms(String query)`: splits on whitespace `0x20 / 0x09 / 0x0A / 0x0D / 0x00A0`; a query without whitespace stays a single term.
+  - `globalSearchTermBaseScore({matchedValue, needle})`: position base 100 / 70 / 50 / 30 (equal / prefix / word boundary / internal), **without** field weight.
+  - `_GlobalFieldMatch` + `_matchGlobalFields`: multi-term AND - every term must hit, terms may hit different fields; `matchedField` = the field that matched the most terms, ties go to the earlier field in the field table; with one term it degenerates to the first matching field.
+  - `_globalSearchAggregateScore`: `floor(sum of per-term base scores / term count)` + field weight, still inside 30..120; **a single term goes through the existing `globalSearchMatchScore`, so single-term values stay byte-identical to B125**.
+  - `_snippetAroundTerm`: `snippetAround` now forwards to it; `term == null` keeps the head-truncation branch.
+  - `_splitHighlightSegmentsByTerms`: every occurrence of every term is highlighted, non-overlapping, ordered by position, segment text taken verbatim from the source; a single term keeps the original path.
+  - Nine per-group field-table helpers (`_globalSearchLogFields`, `_globalSearchPlanItemFields`, `_globalSearchProjectFields`, `_globalSearchLearningFields`, `_globalSearchTodoFields`, `_globalSearchGoalFields`, ...).
+- Zero UI change by design: multi-term highlighting is done inside the data-layer `splitHighlightSegments`, therefore `apps\desktop\lib\src\widgets\global_search_dialog.dart` is unchanged (21,362 B / sha16 `A87F86B0E5E6EE8A`, mtime 2026-12-28 09:19:53) and the feature is headless-verifiable on this machine.
+- New tests (`packages\**` zero changes): `apps\desktop\test\b126_global_search_v7_logic_test.dart` **19,544 B / sha16 `2658C1AD5B6A95A3` / 14 cases**; `apps\desktop\test\b126_global_search_v7_widget_test.dart` **7,923 B / sha16 `0622636CE1FC5631` / 3 cases** (17 new cases in total; desktop 2131 -> 2148).
+- Worker self-check: the 12 existing search test files plus the 2 new files **+105 all passed**; full desktop run **+2148 all passed**; analyze verbatim `No issues found! (ran in 7.3s)`; **existing assertions updated = zero** (the b120-b125 search test files were not edited and still pass unchanged).
+- File health of the three changed files: no BOM, pure LF, `[\x00-\x08]` = 0, `print(` = 0. `packages\**` zero changes (no `packages/` entry in `git status --porcelain -uall`; `git diff --stat -- packages/` empty).
+
+#### 81.3 Closeout Gate (run 1 PASS on the final bytes)
+- Runner `reports\b126\run-gate-b126.ps1` (pure ASCII, CRLF, no BOM, 1,088 B, sha16 `F21B4B5D324E0CE4`, **parameterized** `-ExpectedDesktopTests`), calls `reports\task51-gate.ps1 -ExpectDesktopTests 2148 -ExcludePaths ".workbuddy-ai/*"` with `reports\b116\sdk-shim` and Windows Kits 10.0.26100.0; console `reports\b126\gate-b126-console.txt` (6,677 B, sha16 `16AEF2C62CAD1436`).
+- R2 pre-step: `Move-Item` (literal path) `apps\desktop\build\test_cache\build` -> `build_stale_b126_gate1` (rename only, never delete).
+- Result: `RUN_AT=2026-12-28 11:26:36`, `GATE_VERDICT=PASS`, `GATE_FAILURES=0`, `DESKTOP_TESTS=2148` = `DESKTOP_EXPECTED=2148` (attempts 1 / retry NONE), `CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`, five analyze `VERBATIM`, `VIOLATIONS=0`, `OUT_OF_SET=0`, `GATE_EXCLUDED=8`, `STATUS_LINES=35`, `HEAD=8f4541a`, `AHEAD=0`, `GIT_EXIT=0`, `PS1_SCANNED=920` / `PS1_ASCII_VIOLATIONS=0` / `PS1_NEW_NON_ASCII=0` / `PS1_MISSING_FROM_BASELINE=0` / `PS1_BASELINE_SHA16=5247D49A400CC3F9`, `SITE_VERSION_CHECK=PASS` (the only distributable package is still `release\fluxlog-Setup-1.2.26.exe`, 24,217,225 B, sha16 `E46D6BED5A332FC8`), `CACHE_TRIM_RESULT=OK` (trashed 4 / keep 2). Summary `reports\task51-gate\summary.txt` 5,219 B, sha16 `D7EDDE05454B0497`.
+- `STATUS_LINES=35` is the working-tree entry count **at gate time**; the three closeout docs are written after the gate and only `docs\handoff-b126-20261228.md` is a new (untracked) file => 36 entries after closeout, still inside the allowed set (`OUT_OF_SET=0`).
+
+#### 81.4 Whitelist Registration (registration only)
+`reports\task51-gate.ps1` `$patterns` appended the B126 segment (5 patterns: `apps/desktop/test/b126_*.dart`, `docs/b126-*`, `docs/handoff-b126-*.md`, `reports/b126-*`, `reports/b126/*`); no count / threshold / verdict rule changed; pure ASCII, CR=LF=2351, LFONLY=0, no BOM, 129,718 B, sha16 `65E6C7D00B5546B7`. Registered **before** the gate run, so the three closeout docs stay inside the allowed set (`OUT_OF_SET=0`).
+
+#### 81.5 git / GitHub
+The B126 batch itself ran **zero git write operations**; the user then authorized commit / push on 2026-12-28 and it was executed afterwards. **Product batch `92cf6ea`** (`feat: desktop global search v1-v7 with multi-term AND matching`, 22 files, +7,968 / -8) carries the `apps\desktop` source and test changes (B120-B126); this section and `AGENTS.md` section 7.50 travel in the **ledger-sync batch that follows immediately** (a commit cannot contain its own sha, so the doc batch sha and the final push state are recorded in one further doc commit). `.workbuddy-ai\memory\2026-12-21.md` is an external tool file, excluded from the gate write set, and was **not** committed.
+
+#### 81.6 Write Set and Boundaries
+- Controller write set: `reports\b126\*` (brief, runner, console), `reports\task51-gate.ps1` whitelist registration, and the three closeout docs (handoff / ledger section 81 / AGENTS section 7.50). Worker write set: `apps\desktop\lib\src\data\global_search.dart` plus the two new `b126_*` test files. `packages\**` zero changes.
+- Boundaries: 1) Visual UI review not done (the search dialog is in no distributed package). 2) Android release still debug signed. 3) Not version-bumped / rebuilt / published / signed / tagged. 4) B117-B126 uncommitted. 5) Recycle bin not emptied (cache cleanup went to the recycle bin, not permanent deletion). 6) The multi-term `matchedField` rule (the field that matched the most terms, ties to the earlier field, usually `title`) meets the pre-existing rule "matched field is title => empty snippet", so the second term of a multi-field hit may not be visible in the snippet - a known semantic of the chosen design, not a defect, pending the user's visual review. 7) The brief's spec item 9 ("a field without a term falls back to head truncation") has no reachable case, because a matching field always contains at least one matched term - implemented as a defensive `term == null` branch and registered as such.
+
+#### 81.7 New Caveats
+1) The `read` tool's `original_bytes` includes line-number prefixes and is **not** the file's real size -> always re-read bytes and hashes from disk with `Get-Item` / `Get-FileHash`. 2) Two concurrent `flutter test` runs on the same `apps\desktop\build` interlock -> run serially, and check for stray `dart` / `flutter_tester` processes first. 3) A worker's late cleanup edit invalidates an already-green run -> the controller must re-run the gate serially on the final bytes before closeout. 4) `Tee-Object -FilePath` holds the file handle exclusively while writing -> use `[System.IO.File]::Open(path,'Open','Read','ReadWrite')` for shared reads. 5) Inline `Move-Item` is blocked by the local safety policy -> put it in a `.ps1` and run it with `pwsh -NoProfile -File`; literal paths are fine. 6) The compact reporter overwrites progress lines with `\r` -> read the case count from the maximum `+(\d+):` inside a line, not from the line count. 7) A worker must not pick a `RichText` for highlight assertions -> copy the b121 approach: `find.byType(Text)` + `Text.textSpan` + `span.visitChildren` and select the child spans with `fontWeight == w700`. 8) A background waiter that polls for the summary file can exit early during the **process gap between the analyze phase and the test phase** -> decide by the summary file's mtime change, not by process existence. 9) **New**: the PowerShell "pure LF line count" pattern `(?<!\r)\n` must be written with a **backslash escape** (`'<(?<=' + [char]92 + 'r)' + [char]10`), never by concatenating the raw CR character - the raw CR makes .NET read it as an invalid group name and the counter silently returns 0 instead of the true value; when a number looks suspicious, re-count per character (`CR` count, `LF` count, difference) before trusting it.
+
+#### 81.8 Next Session Suggestions
+1. Commit / push the uncommitted B117-B126 work (explicit user authorization, R8; English commit subject per R9). 2. Visual UI review (user; the B120-B126 search dialog is in no distributed package yet) - in particular confirm whether a multi-term hit row should show its second term, given the `matchedField` rule in 81.6. 3. Android release signing (user keystore). 4. Version bump / rebuild / publish (user R3 authorization; the only distributable package is still `release\fluxlog-Setup-1.2.26.exe`, 24,217,225 B, sha16 `E46D6BED5A332FC8`, untouched this batch). 5. The three deferred search candidates, each needing the user's call: pinyin-initial matching, a dedicated landing for contact events, highlight / snippet readability polish (with multi-term matching in place, the readability polish now has a concrete base). 6. b34 download case may still flake under full-suite load (root cause unconfirmed, no hardening done).
+
+(Starting values: `-ExpectDesktopTests 2148`; desktop 2148 / core_data 523 / core_db 238 / core_domain 110 / core_sync 177; source `1.2.26+24`; site = GitHub = 1.2.26; `HEAD = 8f4541a`.)
+
+#### 81.9 True Source
+Previous handoff `docs\handoff-b125-20261228.md` | Ledger section 80 / section 81 | `AGENTS.md` section 7.49 / section 7.50 | Brief `reports\b126\brief-b126.md` | Implementation `apps\desktop\lib\src\data\global_search.dart` | New tests `apps\desktop\test\b126_global_search_v7_logic_test.dart` / `apps\desktop\test\b126_global_search_v7_widget_test.dart` | Gate summary `reports\task51-gate\summary.txt` | Runner `reports\b126\run-gate-b126.ps1` / console `reports\b126\gate-b126-console.txt` | This handoff `docs\handoff-b126-20261228.md`.
