@@ -40,6 +40,10 @@ class ShellKeyHint {
 /// - `Ctrl+4` → 同一处：目标页（Task 65 UI 半批 B1 起有真实落点；原 `Ctrl+5`）；
 /// - `Ctrl+5` → 同一处：项目页（Task 56 起有真实落点；原 `Ctrl+6`）。
 ///
+/// B120：右轨「快捷键」面板（[KeyHintList]）在共享的 10 条之外追加一条
+/// `Ctrl+F` → 全局检索；绑定在壳宿主（`ShellHost`）的 `Shortcuts` 上。
+/// 共享常量 [kShellKeyHints] 与 [shellKeyHintsFor] 仍保持 10 条（既有测试锁死）。
+///
 /// 文案口径（Task 20 / K3）：`Space` 写「勾选 / 取消勾选」，不写原型那种
 /// 「把这一行加进 / 拿出今日计划」的说法——本应用里这一行本来就在今日计划里，
 /// 再这么说会误导用户；两者的动作等价（原型那边的计数 == 本应用 `done` 计数），
@@ -212,7 +216,8 @@ class _KeyHintItem extends StatelessWidget {
 /// 右轨「快捷键」面板里的竖排清单。
 ///
 /// 与 [KeyBar] 共用同一份清单（都由 [shellKeyHintsFor] 按当前语言现搭），
-/// 因此面板里显示的全是真实快捷键，不存在占位按钮。
+/// 并额外追加 B120 全局检索（`Ctrl+F`）一条 —— 所以面板里显示的全是真实
+/// 快捷键，不存在占位按钮。
 class KeyHintList extends StatelessWidget {
   /// 创建竖排快捷键清单。
   const KeyHintList({this.hints, super.key});
@@ -223,8 +228,11 @@ class KeyHintList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
-    final List<ShellKeyHint> resolved =
-        hints ?? shellKeyHintsFor(shellLocalizationsOf(context));
+    final AppLocalizations t = shellLocalizationsOf(context);
+    final List<ShellKeyHint> resolved = <ShellKeyHint>[
+      ...(hints ?? shellKeyHintsFor(t)),
+      ShellKeyHint(keys: <String>['Ctrl+F'], label: t.shellKeySearch),
+    ];
     final double labelSize =
         Theme.of(context).textTheme.labelSmall?.fontSize ??
         DensityProfile.comfortable.labelSize;

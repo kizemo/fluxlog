@@ -24,7 +24,7 @@ import 'l10n_harness.dart';
 
 void main() {
   group('键表结构', () {
-    test('1061 条 getter 全部登记在对照表里', () {
+    test('1077 条 getter 全部登记在对照表里', () {
       // B76：同步页并入设置 + WebDAV 帮助弹框新增 9 条 getter（900 → 909）。
       // 方案 A 脊线格补齐：格子状态词 5 条（909 → 914）。
       // B87 第三批：日历页右栏文案 16 条（914 → 930）。
@@ -39,8 +39,13 @@ void main() {
       // B108：导出类别补 project / goal 2 条（1050 → 1052）。
       // B111：导出补 active / paused / draft 状态 3 条 + 任务摘要标点 4 条（1052 → 1059）。
       // B112：循环任务起止日校验错误 2 条（新建夹取 / 编辑普通，1059 → 1061）。
-      expect(L10nKeys.byGetter.length, 1061);
-      expect(l10nAccessors.length, 1061);
+      // B120：桌面端全局检索 9 条（标题/提示/空查询/无结果/加载/4 个分组，1061 → 1070）。
+      // B121：全局检索 v2 补 3 个分组标签（待办池/目标/习惯，1070 → 1073）。
+      // B122：全局检索 v3 补 2 个分组展开/收起按钮（查看全部/收起，1073 → 1075）。
+      // B123：全局检索 v4 补循环任务分组标签 1 条（1075 → 1076）。
+      // B124：全局检索 v5 补联系人纪念日分组标签 1 条（1076 → 1077）。
+      expect(L10nKeys.byGetter.length, 1077);
+      expect(l10nAccessors.length, 1077);
       // `byGetter` 是「getter 名 → 键」，访问器表是「键 → 取值」，所以这里比
       // 的是 `byGetter` 的**值**集合（都是 kebab 键）。
       expect(l10nAccessors.keys.toSet(), L10nKeys.byGetter.values.toSet());
@@ -155,13 +160,13 @@ void main() {
       });
     });
 
-    test('全部键值不重复（1061 + 6 + 79 = 1146）', () {
+    test('全部键值不重复（1077 + 6 + 79 = 1162）', () {
       final Set<String> all = <String>{
         ...L10nKeys.byGetter.values,
         ...L10nKeys.byListGetter.values,
         ...L10nKeys.byMethod.values,
       };
-      expect(all.length, 1146);
+      expect(all.length, 1162);
     });
 
     test('键一律 kebab-case（小写字母数字，单横线分隔）', () {

@@ -761,6 +761,32 @@ l10nAccessors = <String, String Function(AppLocalizations)>{
   L10nKeys.shellKeyGoProjects: (AppLocalizations t) => t.shellKeyGoProjects,
   L10nKeys.shellKeyGoGoals: (AppLocalizations t) => t.shellKeyGoGoals,
   L10nKeys.shellKeyGoBlueprint: (AppLocalizations t) => t.shellKeyGoBlueprint,
+  // B120 全局检索 9 条
+  L10nKeys.shellKeySearch: (AppLocalizations t) => t.shellKeySearch,
+  L10nKeys.shellSearchHint: (AppLocalizations t) => t.shellSearchHint,
+  L10nKeys.shellSearchEmptyQuery: (AppLocalizations t) =>
+      t.shellSearchEmptyQuery,
+  L10nKeys.shellSearchNoResults: (AppLocalizations t) =>
+      t.shellSearchNoResults,
+  L10nKeys.shellSearchLoading: (AppLocalizations t) => t.shellSearchLoading,
+  L10nKeys.shellSearchGroupLog: (AppLocalizations t) => t.shellSearchGroupLog,
+  L10nKeys.shellSearchGroupPlan: (AppLocalizations t) => t.shellSearchGroupPlan,
+  L10nKeys.shellSearchGroupTodo: (AppLocalizations t) => t.shellSearchGroupTodo,
+  L10nKeys.shellSearchGroupGoal: (AppLocalizations t) => t.shellSearchGroupGoal,
+  L10nKeys.shellSearchGroupProject: (AppLocalizations t) =>
+      t.shellSearchGroupProject,
+  L10nKeys.shellSearchGroupLearning: (AppLocalizations t) =>
+      t.shellSearchGroupLearning,
+  L10nKeys.shellSearchGroupHabit: (AppLocalizations t) =>
+      t.shellSearchGroupHabit,
+  L10nKeys.shellSearchGroupRecurring: (AppLocalizations t) =>
+      t.shellSearchGroupRecurring,
+  // B124 全局检索 v5 联系人纪念日分组标签 1 条
+  L10nKeys.shellSearchGroupContact: (AppLocalizations t) =>
+      t.shellSearchGroupContact,
+  // B122 全局检索分组展开/收起 2 条
+  L10nKeys.shellSearchShowAll: (AppLocalizations t) => t.shellSearchShowAll,
+  L10nKeys.shellSearchCollapse: (AppLocalizations t) => t.shellSearchCollapse,
   L10nKeys.shellPanelTodoList: (AppLocalizations t) => t.shellPanelTodoList,
   L10nKeys.shellPanelAddTodo: (AppLocalizations t) => t.shellPanelAddTodo,
   L10nKeys.shellPanelHabitOverview: (AppLocalizations t) =>

@@ -106,6 +106,56 @@ abstract class ShellL10n {
   /// 快捷键：切到蓝图。
   String get shellKeyGoBlueprint;
 
+  // --- B120 全局检索 ---------------------------------------------------------
+
+  /// 快捷键与弹层标题：全局检索。
+  String get shellKeySearch;
+
+  /// 检索输入框提示。
+  String get shellSearchHint;
+
+  /// 空查询提示。
+  String get shellSearchEmptyQuery;
+
+  /// 无结果提示。
+  String get shellSearchNoResults;
+
+  /// 检索加载态。
+  String get shellSearchLoading;
+
+  /// 检索分组：日志。
+  String get shellSearchGroupLog;
+
+  /// 检索分组：待办 / 计划条目。
+  String get shellSearchGroupPlan;
+
+  /// 检索分组：待办池（B121）。
+  String get shellSearchGroupTodo;
+
+  /// 检索分组：目标（B121）。
+  String get shellSearchGroupGoal;
+
+  /// 检索分组：项目。
+  String get shellSearchGroupProject;
+
+  /// 检索分组：学习资料。
+  String get shellSearchGroupLearning;
+
+  /// 检索分组：习惯（B121）。
+  String get shellSearchGroupHabit;
+
+  /// 检索分组：循环任务（B123）。
+  String get shellSearchGroupRecurring;
+
+  /// 检索分组：联系人纪念日（B124）。
+  String get shellSearchGroupContact;
+
+  /// 检索分组展开按钮：查看全部（B122）。
+  String get shellSearchShowAll;
+
+  /// 检索分组收起按钮：收起（B122）。
+  String get shellSearchCollapse;
+
   // --- 右轨 4 个面板的 7 条文案 ----------------------------------------------
 
   /// 右轨面板：待办列表。
@@ -449,6 +499,54 @@ mixin ShellZhL10n implements ShellL10n {
 
   @override
   String get shellKeyGoBlueprint => '切到蓝图';
+
+  @override
+  String get shellKeySearch => '全局检索';
+
+  @override
+  String get shellSearchHint => '搜索日志、待办、项目与学习资料…';
+
+  @override
+  String get shellSearchEmptyQuery => '输入关键词开始检索';
+
+  @override
+  String get shellSearchNoResults => '没有匹配的结果';
+
+  @override
+  String get shellSearchLoading => '正在检索…';
+
+  @override
+  String get shellSearchGroupLog => '日志';
+
+  @override
+  String get shellSearchGroupPlan => '待办';
+
+  @override
+  String get shellSearchGroupTodo => '待办池';
+
+  @override
+  String get shellSearchGroupGoal => '目标';
+
+  @override
+  String get shellSearchGroupProject => '项目';
+
+  @override
+  String get shellSearchGroupLearning => '学习资料';
+
+  @override
+  String get shellSearchGroupHabit => '习惯';
+
+  @override
+  String get shellSearchGroupRecurring => '循环任务';
+
+  @override
+  String get shellSearchGroupContact => '联系人纪念日';
+
+  @override
+  String get shellSearchShowAll => '查看全部';
+
+  @override
+  String get shellSearchCollapse => '收起';
 
   @override
   String get shellPanelTodoList => '待办列表';
@@ -858,6 +956,55 @@ mixin ShellEnL10n implements ShellL10n {
 
   @override
   String get shellKeyGoBlueprint => 'Go to Blueprint';
+
+  @override
+  String get shellKeySearch => 'Search';
+
+  @override
+  String get shellSearchHint =>
+      'Search logs, todos, projects and learning materials…';
+
+  @override
+  String get shellSearchEmptyQuery => 'Type a keyword to start searching';
+
+  @override
+  String get shellSearchNoResults => 'No matching results';
+
+  @override
+  String get shellSearchLoading => 'Searching…';
+
+  @override
+  String get shellSearchGroupLog => 'Logs';
+
+  @override
+  String get shellSearchGroupPlan => 'Todos';
+
+  @override
+  String get shellSearchGroupTodo => 'Todo pool';
+
+  @override
+  String get shellSearchGroupGoal => 'Goals';
+
+  @override
+  String get shellSearchGroupProject => 'Projects';
+
+  @override
+  String get shellSearchGroupLearning => 'Learning materials';
+
+  @override
+  String get shellSearchGroupHabit => 'Habits';
+
+  @override
+  String get shellSearchGroupRecurring => 'Recurring tasks';
+
+  @override
+  String get shellSearchGroupContact => 'Contact events';
+
+  @override
+  String get shellSearchShowAll => 'Show all';
+
+  @override
+  String get shellSearchCollapse => 'Show less';
 
   @override
   String get shellPanelTodoList => 'To-do list';

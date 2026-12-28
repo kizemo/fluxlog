@@ -408,6 +408,56 @@ abstract final class L10nKeys {
   /// 快捷键：切到蓝图（Task 72：Ctrl+7）。
   static const String shellKeyGoBlueprint = 'shell-key-go-blueprint';
 
+  /// 快捷键 / 弹层标题：全局检索（B120）。
+  static const String shellKeySearch = 'shell-key-search';
+
+  /// 检索输入框提示（B120）。
+  static const String shellSearchHint = 'shell-search-hint';
+
+  /// 空查询提示（B120）。
+  static const String shellSearchEmptyQuery = 'shell-search-empty-query';
+
+  /// 无结果提示（B120）。
+  static const String shellSearchNoResults = 'shell-search-no-results';
+
+  /// 检索加载态（B120）。
+  static const String shellSearchLoading = 'shell-search-loading';
+
+  /// 检索分组：日志（B120）。
+  static const String shellSearchGroupLog = 'shell-search-group-log';
+
+  /// 检索分组：待办（B120）。
+  static const String shellSearchGroupPlan = 'shell-search-group-plan';
+
+  /// 检索分组：待办池（B121）。
+  static const String shellSearchGroupTodo = 'shell-search-group-todo';
+
+  /// 检索分组：目标（B121）。
+  static const String shellSearchGroupGoal = 'shell-search-group-goal';
+
+  /// 检索分组：项目（B120）。
+  static const String shellSearchGroupProject = 'shell-search-group-project';
+
+  /// 检索分组：学习资料（B120）。
+  static const String shellSearchGroupLearning = 'shell-search-group-learning';
+
+  /// 检索分组：习惯（B121）。
+  static const String shellSearchGroupHabit = 'shell-search-group-habit';
+
+  /// 检索分组：循环任务（B123）。
+  static const String shellSearchGroupRecurring =
+      'shell-search-group-recurring';
+
+  /// 检索分组：联系人纪念日（B124）。
+  static const String shellSearchGroupContact =
+      'shell-search-group-contact';
+
+  /// 检索分组展开按钮：查看全部（B122）。
+  static const String shellSearchShowAll = 'shell-search-show-all';
+
+  /// 检索分组收起按钮：收起（B122）。
+  static const String shellSearchCollapse = 'shell-search-collapse';
+
   /// 右轨面板：待办列表。
   static const String shellPanelTodoList = 'shell-panel-todo-list';
 
@@ -3706,6 +3756,25 @@ abstract final class L10nKeys {
     'shellKeyGoProjects': shellKeyGoProjects,
     'shellKeyGoGoals': shellKeyGoGoals,
     'shellKeyGoBlueprint': shellKeyGoBlueprint,
+    // B120 全局检索 9 条
+    'shellKeySearch': shellKeySearch,
+    'shellSearchHint': shellSearchHint,
+    'shellSearchEmptyQuery': shellSearchEmptyQuery,
+    'shellSearchNoResults': shellSearchNoResults,
+    'shellSearchLoading': shellSearchLoading,
+    'shellSearchGroupLog': shellSearchGroupLog,
+    'shellSearchGroupPlan': shellSearchGroupPlan,
+    'shellSearchGroupTodo': shellSearchGroupTodo,
+    'shellSearchGroupGoal': shellSearchGroupGoal,
+    'shellSearchGroupProject': shellSearchGroupProject,
+    'shellSearchGroupLearning': shellSearchGroupLearning,
+    'shellSearchGroupHabit': shellSearchGroupHabit,
+    'shellSearchGroupRecurring': shellSearchGroupRecurring,
+    // B124 全局检索 v5 补联系人纪念日分组标签 1 条
+    'shellSearchGroupContact': shellSearchGroupContact,
+    // B122 全局检索分组展开/收起 2 条
+    'shellSearchShowAll': shellSearchShowAll,
+    'shellSearchCollapse': shellSearchCollapse,
     'shellPanelTodoList': shellPanelTodoList,
     'shellPanelAddTodo': shellPanelAddTodo,
     'shellPanelHabitOverview': shellPanelHabitOverview,

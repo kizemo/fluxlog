@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/global_search.dart';
 import 'desktop_shell.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/l10n_scope.dart';
@@ -22,6 +23,7 @@ import 'providers.dart';
 import 'theme/app_theme.dart';
 
 import 'widgets/date_bar.dart';
+import 'widgets/global_search_dialog.dart';
 import 'widgets/habit_quick_dialog.dart';
 import 'widgets/learning/learning_rail_panels.dart';
 import 'widgets/quick_todo_dialog.dart';
@@ -272,11 +274,17 @@ class _ShellHostState extends State<ShellHost> {
         SingleActivator(LogicalKeyboardKey.digit9, control: true): _NavIntent(
           'mood',
         ),
+        // B120：壳级全局检索（右轨「快捷键」面板里的 `Ctrl+F` 一条）。
+        SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            _GlobalSearchIntent(),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
           _NavIntent: CallbackAction<_NavIntent>(
             onInvoke: (_NavIntent intent) => _go(intent.navId),
+          ),
+          _GlobalSearchIntent: CallbackAction<_GlobalSearchIntent>(
+            onInvoke: (_GlobalSearchIntent intent) => _openGlobalSearch(),
           ),
         },
         child: Focus(
@@ -329,6 +337,60 @@ class _ShellHostState extends State<ShellHost> {
         _shellFocus.requestFocus();
       }
     });
+  }
+
+  /// 打开全局检索弹层（`Ctrl+F`）。
+  ///
+  /// 弹层关闭后把焦点还给壳节点（与 [_go] 同一理由）：焦点若落在被销毁的
+  /// 弹层控件上，之后的 `Ctrl+1…9` / `Ctrl+F` 就收不到键。
+  Future<void> _openGlobalSearch() async {
+    await showGlobalSearchDialog(
+      context,
+      onSelected: _handleGlobalSearchHit,
+    );
+    if (!mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _shellFocus.requestFocus();
+      }
+    });
+  }
+
+  /// 命中一条检索结果后的跳转。
+  ///
+  /// 日志 / 计划条目：把选中日设为该行日期并切到今日页；
+  /// 待办池：切到待办池页；目标：切到目标页；项目：切到项目页；
+  /// 学习资料：切到学习页；习惯：切到习惯页（左导航 id `habit_manager`）；
+  /// 循环任务：切到待办池页（`inbox`，页内嵌 `RecurringTaskSection`）；
+  /// 联系人纪念日：切到日历页（`calendar`，页内展示纪念日）。
+  void _handleGlobalSearchHit(GlobalSearchHit hit) {
+    switch (hit.category) {
+      case GlobalSearchCategory.log:
+      case GlobalSearchCategory.planItem:
+        final String? date = hit.date;
+        if (date != null) {
+          ProviderScope.containerOf(context, listen: false)
+              .read(selectedDateProvider.notifier)
+              .state = date;
+        }
+        _go(ShellHost.kTodayNavId);
+      case GlobalSearchCategory.todo:
+        _go('inbox');
+      case GlobalSearchCategory.goal:
+        _go('goals');
+      case GlobalSearchCategory.project:
+        _go('projects');
+      case GlobalSearchCategory.learning:
+        _go('learning');
+      case GlobalSearchCategory.habit:
+        _go('habit_manager');
+      case GlobalSearchCategory.recurringTask:
+        _go('inbox');
+      case GlobalSearchCategory.contactEvent:
+        _go('calendar');
+    }
   }
 
   /// 右轨面板：只放真实数据。
@@ -420,6 +482,11 @@ class _NavIntent extends Intent {
   /// 目标导航项 id（`today` / `inbox` / `blueprint` / `goals` /
   /// `projects` / `learning` / `calendar` / `habit_manager` / `mood`）。
   final String navId;
+}
+
+/// 「全局检索」意图（`Ctrl+F`，B120）。
+class _GlobalSearchIntent extends Intent {
+  const _GlobalSearchIntent();
 }
 
 /// 今日页右轨的六块面板（**顺序即展示顺序**）。
