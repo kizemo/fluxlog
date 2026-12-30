@@ -447,8 +447,9 @@ void main() {
     expect(result.todos.last.matchedField, 'detail');
   });
 
-  test('多词片段：围绕命中字段里按查询词序命中的第一个词展开；命中词仍是原文', () {
-    // detail 里 'beta' 在前、'alpha' 在后 ⇒ 片段围绕 'alpha'（查询词序的第一个词）。
+  test('multi-term snippet: covers every hit term (even one far away in the same field); hit terms stay verbatim', () {
+    // 'beta' comes first in the detail text and 'alpha' comes last, 100 chars
+    // apart => B127 keeps BOTH hit terms in the snippet (two blocks).
     final String long = 'beta ${'x' * 100} alpha';
     final GlobalSearchResult result = _search(
       query: 'alpha beta',
@@ -460,10 +461,10 @@ void main() {
     expect(snippet, contains('alpha'));
     expect(
       snippet,
-      isNot(contains('beta')),
-      reason: '片段围绕 alpha 展开 ⇒ 不含靠前的 beta',
+      contains('beta'),
+      reason: 'the term far away in the same field must be visible too',
     );
-    expect(snippet.startsWith('…'), isTrue);
+    expect(snippet, contains('…'), reason: 'the snippet is clipped with an ellipsis');
 
     // 原文不半角化：命中词是全角时，片段里仍是全角。
     final GlobalSearchResult full = _search(

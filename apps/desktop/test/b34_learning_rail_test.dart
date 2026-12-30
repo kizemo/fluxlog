@@ -155,13 +155,106 @@ Future<void> _settle(WidgetTester tester) async {
 ///
 /// [rounds] 要够长：连接被拒（`127.0.0.1:1`）在本机实测要 **2.28 秒**才
 /// 报错，8 轮（≈1.2 秒）等不到。
-Future<void> _settleIo(WidgetTester tester, {int rounds = 8}) async {
+///
+/// [until] 可选条件等待：每轮 pump 后若已成立立即返回（不改变默认行为：
+/// 不传时固定跑满 [rounds] 轮）。
+Future<void> _settleIo(
+  WidgetTester tester, {
+  int rounds = 8,
+  bool Function()? until,
+}) async {
   for (int i = 0; i < rounds; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 120)),
     );
     await tester.pump(const Duration(milliseconds: 30));
+    if (until != null && until()) {
+      return;
+    }
   }
+}
+
+/// 条件等待：按「短真等待 + pump」分片推进，直到 [dataReady] 与 [uiReady]
+/// 同时成立，或共享 [timeout] 截止时间到。
+///
+/// 为什么不能用「单个大 `runAsync` 里 while 轮询」：`tester.runAsync` 的
+/// callback 跑在**真** async zone，只等真实时间、**不** flush fake-async 的
+/// 微任务队列；而 `tap` 触发的 `_download()` 整条 await 链（HTTP → 写 `.part`
+/// → rename → `markDownloaded` → `invalidate` → 面板重建）挂在 fake-async
+/// 队列里，只有 `pump` 才放行。单次 `runAsync` 空等 15 秒 ⇒ 下载链一步未走，
+/// 真正推进下载的只剩其后的固定 8 轮 `_settleIo`；负载高时 8 轮不够 ⇒
+/// 文件已 rename 但落库 / 面板刷新没赶上（B122 run1：line 524 / 530 红）。
+/// 这里每片只等 [step] 真实时间就 `pump` 一次，两者交替，仍在同一 15 s
+/// 截止时间内反复检查。
+Future<bool> _waitFor(
+  WidgetTester tester, {
+  required Duration timeout,
+  Future<bool> Function()? dataReady,
+  bool Function()? uiReady,
+  Duration step = const Duration(milliseconds: 100),
+}) async {
+  final DateTime deadline = DateTime.now().add(timeout);
+  while (true) {
+    await tester.runAsync(() => Future<void>.delayed(step));
+    await tester.pump(const Duration(milliseconds: 30));
+    bool dataOk = true;
+    if (dataReady != null) {
+      dataOk = false;
+      await tester.runAsync(() async {
+        dataOk = await dataReady();
+      });
+    }
+    final bool uiOk = uiReady == null || uiReady();
+    if (dataOk && uiOk) {
+      return true;
+    }
+    if (!DateTime.now().isBefore(deadline)) {
+      return false;
+    }
+  }
+}
+
+/// 下载成功用例超时时的现场快照（写进 `fail(...)`，不改任何判据）。
+Future<String> _downloadDiagnostics(
+  WidgetTester tester,
+  _Harness harness,
+  File target,
+) async {
+  final List<String> lines = <String>[];
+  await tester.runAsync(() async {
+    final List<LearningMaterialData> rows = await harness.repos.learning
+        .listDownloaded();
+    final String summary = rows
+        .map(
+          (LearningMaterialData m) => '${m.id}=>${m.downloadedPath}',
+        )
+        .join(', ');
+    lines.add('listDownloaded=${rows.length}[$summary]');
+    final List<String> files = <String>[];
+    if (await harness.downloadRoot.exists()) {
+      await for (final FileSystemEntity entity in harness.downloadRoot.list(
+        recursive: true,
+      )) {
+        files.add(p.relative(entity.path, from: harness.downloadRoot.path));
+      }
+      files.sort();
+    }
+    lines.add('downloadRootFiles=$files');
+    lines.add('targetExists=${await target.exists()}');
+    lines.add('partExists=${await File('${target.path}.part').exists()}');
+  });
+  lines.add(
+    'downloadedItem='
+    '${_key('learning-downloaded-item-$_materialId').evaluate().length}',
+  );
+  lines.add('downloadedTooltip=${find.byTooltip('已下载').evaluate().length}');
+  lines.add('failText=${find.text('下载失败').evaluate().length}');
+  lines.add(
+    'downloadButton='
+    '${_key('learning-material-download-$_materialId').evaluate().length}',
+  );
+  lines.add('exception=${tester.takeException()}');
+  return lines.join('; ');
 }
 
 Future<void> _flushTimers(WidgetTester tester) async {
@@ -484,58 +577,65 @@ void main() {
       );
       await _pumpApp(tester, harness);
 
-      await tester.tap(_key('learning-material-download-$_materialId'));
-      // 负载下固定短窗口不够：全量套件 --concurrency 4 高负载时，rename →
-      // markDownloaded 的提交间隙可能超过默认 8 轮（≈1 秒）预算 ⇒ 改为在
-      // runAsync 里轮询真库直到落库（上限 15 秒、间隔 100ms）。真失败时轮询
-      // 耗满上限、下方断言仍红 ⇒ 判别力不变。
-      await tester.runAsync(() async {
-        final DateTime deadline = DateTime.now().add(
-          const Duration(seconds: 15),
+      try {
+        await tester.tap(_key('learning-material-download-$_materialId'));
+        final File file = File(
+          p.join(harness.downloadRoot.path, _categoryName, _fileName),
         );
-        while (DateTime.now().isBefore(deadline)) {
-          if ((await harness.repos.learning.listDownloaded()).isNotEmpty) {
-            break;
-          }
-          await Future<void>.delayed(const Duration(milliseconds: 100));
+        // 条件等待（共享 15 s 上限、判据不变）：分片 runAsync + pump 交替
+        // 推进下载链，DB 落库与右轨渲染都到位即提前退出；超时把现场写进
+        // fail 诊断。替代旧的「单次 runAsync 空轮询 + 固定 8 轮 _settleIo」。
+        final bool settled = await _waitFor(
+          tester,
+          timeout: const Duration(seconds: 15),
+          dataReady: () async =>
+              (await harness.repos.learning.listDownloaded()).isNotEmpty,
+          uiReady: () =>
+              _key('learning-downloaded-item-$_materialId')
+                  .evaluate()
+                  .isNotEmpty &&
+              find.byTooltip('已下载').evaluate().isNotEmpty,
+        );
+        if (!settled) {
+          final String diagnostics = await _downloadDiagnostics(
+            tester,
+            harness,
+            file,
+          );
+          fail('15 s 内未等到下载落库并渲染：$diagnostics');
         }
-      });
-      await _settleIo(tester); // 保留：给右轨面板重建留窗口
 
-      final File file = File(
-        p.join(harness.downloadRoot.path, _categoryName, _fileName),
-      );
-      await tester.runAsync(() async {
-        expect(await file.exists(), isTrue, reason: '下载文件必须落盘');
-        expect(
-          await file.readAsString(),
-          contains('学习文档'),
-        );
-        expect(
-          await File('${file.path}.part').exists(),
-          isFalse,
-          reason: '.part 临时文件不能残留',
-        );
-      });
+        await tester.runAsync(() async {
+          expect(await file.exists(), isTrue, reason: '下载文件必须落盘');
+          expect(
+            await file.readAsString(),
+            contains('学习文档'),
+          );
+          expect(
+            await File('${file.path}.part').exists(),
+            isFalse,
+            reason: '.part 临时文件不能残留',
+          );
+        });
 
-      await tester.runAsync(() async {
-        final List<LearningMaterialData> downloaded = await harness.repos.learning
-            .listDownloaded();
-        expect(downloaded, hasLength(1));
-        expect(downloaded.single.id, _materialId);
-        expect(downloaded.single.downloadedPath, file.path);
-      });
+        await tester.runAsync(() async {
+          final List<LearningMaterialData> downloaded = await harness.repos.learning
+              .listDownloaded();
+          expect(downloaded, hasLength(1));
+          expect(downloaded.single.id, _materialId);
+          expect(downloaded.single.downloadedPath, file.path);
+        });
 
-      // 右轨「已下载」模块列出这一条。
-      expect(_key('learning-downloaded-item-$_materialId'), findsOneWidget);
-      expect(find.byTooltip('已下载'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      // 真客户端必须在**用例体内**关掉：keep-alive 空闲定时器若还挂着，
-      // 框架会在收尾断言「A Timer is still pending」。
-      harness.httpClient.close(force: true);
-
-      await _flushTimers(tester);
+        // 右轨「已下载」模块列出这一条。
+        expect(_key('learning-downloaded-item-$_materialId'), findsOneWidget);
+        expect(find.byTooltip('已下载'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        // 真客户端必须在**用例体内**关掉：keep-alive 空闲定时器若还挂着，
+        // 框架会在收尾断言「A Timer is still pending」；失败路径同样要清。
+        harness.httpClient.close(force: true);
+        await _flushTimers(tester);
+      }
     });
 
     testWidgets('失败（连接被拒）⇒ 不写库 + 可见提示「下载失败」', (
@@ -555,21 +655,28 @@ void main() {
       );
       await _pumpApp(tester, harness);
 
-      await tester.tap(_key('learning-material-download-$_materialId'));
-      // 连接被拒在本机实测要 2.28 秒 ⇒ 这里等 40 轮（≈6 秒）。
-      await _settleIo(tester, rounds: 40);
+      try {
+        await tester.tap(_key('learning-material-download-$_materialId'));
+        // 连接被拒在本机实测要 2.28 秒 ⇒ 等待上限保持 40 轮（≈6 秒）；
+        // 改为条件等待：失败提示一出现立即退出，不再空转满 40 轮。
+        await _settleIo(
+          tester,
+          rounds: 40,
+          until: () => find.text('下载失败').evaluate().isNotEmpty,
+        );
 
-      expect(find.text('下载失败'), findsOneWidget);
-      await tester.runAsync(() async {
-        final List<LearningMaterialData> downloaded = await harness.repos.learning
-            .listDownloaded();
-        expect(downloaded, isEmpty, reason: '下载失败不得写库');
-      });
-      expect(_key('learning-downloaded-item-$_materialId'), findsNothing);
-      expect(tester.takeException(), isNull);
-
-      harness.httpClient.close(force: true);
-      await _flushTimers(tester);
+        expect(find.text('下载失败'), findsOneWidget);
+        await tester.runAsync(() async {
+          final List<LearningMaterialData> downloaded = await harness.repos.learning
+              .listDownloaded();
+          expect(downloaded, isEmpty, reason: '下载失败不得写库');
+        });
+        expect(_key('learning-downloaded-item-$_materialId'), findsNothing);
+        expect(tester.takeException(), isNull);
+      } finally {
+        harness.httpClient.close(force: true);
+        await _flushTimers(tester);
+      }
     });
 
     testWidgets('失败（HTTP 404）⇒ 不写库 + 不落盘 + 可见提示「下载失败」', (
@@ -603,31 +710,38 @@ void main() {
       );
       await _pumpApp(tester, harness);
 
-      await tester.tap(_key('learning-material-download-$_materialId'));
-      // 负载下 8 轮（≈1 秒）可能等不到 404 响应与失败提示重建 ⇒ 放宽到 40 轮
-      // （≈6 秒），与连接被拒用例同口径；断言语义不变。
-      await _settleIo(tester, rounds: 40);
-
-      expect(find.text('下载失败'), findsOneWidget);
-      await tester.runAsync(() async {
-        final List<LearningMaterialData> downloaded = await harness.repos.learning
-            .listDownloaded();
-        expect(downloaded, isEmpty, reason: '下载失败不得写库');
-        final File file = File(
-          p.join(harness.downloadRoot.path, _categoryName, _fileName),
+      try {
+        await tester.tap(_key('learning-material-download-$_materialId'));
+        // 负载下 8 轮（≈1 秒）可能等不到 404 响应与失败提示重建 ⇒ 等待上限
+        // 保持 40 轮（≈6 秒），与连接被拒用例同口径；改为条件等待：失败提示
+        // 一出现立即退出；断言语义不变。
+        await _settleIo(
+          tester,
+          rounds: 40,
+          until: () => find.text('下载失败').evaluate().isNotEmpty,
         );
-        expect(await file.exists(), isFalse, reason: '失败不得留下目标文件');
-        expect(
-          await File('${file.path}.part').exists(),
-          isFalse,
-          reason: '失败不得留下 .part 临时文件',
-        );
-      });
-      expect(_key('learning-downloaded-item-$_materialId'), findsNothing);
-      expect(tester.takeException(), isNull);
 
-      harness.httpClient.close(force: true);
-      await _flushTimers(tester);
+        expect(find.text('下载失败'), findsOneWidget);
+        await tester.runAsync(() async {
+          final List<LearningMaterialData> downloaded = await harness.repos.learning
+              .listDownloaded();
+          expect(downloaded, isEmpty, reason: '下载失败不得写库');
+          final File file = File(
+            p.join(harness.downloadRoot.path, _categoryName, _fileName),
+          );
+          expect(await file.exists(), isFalse, reason: '失败不得留下目标文件');
+          expect(
+            await File('${file.path}.part').exists(),
+            isFalse,
+            reason: '失败不得留下 .part 临时文件',
+          );
+        });
+        expect(_key('learning-downloaded-item-$_materialId'), findsNothing);
+        expect(tester.takeException(), isNull);
+      } finally {
+        harness.httpClient.close(force: true);
+        await _flushTimers(tester);
+      }
     });
   });
 }

@@ -1,5 +1,5 @@
 // =============================================================================
-// B120 / B121 / B125 / B126 · 桌面端全局检索（v7 · 多词 AND 语义）
+// B120 / B121 / B125 / B126 / B127 · 桌面端全局检索（v8 · 多词命中行内可见性）
 // =============================================================================
 // 这里只放**纯检索逻辑与结果模型**，不依赖 `BuildContext`，便于单测：
 //   - 匹配语义：查询词归一化 = `fold(trim().toLowerCase())`；字段命中判定走
@@ -18,8 +18,18 @@
 //   - **多词聚合分区间仍是 30..120**：`floor(各词 base 分之和 / 词数) + 字段权重`；
 //     各词 base 分 = 该词在**所有可搜索字段**上 base 分的**最大值**（一个词可以
 //     命中多个字段）；单词查询仍走既有的「命中字段原文 base + 权重」口径。
-//   - **多词片段 / 高亮**：片段围绕命中字段里**命中的第一个词**（按查询词序）
-//     展开；高亮把**每个词**的全部出现处都标出来（不重叠、按位置升序），
+//   - **多词命中行的可见内容必须覆盖全部命中词（B127）**：一条命中行的**可见
+//     内容** = 主行文本（`hit.title`）+ 片段（`hit.snippet`）；两者合起来一定
+//     包含这次查询的**每一个命中词**（日志组没有主行 ⇒ 全部命中词都在片段里）。
+//   - **多词片段（B127）**：片段回答「哪些词在行内没露脸」——**看不见的命中词**
+//     （已命中该记录、但**不出现在主行文本**里的词）都会出现在片段里；片段由
+//     若干**片段块**按**查询词序**拼接而成，每块来自一个字段、都含至少一个
+//     命中词；块之间用 ` … ` 连接；块按其内查询词序最小的词排序。
+//   - **片段来源字段与 `matchedField` 解耦（B127）**：`matchedField` 仍是
+//     「命中词最多的字段」（标签语义；取值域与判定规则一字不改）；片段来源
+//     字段**独立**选择（可以与 `matchedField` 不同）——标签回答「命中在哪」，
+//     片段回答「哪些词没露脸」。
+//   - **多词高亮**：高亮把**每个词**的全部出现处都标出来（不重叠、按位置升序），
 //     命中段文本仍是**原文**（折叠保持长度 ⇒ 下标不错位 ⇒ 全角不会被改成半角）。
 //   - 检索范围（九类，顺序固定）：日志 / 计划条目 / 待办池 / 目标 / 项目 /
 //     学习资料 / 习惯 / 循环任务 / 联系人纪念日。
@@ -119,7 +129,11 @@ class GlobalSearchHit {
 
   /// 命中字段的片段（已折叠空白，过长时围绕命中位置截断）。
   ///
-  /// 当主行 [title] 本身就是被命中的字段时置空串，避免同一行重复显示两遍。
+  /// **B127**：片段回答「哪些命中词在行内没露脸」——已命中该记录、但**不出现在
+  /// 主行文本**里的词都会出现在片段里（多词命中行的可见内容 = 主行文本 +
+  /// 片段，必须覆盖**全部**命中词）；主行已含全部命中词时片段为空串。
+  ///
+  /// 片段来源字段**独立**于 `matchedField` 选择（可以与它不同）。
   final String snippet;
 
   /// 日期（`YYYY-MM-DD`）；只有日志 / 计划条目有。
@@ -584,18 +598,31 @@ class _GlobalFieldMatch {
   final List<String> terms;
 }
 
-/// 多词 AND 判定：在 [fields]（字段名 + 原文，顺序 = 字段表顺序）里找命中。
-///
-/// - **记录命中的条件**：每个词都至少命中某一个可搜索字段（词可跨字段）；
-/// - 返回的命中字段 = **命中词数最多**的字段；并列时取字段表靠前者；
-/// - 单词查询时退化成「字段表里第一个命中的字段」（与既有语义逐字一致）；
-/// - 没有任何字段命中时返回 `null`。
-_GlobalFieldMatch? _matchGlobalFields(
+/// 一个字段在一条记录里命中的词（查询词序）。
+class _GlobalFieldHit {
+  /// 创建字段命中。
+  const _GlobalFieldHit({
+    required this.field,
+    required this.value,
+    required this.terms,
+  });
+
+  /// 命中的字段名（取值域与既有 `matchedField` 一致）。
+  final String field;
+
+  /// 命中字段的**原文**（片段与打分都用它）。
+  final String value;
+
+  /// 命中该字段的词（**按查询词序**）。
+  final List<String> terms;
+}
+
+/// 逐字段收集命中的词：只保留命中 >= 1 个词的字段，顺序 = 字段表顺序。
+List<_GlobalFieldHit> _globalSearchFieldHits(
   List<(String, String)> fields,
   List<String> terms,
 ) {
-  final Set<String> covered = <String>{};
-  _GlobalFieldMatch? best;
+  final List<_GlobalFieldHit> hits = <_GlobalFieldHit>[];
   for (final (String name, String value) in fields) {
     if (value.trim().isEmpty) {
       continue;
@@ -612,17 +639,45 @@ _GlobalFieldMatch? _matchGlobalFields(
     if (matched.isEmpty) {
       continue;
     }
-    covered.addAll(matched);
-    if (best == null || matched.length > best.terms.length) {
-      best = _GlobalFieldMatch(field: name, value: value, terms: matched);
-    }
+    hits.add(_GlobalFieldHit(field: name, value: value, terms: matched));
+  }
+  return hits;
+}
+
+/// 多词 AND 判定：在 [fields]（字段名 + 原文，顺序 = 字段表顺序）里找命中。
+///
+/// - **记录命中的条件**：每个词都至少命中某一个可搜索字段（词可跨字段）；
+/// - 返回的命中字段 = **命中词数最多**的字段；并列时取字段表靠前者；
+/// - 单词查询时退化成「字段表里第一个命中的字段」（与既有语义逐字一致）；
+/// - 没有任何字段命中时返回 `null`。
+_GlobalFieldMatch? _matchGlobalFields(
+  List<(String, String)> fields,
+  List<String> terms,
+) {
+  final List<_GlobalFieldHit> hits = _globalSearchFieldHits(fields, terms);
+  if (hits.isEmpty) {
+    return null;
+  }
+  final Set<String> covered = <String>{};
+  for (final _GlobalFieldHit hit in hits) {
+    covered.addAll(hit.terms);
   }
   for (final String term in terms) {
     if (!covered.contains(term)) {
       return null;
     }
   }
-  return best;
+  _GlobalFieldHit? best;
+  for (final _GlobalFieldHit hit in hits) {
+    if (best == null || hit.terms.length > best.terms.length) {
+      best = hit;
+    }
+  }
+  return _GlobalFieldMatch(
+    field: best!.field,
+    value: best.value,
+    terms: best.terms,
+  );
 }
 
 /// 多词聚合分：`floor(各词 base 分之和 / 词数) + 字段权重`，区间仍是 30..120。
@@ -792,7 +847,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         date: row.date,
         matchedField: match.field,
-        snippet: _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: _globalSearchLogFields(row),
+          terms: terms,
+          primaryText: null,
+        ),
       ),
     );
     logScores.add(
@@ -845,9 +904,11 @@ GlobalSearchResult runGlobalSearch({
         date: row.date,
         title: row.title,
         matchedField: match.field,
-        snippet: match.field == 'title'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: _globalSearchPlanItemFields(row),
+          terms: terms,
+          primaryText: row.title,
+        ),
       ),
     );
     planScores.add(
@@ -878,9 +939,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.name,
         matchedField: match.field,
-        snippet: match.field == 'name'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.name,
+        ),
       ),
     );
     projectScores.add(
@@ -907,9 +970,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.title,
         matchedField: match.field,
-        snippet: match.field == 'title'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.title,
+        ),
       ),
     );
     learningScores.add(
@@ -936,9 +1001,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.title,
         matchedField: match.field,
-        snippet: match.field == 'title'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.title,
+        ),
       ),
     );
     todoScores.add(
@@ -968,9 +1035,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.title,
         matchedField: match.field,
-        snippet: match.field == 'title'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.title,
+        ),
       ),
     );
     goalScores.add(
@@ -997,9 +1066,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.name,
         matchedField: match.field,
-        snippet: match.field == 'name'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.name,
+        ),
       ),
     );
     habitScores.add(
@@ -1027,9 +1098,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.title,
         matchedField: match.field,
-        snippet: match.field == 'title'
-            ? ''
-            : _snippetAroundTerm(match.value, match.terms.first),
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.title,
+        ),
       ),
     );
     recurringScores.add(
@@ -1060,7 +1133,11 @@ GlobalSearchResult runGlobalSearch({
         id: row.id,
         title: row.contactName,
         matchedField: match.field,
-        snippet: '',
+        snippet: _globalSearchSnippet(
+          fields: fields,
+          terms: terms,
+          primaryText: row.contactName,
+        ),
         date: contactEventMonthDayLabel(row.month, row.day),
         detail: row.eventType,
       ),
@@ -1126,6 +1203,202 @@ String _snippetAroundTerm(String raw, String? term) {
   final String prefix = start > 0 ? '…' : '';
   final String suffix = end < text.length ? '…' : '';
   return '$prefix${text.substring(start, end)}$suffix';
+}
+
+/// 一段片段窗口（来源字段的原文 + 起止下标 + 查询词序）。
+class _GlobalSnippetSpan {
+  /// 创建片段窗口。
+  const _GlobalSnippetSpan({
+    required this.fieldOrder,
+    required this.termOrder,
+    required this.text,
+    required this.start,
+    required this.end,
+  });
+
+  /// 来源字段在字段表里的次序（同字段归组 + 并列裁决）。
+  final int fieldOrder;
+
+  /// 该窗口对应的查询词在查询里的次序（块排序用）。
+  final int termOrder;
+
+  /// 来源字段的原文（已折叠空白并 trim）。
+  final String text;
+
+  /// 窗口起点（原文下标，含）。
+  final int start;
+
+  /// 窗口终点（原文下标，不含）。
+  final int end;
+}
+
+/// 多词命中片段（B127）：把「行内看不见的命中词」都放进片段。
+///
+/// - [fields]：该组的可搜索字段表（字段名 + 原文，顺序 = 字段表顺序）；
+/// - [terms]：查询词（查询词序）；
+/// - [primaryText]：主行文本；`null` = 该组没有主行（日志）。
+///
+/// 步骤（顺序不可换）：
+///  1. **逐字段收集命中词**（沿用既有折叠口径判定）；
+///  2. **可见词** = 命中主行文本的词；**看不见的词** = 已命中、但不在可见词里
+///     的词（查询词序）；
+///  3. 看不见的词为空 ⇒ 片段 = **空串**（行内已经全部露脸）；
+///  4. **给每个看不见的词挑来源字段**：候选 = 命中该词的字段；取胜者 =
+///     「该字段命中的词总数」最多者；并列 ⇒ 字段表靠前者；
+///  5. **算窗口**：来源字段的原文先折叠空白并 trim，再取
+///     `foldGlobalSearchText(T.toLowerCase()).indexOf(term)`（首次出现），
+///     窗口 = `[max(0, idx - 40), min(T.length, idx + term.length + 40)]`
+///     （半径 **40**，与既有 `_snippetAroundTerm` 一致）；
+///  6. **同字段合并**：重叠或相邻（后一个窗口起点 ≤ 前一个窗口终点）的窗口
+///     合并成一段；合并后仍不相邻 ⇒ 拆成多段；
+///  7. **成块**：每段 = `T.substring(start, end)`；`start > 0` ⇒ 前缀 `…`；
+///     `end < T.length` ⇒ 后缀 `…`；
+///  8. **排序与拼接**：块按其内**查询词序最小**的那个词排序；块之间用
+///     ` … `（空格 + U+2026 + 空格）连接。
+///
+/// **单词查询**时本函数自然退化成「一个词 ⇒ 一个块」，输出与既有
+/// `_snippetAroundTerm` 逐字一致（同样的原文、同样的折叠空白与 trim、同样的
+/// ±40 窗口、同样的 `…` 前后缀）。
+String _globalSearchSnippet({
+  required List<(String, String)> fields,
+  required List<String> terms,
+  required String? primaryText,
+}) {
+  final List<_GlobalFieldHit> hits = _globalSearchFieldHits(fields, terms);
+  if (hits.isEmpty) {
+    return '';
+  }
+
+  // 步骤 2：看不见的词 = 已命中该记录、但不出现在主行文本里的词（查询词序）。
+  final List<(int, String)> invisible = <(int, String)>[];
+  for (int index = 0; index < terms.length; index++) {
+    final String term = terms[index];
+    bool hit = false;
+    for (final _GlobalFieldHit field in hits) {
+      if (field.terms.contains(term)) {
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) {
+      continue;
+    }
+    final bool visible =
+        primaryText != null && globalSearchValueMatches(primaryText, term);
+    if (!visible) {
+      invisible.add((index, term));
+    }
+  }
+
+  // 步骤 3：看不见的词为空 ⇒ 行内已经全部露脸 ⇒ 片段为空串。
+  if (invisible.isEmpty) {
+    return '';
+  }
+
+  // 步骤 4-6：给每个看不见的词挑来源字段、算窗口；同字段的重叠 / 相邻窗口合并。
+  const int radius = 40;
+  final List<_GlobalSnippetSpan> windows = <_GlobalSnippetSpan>[];
+  for (final (int termOrder, String term) in invisible) {
+    _GlobalFieldHit? winner;
+    int winnerOrder = -1;
+    for (int order = 0; order < hits.length; order++) {
+      final _GlobalFieldHit field = hits[order];
+      if (!field.terms.contains(term)) {
+        continue;
+      }
+      if (winner == null || field.terms.length > winner.terms.length) {
+        winner = field;
+        winnerOrder = order;
+      }
+    }
+    if (winner == null) {
+      continue;
+    }
+    final String text = winner.value.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final int index = foldGlobalSearchText(text.toLowerCase()).indexOf(term);
+    if (index < 0) {
+      continue;
+    }
+    int start = index - radius;
+    if (start < 0) {
+      start = 0;
+    }
+    int end = index + term.length + radius;
+    if (end > text.length) {
+      end = text.length;
+    }
+    windows.add(
+      _GlobalSnippetSpan(
+        fieldOrder: winnerOrder,
+        termOrder: termOrder,
+        text: text,
+        start: start,
+        end: end,
+      ),
+    );
+  }
+  if (windows.isEmpty) {
+    return '';
+  }
+
+  // 步骤 6：同字段的窗口按起点升序；重叠或相邻的合并成一段。
+  final List<_GlobalSnippetSpan> ordered =
+      List<_GlobalSnippetSpan>.of(windows)
+        ..sort((_GlobalSnippetSpan a, _GlobalSnippetSpan b) {
+          final int byField = a.fieldOrder.compareTo(b.fieldOrder);
+          if (byField != 0) {
+            return byField;
+          }
+          return a.start.compareTo(b.start);
+        });
+  final List<_GlobalSnippetSpan> blocks = <_GlobalSnippetSpan>[];
+  int cursor = 0;
+  while (cursor < ordered.length) {
+    final _GlobalSnippetSpan first = ordered[cursor];
+    final int start = first.start;
+    int end = first.end;
+    int termOrder = first.termOrder;
+    int next = cursor + 1;
+    while (next < ordered.length &&
+        ordered[next].fieldOrder == first.fieldOrder &&
+        ordered[next].start <= end) {
+      final _GlobalSnippetSpan window = ordered[next];
+      if (window.end > end) {
+        end = window.end;
+      }
+      if (window.termOrder < termOrder) {
+        termOrder = window.termOrder;
+      }
+      next++;
+    }
+    blocks.add(
+      _GlobalSnippetSpan(
+        fieldOrder: first.fieldOrder,
+        termOrder: termOrder,
+        text: first.text,
+        start: start,
+        end: end,
+      ),
+    );
+    cursor = next;
+  }
+
+  // 步骤 7-8：每段成块（首尾按需加 `…`），块按查询词序排序后用 ` … ` 连接。
+  final List<_GlobalSnippetSpan> sorted = List<_GlobalSnippetSpan>.of(blocks)
+    ..sort((_GlobalSnippetSpan a, _GlobalSnippetSpan b) {
+      final int byTerm = a.termOrder.compareTo(b.termOrder);
+      if (byTerm != 0) {
+        return byTerm;
+      }
+      return a.start.compareTo(b.start);
+    });
+  final List<String> parts = <String>[];
+  for (final _GlobalSnippetSpan block in sorted) {
+    final String prefix = block.start > 0 ? '…' : '';
+    final String suffix = block.end < block.text.length ? '…' : '';
+    parts.add('$prefix${block.text.substring(block.start, block.end)}$suffix');
+  }
+  return parts.join(' … ');
 }
 
 /// 从仓储加载九类数据并执行检索（一次性查询，不改库）。
