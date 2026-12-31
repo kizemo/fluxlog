@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import '../data/goal_store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/theme_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// `serves` 关系的双向索引（正向：父表；反向：子表）。
 ///
@@ -236,12 +237,12 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
         TableRow(
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(SpacingTokens.xs),
               child: Text(widget.t.goalsColumnGoal, style: headStyle),
             ),
             for (int month = 1; month <= 12; month++)
               Padding(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(SpacingTokens.xs),
                 child: Text('$month', style: headStyle),
               ),
           ],
@@ -250,7 +251,7 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
           TableRow(
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(SpacingTokens.xs),
                 child: Text(
                   yearly.title,
                   // 表二的行头标题：**不能**与表一的 `goal-year-row-` 同 key，
@@ -278,7 +279,7 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
     if (monthGoal != null) {
       final String score = monthGoal.selfScore?.toString() ?? '—';
       return Padding(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(SpacingTokens.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -301,14 +302,14 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
         key: ValueKey<String>('goal-year-cell-empty-${yearly.id}-$month'),
         onTap: () => setState(() => _editing = key),
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(SpacingTokens.xs),
           child: Text(widget.t.goalYearCellEmpty, style: metaStyle),
         ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(SpacingTokens.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

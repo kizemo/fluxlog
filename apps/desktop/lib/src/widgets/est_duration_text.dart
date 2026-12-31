@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 预估时间的可选单位，倍数固定（月按 30 天算 = 43200 分钟）。
 enum EstUnit {
@@ -175,7 +176,7 @@ class _EstUnitChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.radius),
             child: Container(
               constraints: const BoxConstraints(minHeight: 28, minWidth: 36),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppTokens.radius),

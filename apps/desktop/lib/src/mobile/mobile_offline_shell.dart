@@ -15,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import 'mobile_brand_head.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 // =============================================================================
 // 兜底界面：没有 ProviderScope（widget 测试直接 pump 根组件）时用
@@ -39,7 +40,7 @@ class MobileShellOffline extends StatelessWidget {
       appBar: AppBar(title: const MobileBrandHead()),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(SpacingTokens.xl),
           children: <Widget>[
             Text(t.appName, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
@@ -79,7 +80,7 @@ class _OfflineTabRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.sm),
       child: Row(
         children: <Widget>[
           Icon(icon, size: 20, color: theme.colorScheme.outline),

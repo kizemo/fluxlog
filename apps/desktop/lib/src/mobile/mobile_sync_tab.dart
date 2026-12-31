@@ -35,6 +35,7 @@ import '../providers.dart';
 import '../sync/scan_pair_deep_link.dart';
 import '../sync/scan_pair_qr.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 扫描注入点（形状与 `SyncDeviceScanner` 逐字相同，测试可直接传闭包）。
 typedef MobileSyncScanner = Future<List<DiscoveredDevice>> Function({
@@ -1004,7 +1005,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           Card(
             key: const ValueKey<String>('mobile-sync-status'),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(SpacingTokens.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

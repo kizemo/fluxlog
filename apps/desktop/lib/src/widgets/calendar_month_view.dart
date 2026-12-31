@@ -6,6 +6,7 @@ import '../l10n/l10n_scope.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 月历网格（方案 A「脊线格」）。
 ///
@@ -429,7 +430,7 @@ class CalendarMonthView extends StatelessWidget {
   }) {
     return Container(
       key: ValueKey<String>(key),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.lg),
       decoration: first
           ? null
           : BoxDecoration(

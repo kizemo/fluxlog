@@ -256,7 +256,7 @@ class _CategoryTab extends StatelessWidget {
     // D-37-f ①：标签外层加上下内边距 4（按钮自身 vertical 6 ⇒ 视觉上下各 10）。
     // 只在本文件局部加，不改共享 learning_button_style.dart 的默认值。
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xs),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -8,6 +8,7 @@ import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/learning/learning_resource_section.dart';
 import '../widgets/learning/learning_study_view.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 学习页（B32 W4 真页面，替换 B16 的占位内容体）。
 ///
@@ -125,7 +126,7 @@ class _LearningTab extends StatelessWidget {
           style: TextButton.styleFrom(
             backgroundColor: active ? t.inkWash : t.sunken,
             foregroundColor: active ? t.ink : t.meta,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.lg, vertical: SpacingTokens.xs),
             minimumSize: const Size(0, 34),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             elevation: 0,

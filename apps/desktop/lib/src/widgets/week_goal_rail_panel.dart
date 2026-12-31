@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
 import 'shell/key_bar.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 今日页右轨第 5 块：未完成周目标（**只读展示**，B8-W3）。
 ///
@@ -44,7 +45,7 @@ class WeekGoalRailPanel extends ConsumerWidget {
         loading: () => <Widget>[
           Padding(
             key: const ValueKey<String>('week-goal-loading'),
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
             child: Center(
               child: SizedBox(
                 width: 16,

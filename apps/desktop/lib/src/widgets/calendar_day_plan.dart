@@ -9,6 +9,7 @@ import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 日历页网格下方的「当日计划」列表（B90 需求 3）。
 ///
@@ -77,7 +78,7 @@ class CalendarDayPlan extends ConsumerWidget {
         const SizedBox(height: AppTokens.gapCard),
         items.when(
           loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.lg),
             child: Center(
               child: SizedBox(
                 width: 16,
@@ -87,7 +88,7 @@ class CalendarDayPlan extends ConsumerWidget {
             ),
           ),
           error: (Object error, StackTrace stack) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.sm),
             child: SelectableText(
               '$error',
               style: TextStyle(
@@ -219,7 +220,7 @@ class _PlanRow extends StatelessWidget {
     final String? status = _statusLabelOf(item.status, l10n);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

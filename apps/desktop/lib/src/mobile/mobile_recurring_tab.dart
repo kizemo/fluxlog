@@ -26,6 +26,7 @@ import '../providers.dart';
 import 'mobile_data.dart';
 import 'mobile_recurring_sheet.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 星期之间的分隔符。中英都用间隔号，不值得为一个顿号再开一条 l10n 成员。
 const String _kWeekdaySeparator = ' · ';
@@ -101,11 +102,11 @@ class MobileRecurringSection extends ConsumerWidget {
               ? _empty(t, theme)
               : _ruleList(context, ref, t, rules),
           loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (Object error, StackTrace stack) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
             child: Text(t.mobileLoadFailed('$error')),
           ),
         ),
@@ -115,7 +116,7 @@ class MobileRecurringSection extends ConsumerWidget {
 
   Widget _empty(AppLocalizations t, ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: Text(
         t.mobileRecurringEmpty,
         key: const ValueKey<String>('mobile-recurring-empty'),

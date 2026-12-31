@@ -44,6 +44,7 @@ import '../widgets/goal_upstream_panel.dart';
 import '../widgets/goals/goal_form_dialog.dart';
 import '../widgets/goals/goal_section.dart';
 import '../widgets/shell/tool_rail.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 月目标页：本月目标（按类别分区 + 行尾完成单选）。
 class GoalsMonthPage extends ConsumerStatefulWidget {
@@ -285,7 +286,7 @@ class _GoalsMonthPageState extends ConsumerState<GoalsMonthPage> {
                   ).textTheme.bodyMedium?.copyWith(color: tokens.ink),
                   decoration: const InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8),
+                    contentPadding: EdgeInsets.symmetric(vertical: SpacingTokens.sm),
                     border: InputBorder.none,
                   ),
                 ),
@@ -751,7 +752,7 @@ class _GoalCard extends StatelessWidget {
     final ThemeTokens tokens = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SpacingTokens.md),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

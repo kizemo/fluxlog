@@ -27,6 +27,7 @@ import '../widgets/goal_upstream_panel.dart';
 import '../widgets/goal_week_table.dart';
 import '../widgets/goals/goal_form_dialog.dart';
 import '../widgets/shell/tool_rail.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 周目标页：本周目标表 + 上游月目标面板。
 class GoalsWeekPage extends ConsumerStatefulWidget {
@@ -233,7 +234,7 @@ class _GoalsWeekPageState extends ConsumerState<GoalsWeekPage> {
                   ).textTheme.bodyMedium?.copyWith(color: tokens.ink),
                   decoration: const InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8),
+                    contentPadding: EdgeInsets.symmetric(vertical: SpacingTokens.sm),
                     border: InputBorder.none,
                   ),
                 ),
@@ -540,7 +541,7 @@ class _GoalCard extends StatelessWidget {
     final ThemeTokens tokens = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SpacingTokens.md),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -574,7 +575,7 @@ class _LoadingBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: Center(
         child: SizedBox(
           width: 18,
@@ -600,7 +601,7 @@ class _EmptyBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
       child: Text(
         text,
         style: Theme.of(
@@ -622,7 +623,7 @@ class _ErrorBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
       child: Text(
         text,
         style: Theme.of(

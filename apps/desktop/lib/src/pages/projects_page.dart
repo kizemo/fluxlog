@@ -430,7 +430,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         ],
         if (_loading)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
             child: Center(
               child: SizedBox(
                 width: 18,
@@ -873,7 +873,7 @@ class _ProjectCardState extends State<_ProjectCard> {
     // `tokens.card` 底色（浅色档比页面 `paper` 略亮、深色档比 `paper` 略浅）
     // 保证卡片与页面背景可辨，但不靠边框。
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SpacingTokens.md),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radius),
         color: tokens.card,
@@ -1502,7 +1502,7 @@ class _GhostButton extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: tokens.accentInk,
@@ -1541,7 +1541,7 @@ class _EmptyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: Text(
         text,
         textAlign: TextAlign.center,

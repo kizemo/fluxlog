@@ -157,7 +157,7 @@ class _HabitListRow extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final String frequency = _frequencyText(t, habit);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xs),
       child: Row(
         children: <Widget>[
           Expanded(

@@ -46,6 +46,7 @@ import '../widgets/goals/goal_blueprint_band.dart';
 import '../widgets/goals/goal_form_dialog.dart';
 import '../widgets/goals/goal_period_dialog.dart';
 import '../widgets/goals/goal_split_dialog.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 人生蓝图页：个人定位 + 蓝图矩阵 + 待确认待办。
 class GoalsBlueprintPage extends ConsumerStatefulWidget {
@@ -706,7 +707,7 @@ class _GoalCard extends StatelessWidget {
       width: double.infinity,
       // B14（stage 4 · A1）：12 → 8，把 8px 让给卡片内容 ⇒ 矩阵标签条的
       // 可用宽 +8（英文态 760 宽真页面的缩放余量达标靠这条）。
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(SpacingTokens.sm),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

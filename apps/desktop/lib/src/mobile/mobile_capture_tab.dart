@@ -15,6 +15,7 @@ import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 快速记录页（tab 3）：写下标题 / 备注，落库后回读并展示结果。
 class MobileCaptureTab extends ConsumerStatefulWidget {
@@ -142,7 +143,7 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
           const SizedBox(height: 16),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(SpacingTokens.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

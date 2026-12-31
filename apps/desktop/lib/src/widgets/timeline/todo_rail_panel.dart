@@ -10,6 +10,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import '../priority_hover_bubble.dart';
 import 'todo_plan_dialog.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 右轨「待办列表」面板：待办池的**拖拽源**（只列待办，不再混排习惯）。
 ///
@@ -450,7 +451,7 @@ class _DragChip extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 220),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
         decoration: BoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),

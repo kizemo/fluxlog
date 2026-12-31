@@ -46,7 +46,7 @@ class FestivalSettingsPanel extends ConsumerWidget {
         const SizedBox(height: 8),
         prefs.when(
           loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.lg),
             child: Center(
               child: SizedBox(
                 width: 18,
@@ -227,7 +227,7 @@ class _BulkButton extends StatelessWidget {
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 32),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md),
         visualDensity: VisualDensity.compact,
         textStyle: TextStyle(
           fontFamily: AppFonts.body,

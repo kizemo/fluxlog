@@ -37,6 +37,7 @@ import 'slot_layout.dart';
 import 'slot_range_dialog.dart';
 import 'slot_state.dart';
 import 'timeline_store.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 四态 → 底色。绘制层只做这一处映射，判定顺序在 `slot_state.dart`。
 ///
@@ -871,7 +872,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: ValueKey<String>(keyValue),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
           color: fillOfSlot(

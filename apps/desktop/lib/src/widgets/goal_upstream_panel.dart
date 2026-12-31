@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 import '../data/goal_store.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 目标拖拽通道的 payload 前缀（W2/W3 共用，逐字一致）。
 const String goalDragPayloadPrefix = 'goal://';
@@ -94,7 +95,7 @@ class GoalUpstreamPanel extends StatelessWidget {
     return Container(
       key: panelKey(kind),
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SpacingTokens.md),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -153,7 +154,7 @@ class GoalUpstreamPanel extends StatelessWidget {
         key: itemKey(kind, goal.id),
         onTap: () => onPick(goal),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xs),
           child: Text(goal.title, style: bodyStyle),
         ),
       ),
@@ -174,7 +175,7 @@ class _PanelLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
       child: Center(
         child: SizedBox(
           width: 16,
@@ -209,7 +210,7 @@ class _DragFeedback extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
         decoration: BoxDecoration(
           color: tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),

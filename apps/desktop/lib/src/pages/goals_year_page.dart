@@ -42,6 +42,7 @@ import '../widgets/goal_year_matrix.dart';
 import '../widgets/goals/goal_form_dialog.dart';
 import '../widgets/goals/goal_period_dialog.dart';
 import '../widgets/goals/goal_section.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 年目标页：本年度的年度目标表（按类别分区，可新建 / 编辑 / 删除 / 勾完成）。
 class GoalsYearPage extends ConsumerStatefulWidget {
@@ -605,7 +606,7 @@ class _GoalCard extends StatelessWidget {
     final ThemeTokens tokens = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SpacingTokens.md),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

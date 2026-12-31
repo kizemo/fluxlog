@@ -23,6 +23,7 @@ import '../reminders/reminder_selection.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'time_field.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 时间轴纵轴的下界（06:00）。
 ///
@@ -728,7 +729,7 @@ class _RecurringDialog extends StatelessWidget {
       key: const ValueKey<String>('recurring-task-dialog'),
       backgroundColor: t.paper,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: const EdgeInsets.all(SpacingTokens.xl),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTokens.radius),
         side: BorderSide(color: t.hair, width: 1),

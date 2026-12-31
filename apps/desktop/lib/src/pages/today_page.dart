@@ -30,6 +30,7 @@ import '../widgets/quote_banner.dart';
 import '../widgets/review_section.dart';
 import '../widgets/section_card.dart';
 import 'habit_manager_page.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 今日页：一天工作的唯一入口（B 版「墨径 · 账页流」）。
 ///
@@ -785,7 +786,7 @@ class _FutureLockedSection extends StatelessWidget {
       title: title,
       subtitle: l10n.todayFuturePlanning,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.sm),
         child: Text(
           detail,
           style: _bodyStyle(size: 12, color: t.meta, tokens: t),
@@ -824,7 +825,7 @@ class _NotePane extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: Text(
         text,
         style: _bodyStyle(size: 12.5, color: t.faint, tokens: t),
@@ -845,7 +846,7 @@ class _ErrorPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: SelectableText(
         '$error',
         style: _bodyStyle(size: 12.5, color: t.accentInk, tokens: t),
@@ -1155,7 +1156,7 @@ class _HabitDragChip extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 220),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
         decoration: BoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),

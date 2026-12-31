@@ -693,7 +693,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
     final String progressText = data == null ? '' : habitProgressLabel(l10n, data);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[

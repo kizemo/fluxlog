@@ -192,7 +192,7 @@ class UnscheduledStrip extends ConsumerWidget {
     // 无法识别（未来 schema）当作未分级 —— 不画标记、不占位、不抛异常。
     final Quadrant? quadrant = Quadrant.fromCode(row.quadrant);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
       decoration: BoxDecoration(
         color: t.slotPlan,
         borderRadius: BorderRadius.circular(AppTokens.radius),

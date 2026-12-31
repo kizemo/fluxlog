@@ -19,6 +19,7 @@ import '../providers.dart';
 import '../providers_contacts.dart';
 import '../theme/app_tokens.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// W3 交付的通讯录通道（契约见派工书 §2.7，不许改名）。
 const MethodChannel kContactsChannel = MethodChannel('com.fluxlog.app/contacts');
@@ -150,7 +151,7 @@ class _MobileContactsPageState extends ConsumerState<MobileContactsPage> {
           const SizedBox(height: 16),
           events.when(
             loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
               child: Center(child: CircularProgressIndicator()),
             ),
             error: (Object error, StackTrace stack) =>

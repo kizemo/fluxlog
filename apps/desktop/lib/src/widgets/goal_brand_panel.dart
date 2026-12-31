@@ -54,6 +54,7 @@ import '../data/goal_store.dart' show GoalRow;
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 四项的 code（也是测试键后缀与渲染顺序）。
 const List<String> _positionCodes = <String>[
@@ -815,7 +816,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
       child: Container(
         key: const ValueKey<String>('goal-position-panel'),
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(SpacingTokens.md),
         decoration: BoxDecoration(
           color: tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1184,7 +1185,7 @@ class _TagsBubble extends StatelessWidget {
         cursor: SystemMouseCursors.click,
         child: Container(
           key: ValueKey<String>('goal-position-tag-chip-$code-$index'),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
           decoration: BoxDecoration(
             color: selected ? tokens.inkWash : null,
             borderRadius: BorderRadius.circular(AppTokens.radius),

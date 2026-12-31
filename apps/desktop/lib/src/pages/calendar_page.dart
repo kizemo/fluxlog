@@ -13,6 +13,7 @@ import '../theme/density_profile.dart';
 import '../widgets/calendar_day_plan.dart';
 import '../widgets/calendar_month_view.dart';
 import '../widgets/date_bar.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 日历页：进入任意一天的唯一入口（B 版「墨径 · 账页流」）。
 ///
@@ -148,7 +149,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           const SizedBox(height: AppTokens.gapCard),
           summary.when(
             loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
               child: Center(
                 child: SizedBox(
                   width: 18,
@@ -158,7 +159,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               ),
             ),
             error: (error, stack) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
               child: SelectableText(
                 '$error',
                 style: TextStyle(

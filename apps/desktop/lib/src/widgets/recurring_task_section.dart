@@ -32,6 +32,7 @@ import '../l10n/parts/domain.dart';
 import '../providers_recurring.dart';
 import '../theme/app_tokens.dart';
 import 'recurring_task_dialog.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 待办池页的「循环任务」区块：列表 + 「添加」+ 逐条「编辑」。
 class RecurringTaskSection extends ConsumerWidget {
@@ -191,7 +192,7 @@ class _RecurringRow extends StatelessWidget {
               onPressed: onEdit,
               style: TextButton.styleFrom(
                 minimumSize: Size.zero,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.xs),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 foregroundColor: t.accentInk,
               ),

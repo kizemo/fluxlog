@@ -46,7 +46,7 @@ class MobileTodoTab extends ConsumerWidget {
         ),
         error: (Object error, StackTrace stack) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(SpacingTokens.xl),
           children: <Widget>[Text(t.mobileLoadFailed('$error'))],
         ),
       ),
@@ -103,7 +103,7 @@ class MobileTodoTab extends ConsumerWidget {
         const SizedBox(height: 8),
         if (todos.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xl),
             child: Text(
               t.mobileTodoEmpty,
               style: theme.textTheme.bodyMedium,

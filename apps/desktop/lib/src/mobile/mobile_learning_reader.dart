@@ -28,6 +28,7 @@ import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'mobile_learning_download_service.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 阅读器页面：某份资料的某分节正文。
 class MobileLearningReaderPage extends ConsumerStatefulWidget {
@@ -301,7 +302,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
         return Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(SpacingTokens.sm),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -344,7 +345,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(SpacingTokens.xl),
       child: Text(text, style: theme.textTheme.bodyMedium),
     );
   }

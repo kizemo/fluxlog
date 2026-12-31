@@ -122,7 +122,7 @@ class MobileLearningTab extends ConsumerWidget {
         else if (plans.isEmpty)
           Padding(
             key: const ValueKey<String>('mobile-learning-empty'),
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
             child: Text(t.mobileLearningEmpty, style: theme.textTheme.bodyMedium),
           )
         else
@@ -286,7 +286,7 @@ class _LearningStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -331,7 +331,7 @@ class _LearningPlanCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppTokens.radius),
         onTap: () => _openSections(context, heading),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SpacingTokens.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

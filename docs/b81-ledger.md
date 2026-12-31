@@ -6119,3 +6119,46 @@ GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS
 
 ### 97.10 真源
 本节 = B137-S1a 的权威记录 | 计划全文 `docs\b137-spacing-plan.md` | 盘点全文 `docs\b137-spacing-inventory.md` | 本棒交接 `docs\handoff-b137-s1a-20261231.md` | 目标清单 `reports\b137\s1a-targets.txt` | 值等校验 `reports\b137\verify-s1a-values.ps1` | 逐字节校验 `reports\b137\verify-s1a-diff.ps1` | 门禁登记补丁 `reports\b137\patch-gate-patterns-s1a.ps1` | 门禁串重建 `reports\b137\build-gate-string-s1a.ps1` | 门禁控制台 `reports\b137\gate-b137-console-s1a.txt` | 全量门禁真源 `reports\task51-gate\summary.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 当前状态快照 AGENTS.md §7.66
+
+## 98. B137-S1b 第二批间距字面量逐点替换（`EdgeInsets.all` + `EdgeInsets.symmetric`）
+
+### 98.1 本棒范围与目标
+承接 B137 间距字面量收敛计划（`docs\b137-spacing-plan.md`）的**第二批**逐点替换。S1a（118 处 / 34 文件）已入库，本棒做 **S1b**：把 `EdgeInsets.all(...)` 与 `EdgeInsets.symmetric(...)` 里的裸数字换成等值常量 `SpacingTokens.xxx`。硬约束照旧：**值等替换、界面零变化**（计划铁律 N1）、不删文件（N2）、不新增第二个真源（N4）、改 `apps\` 必须经 worker 子会话（N5）、每批亲跑全量门禁（N6）。本棒**不做**：S1c / S2 / S3 / S4（密度轴，行为变更，须用户签收）/ S5 / S6 / B138；不碰 `AppTokens`/`ThemeTokens`/`MotionTokens`/`DensityProfile`；不重打安装包；不抬版本；不打 tag；不发 GitHub Release；不改站内清单。
+
+### 98.2 目标集（实测，不是估值）
+计划表 §5 写 S1b = 79 行 / 33 文件。**行数逐字吻合**（79 个调用点），**文件数仍是低估**（实测 42 文件）。切法：扫描 `apps\desktop\lib\**` 全部 `.dart`，**遮罩注释与字符串**后用括号配平解析每个 `EdgeInsets.all(` / `EdgeInsets.symmetric(` 的实参，逐实参取字面量，**要求全部实参值落在主阶梯 {4,8,12,16,24,32}** 才纳入。
+- **79 个调用点 / 93 处字面量 / 42 文件**（其中 14 个调用点是双值形态，如 `EdgeInsets.symmetric(horizontal: 12, vertical: 8)`）。
+- 按 token：`xs`(4)=24 / `sm`(8)=20 / `md`(12)=21 / `lg`(16)=15 / `xl`(24)=13 / `xxl`(32)=0。
+- 同批扫到的 **121 个非阶梯调用点**（值落在 0/1/2/3/5/6/7/… 等发丝档与例外档）**不在本批**，留给 S2（发丝档，逐处判「间距 or 豁免」）与 S3（例外档，只减不增）。
+- 目标清单落盘 `reports\b137\s1b-targets.txt`（列 `File|Offset|Len|Old|New|Kind|Line|Values`，逐条给出**字符偏移**而非行号，理由见 98.6 ②）；配套 `reports\b137\s1b-calls.txt`（全部 200 个调用点，含被排除的）与 `reports\b137\s1b-files.txt`（导入路径 + 是否已 import）。
+
+### 98.3 替换（worker 子会话执行，控制器逐字节验证）
+worker 子会话按目标清单**逐条定点替换**：同文件内按 **Offset 降序**处理，每次替换前断言 `Substring(off,len) -eq old`，不成立即停；写回用 UTF-8 **无 BOM**、行尾保持 **LF**、**末尾换行状态与 HEAD 一致**。每个未 import 的文件在**既有 import 区末尾**加入**恰好一行** `import '../theme/spacing_tokens.dart';`（层级更深者用 `../../theme/spacing_tokens.dart`），已 import 的**不重复加**。除字面量与那一行 import 外**其余字节零改动**。**证据口径**：worker 子会话的**自证报告未回收**（子会话长时间无输出，控制器逐字节验证通过后已停止该子会话），故**不引用 worker 自述**；替换正确性由控制器**逐字节期望模型**判定（HEAD blob + 偏移替换 + import 行 ⇒ 与工作树逐字节一致），`flutter analyze` 的逐字 `No issues found!` 由控制器**亲跑全量门禁**取得。
+
+### 98.4 控制器双校验器（均纯 ASCII / CRLF / 无 BOM / PARSE_ERRORS=0）
+1. **值等校验**（`reports\b137\s1b-tool.ps1 -Mode verify`）：目标清单逐条回读当前工作树 —— 被替换的字面量**零残留**、目标文件内 `EdgeInsets.all/symmetric` 调用里**零裸数字**、**目标清单外**任何文件的这两种调用里**零 `SpacingTokens.` 使用**。
+2. **逐字节校验**（同一脚本）：每个目标文件 = `git cat-file blob HEAD:<file>` 取精确字节 + 按偏移施加预期替换，与工作树当前内容**逐字相等**（归一 CRLF→LF 后比对，并分别断言 BOM 标志、末尾换行状态、无孤立 LF）；`apps\`/`packages\` 下**只**这 42 个文件变动、无新增未跟踪文件。
+⇒ 两侧均 **PASS / FAILURES=0**。
+
+### 98.5 门禁
+- **写集登记**：`reports\b137\patch-gate-patterns-s1b.ps1` 把 42 条目标路径登记进 `reports\task51-gate.ps1` 的 **`$patterns`**（**不是** `$pkgAllowed` —— 沿用坑 320）；插入点用 **AST extent** 定位 `$patterns` 赋值右端的闭合括号（上一批自己改过固定锚点，见坑 331）；`PAT_COUNT` 994 → **1036** / `PAT_MISSING_TARGETS=0` / `SIM_OUT_OF_SET=0` / `PARSE_ERRORS=0` / `FINAL_BOM=False` / `FINAL_NON_ASCII_BYTES=0`；备份 `reports\b137\task51-gate.ps1.bak-before-b137-s1b`（R4 不删）；**判据 / 阈值 / 计数规则一律未动**。
+- **全量门禁（控制器亲跑）**：GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS=1 / DESKTOP_TEST_RETRY=NONE / DESKTOP_BASELINE=1401 / DESKTOP_DELTA=800 / DESKTOP_EXPECTED=2201 / CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177 / DESKTOP_ANALYZE=VERBATIM / CORE_DATA_ANALYZE=VERBATIM / CORE_DB_ANALYZE=VERBATIM / CORE_DOMAIN_ANALYZE=VERBATIM / CORE_SYNC_ANALYZE=VERBATIM / VIOLATIONS=0 / OUT_OF_SET=0 / GATE_EXCLUDED=8 / STATUS_LINES=43 / HEAD=4d25486 / AHEAD=0 / GIT_EXIT=0 / PS1_SCAN_EXIT=0 / PS1_MODE=Check / PS1_SCANNED=991 / PS1_NON_ASCII_TOTAL=62 / PS1_ASCII_CLEAN=929 / PS1_NEW_NON_ASCII=0 / PS1_ASCII_FLIPPED=0 / PS1_RESOLVED=0 / PS1_CHANGED_SAME_FLAG=24 / PS1_MISSING_FROM_BASELINE=0 / PS1_ASCII_VIOLATIONS=0 / PS1_BASELINE=F:\soft\00selfmade\fluxlog\reports\task57-ps1-ascii-baseline.txt / PS1_BASELINE_SHA16=5247D49A400CC3F9 / SITE_CHECK_EXIT=0 / ANDROID_GATE=SKIP / ANDROID_GATE_EXIT=0 / SITE_RELEASE_DIR=F:\soft\00selfmade\fluxlog\release / SITE_PKG_COUNT=1 / SITE_PKG=fluxlog-Setup-1.2.28.exe / SITE_PKG_VERSION=1.2.28 / SITE_PKG_BYTES=24233883 / SITE_PKG_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PKG_SHA16=91814FD46DA73100 / SITE_PKG_VERSION_MATCH=1 / SITE_LOCAL_STAGING_PRESENT=1 / SITE_LOCAL_STAGING_PATH=E:\\u529e\u516c\u6587\u4ef6\L1\u7f51\u7ad9\fluxlog / SITE_LOCAL_COPIES_PRESENT=1 / SITE_LOCAL_COPIES_IDENTICAL=1 / SITE_LOCAL_VERSION=1.2.28 / SITE_LOCAL_BYTES=24233883 / SITE_LOCAL_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_LOCAL_VERSION_MATCH=1 / SITE_LOCAL_BYTES_MATCH=1 / SITE_LOCAL_SHA_MATCH=1 / SITE_LOCAL_URL_MATCH=1 / SITE_LOCAL_EXE_PRESENT=1 / SITE_LOCAL_EXE_BYTES=24233883 / SITE_LOCAL_EXE_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_EXE_BYTES_MATCH=1 / SITE_LOCAL_EXE_SHA_MATCH=1 / SITE_LOCAL_VERDICT=PASS / SITE_PUBLIC_COPIES_IDENTICAL=1 / SITE_PUBLIC_VERSION=1.2.28 / SITE_PUBLIC_BYTES=24233883 / SITE_PUBLIC_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PUBLIC_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_PUBLIC_VERSION_MATCH=1 / SITE_PUBLIC_BYTES_MATCH=1 / SITE_PUBLIC_SHA_MATCH=1 / SITE_PUBLIC_URL_MATCH=1 / SITE_PUBLIC_VERDICT=PASS / SITE_VERSION_CHECK=PASS / CACHE_TRIM_TOTAL=3 / CACHE_TRIM_KEEP=2 / CACHE_TRIM_LAUNCHER=E:\Users\Duanyi\.minimax\.minimax\bin\mavis-trash-2a07a0324868.cmd / CACHE_TRIM_ITEM=build_moved_20261231-212404 RESULT=TRASHED EXIT=0 / CACHE_TRIM_TRASHED=1 / CACHE_TRIM_FAILED=0 / CACHE_TRIM_RESULT=OK / FP_AGENTS_MD=AGENTS.md|902677|4F436E3A65F7FB2C / FP_HANDOFF=handoff.md|904329|7BFE63E064D7C765 / FP_PROGRESS=progress.md|530092|D8DF6C17016CEC46 / FP_PLAN=2026-11-07-b1-flutter-implementation.md|766482|80D0AED360347F6C / FP_T50REPORT=task50-w2-report.md|14085|EAB2D577A00169C4 / RUN_AT=2026-12-31 21:32:50
+- 跑批时 `HEAD=4d25486`；`RUN_AT=2026-12-31 21:32:50`。git 写未做时门禁指纹对应的就是本棒提交前的 HEAD。
+
+### 98.6 本棒偏差与实测更正
+① **计划表文件数再次低估**：S1a 写「~58 文件」实测 34；本棒 S1b 写「33 文件」实测 **42**。⇒ 坑 326 升级为「**计划表行数可信、文件数列一律当估值**」，任何批次开批前必须从源码重新切成员表。
+② **盘点 CSV 的 `Line` 列不能当替换行号**：`reports\b137\spacing-rows.csv` 里 `EdgeInsets.*` 行的 `Line` 指向的是**调用所在行的前一行**（`return Padding(` / `Padding(` / `child: Padding(` 那一行），照它改会改错位置 ⇒ 本棒改用**源码扫描 + 字符偏移**定点替换。
+③ **盘点 CSV 的行是「调用点」不是「字面量」**：`Value` 列用 `/` 串起同一调用点的多个值（如 `16/12/16/24`），故 CSV 行数（all 35 / symmetric 141）与实参数（本次 all+symmetric 实参 93 处）不可直接相加。
+④ **`pw.EdgeInsets`（pdf 包）本批为零命中**：CSV 里的 `pw.EdgeInsets.only(...)` 属 S1c 范围，不在 S1b。
+
+### 98.7 本轮新坑（已登记 AGENTS §5：328–333）
+**328** 盘点 CSV 的 `Line` 列指向调用行的**前一行**，不能当替换行号；要用源码扫描出**字符偏移**；**329** 扫裸数字必须**遮罩注释与字符串**（否则假调用，实测遮罩前 98 处 / 遮罩后 93 处）；**330** PowerShell 变量名**大小写不敏感**，`$R` 与循环变量 `$r` 是同一个变量，循环一跑就把仓库根覆盖掉（实测 176 行目标集全部 MISSING）；**331** 门禁白名单登记的插入点要用 **AST extent** 定位 `$patterns` 赋值右端的闭合括号，固定字符串锚点会被上一批自己改掉；**332** dart 源判据是**零 CRLF**，不能套 PS1 的「零孤立 LF」（否则 42 文件全误报 `LONE_LF`）；**333** 逐字节期望模型比对时新增行要**连换行一起剥离**（否则 18 文件误报 `CONTENT_DIFF`），且比对时不把 CRLF 归一成 LF。
+
+### 98.8 git 写
+**git 写未做**（未获当轮明确授权；获授权后按「逐文件点名 git add」提交并 push，再回填提交号）
+
+### 98.9 下一棒待办
+**B137-S1c**（`EdgeInsets.only` + `EdgeInsets.fromLTRB`，计划表 73 行 / ~40 文件，**须重新推导成员表**：含 `pw.EdgeInsets` 的 pdf 包调用点，值等替换但要确认 pdf 包的 `EdgeInsets` 与应用 token 同为 `double`）/ **B137-S2**（发丝档 0/1/2/3/5，逐处判定「间距 or 豁免」，注意 S1b 已排除 121 个非阶梯调用点）/ **B137-S3**（其余例外档，逐字等值，例外档只减不增）/ **B137-S4 密度轴对齐（行为变更，需用户签收，成员表必须重新推导）** / **B137-S5**（B 类 `SizedBox` 604 行，先判别 spacer 与控件尺寸）/ **B137-S6**（阶梯冻结测试 + 巡检）/ **B138 字号阶梯真源**（须先定阶梯）。
+
+### 98.10 真源
+本节 = B137-S1b 的权威记录 | 计划全文 `docs\b137-spacing-plan.md` | 盘点全文 `docs\b137-spacing-inventory.md` | 本棒交接 `docs\handoff-b137-s1b-20261231.md` | 目标清单 `reports\b137\s1b-targets.txt` | 全部调用点 `reports\b137\s1b-calls.txt` | 导入路径表 `reports\b137\s1b-files.txt` | 扫描 + 双校验器 `reports\b137\s1b-tool.ps1` | 门禁登记补丁 `reports\b137\patch-gate-patterns-s1b.ps1` | 门禁控制台 `reports\b137\gate-b137-console-s1b.txt` | 全量门禁真源 `reports\task51-gate\summary.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 当前状态快照 AGENTS.md §7.67

@@ -28,6 +28,7 @@ import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 打开全局检索弹层；选中某条命中后通过 [onSelected] 通知调用方跳转。
 Future<void> showGlobalSearchDialog(
@@ -232,7 +233,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
         key: const ValueKey<String>('global-search-dialog'),
         backgroundColor: t.paper,
         surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(24),
+        insetPadding: const EdgeInsets.all(SpacingTokens.xl),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           side: BorderSide(color: t.hair, width: 1),
@@ -283,7 +284,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
   Widget _buildBody(AppLocalizations l10n, ThemeTokens t) {
     if (_query.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
         child: Text(
           l10n.shellSearchEmptyQuery,
           key: const ValueKey<String>('global-search-empty-query'),
@@ -293,7 +294,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
     }
     if (_loading) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
         child: Row(
           key: const ValueKey<String>('global-search-loading'),
           mainAxisSize: MainAxisSize.min,
@@ -311,7 +312,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
     }
     if (_result.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
         child: Text(
           l10n.shellSearchNoResults,
           key: const ValueKey<String>('global-search-no-results'),

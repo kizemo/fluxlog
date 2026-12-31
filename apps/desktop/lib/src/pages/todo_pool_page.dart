@@ -128,7 +128,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
         const SizedBox(height: AppTokens.gapCard),
         pool.when(
           loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
             child: Center(
               child: SizedBox(
                 width: 18,

@@ -357,7 +357,7 @@ class _MobileSlotChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: fg.withValues(alpha: 0.25), width: 0.7),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs),
       alignment: Alignment.centerLeft,
       child: Text(
         '$range ${entry.title}',

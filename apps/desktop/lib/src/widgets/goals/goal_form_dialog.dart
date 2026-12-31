@@ -65,6 +65,7 @@ import '../../l10n/app_localizations.dart';
 import '../goal_blueprint_matrix.dart';
 import 'goal_category.dart';
 import 'goal_period_dialog.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 目标表单的返回值（未做任何字符串解析：期限已经是毫秒）。
 class GoalFormResult {
@@ -372,7 +373,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
                 // B21：关键词栏已下线 ⇒ 折叠区标题只留「备注」，不再误导。
                 title: Text(t.goalBlueprintFieldNote, style: fieldStyle),
                 // 去 M3 自带的上下分隔线与额外缩进，与相邻字段对齐。
-                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                tilePadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md),
                 childrenPadding: const EdgeInsets.only(bottom: 8),
                 shape: const Border(),
                 collapsedShape: const Border(),
@@ -543,7 +544,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
       labelText: labelText,
       hintText: hintText,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.xs),
     );
   }
 

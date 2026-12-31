@@ -7,6 +7,7 @@ import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../providers_contacts.dart';
 import '../theme/app_fonts.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 联系人纪念日设置面板：导入提示 + 列表 + 双端提醒开关 + 提醒时刻。
 ///
@@ -41,7 +42,7 @@ class ContactEventSettingsPanel extends ConsumerWidget {
         const SizedBox(height: 8),
         events.when(
           loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(vertical: SpacingTokens.lg),
             child: Center(
               child: SizedBox(
                 width: 18,
@@ -54,7 +55,7 @@ class ContactEventSettingsPanel extends ConsumerWidget {
           data: (List<ContactEvent> rows) {
             if (rows.isEmpty) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: SpacingTokens.md),
                 child: Text(
                   l10n.settingsContactsEmpty,
                   key: const ValueKey<String>('contact-event-empty'),

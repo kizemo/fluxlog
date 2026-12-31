@@ -630,7 +630,7 @@ class _HabitDialog extends StatelessWidget {
       key: const ValueKey<String>('habit-quick-dialog'),
       backgroundColor: t.paper,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: const EdgeInsets.all(SpacingTokens.xl),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTokens.radius),
         side: BorderSide(color: t.hair, width: 1),
