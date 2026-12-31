@@ -6014,4 +6014,4 @@ RUN_AT=2026-12-31 15:23:40 / GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS
 - **B138 通用字号阶梯真源**（约 230+ 处 / 58 文件）：本项目尚无通用字号 token 阶梯，须先定阶梯再替换。
 
 ### 95.8 真源
-本节 = B136-W 观感签收 + 签名口径裁决 + 文档提交推送的权威记录；交接全文见 docs\handoff-b136-w-20261231.md；当前状态快照见 AGENTS.md §7.64。
+本节 = B136-W 观感签收 + 签名口径裁决 + 文档提交推送的权威记录；交接全文见 docs\handoff-b136-w-20261231.md；当前状态快照见 AGENTS.md §7.64。文档提交 = 888e28985c0b62dfbfc42e5adf1f2aa5cbe1e71f（台账 §95 / AGENTS §7.64 / 两份 handoff，已 push 到 origin/main）；补记提交 = 83664f1780a0d676865d0a310fbe67a8e2a55cc8。
