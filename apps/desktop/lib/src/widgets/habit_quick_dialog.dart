@@ -8,6 +8,7 @@ import '../providers.dart';
 import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 打开「添加习惯」面板（右轨「习惯速览」右上角那枚 `＋`）。
 ///
@@ -388,7 +389,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: SpacingTokens.xs,
       children: <Widget>[
         Text(l10n.dialogHabitEvery, style: _bodyStyle(size: 11.5, color: t.faint)),
         _StepButton(
@@ -456,8 +457,8 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 4,
+      spacing: SpacingTokens.sm,
+      runSpacing: SpacingTokens.xs,
       children: <Widget>[
         _SectionLabel(l10n.dialogHabitStartDate),
         _ChoiceTile(
@@ -485,7 +486,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
-          runSpacing: 4,
+          runSpacing: SpacingTokens.xs,
           children: <Widget>[
             for (final HabitFrequencyUnit? option in <HabitFrequencyUnit?>[
               null,
@@ -515,7 +516,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 6,
-            runSpacing: 4,
+            runSpacing: SpacingTokens.xs,
             children: <Widget>[
               _StepButton(
                 key: const ValueKey<String>('habit-dialog-frequency-times-minus'),
@@ -564,7 +565,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: SpacingTokens.xs,
       children: <Widget>[
         Row(
           mainAxisSize: MainAxisSize.min,

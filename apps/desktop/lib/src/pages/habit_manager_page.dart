@@ -10,6 +10,7 @@ import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/habits/habit_completion_chart.dart';
+import '../theme/spacing_tokens.dart';
 
 // 习惯管理页（B41 建立，B42 / B2 重做）。路由键 `habit_manager`，与
 // `pages\habits_page.dart`（旧「习惯」页，路由键 `habits`）**并行存在**：
@@ -317,7 +318,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         _Title(text: l10n.habitManagerChartTitle, t: t),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
+          spacing: SpacingTokens.sm,
           runSpacing: 6,
           children: <Widget>[
             for (final int days in const <int>[7, 30, 90])
@@ -378,7 +379,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         // 仍留在图内的 `habit-chart-legend-unit-<habitId>`。
         Wrap(
           key: const ValueKey<String>('habit-chart-habit-switch'),
-          spacing: 8,
+          spacing: SpacingTokens.sm,
           runSpacing: 6,
           children: <Widget>[
             for (final HabitData habit in rows)
@@ -801,7 +802,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
           Wrap(
             key: ValueKey<String>('habit-manager-freq-edit-${widget.habit.id}'),
             spacing: 6,
-            runSpacing: 4,
+            runSpacing: SpacingTokens.xs,
             children: <Widget>[
               for (final HabitFrequencyUnit? unit in <HabitFrequencyUnit?>[
                 null,
@@ -1080,7 +1081,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
-              runSpacing: 4,
+              runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (final HabitFrequencyUnit? unit in <HabitFrequencyUnit?>[
                   null,

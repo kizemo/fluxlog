@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 import 'learning_button_style.dart';
 import 'learning_module_header.dart';
 
@@ -290,7 +291,7 @@ class _LearningPlanRow extends ConsumerWidget {
               const SizedBox(height: 4),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: 8,
+                spacing: SpacingTokens.sm,
                 runSpacing: 2,
                 children: <Widget>[startButton, endButton],
               ),

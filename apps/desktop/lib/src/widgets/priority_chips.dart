@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 取当前 [AppLocalizations]；无 [L10nScope] 时回落中文档。
 ///
@@ -100,8 +101,8 @@ class QuadrantPickerDialog extends StatelessWidget {
             GridView.count(
               shrinkWrap: true,
               crossAxisCount: 2,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+              mainAxisSpacing: SpacingTokens.sm,
+              crossAxisSpacing: SpacingTokens.sm,
               childAspectRatio: 1.55,
               physics: const NeverScrollableScrollPhysics(),
               children: [

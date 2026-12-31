@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 import 'mobile_todo_sheet.dart';
@@ -74,8 +75,8 @@ class MobileTodoTab extends ConsumerWidget {
         Text(t.mobileTodoSubtitle, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 12),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             FilledButton.icon(

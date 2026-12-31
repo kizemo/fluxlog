@@ -9,6 +9,7 @@ import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/mood_section.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 心态页（B43 / C7，B44 / 意见 1）。
 ///
@@ -218,8 +219,8 @@ class _DimensionGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: SpacingTokens.sm,
+      runSpacing: SpacingTokens.sm,
       children: <Widget>[
         for (final MoodDimensionDef def in defs)
           _DimensionCard(
@@ -452,7 +453,7 @@ class _CurveLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 12,
+      spacing: SpacingTokens.md,
       runSpacing: 6,
       children: <Widget>[
         for (final MoodCurveSeries line in series)

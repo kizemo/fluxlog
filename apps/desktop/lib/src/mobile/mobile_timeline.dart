@@ -30,6 +30,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/timeline/slot_layout.dart';
 import '../widgets/timeline/slot_state.dart';
 import '../widgets/timeline/timeline_store.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_entry_detail_sheet.dart';
 import 'mobile_strings.dart';
@@ -857,8 +858,8 @@ class _MobileTimelineCreateSheetState
               Text(t.mobileHabitTitle, style: theme.textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.xs,
                 children: <Widget>[
                   for (final HabitData habit in habits)
                     ChoiceChip(
@@ -909,8 +910,8 @@ class _MobileTimelineCreateSheetState
             ],
             const SizedBox(height: 16),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               children: <Widget>[
                 FilledButton(
                   key: const ValueKey<String>('mobile-timeline-create-save'),

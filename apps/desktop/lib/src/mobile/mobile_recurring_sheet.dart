@@ -29,6 +29,7 @@ import '../providers.dart';
 import '../reminders/reminder_checkboxes.dart';
 import '../reminders/reminder_selection.dart';
 import '../widgets/time_field.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 
@@ -351,7 +352,7 @@ class _MobileRecurringCreateSheetState
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
-              runSpacing: 4,
+              runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (int weekday = 1; weekday <= 7; weekday++)
                   FilterChip(

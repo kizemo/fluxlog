@@ -16,6 +16,7 @@ import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
 import '../widgets/contact_event_settings_panel.dart';
 import '../widgets/festival_settings_panel.dart';
+import '../theme/spacing_tokens.dart';
 import 'about_page.dart';
 // B76：「同步」并入设置标签 —— 这里直接复用同步页本体，不改它的公共 API。
 import 'sync_page.dart';
@@ -576,8 +577,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           // `RenderBox was not laid out`（见类注释）。
           Wrap(
             key: const ValueKey<String>('settings-tabs'),
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               _ChoiceChip(
                 chipKey: const ValueKey<String>('settings-tab-appearance'),
@@ -644,8 +645,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               label: t.sectionAppearance,
               hint: null,
               control: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _ChoiceChip(
                     chipKey: const ValueKey<String>('settings-theme-system'),
@@ -681,8 +682,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               label: t.settingsAccentLabel,
               hint: null,
               control: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _ChoiceChip(
                     chipKey: const ValueKey<String>('settings-accent-ink'),
@@ -718,8 +719,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               label: t.sectionLanguage,
               hint: null,
               control: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _ChoiceChip(
                     chipKey: const ValueKey<String>('settings-lang-zh'),
@@ -840,8 +841,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               label: t.density,
               hint: null,
               control: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _ChoiceChip(
                     chipKey: const ValueKey<String>('settings-density-compact'),
@@ -877,8 +878,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               label: t.priorityDisplayMode,
               hint: null,
               control: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _ChoiceChip(
                     chipKey: const ValueKey<String>('settings-priority-quadrant'),
@@ -1031,8 +1032,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ..._snapshotListWidgets(tokens, t),
                   const SizedBox(height: 8),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: SpacingTokens.sm,
+                    runSpacing: SpacingTokens.sm,
                     children: <Widget>[
                       _ActionButton(
                         buttonKey:
@@ -1140,8 +1141,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return <Widget>[
       Wrap(
         key: const ValueKey<String>('settings-snapshot-list'),
-        spacing: 8,
-        runSpacing: 8,
+        spacing: SpacingTokens.sm,
+        runSpacing: SpacingTokens.sm,
         children: <Widget>[
           for (int i = 0; i < result.snapshots.length; i++)
             _ChoiceChip(

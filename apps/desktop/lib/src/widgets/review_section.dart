@@ -9,6 +9,7 @@ import '../data/project_store.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'section_card.dart';
 
 /// 一条复盘的编辑字段。
@@ -335,7 +336,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
       padding: const EdgeInsets.only(top: 2),
       child: Wrap(
         spacing: 10,
-        runSpacing: 4,
+        runSpacing: SpacingTokens.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           TextButton(
@@ -406,7 +407,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
           padding: const EdgeInsets.only(top: 2),
           child: Wrap(
             spacing: 10,
-            runSpacing: 4,
+            runSpacing: SpacingTokens.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               TextButton(

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../providers_p1.dart';
+import '../theme/spacing_tokens.dart';
 import 'section_card.dart';
 
 /// 心态区块（需求 6）：豆包 3+2 结构 —— 每日核心 3 项 + 每周补充 2 项。
@@ -145,8 +146,8 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Wrap(
-                spacing: 12,
-                runSpacing: 4,
+                spacing: SpacingTokens.md,
+                runSpacing: SpacingTokens.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   Text(
@@ -286,7 +287,7 @@ class _MoodGroupHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 2),
       child: Wrap(
-        spacing: 8,
+        spacing: SpacingTokens.sm,
         runSpacing: 2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
@@ -354,8 +355,8 @@ class _MoodDimensionRow extends StatelessWidget {
               ),
               Expanded(
                 child: Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+                  spacing: SpacingTokens.xs,
+                  runSpacing: SpacingTokens.xs,
                   children: <Widget>[
                     for (int value = moodScoreMin; value <= moodScoreMax; value++)
                       ChoiceChip(

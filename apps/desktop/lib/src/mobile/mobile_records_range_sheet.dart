@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 
@@ -119,8 +120,8 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
             Text(t.mobileRecordsRangeTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 12),
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (final int days in _kPresetDays)
                   ActionChip(
@@ -157,8 +158,8 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
             ],
             const SizedBox(height: 16),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               children: <Widget>[
                 FilledButton(
                   key: const ValueKey<String>('mobile-records-range-apply'),

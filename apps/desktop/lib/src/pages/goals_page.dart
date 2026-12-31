@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'goals_month_page.dart';
 import 'goals_week_page.dart';
 import 'goals_year_page.dart';
@@ -164,8 +165,8 @@ class _GoalsTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: SpacingTokens.sm,
+      runSpacing: SpacingTokens.sm,
       children: <Widget>[
         for (final MapEntry<String, String> entry in labels.entries)
           _GoalsTab(

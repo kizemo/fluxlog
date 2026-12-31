@@ -8,6 +8,7 @@ import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/motion_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 关于页（指令 8 / B9，Task 45 · W4 补齐 G1–G9）：简介 / 本页导航 /
 /// 版本（检查更新 + 在线升级禁用说明 + 有更新时的「打开发布页」）/ 最近变更 /
@@ -163,8 +164,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           // ---------------- 本页导航（G8） ----------------
           // 只做锚点跳转，不新增色值 / 字号；条目文字就是七个区块标题。
           Wrap(
-            spacing: 4,
-            runSpacing: 4,
+            spacing: SpacingTokens.xs,
+            runSpacing: SpacingTokens.xs,
             children: <Widget>[
               for (int i = 0; i < t.aboutToc.length; i++)
                 _TocEntry(
@@ -185,8 +186,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           ),
           const SizedBox(height: AppTokens.gapSec),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               _LinkButton(
                 buttonKey: const ValueKey<String>('about-check-update'),
@@ -277,8 +278,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           ),
           const SizedBox(height: AppTokens.gapSec),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               _LinkButton(
                 buttonKey: const ValueKey<String>('about-open-repo'),

@@ -45,6 +45,7 @@ import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/gantt_chart.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 把异常变成一句给用户看的话（可本地化）。
 ///
@@ -913,7 +914,7 @@ class _ProjectCardState extends State<_ProjectCard> {
           if (scheduledDates.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
             Wrap(
-              spacing: 8,
+              spacing: SpacingTokens.sm,
               runSpacing: 2,
               children: <Widget>[
                 for (final String date in scheduledDates)

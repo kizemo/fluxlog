@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_home.dart';
 import 'mobile_strings.dart';
@@ -76,8 +77,8 @@ class MobileTodayTab extends ConsumerWidget {
               style: theme.textTheme.bodySmall),
           const SizedBox(height: 16),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               _StatChip(label: t.mobileStatEntries, value: '${entries.length}'),
               _StatChip(label: t.mobileStatDone, value: '$doneCount'),

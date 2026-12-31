@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/motion_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 闭环环的四个可点段。
 enum DayStatsSegment {
@@ -155,8 +156,8 @@ class LoopProgressRing extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 12,
-            runSpacing: 4,
+            spacing: SpacingTokens.md,
+            runSpacing: SpacingTokens.xs,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               Text(

@@ -7,6 +7,7 @@ import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../providers_contacts.dart';
 import '../theme/app_fonts.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 节日设置面板：内置节日逐条可开关。
 ///
@@ -60,8 +61,8 @@ class FestivalSettingsPanel extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _BulkButton(
                     buttonKey: const ValueKey<String>('festival-select-all'),

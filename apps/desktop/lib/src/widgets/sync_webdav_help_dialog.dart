@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 坚果云官网（帮助对话框里唯一的外链）。
 const String kWebDavHelpUrl = 'https://www.jianguoyun.com/';
@@ -60,8 +61,8 @@ class SyncWebDavHelpDialog extends ConsumerWidget {
             _item(theme, hint, t.syncWebDavHelpPassword),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 Text(t.syncWebDavHelpJianguoyun, style: hint),

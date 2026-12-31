@@ -35,6 +35,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_learning_download_service.dart';
 import 'mobile_learning_material_sheet.dart';
@@ -82,8 +83,8 @@ class MobileLearningTab extends ConsumerWidget {
         Text(t.mobileLearningSubtitle, style: theme.textTheme.bodySmall),
         const SizedBox(height: 12),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.sm,
           children: <Widget>[
             _LearningStat(
               label: t.mobileLearningWeekLabel,
@@ -449,8 +450,8 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
             ),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 OutlinedButton(
                   key: const ValueKey<String>('mobile-learning-favorite'),

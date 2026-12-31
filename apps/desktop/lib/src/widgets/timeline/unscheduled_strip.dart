@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers.dart';
 import '../../theme/app_tokens.dart';
 import '../priority_hover_bubble.dart';
+import '../../theme/spacing_tokens.dart';
 import 'plan_item_detail_dialog.dart';
 import 'plan_item_detail_save.dart';
 
@@ -73,8 +74,8 @@ class UnscheduledStrip extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               for (final PlanItemData row in pending)
                 Draggable<String>(

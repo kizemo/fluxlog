@@ -16,6 +16,7 @@ import '../sync/scan_pair_qr.dart';
 import '../sync/webdav_session.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/sync_webdav_help_dialog.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 单次局域网扫描的**硬上限**。
 ///
@@ -1127,8 +1128,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 FilledButton(
@@ -1155,8 +1156,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             Text(t.syncPasswordNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 FilledButton(
@@ -1174,8 +1175,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           ]),
           _card(theme, t.syncSectionDiscover, <Widget>[
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               children: <Widget>[
                 OutlinedButton(
                   key: const ValueKey<String>('sync-scan'),
@@ -1252,8 +1253,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                       : _formatTime(peer.lastSyncAt),
                 ),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: SpacingTokens.sm,
+                  runSpacing: SpacingTokens.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     FilledButton(
@@ -1302,8 +1303,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 FilledButton(
@@ -1325,8 +1326,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             // 自动猜同网段不可靠（虚拟网卡那类地址手机根本连不上）。
             if (_lanHosts.length > 1)
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   Text(t.syncQrLanLabel),
@@ -1406,8 +1407,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             FilledButton(
@@ -1455,8 +1456,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.sm,
           children: <Widget>[
             OutlinedButton(
               key: const ValueKey<String>('sync-webdav-scan'),
@@ -1901,7 +1902,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     final String peers = loading ? '—' : '${_peers.length}';
     final String conflicts = loading ? '—' : '${_conflicts.length}';
     return Wrap(
-      spacing: 8,
+      spacing: SpacingTokens.sm,
       runSpacing: 6,
       children: <Widget>[
         _overviewItem(

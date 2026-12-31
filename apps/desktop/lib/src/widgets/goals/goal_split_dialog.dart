@@ -17,6 +17,7 @@ import 'package:core_domain/core_domain.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 拆分出来的目标类型（三选一）。
 enum GoalSplitTarget {
@@ -249,7 +250,7 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
                 Text(t.goalSplitDialogTargetLabel),
                 const SizedBox(height: 4),
                 Wrap(
-                  spacing: 8,
+                  spacing: SpacingTokens.sm,
                   children: <Widget>[
                     ChoiceChip(
                       key: const ValueKey<String>('goal-split-kind-yearly'),

@@ -10,6 +10,7 @@ import '../providers.dart';
 import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 习惯打卡条（原型 `.dock`）。
 ///
@@ -177,7 +178,7 @@ class HabitCheckinStrip extends ConsumerWidget {
           if (chips.isNotEmpty) ...<Widget>[
             // `.dock-row{margin-top:8px; gap:8px}`：窄屏折行，不横向滚动。
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: chips),
+            Wrap(spacing: SpacingTokens.sm, runSpacing: SpacingTokens.sm, children: chips),
           ],
         ],
       ),

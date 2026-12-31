@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 import 'add_learning_plan_dialog.dart';
 import 'learning_button_style.dart';
 import 'learning_download_service.dart';
@@ -363,8 +364,8 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                   ),
                   const SizedBox(height: 6),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
+                    spacing: SpacingTokens.sm,
+                    runSpacing: SpacingTokens.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       if (widget.categoryName != null)

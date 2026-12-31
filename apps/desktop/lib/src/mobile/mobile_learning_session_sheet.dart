@@ -29,6 +29,7 @@ import '../data/learning_store.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_strings.dart';
 
 /// 弹层形态。
@@ -342,8 +343,8 @@ class _MobileLearningSessionSheetState
                 ),
                 const SizedBox(height: 4),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: SpacingTokens.sm,
+                  runSpacing: SpacingTokens.sm,
                   children: <Widget>[
                     for (final LearningSectionData section in widget.sections)
                       ChoiceChip(

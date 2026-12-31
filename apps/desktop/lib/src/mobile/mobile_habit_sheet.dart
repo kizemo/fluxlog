@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 
@@ -478,8 +479,8 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
         Text(t.mobileHabitFrequencyLabel, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 4,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.xs,
           children: <Widget>[
             for (final HabitFrequencyUnit unit in HabitFrequencyUnit.values)
               FilterChip(
@@ -511,8 +512,8 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
         ],
         const SizedBox(height: 16),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.sm,
           children: <Widget>[
             FilledButton(
               key: const ValueKey<String>('mobile-habit-save'),

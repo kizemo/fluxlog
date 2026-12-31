@@ -7,6 +7,7 @@ import '../providers.dart';
 import '../providers_p1.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'est_duration_text.dart';
 import 'priority_marks.dart';
 
@@ -273,8 +274,8 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
           // 按钮行用 `Wrap`：200% 下两枚按钮放不下时自然换行，不溢出。
           Wrap(
             alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SpacingTokens.sm,
+            runSpacing: SpacingTokens.sm,
             children: <Widget>[
               _DialogButton(
                 label: l10n.cancel,

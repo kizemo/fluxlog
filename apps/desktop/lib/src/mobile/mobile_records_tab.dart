@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_home.dart';
 import 'mobile_strings.dart';
@@ -164,8 +165,8 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
       const _HeaderRow(SizedBox(height: 8)),
       _HeaderRow(
         Wrap(
-          spacing: 8,
-          runSpacing: 4,
+          spacing: SpacingTokens.sm,
+          runSpacing: SpacingTokens.xs,
           children: <Widget>[
             for (final (String code, String label) in _filters(t))
               FilterChip(

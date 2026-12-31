@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app_paths.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'export_models.dart';
 import 'export_service.dart';
 
@@ -112,8 +113,8 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
               Text(t.exportContentCategories),
               const SizedBox(height: 6),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _categoryChip(t, ExportCategory.journal, t.exportCategoryJournal),
                   _categoryChip(t, ExportCategory.plan, t.exportCategoryPlan),
@@ -149,8 +150,8 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
               Text(t.exportFormat),
               const SizedBox(height: 6),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SpacingTokens.sm,
+                runSpacing: SpacingTokens.sm,
                 children: <Widget>[
                   _formatChip(t, ExportFormat.markdown, t.exportFormatMarkdown),
                   _formatChip(t, ExportFormat.word, t.exportFormatWord),

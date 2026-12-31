@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 import 'focus_ring.dart';
 
 /// 一枚芯片的选项定义。
@@ -73,7 +74,7 @@ class ChipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: SpacingTokens.xs,
       children: [
         for (final option in options)
           _ChipButton(

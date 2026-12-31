@@ -18,6 +18,7 @@ import '../widgets/recurring_task_section.dart';
 import '../widgets/timeline/slot_state.dart';
 import '../widgets/timeline/timeline_store.dart';
 import '../widgets/timeline/todo_plan_dialog.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 待办池：把「还没排到某一天」的事捞进当前选中日。
 ///
@@ -220,8 +221,8 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
   /// `Row` 会直接溢出，`Wrap` 只会换行。
   Widget _buildFormAxes(ThemeTokens t, AppLocalizations l10n) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: SpacingTokens.sm,
+      runSpacing: SpacingTokens.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         SizedBox(
@@ -1028,8 +1029,8 @@ class _TodoRowState extends State<_TodoRow> {
               alignment: Alignment.centerLeft,
               // 两个动作并排放：大字号档下宁可换行，也不许把按钮挤出格子。
               child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
+                spacing: SpacingTokens.xs,
+                runSpacing: SpacingTokens.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   // 已完成行只保留「删除」（C10 / C14）：「加入计划」对已经退场的活没有

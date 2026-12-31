@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 
@@ -275,8 +276,8 @@ class _EntryDetailSheetState extends ConsumerState<MobileEntryDetailSheet> {
             ],
             const SizedBox(height: 16),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.sm,
               children: <Widget>[
                 FilledButton(
                   key: const ValueKey<String>('mobile-entry-save'),

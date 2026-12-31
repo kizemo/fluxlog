@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/spacing_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 
@@ -208,8 +209,8 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
             ),
             const SizedBox(height: 4),
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: SpacingTokens.sm,
+              runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (final String code in _quadrantCodes)
                   ChoiceChip(
