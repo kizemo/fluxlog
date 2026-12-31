@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/motion_tokens.dart';
 
 /// 统一焦点环：`--ink` 2px 实线（TOKENS §5）。**不得**用赭石。
 ///
@@ -139,7 +140,7 @@ class _FocusRingState extends State<FocusRing> {
           child: IgnorePointer(
             child: AnimatedContainer(
               key: widget.ringKey,
-              duration: const Duration(milliseconds: 80),
+              duration: MotionTokens.resolve(context, MotionTokens.focusRing),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppTokens.radius),
                 border: Border.all(

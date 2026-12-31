@@ -499,8 +499,9 @@ List<MoodCurveSeries> _seriesFor({
   ];
 }
 
-/// 页内配色：不改 `theme_tokens.dart`（属 A1 写集），也不给维度加第二个 token
-/// 概念；浅底用低饱和暖调、深底用同色系的提亮档，保证纸面上都能看清。
+/// 页内配色：字面量已收进 `theme_tokens.dart` 的 `MoodCurvePalette`（B135），
+/// 不给维度加第二个 token 概念；浅底用低饱和暖调、深底用同色系的提亮档，
+/// 保证纸面上都能看清。
 ///
 /// 三个标识符**公开**（B45 · D-45-e）：色板判据要能被测试直接断言
 /// 「五条线两两不同」「positiveMind 与 efficiency 色相差 ≥90°」，
@@ -516,20 +517,20 @@ Map<String, Color> moodCurvePalette(ThemeTokens tokens) {
 /// `efficiency` 的墨绿在色相上只差约 60°，五条线里最容易被看混的一对。
 /// 紫色约 271°，与 `efficiency`（约 158°）拉开 ≥90°。
 const Map<String, Color> moodCurvePaletteLight = <String, Color>{
-  'fulfillment': Color(0xFFA9691F),
-  'efficiency': Color(0xFF3F6B5B),
-  'positiveMind': Color(0xFF7A4FA3),
-  'selfEfficacy': Color(0xFF9C5A46),
-  'contribution': Color(0xFF6B6A2F),
+  'fulfillment': MoodCurvePalette.fulfillmentLight,
+  'efficiency': MoodCurvePalette.efficiencyLight,
+  'positiveMind': MoodCurvePalette.positiveMindLight,
+  'selfEfficacy': MoodCurvePalette.selfEfficacyLight,
+  'contribution': MoodCurvePalette.contributionLight,
 };
 
 /// 深色纸面用的五条线颜色（同色系提亮，避免黑底压成一片）。
 const Map<String, Color> moodCurvePaletteDark = <String, Color>{
-  'fulfillment': Color(0xFFD79B54),
-  'efficiency': Color(0xFF74A895),
-  'positiveMind': Color(0xFFB78FE0),
-  'selfEfficacy': Color(0xFFD08F79),
-  'contribution': Color(0xFFB3B168),
+  'fulfillment': MoodCurvePalette.fulfillmentDark,
+  'efficiency': MoodCurvePalette.efficiencyDark,
+  'positiveMind': MoodCurvePalette.positiveMindDark,
+  'selfEfficacy': MoodCurvePalette.selfEfficacyDark,
+  'contribution': MoodCurvePalette.contributionDark,
 };
 
 /// 一条折线：维度 key + 图例文字 + 颜色 + 逐桶取值（`null` = 该桶未评，断线）。

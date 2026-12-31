@@ -6,6 +6,7 @@ import 'package:core_data/core_data.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/motion_tokens.dart';
 
 /// 闭环环的四个可点段。
 enum DayStatsSegment {
@@ -547,7 +548,7 @@ class _SegmentState extends State<_Segment> {
                     color: tokens.hairSoft,
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0, end: entry.ratio),
-                      duration: const Duration(milliseconds: 500),
+                      duration: MotionTokens.resolve(context, MotionTokens.progressFill),
                       curve: Curves.easeOut,
                       builder: (context, value, child) {
                         return Align(

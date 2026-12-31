@@ -79,7 +79,7 @@ class HabitsPage extends ConsumerWidget {
           decoration: BoxDecoration(
             color: t.paper,
             border: Border.all(color: t.hairStrong),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTokens.radius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: habits.when(

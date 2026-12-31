@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
+import '../theme/motion_tokens.dart';
 
 /// 今日页各区块共用的卡片外壳。
 ///
@@ -80,7 +81,7 @@ class _SectionCardState extends State<SectionCard> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: MotionTokens.resolve(context, MotionTokens.sectionHover),
         margin: const EdgeInsets.symmetric(vertical: AppTokens.gapCard / 2),
         padding: EdgeInsets.symmetric(
           horizontal: density.padH,

@@ -12,9 +12,9 @@
 //     下沉色（`tokens.sunken`，偏灰）。B17-A：四档**两态等高**
 //     （[GoalBlueprintMatrix.tabHeight]），标签之间留 8px 间距
 //     （[GoalBlueprintMatrix.tabGap]）、间距正中 1px hairline 分隔。
-//     顶部圆角 8px（[GoalBlueprintMatrix.chromeTabTopRadius]）
-//     是本轮**唯一**超出 `AppTokens.radius`（4px）的例外，其余圆角/配色一律走
-//     `theme_tokens.dart` 的 `LightPalette`。四档都用 `Tooltip` 悬停显示时长
+//     顶部圆角 = **页签顶角族在册例外**（值见 `AppTokens.chromeTabTopRadius`），
+//     其余圆角/配色一律走 `theme_tokens.dart` 的 `LightPalette`。四档都用
+//     `Tooltip` 悬停显示时长
 //     （B10-B2，文案来自 `t.` getter）。
 //  3. **短期页 = 原「短期」列 + 原「近期（1 年）」列**：near 蓝图与本年度 yearly 目标
 //     都由页面侧并入 `GoalHorizon.short` 那一格（与年页**同一份数据源**
@@ -59,7 +59,7 @@ import 'package:flutter/services.dart';
 import '../data/goal_store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_fonts.dart';
-import '../theme/theme_tokens.dart';
+import '../theme/app_tokens.dart';
 import 'goal_year_matrix.dart';
 
 /// 蓝图矩阵的一行（一个领域）。
@@ -167,11 +167,14 @@ class GoalBlueprintMatrix extends StatefulWidget {
     GoalHorizon.short,
   ];
 
-  /// **Chrome/Edge 标签风格参照，唯一超出 `AppTokens.radius`（4px）的例外。**
+  /// **Chrome/Edge 标签风格参照，页签顶角族在册例外。**
   ///
   /// 只用于标签的**顶部**两角（浏览器标签的标志性轮廓）；其余圆角与全部配色
   /// 一律走 `theme_tokens.dart` 的 `LightPalette`（`ThemeTokens`）。
-  static const double chromeTabTopRadius = 8;
+  ///
+  /// **值不在本文件另写一份 8**：与 `pages\learning_page.dart`（学习页页签 +
+  /// 3px 指示条）**共用同一个常量** `AppTokens.chromeTabTopRadius`。
+  static const double chromeTabTopRadius = AppTokens.chromeTabTopRadius;
 
   /// 标签页高度（px）—— **活动态与非活动态同高**（B17 任务 A）。
   ///

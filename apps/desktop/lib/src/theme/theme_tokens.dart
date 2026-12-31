@@ -915,3 +915,49 @@ abstract final class LightPalette {
   /// B99 新增：角标是字载体（底色上反白「今」），与描边拆开取值。
   static const Color calendarTodayBadge = Color(0xFF75695B);
 }
+
+/// B135 · 心情页五维曲线色的唯一字面量来源。
+///
+/// `Light`/`Dark` 后缀指**纸面档**，不是色值自身的亮度：
+/// `Light` = 浅纸用（取深值，保证浅纸上的对比度）；
+/// `Dark` = 深纸用（同色系提亮，避免黑底压成一片）。
+/// 命名与 `mood_page.dart` 的 `moodCurvePaletteLight` / `moodCurvePaletteDark`
+/// 两档一一对应。ARGB 与 B135 改前页内字面量逐字相等 —— 只改引用来源，
+/// 不改配色（B45 · D-45-e 的公开判据面不受影响）。
+abstract final class MoodCurvePalette {
+  /// fulfillment · 浅纸用。
+  static const Color fulfillmentLight = Color(0xFFA9691F);
+
+  /// efficiency · 浅纸用。
+  static const Color efficiencyLight = Color(0xFF3F6B5B);
+
+  /// positiveMind · 浅纸用。
+  static const Color positiveMindLight = Color(0xFF7A4FA3);
+
+  /// selfEfficacy · 浅纸用。
+  static const Color selfEfficacyLight = Color(0xFF9C5A46);
+
+  /// contribution · 浅纸用。
+  static const Color contributionLight = Color(0xFF6B6A2F);
+
+  /// fulfillment · 深纸用。
+  static const Color fulfillmentDark = Color(0xFFD79B54);
+
+  /// efficiency · 深纸用。
+  static const Color efficiencyDark = Color(0xFF74A895);
+
+  /// positiveMind · 深纸用。
+  static const Color positiveMindDark = Color(0xFFB78FE0);
+
+  /// selfEfficacy · 深纸用。
+  static const Color selfEfficacyDark = Color(0xFFD08F79);
+
+  /// contribution · 深纸用。
+  static const Color contributionDark = Color(0xFFB3B168);
+}
+
+/// B135 · 移动时间轴图形色唯一字面量来源。
+abstract final class TimelinePalette {
+  /// 「现在」线色：固定红，浅/深纸共用（B135 改前页内字面量即两档直用）。
+  static const Color nowLine = Color(0xFFE5484D);
+}

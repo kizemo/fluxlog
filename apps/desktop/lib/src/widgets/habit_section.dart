@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../providers_p1.dart';
+import '../theme/app_tokens.dart';
 import 'section_card.dart';
 
 /// 习惯打卡区（P1-6 的习惯回填行）。
@@ -102,7 +103,7 @@ class _HabitRow extends ConsumerWidget {
         : null;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppTokens.radius),
       onTap: () async {
         if (done) {
           final row = checkin;

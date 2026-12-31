@@ -34,6 +34,7 @@ import '../data/learning_store.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/app_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_learning_download_service.dart';
 import 'mobile_learning_material_sheet.dart';
@@ -287,7 +288,7 @@ class _LearningStat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTokens.radius),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -326,7 +327,7 @@ class _LearningPlanCard extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: InkWell(
         key: ValueKey<String>('mobile-learning-plan-${plan.id}'),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTokens.radius),
         onTap: () => _openSections(context, heading),
         child: Padding(
           padding: const EdgeInsets.all(12),

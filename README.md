@@ -413,35 +413,35 @@ pwsh -File tools/build/make_installer.ps1
 **The one package that may be distributed right now**:
 
 ```
-release\fluxlog-Setup-1.2.27.exe     24,234,203 B
-version = 1.2.27 (build 25)
-sha16 (first 16 hex digits) = AA53CDA416D1E61D
-sha256 = AA53CDA416D1E61D35DC0E5D537AFAB30ACBB5EA4C185E132E1D6F352CA86A90
-built  = 2026-12-30 10:46:39
+release\fluxlog-Setup-1.2.28.exe     24,233,883 B
+version = 1.2.28 (build 26)
+sha16 (first 16 hex digits) = 91814FD46DA73100
+sha256 = 91814FD46DA731000E46CED40FEE6F9B30CCBA688721D7DC5AA6D48CE6DE3257
+built  = 2026-12-31 12:02:08
 ```
 
-**The one Android package that may be distributed right now** (GitHub Release asset only - the official site has no APK channel):
+**The one Android package that may be distributed right now** (official site and GitHub Release asset):
 
 ```
-release\fluxlog-android-1.2.26-arm64.apk     44,164,898 B
-version = 1.2.26 (build 24)
+release\fluxlog-android-1.2.28-arm64.apk     44,230,434 B
+version = 1.2.28 (build 26)
 abi = arm64-v8a
-sha16 (first 16 hex digits) = 3D9F956670162B5C
-sha256 = 3D9F956670162B5C460FAC82A103DD229DC8E5ABBC613BBCEDF36AC0683EDC92
-built  = 2026-12-21 12:24:18
+sha16 (first 16 hex digits) = 92C859729DBFA360
+sha256 = 92C859729DBFA3600256F6B592D4B853E22F0E4FDB2F735F2777C5D178F77BF0
+built  = 2026-12-31 12:11:03
 ```
 
 > The APK targets arm64-v8a. The `armeabi-v7a` and `x86_64` folders inside it are stub libraries carried over from earlier builds - the real native payload is arm64-v8a only.
 
-> `release\` holds **exactly one executable — the one above**. Every superseded package (1.2.18, 1.2.21, 1.2.22, 1.2.23, 1.2.25, 1.2.26) was renamed in place with the suffix `.published-kept`; nothing was deleted. **Superseded packages must no longer be distributed.**
+> `release\` holds **exactly one executable and one Android package — the two above**. Every superseded package (1.2.18, 1.2.21, 1.2.22, 1.2.23, 1.2.25, 1.2.26, 1.2.27) was renamed in place with the suffix `.published-kept`; nothing was deleted. **Superseded packages must no longer be distributed.**
 >
-> The official site already serves this release: both `version.json` copies (root and `study/software/`) report version 1.2.27 with the byte size and sha256 of the package above, and `download.php` redirects to it. Every gate run now re-checks this automatically - the site manifest is compared against the single package in `release\` and the gate fails if the two drift apart.
+> The official site already serves this release: both `version.json` copies (root and `study/software/`) report version 1.2.28 with the byte size and sha256 of the Windows package above, and `download.php` redirects to it. The same manifest's `platforms['android-arm64']` entry reports the Android package above as version 1.2.28, so the in-app updater sees the new build. Every gate run now re-checks this automatically - the site manifest is compared against the single package in `release\` and the gate fails if the two drift apart.
 
 **Screenshots of this release** (captured from the installed 1.2.23 build on a 175% DPI display): [the calendar with the festivals under the dates](docs/b94/screenshots/b94-calendar-zh.png), [the festival settings page with all 25 festivals ticked by default](docs/b94/screenshots/b94-festival-settings-zh.png), [the anniversary settings tab](docs/b94/screenshots/b94-anniversary-settings-zh.png) and [the settings overview](docs/b94/screenshots/b94-settings-zh.png).
 
 The install check is not "it opens after installing" but **binary identity**: the sha16 of `data\app.so` in the install directory must equal the build artifact's, and every user data file must hash identically (zero loss). The scripts live in `tools/verify/`, and the running record is [the acceptance record](docs/B1_%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md).
 
-The package cleared for distribution is published on the official site: the download page is <https://www.aiec.fun/fluxlog/study/software/>, the always-latest direct link is <https://www.aiec.fun/fluxlog/download.php>, and <https://www.aiec.fun/fluxlog/version.json> carries the machine-readable record of it (version, byte size, sha256 and release notes). The same cleared package is additionally mirrored as a GitHub Release asset under `v<version>` tags (first one: v1.2.15; latest: v1.2.27); the official site remains the primary download channel. The Android package ships as a second asset of the same GitHub release; the official site has no APK channel. The APK is built from the same Flutter codebase as the Windows installer (the separate `apps/android` project is still P6, not started). Each round's state is recorded in this README's package block, the gate results below and the roadmap.
+The package cleared for distribution is published on the official site: the download page is <https://www.aiec.fun/fluxlog/study/software/>, the always-latest direct link is <https://www.aiec.fun/fluxlog/download.php>, and <https://www.aiec.fun/fluxlog/version.json> carries the machine-readable record of it (version, byte size, sha256 and release notes). The same cleared package is additionally mirrored as a GitHub Release asset under `v<version>` tags (first one: v1.2.15; latest: v1.2.28); the official site remains the primary download channel. The Android package ships as a second asset of the same GitHub release and is served by the official site as well (`fluxlog-android_1.2.28_arm64.apk`). The APK is built from the same Flutter codebase as the Windows installer (the separate `apps/android` project is still P6, not started). Each round's state is recorded in this README's package block, the gate results below and the roadmap.
 
 ---
 
@@ -458,10 +458,11 @@ The package cleared for distribution is published on the official site: the down
 
 | Target | Baseline |
 |---|---|
-| `apps/desktop` (`flutter test`) | `+1906` |
-| `packages/core_data` (`dart test`) | `+487` |
+| `apps/desktop` (`flutter test`) | `+2201` |
+| `packages/core_data` (`dart test`) | `+523` |
 | `packages/core_db` | `+238` |
 | `packages/core_domain` | `+110` |
+| `packages/core_sync` | `+177` |
 
 Three hard rules:
 

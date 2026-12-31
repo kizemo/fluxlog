@@ -17,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../providers_contacts.dart';
+import '../theme/app_tokens.dart';
 import 'mobile_strings.dart';
 
 /// W3 交付的通讯录通道（契约见派工书 §2.7，不许改名）。
@@ -269,7 +270,7 @@ class _MobileContactRowState extends ConsumerState<_MobileContactRow> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTokens.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

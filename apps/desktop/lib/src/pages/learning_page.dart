@@ -130,7 +130,9 @@ class _LearningTab extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             elevation: 0,
             shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppTokens.chromeTabTopRadius),
+              ),
             ),
           ),
           child: Text(
@@ -156,7 +158,7 @@ class _LearningTab extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: t.ink,
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(8),
+                    top: Radius.circular(AppTokens.chromeTabTopRadius),
                   ),
                 ),
               ),

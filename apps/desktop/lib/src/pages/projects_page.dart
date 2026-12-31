@@ -1557,6 +1557,6 @@ InputDecoration _fieldDecoration(String hint) {
     isDense: true,
     hintStyle: const TextStyle(fontSize: 12.5),
     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radius)),
   );
 }

@@ -411,33 +411,35 @@ pwsh -File tools/build/make_installer.ps1
 **当前唯一可分发包**：
 
 ```
-release\fluxlog-Setup-1.2.26.exe     24,217,225 B
-version = 1.2.26（构建号 24）
-sha16（前 16 位）= E46D6BED5A332FC8
-sha256 = E46D6BED5A332FC844FF4820FF5BAB809A242420FCA6E932C8EA029D6EFFEB93
-built  = 2026-12-21 11:50:13
+release\fluxlog-Setup-1.2.28.exe     24,233,883 B
+version = 1.2.28（构建号 26）
+sha16（前 16 位）= 91814FD46DA73100
+sha256 = 91814FD46DA731000E46CED40FEE6F9B30CCBA688721D7DC5AA6D48CE6DE3257
+built  = 2026-12-31 12:02:08
 ```
 
-**当前唯一可分发的安卓包**（只作为 GitHub Release 资产分发，官方站点没有 APK 通道）：
+**当前唯一可分发的安卓包**（官方站点与 GitHub Release 同时分发）：
 
 ```
-release\fluxlog-android-1.2.26-arm64.apk     44,164,898 B
-版本 = 1.2.26（构建号 24）
+release\fluxlog-android-1.2.28-arm64.apk     44,230,434 B
+版本 = 1.2.28（构建号 26）
 abi = arm64-v8a
-sha16（前 16 位）= 3D9F956670162B5C
-sha256 = 3D9F956670162B5C460FAC82A103DD229DC8E5ABBC613BBCEDF36AC0683EDC92
-built  = 2026-12-21 12:24:18
+sha16（前 16 位）= 92C859729DBFA360
+sha256 = 92C859729DBFA3600256F6B592D4B853E22F0E4FDB2F735F2777C5D178F77BF0
+built  = 2026-12-31 12:11:03
 ```
 
 > APK 面向 arm64-v8a；包内的 `armeabi-v7a` 与 `x86_64` 目录是早期构建残留的桩库，真实 native 负载只有 arm64-v8a。
 
-> `release\` 下现共 **1 个 exe，仅此 1 个可分发**。被取代的旧包（1.2.18 / 1.2.21 / 1.2.22 / 1.2.23 / 1.2.25）一律就地改名加 `.published-kept` 后缀，一个都没删。**被取代的包一律不可再分发**。
+> `release\` 下现共 **1 个 exe + 1 个 apk**，二者均可分发。被取代的旧包（1.2.18 / 1.2.21 / 1.2.22 / 1.2.23 / 1.2.25 / 1.2.26 / 1.2.27）一律就地改名加 `.published-kept` 后缀，一个都没删。**被取代的包一律不可再分发**。
+>
+> 官方站点已经在供这一版：根目录与 `study/software/` 两份 `version.json` 都报 version 1.2.28，字节数与 sha256 与上面的 Windows 包一致，`download.php` 也跳转到它。同一份清单里的 `platforms['android-arm64']` 报的是上面的安卓包、版本 1.2.28，所以应用内在线升级能看见新版本。每次跑门禁都会自动复核这一点 —— 站内清单与 `release\` 下那唯一一个安装包逐项比对，一旦两边错位门禁就红。
 
 **本版截图**（在 175% 缩放的真机装机版上抓取）：[日历格位下方的节日](docs/b94/screenshots/b94-calendar-zh.png)、[默认全勾选的节日设置页](docs/b94/screenshots/b94-festival-settings-zh.png)、[纪念日设置页](docs/b94/screenshots/b94-anniversary-settings-zh.png)、[设置总览](docs/b94/screenshots/b94-settings-zh.png)。
 
 装机核对的判据不是「装完能点开」，而是**二进制一致**：装机目录 `data\app.so` 与构建产物的 sha16 必须相等，且用户数据文件逐一哈希一致（零丢失）。脚本见 `tools/verify/`，流水记录见 [`docs/B1_验收记录.md`](docs/B1_验收记录.md)。
 
-放行的安装包发布在官方站点：下载页为 <https://www.aiec.fun/fluxlog/study/software/>，始终指向最新版的直链为 <https://www.aiec.fun/fluxlog/download.php>，机器可读记录在 <https://www.aiec.fun/fluxlog/version.json>（版本、字节数、sha256 与更新说明）。同一个放行包会以 `v<版本号>` 标签镜像发布为 GitHub Release 资产（首个为 v1.2.15，最新为 v1.2.26）；官方站点仍是主下载渠道。安卓包作为同一次 GitHub Release 的第二个资产分发，官方站点没有 APK 通道；该 APK 与 Windows 安装包来自同一套 Flutter 代码库（独立的 `apps/android` 项目仍属 P6，未开工）。每一轮的状态记在本 README 的安装包块、下面的门禁结果和路线图里。
+放行的安装包发布在官方站点：下载页为 <https://www.aiec.fun/fluxlog/study/software/>，始终指向最新版的直链为 <https://www.aiec.fun/fluxlog/download.php>，机器可读记录在 <https://www.aiec.fun/fluxlog/version.json>（版本、字节数、sha256 与更新说明）。同一个放行包会以 `v<版本号>` 标签镜像发布为 GitHub Release 资产（首个为 v1.2.15，最新为 v1.2.28）；官方站点仍是主下载渠道。安卓包作为同一次 GitHub Release 的第二个资产分发，官方站点也同时提供（`fluxlog-android_1.2.28_arm64.apk`）；该 APK 与 Windows 安装包来自同一套 Flutter 代码库（独立的 `apps/android` 项目仍属 P6，未开工）。每一轮的状态记在本 README 的安装包块、下面的门禁结果和路线图里。
 
 ---
 
@@ -453,10 +455,11 @@ built  = 2026-12-21 12:24:18
 
 | 目标 | 基线 |
 |---|---|
-| `apps/desktop`（`flutter test`） | `+1906` |
-| `packages/core_data`（`dart test`） | `+487` |
+| `apps/desktop`（`flutter test`） | `+2201` |
+| `packages/core_data`（`dart test`） | `+523` |
 | `packages/core_db` | `+238` |
 | `packages/core_domain` | `+110` |
+| `packages/core_sync` | `+177` |
 
 三条硬规矩：
 

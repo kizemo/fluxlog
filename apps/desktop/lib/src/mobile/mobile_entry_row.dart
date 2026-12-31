@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
+import '../theme/app_tokens.dart';
 import 'mobile_strings.dart';
 
 // =============================================================================
@@ -48,7 +49,7 @@ class MobileEntryRow extends StatelessWidget {
     final String status = statusLabel ?? t.mobileStatusLabel(entry.status);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(

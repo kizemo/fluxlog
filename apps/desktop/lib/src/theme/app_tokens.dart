@@ -18,6 +18,17 @@ class AppTokens {
   /// 圆角（卡片、按钮、输入框、面板）。禁止大圆角卡。
   static const double radius = 4;
 
+  /// 页签顶角圆角（浏览器标签轮廓）—— **页签顶角族在册例外**（8 > `radius` 4）。
+  ///
+  /// 母题：「页签 / 文件夹凸耳」（B12 第 2 条 Chrome/Edge 标签参照）。
+  /// 只用于标签**顶部**两角（`BorderRadius.vertical(top: …)`）；
+  /// 其余圆角一律 `AppTokens.radius`。
+  ///
+  /// 由 `widgets\goal_blueprint_matrix.dart`（蓝图矩阵四档页签）与
+  /// `pages\learning_page.dart`（学习页页签 + 3px 指示条）**共用同一个常量**，
+  /// 避免同一母题在两处各写一个 8。
+  static const double chromeTabTopRadius = 8;
+
   /// 卡片之间呼吸。
   static const double gapCard = 12;
 

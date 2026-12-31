@@ -529,10 +529,15 @@ Future<void> showMobileTodoActions(
           ),
           ListTile(
             key: const ValueKey<String>('mobile-todo-action-delete'),
-            leading: Icon(Icons.delete_outline, color: Colors.red.shade600),
+            leading: Icon(
+              Icons.delete_outline,
+              color: Theme.of(sheetContext).colorScheme.error,
+            ),
             title: Text(
               t.mobileTodoActionDelete,
-              style: TextStyle(color: Colors.red.shade600),
+              style: TextStyle(
+                color: Theme.of(sheetContext).colorScheme.error,
+              ),
             ),
             onTap: () async {
               Navigator.of(sheetContext).pop();

@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../providers.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/timeline/slot_layout.dart';
 import '../widgets/timeline/slot_state.dart';
 import '../widgets/timeline/timeline_store.dart';
@@ -225,7 +226,7 @@ class MobileDayTimeline extends StatelessWidget {
       width: gridWidth,
       height: 1.5,
       child: const IgnorePointer(
-        child: ColoredBox(color: Color(0xFFE5484D)),
+        child: ColoredBox(color: TimelinePalette.nowLine),
       ),
     );
   }

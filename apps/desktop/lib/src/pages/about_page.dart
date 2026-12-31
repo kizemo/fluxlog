@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/motion_tokens.dart';
 
 /// 关于页（指令 8 / B9，Task 45 · W4 补齐 G1–G9）：简介 / 本页导航 /
 /// 版本（检查更新 + 在线升级禁用说明 + 有更新时的「打开发布页」）/ 最近变更 /
@@ -113,7 +114,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     }
     Scrollable.ensureVisible(
       target,
-      duration: const Duration(milliseconds: 200),
+      duration: MotionTokens.resolve(context, MotionTokens.anchorScroll),
       alignment: 0,
     );
   }

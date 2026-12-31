@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import '../../theme/density_profile.dart';
+import '../../theme/motion_tokens.dart';
 import 'key_bar.dart';
 
 /// 导航行内容左右内边距（B41）。
@@ -28,6 +29,16 @@ const double _navIconSize = 18;
 /// 导航文案字号 / 行高（导航行与「设置」行共用，保证两处文字同规格）。
 const double _navLabelFontSize = 14.5;
 const double _navLabelHeight = 1.35;
+
+/// 竖排活动指示条宽度（B135）。
+///
+/// 3px 墨色竖条，贴在活动行**左缘**、与活动行同高、直角（不圆角、不胶囊化）。
+const double _navIndicatorWidth = 3;
+
+/// 横排活动指示条高度（B135）。
+///
+/// 顶栏（`< 1280`）模式里活动项是横排的 ⇒ 竖条改**底部 2px 横条**。
+const double _navIndicatorHeight = 2;
 
 /// 一个主导航项。
 @immutable
@@ -137,7 +148,12 @@ IconData shellNavIconFor(String id) =>
 /// 口径（Task 72 / D-72-a）：左栏底部**不再有**快捷键常驻文本；快捷键说明只在
 /// 窄屏 `KeyBar` 与宽屏右轨 `KeyHintList` 两处，`Ctrl+1…8` 与导航序位逐位绑定
 /// （B42 / C7：导航 9 项，`Ctrl+9` 另绑第 9 项「心态」，前言位映射一字不动）。
-class NavRail extends StatelessWidget {
+///
+/// 口径（B135）：活动项除 `inkWash` 洗底外，另有一条**滑动式指示条**
+/// （竖排 = 左缘 3px 墨色竖条；横排 = 底缘 2px 墨色横条）。指示条位置由
+/// [_NavRailState] **实测**活动行得出，不写死行距；洗底仍是**唯一**的
+/// `inkWash` `Material`（指示条不是 `Material`）。
+class NavRail extends StatefulWidget {
   /// 创建主导航。
   const NavRail({
     this.items,
@@ -154,6 +170,15 @@ class NavRail extends StatelessWidget {
   /// （`b30_week_table_no_word_break_test.dart` 的宽度唯一性断言）。
   static const double width = 196;
 
+  /// 竖排活动指示条（3px 竖条）的定位 key（B135）。
+  ///
+  /// 公开出来是为了让守卫用例能**精确定位**这一条指示条（`find.byKey`），
+  /// 而不是靠「找深色 widget」这种会误判的间接法。
+  static const Key verticalIndicatorKey = Key('nav-rail.indicator.vertical');
+
+  /// 横排活动指示条（底部 2px 横条）的定位 key（B135）。
+  static const Key horizontalIndicatorKey = Key('nav-rail.indicator.horizontal');
+
   /// 导航项列表；`null` ⇒ 按当前语言现搭（[shellNavItemsFor]）。
   final List<ShellNavItem>? items;
 
@@ -167,12 +192,155 @@ class NavRail extends StatelessWidget {
   final bool horizontal;
 
   @override
+  State<NavRail> createState() => _NavRailState();
+}
+
+/// 导航栏状态（B135）：只负责**活动指示条的几何实测**。
+///
+/// 指示条的位置**不写死行距**：行高是内容自适应的（字号 / 文字缩放 / 文案都会
+/// 改它），写死 pitch 会在改行高时静默错位 ⇒ 既有像素断言会炸。所以这里给每个
+/// 导航项挂 [GlobalKey]，选中变化后在帧末**实测**活动行相对内容 `Stack` 的偏移，
+/// 再写进 `AnimatedPositioned` 的 `top` / `height`（横排则实测 `left` / `width`）。
+///
+/// 正确性只由 `currentId` 决定，动画**只是视觉**：连续快速切换时旧动画由隐式
+/// 动画控制器自动替换（可取消），**不用** `animationend` 之类回调去写状态。
+class _NavRailState extends State<NavRail> {
+  /// 每个导航项的定位 key（按 id 索引 ⇒ 不写死 9 个字段）。
+  final Map<String, GlobalKey> _rowKeys = <String, GlobalKey>{};
+
+  /// 导航内容 `Stack` 的定位 key。
+  ///
+  /// 指示条作为**定位子件**放在这个 `Stack` 里 ⇒ 它在**滚动内容内部**，
+  /// 随内容一起滚 ⇒ 滚到哪都对得上活动行（视口级覆盖层方案会随滚动错位）。
+  final GlobalKey _stackKey = GlobalKey();
+
+  /// 指示条的实测几何（相对内容 `Stack` 的坐标系）。
+  ///
+  /// 竖排用 [_indicatorTop] / [_indicatorHeight]；横排用 [_indicatorLeft] /
+  /// [_indicatorWidth] / [_indicatorTop]。
+  double? _indicatorTop;
+  double? _indicatorHeight;
+  double? _indicatorLeft;
+  double? _indicatorWidth;
+
+  /// 本帧是否已排了实测回调（防重复排程）。
+  bool _measureScheduled = false;
+
+  /// 取（并登记）某个导航项的定位 key。
+  GlobalKey _rowKeyOf(String id) =>
+      _rowKeys.putIfAbsent(id, () => GlobalKey());
+
+  /// 指示条几何是否已实测出来（没实测出来之前**不渲染**指示条：
+  /// 否则它会从 0 位置「滑」上来，多一次无意义的位移）。
+  bool get _indicatorReady =>
+      _indicatorTop != null &&
+      _indicatorHeight != null &&
+      _indicatorLeft != null &&
+      _indicatorWidth != null;
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations t = shellLocalizationsOf(context);
-    final List<ShellNavItem> resolvedItems = items ?? shellNavItemsFor(t);
-    return horizontal
+    final List<ShellNavItem> resolvedItems =
+        widget.items ?? shellNavItemsFor(t);
+    // 每次 build 后都重新实测一次活动项位置（实测在帧末做 ⇒ 这里只排程）。
+    _scheduleMeasure();
+    return widget.horizontal
         ? _buildBar(context, t, resolvedItems)
         : _buildColumn(context, t, resolvedItems);
+  }
+
+  /// 排一次「帧末实测」。
+  ///
+  /// 排程而不是直接测：build 阶段还没有布局，`RenderBox` 的偏移此刻读不到。
+  void _scheduleMeasure() {
+    if (_measureScheduled) {
+      return;
+    }
+    _measureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _measureScheduled = false;
+      _applyMeasured();
+    });
+  }
+
+  /// 实测活动项相对内容 `Stack` 的偏移，写进指示条几何。
+  ///
+  /// 竖排：3px 竖条贴在活动行**左缘**、与活动行同高；
+  /// 横排：底部 2px 横条贴在活动项**底缘**，宽 = 活动项宽。
+  void _applyMeasured() {
+    if (!mounted) {
+      return;
+    }
+    final String? id = widget.currentId;
+    final GlobalKey? rowKey = id == null ? null : _rowKeys[id];
+    final BuildContext? rowContext = rowKey?.currentContext;
+    final BuildContext? stackContext = _stackKey.currentContext;
+    if (rowContext == null || stackContext == null) {
+      // 没有活动项（或还没布局好）⇒ 不画指示条。
+      _clearIndicator();
+      return;
+    }
+    final RenderObject? rowObject = rowContext.findRenderObject();
+    final RenderObject? stackObject = stackContext.findRenderObject();
+    if (rowObject is! RenderBox || stackObject is! RenderBox) {
+      return;
+    }
+    if (!rowObject.attached || !stackObject.attached) {
+      return;
+    }
+    // 活动行相对内容 `Stack` 的左上角偏移（实测，不写死行距）。
+    final Offset offset = rowObject.localToGlobal(
+      Offset.zero,
+      ancestor: stackObject,
+    );
+
+    final double top;
+    final double height;
+    final double left;
+    final double width;
+    if (widget.horizontal) {
+      // 横排：底部 2px 横条，贴在活动项**底缘**。
+      top = offset.dy + rowObject.size.height - _navIndicatorHeight;
+      height = _navIndicatorHeight;
+      left = offset.dx;
+      width = rowObject.size.width;
+    } else {
+      // 竖排：3px 竖条，贴在活动行**左缘**，与活动行同高。
+      top = offset.dy;
+      height = rowObject.size.height;
+      left = 0;
+      width = _navIndicatorWidth;
+    }
+
+    if (_indicatorTop == top &&
+        _indicatorHeight == height &&
+        _indicatorLeft == left &&
+        _indicatorWidth == width) {
+      return;
+    }
+    setState(() {
+      _indicatorTop = top;
+      _indicatorHeight = height;
+      _indicatorLeft = left;
+      _indicatorWidth = width;
+    });
+  }
+
+  /// 清掉指示条几何（没有活动项时）。
+  void _clearIndicator() {
+    if (_indicatorTop == null &&
+        _indicatorHeight == null &&
+        _indicatorLeft == null &&
+        _indicatorWidth == null) {
+      return;
+    }
+    setState(() {
+      _indicatorTop = null;
+      _indicatorHeight = null;
+      _indicatorLeft = null;
+      _indicatorWidth = null;
+    });
   }
 
   Widget _buildColumn(
@@ -194,18 +362,40 @@ class NavRail extends StatelessWidget {
       // 始终可见（C7「常用窗口高度下不得溢出」）。
       Expanded(
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+          // B135：导航项 `Column` 包进 `Stack`，指示条作为**定位子件**放在
+          // **滚动内容内部** ⇒ 它随内容一起滚，绝不与视口错位。
+          // `StackFit.passthrough`：非定位子件（`Column`）拿到的约束与改前
+          // **逐字相同**（它原先就是滚动视图的直接子件）⇒ 行高 / 像素布局不变。
+          child: Stack(
+            key: _stackKey,
+            fit: StackFit.passthrough,
             children: <Widget>[
-              for (final ShellNavItem item in items)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: _NavRow(
-                    item: item,
-                    selected: item.id == currentId,
-                    onSelected: onSelected,
-                  ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  for (final ShellNavItem item in items)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: _NavRow(
+                        key: _rowKeyOf(item.id),
+                        item: item,
+                        selected: item.id == widget.currentId,
+                        onSelected: widget.onSelected,
+                      ),
+                    ),
+                ],
+              ),
+              if (_indicatorReady)
+                AnimatedPositioned(
+                  key: NavRail.verticalIndicatorKey,
+                  duration: MotionTokens.resolve(context, MotionTokens.base),
+                  curve: MotionTokens.easeOut,
+                  left: 0,
+                  top: _indicatorTop,
+                  height: _indicatorHeight,
+                  width: _navIndicatorWidth,
+                  child: _NavIndicatorBar(color: tokens.ink),
                 ),
             ],
           ),
@@ -219,12 +409,12 @@ class NavRail extends StatelessWidget {
         padding: const EdgeInsets.only(top: 8, bottom: 8),
         child: _SettingsRow(
           label: t.shellNavSettings,
-          onSelected: onSelected,
+          onSelected: widget.onSelected,
         ),
       ),
     );
     return Container(
-      width: width,
+      width: NavRail.width,
       padding: const EdgeInsets.fromLTRB(14, 18, 14, 12),
       decoration: BoxDecoration(
         // 原型 `linear-gradient(180deg,#F3F1EA 0%,var(--paper) 46%)`；
@@ -264,35 +454,75 @@ class NavRail extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        // B135：横排模式的指示条改**底部 2px 横条**，同样放在滚动内容内部的
+        // `Stack` 里（随内容一起横滚），位置实测选中项的 `left` / `width`。
+        child: Stack(
+          key: _stackKey,
+          fit: StackFit.passthrough,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: _Brand(t: t, showSubtitle: false, padded: false),
-            ),
-            for (int i = 0; i < items.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(right: 2),
-                child: _NavRow(
-                  item: items[i],
-                  selected: items[i].id == currentId,
-                  onSelected: onSelected,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: _Brand(t: t, showSubtitle: false, padded: false),
                 ),
-              ),
-            // 「设置」沉底（Task 64 起沉底，B41 起为 Material 齿轮 + 文字）：
-            // 横排模式下挂在行末。
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: _SettingsRow(
-                label: t.shellNavSettings,
-                onSelected: onSelected,
-              ),
+                for (int i = 0; i < items.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 2),
+                    child: _NavRow(
+                      key: _rowKeyOf(items[i].id),
+                      item: items[i],
+                      selected: items[i].id == widget.currentId,
+                      onSelected: widget.onSelected,
+                    ),
+                  ),
+                // 「设置」沉底（Task 64 起沉底，B41 起为 Material 齿轮 + 文字）：
+                // 横排模式下挂在行末。
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: _SettingsRow(
+                    label: t.shellNavSettings,
+                    onSelected: widget.onSelected,
+                  ),
+                ),
+              ],
             ),
+            if (_indicatorReady)
+              AnimatedPositioned(
+                key: NavRail.horizontalIndicatorKey,
+                duration: MotionTokens.resolve(context, MotionTokens.base),
+                curve: MotionTokens.easeOut,
+                left: _indicatorLeft,
+                top: _indicatorTop,
+                width: _indicatorWidth,
+                height: _navIndicatorHeight,
+                child: _NavIndicatorBar(color: tokens.ink),
+              ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// 活动指示条（B135）：直角墨色实条。
+///
+/// 为什么**不用** `Material`：活动行的 `inkWash` 洗底必须**全树唯一**
+/// （`shell_nav_rail_test.dart` 直接断言 `findsOneWidget`）；指示条若也做成
+/// `Material`，就会多出一个同色 `Material` ⇒ 那条断言会炸。用 [DecoratedBox]
+/// 承载 ⇒ 既不进语义树、也不新增可点 / 可聚焦控件（`InkWell` 仍是 10 个）。
+///
+/// 颜色只用墨系 `tokens.ink`（§7.1 禁彩色指示条）；直角，不圆角、不胶囊化。
+class _NavIndicatorBar extends StatelessWidget {
+  const _NavIndicatorBar({required this.color});
+
+  /// 指示条颜色（墨系 `tokens.ink`）。
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(decoration: BoxDecoration(color: color));
   }
 }
 
@@ -393,6 +623,7 @@ class _Brand extends StatelessWidget {
 /// 禁用项不渲染任何可点击/可聚焦控件。
 class _NavRow extends StatefulWidget {
   const _NavRow({
+    super.key,
     required this.item,
     required this.selected,
     required this.onSelected,

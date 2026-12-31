@@ -24,6 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/learning_store.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
+import '../theme/app_fonts.dart';
+import '../theme/app_tokens.dart';
 import 'mobile_learning_download_service.dart';
 import 'mobile_strings.dart';
 
@@ -302,11 +304,15 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppTokens.radius),
           ),
           child: Text(
             text,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            style: const TextStyle(
+              fontFamily: AppFonts.mono,
+              fontFamilyFallback: AppFonts.monoFallback,
+              fontSize: 13,
+            ),
           ),
         );
     }
