@@ -6085,10 +6085,10 @@ GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS
 ### 96.10 真源
 本节 = B137 的权威记录 | 盘点全文 `docs\b137-spacing-inventory.md` | 计划全文 `docs\b137-spacing-plan.md` | 本棒交接 `docs\handoff-b137-20261231.md` | 扫描装置与证据目录 `reports\b137\` | 间距 token 真源 `apps\desktop\lib\src\theme\spacing_tokens.dart` | 设计口径 `design-demos\TOKENS.md` §3 | 当前状态快照 AGENTS.md §7.65 | 全量门禁真源 `reports\task51-gate\summary.txt` ｜ 第 1 轮控制台 `reports\b137\gate-b137-console.txt` ｜ 第 2 轮控制台 `reports\b137\gate-b137-console-round2.txt` ｜ 第 1 轮 summary 快照 `reports\b137\gate-b137-summary-round1.txt` ｜ 文档提交 `890c2e12d53622f4c9f3e2504e73f178113265f6`
 
-## 97. B137-S1a 首批逐点替换（118 处 / 34 文件，值等，零渲染变化；控制器 + worker 子会话，零安装包重打、零版本抬升、零 tag、零 Release、零 git 写）
+## 97. B137-S1a 首批逐点替换（118 处 / 34 文件，值等，零渲染变化；控制器 + worker 子会话，零安装包重打、零版本抬升、零 tag、零 Release；git 写 = 提交 63a16ea，已 push 到 origin/main）
 
 ### 97.1 本棒背景与授权
-用户当轮指令（逐字）：「继续推进下一阶段任务，如需要进行方向选择，不要询问，自动采用你的推荐方案。完成本轮任务后，使用非技术语言简要描述任务进度和下一阶段要完成的任务目标。」上一棒 §96 已交付盘点 / 间距 token 真源 / 分批收敛计划（`docs\b137-spacing-plan.md` S1–S6）；本棒执行计划 S1 的**首批逐点替换**。推荐子批 = **S1a**（形态最单一：单值命名参数），理由 = 计划 §7 规定每批 ≤ 120 行且每批单独过全量门禁，S1a 最适合先验证「值等替换 + 逐处核对」这条流水线。**git 写未获当轮授权 ⇒ 零 git 写**（只改工作树）。
+用户当轮指令（逐字）：「继续推进下一阶段任务，如需要进行方向选择，不要询问，自动采用你的推荐方案。完成本轮任务后，使用非技术语言简要描述任务进度和下一阶段要完成的任务目标。」上一棒 §96 已交付盘点 / 间距 token 真源 / 分批收敛计划（`docs\b137-spacing-plan.md` S1–S6）；本棒执行计划 S1 的**首批逐点替换**。推荐子批 = **S1a**（形态最单一：单值命名参数），理由 = 计划 §7 规定每批 ≤ 120 行且每批单独过全量门禁，S1a 最适合先验证「值等替换 + 逐处核对」这条流水线。**git 写**：当轮先未获授权（只改工作树），收口后用户当轮授权 ⇒ 提交 = `63a16eab55b6e6a5d570a2e70979c045422e3470`（已 push 到 `origin/main`）。
 
 ### 97.2 S1a 目标集（实测，不是估值）
 判据 = `reports\b137\spacing-rows.csv` 中 `Class='A'` ∧ `Kind ∈ {spacing, runSpacing, mainAxisSpacing, crossAxisSpacing}` ∧ `Value ∈ {4,8,12,16,24,32}` ⇒ **118 行 / 34 文件**，零 `packages\` 文件。按 kind：`runSpacing` 59 / `spacing` 57 / `mainAxisSpacing` 1 / `crossAxisSpacing` 1；按 value：`4`=28 / `8`=87 / `12`=3（无 16/24/32）。值映射 `4 → SpacingTokens.xs` / `8 → sm` / `12 → md`。目标清单落盘 `reports\b137\s1a-targets.txt`（8,451 B / UTF-8 无 BOM / CRLF）。**计划表写的「~58 文件」是估值，实测 34（偏差见 §97.6①）**。
@@ -6112,7 +6112,7 @@ GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS
 **324** `git show HEAD:<path>` 经 PowerShell 捕获会丢末尾换行，逐字节比对必须用 `git cat-file blob`；**325** 门禁写集登记必须进 `$patterns`，进 `$pkgAllowed` 对 `docs/` `reports/` 无效（沿用坑 320）；**326** 计划表行数可信、文件数多为估值，批次开批前用盘点 CSV 重新切出成员表；**327** 重建门禁串不能用「多副本互为前缀」当一致性判据（4 份副本键序相同、取值差 1 处 ⇒ 前缀判据必然失败），改为断言「各副本键序一致」再逐键用新 summary 覆盖取值。
 
 ### 97.8 git 写
-**零**（用户当轮未授权）。工作树改动 = `apps\desktop\lib\**` 34 个文件（未提交）。若下一棒获授权，须**逐文件点名** `git add`（**禁 `git add -A` / `git add .`**），并注意 `reports\` 在 `.gitignore` 内、门禁脚本 `reports\task51-gate.ps1` 本身未被 git 跟踪。
+提交 = `63a16eab55b6e6a5d570a2e70979c045422e3470`（已 push 到 `origin/main`）。写集 = `apps\desktop\lib\**` 34 个改动文件 + `AGENTS.md` + `docs\b81-ledger.md` + `docs\handoff-b137-s1a-20261231.md`（共 37 文件），**逐文件点名** `git add`（**禁 `git add -A` / `git add .`**）；零 tag / 零 GitHub Release / 零站内清单 / 零安装包重打 / 零版本抬升。门禁 `RUN_AT` 时 `HEAD=e2045b8`，提交后指纹前移 ⇒ 按 B54/B55 同款约定由下一棒跑批覆盖（写集全在门禁 `$patterns` 白名单内，越界判定不受影响）。注意 `reports\` 在 `.gitignore` 内、门禁脚本 `reports\task51-gate.ps1` 本身未被 git 跟踪。
 
 ### 97.9 下一棒待办
 **B137-S1b**（`EdgeInsets.all` + `symmetric`，79 行 / 33 文件，值等；**多值形态需按值序列映射**）/ **B137-S1c**（`EdgeInsets.only` + `fromLTRB`，73 行 / ~40 文件）/ **B137-S2**（发丝档 0/1/2/3/5，68 行，逐处判定「间距 or 豁免」）/ **B137-S3**（其余 12 档例外档，逐字等值，例外档只减不增）/ **B137-S4 密度轴对齐（需用户签收，且成员表须重新推导）** / **B137-S5**（B 类尺寸轴 604 行，先判别 spacer 与控件尺寸）/ **B137-S6**（冻结测试 + 巡检）/ **B138 字号阶梯真源**（须先定阶梯）。
