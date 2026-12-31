@@ -988,6 +988,9 @@ alue 必须在 items 之内，否则运行期直接 assert 崩**（2026-12-15 B9
 
 303. **抓帧脚本只判「非空帧」⇒ 会把错误页面当成成功**（2026-12-17 B100 实测）：首轮抓帧导航单击被「激活窗口」吞掉，帧落在**「日志」页**（distinct=214，不是空帧），脚本照样自报 `VERDICT=CAPTURE_DONE`，只有像素探针的网格探测才发现「无日历网格」；**正确做法** = ① 导航项**连点两次**（第一次常被激活窗口吃掉）；② 抓帧后必须用**内容判据**（本项目 = 日历网格探测 `b100-measure.py`）验帧，不能只看 `distinct`。
 
+304. **站内 `version.json` 被 Cloudflare 边缘缓存（`Cache-Control: max-age=7200`）**（2026-12-31 B136-R 实测）：发版后 `https://www.aiec.fun/fluxlog/version.json` 的**不带参数直读**在 `Age≈6788s` 时仍返回**旧清单**（`version=1.2.27`、安卓 `1.2.26`、`CF-Cache-Status: HIT`、`Last-Modified: Wed, 30 Dec 2026 02:47:14 GMT`），而**回源**（`?t=<epoch>`，`CF-Cache-Status: DYNAMIC`）与 staging 镜像（`E:\办公文件\L1网站\fluxlog\version.json`，mtime 2026-12-31 12:11:52）都是新清单（`version=1.2.28`、安卓 `1.2.28`，sha256 `92C859729DBFA360…`）⇒ **源站是对的，是边缘缓存压着发版前的副本**；`tools\publish\` **没有** Cloudflare purge 通道 ⇒ 只能等 TTL 自然过期（最长 2 小时）；**正确做法** = ① 发布后回读**必须带 cache-buster**（`?t=` 或 `Cache-Control: no-cache`）或直接读 staging 镜像，**不带参数的直读会误判成「发布没生效」**；② App 内「检查更新」读的就是这份清单 ⇒ 缓存未过期前客户端可能暂时看不到新版本（属服务的瞬时状态，不是产品缺陷）。
+
+305. **`GIT_SSH_COMMAND` 里的 Windows 反斜杠路径会被 git 调起的 sh 吃掉**（2026-12-31 B136-R 实测）：`ssh -i C:\Users\Duanyi\.ssh\key` 在 sh 里被解析成 `C:UsersDuanyi.sshkey` ⇒ `Warning: Identity file … not accessible` + `Permission denied (publickey)`，看起来像「密钥没注册 / 通道坏了」；**正确做法** = `GIT_SSH_COMMAND` 里一律写**正斜杠**路径（`C:/Users/Duanyi/.ssh/key`）；同轮确认：deploy key 一旦删除，本机 `git ls-remote` 立即变回 `Permission denied (publickey)` ⇒ **远端回读要放在删密钥之前，或改用 `gh api` 回读**。
 
 
 ## 6. 权威文档导航（哪件事以谁为准）
