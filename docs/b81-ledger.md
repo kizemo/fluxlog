@@ -5978,7 +5978,7 @@ RUN_AT=2026-12-31 15:23:40 / GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS
 
 #### 94.10 真源
 
-台账 `docs\b81-ledger.md` 第 94 节（本节） | 上一棒交接 `docs\handoff-b136-r-20261231.md` | 本棒交接 `docs\handoff-b136-v-20261231.md` | AGENTS 快照 §7.63 | 真机门禁脚本 `reports\b57-android-gate.ps1` | 真机证据目录 `reports\b137-android\`（截图 / UI 树 / 探针脚本 / 探针日志） | 真机门禁摘要 `reports\b137-android\gate\gate-b137-android.txt` | 全量门禁真源 `reports\task51-gate\summary.txt`
+台账 `docs\b81-ledger.md` 第 94 节（本节） | 上一棒交接 `docs\handoff-b136-r-20261231.md` | 本棒交接 `docs\handoff-b136-v-20261231.md` | AGENTS 快照 §7.63 | 真机门禁脚本 `reports\b57-android-gate.ps1` | 真机证据目录 `reports\b137-android\`（截图 / UI 树 / 探针脚本 / 探针日志） | 真机门禁摘要 `reports\b137-android\gate\gate-b137-android.txt` | 全量门禁真源 `reports\task51-gate\summary.txt` ｜ 第 1 轮控制台 `reports\b137\gate-b137-console.txt` ｜ 第 2 轮控制台 `reports\b137\gate-b137-console-round2.txt` ｜ 第 1 轮 summary 快照 `reports\b137\gate-b137-summary-round1.txt`
 
 ## 95. B136-W 观感签收 + 安卓签名口径裁决 + 文档提交推送（2026-12-31，控制器单会话，零源码改动、零安装包重打、零版本抬升、零 tag、零 Release）
 
@@ -6015,3 +6015,72 @@ RUN_AT=2026-12-31 15:23:40 / GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS
 
 ### 95.8 真源
 本节 = B136-W 观感签收 + 签名口径裁决 + 文档提交推送的权威记录；交接全文见 docs\handoff-b136-w-20261231.md；当前状态快照见 AGENTS.md §7.64。文档提交 = 888e28985c0b62dfbfc42e5adf1f2aa5cbe1e71f（台账 §95 / AGENTS §7.64 / 两份 handoff，已 push 到 origin/main）；补记提交 = 83664f1780a0d676865d0a310fbe67a8e2a55cc8。
+
+
+## 96. B137 间距字面量盘点 + 间距 token 真源 + 分批收敛计划（2026-12-31，控制器 + worker 子会话，零渲染字面量替换、零安装包重打、零版本抬升、零 tag、零 Release、零 git 写）
+
+### 96.1 本棒背景与授权
+用户当轮指令（逐字）：「请开始 B137：盘点散落的间距字面量，建立间距 token 真源并给出分批收敛计划。」上一棒 §95.7 留下的 B137 定位是「间距字面量收敛（约 28 处 / 15 文件）：须先立间距 token 真源，再逐点替换」，B138 才是通用字号阶梯真源（约 230+ 处 / 58 文件）。
+本棒 = B137 的**前半段**：只做「盘点 + 立真源 + 出计划」，**不替换任何一处渲染字面量**（替换属后续 S1–S6 批次）。写集纪律（R1）：控制器只写 docs\ 与 reports\（台账 / AGENTS.md / 两份 b137 文档 / 扫描装置与证据），**apps\ 与 packages\ 下的源码改动一律经 worker 子会话**。本棒**未获 git 写授权** ⇒ 零 commit / 零 push / 零 tag / 零 GitHub Release / 零站内清单。
+
+### 96.2 盘点口径与实测规模（实测，不是估算）
+扫描装置 `reports\b137\scan-spacing-literals.ps1`（5,751 B，纯 ASCII、CRLF、无 BOM）；证据目录 `reports\b137\`。
+- 扫描范围：`apps\desktop\lib` + `packages\**\lib` 共 **197 个 dart 文件**；命中 **1,077 行**。
+- **A 类 473 行 / 102 文件** = 明确间距语义（`EdgeInsets.*` 数值、`spacing:` / `runSpacing:` / `mainAxisSpacing:` / `crossAxisSpacing:` / `gap:` 数值）。
+- **B 类 604 行 / 102 文件** = `SizedBox(width/height)` 尺寸候选（其中 479 行高度 ≤48，疑为 spacer），属**控件尺寸轴**，**不与 A 类混批**。
+- A 类形态分布：`EdgeInsets.symmetric` 141、`EdgeInsets.only` 96、`spacing:` 80、`runSpacing:` 78、`EdgeInsets.fromLTRB` 41、`EdgeInsets.all` 35、`mainAxisSpacing:` 1、`crossAxisSpacing:` 1；`EdgeInsets` 合计 313 行，其中**首参直接是裸数字** 74 行 / 45 文件。
+- **口径修正**：上一棒估的「约 28 处 / 15 文件」严重低估，实测 A 类 473 处 / 102 文件 ⇒ 批次规模已按实测重排。
+
+### 96.3 值分布：主阶梯 4/8/12/16/24/32 覆盖 62.1%
+值出现处共 692 次：0:8、1:10、2:45、3:13、4:86、5:3、6:76、7:8、8:159、9:4、10:57、11:2、12:59、13:2、14:10、16:88、18:11、20:6、22:1、24:36、26:4、30:1、32:2、36:1。
+- **主阶梯（4/8/12/16/24/32）= 430 次值出现（62.1%）**，偏离 262 次（37.9%）。
+- 行维度：**on-ladder 270 行 / 77 文件**，off-ladder 203 行 / 76 文件；文件维度 all-on 26、mixed 51、all-off 25。
+- 分组行数：G1(0/1/2/3/5)=68 行 / 45 文件、G2(6/7)=80/46、G3(9/10/11/13)=52/30、G4(14/18/20)=22/18、G5(22/26/30/36)=5/4。
+
+### 96.4 间距 token 真源（worker 交付，控制器盘上回读）
+- 新文件 `apps\desktop\lib\src\theme\spacing_tokens.dart`（4629 B / sha16 1A231DD8326CFC31 / LF / 无 BOM），类 `SpacingTokens` + `const SpacingTokens._();`。
+- 主阶梯 6 档：`xs` 4 / `sm` 8 / `md` 12 / `lg` 16 / `xl` 24 / `xxl` 32。
+- 在册例外档 16 个：`hairline` 1 / `micro` 2 / `microTight` 3 / `microFine` 5 / `fine` 6 / `fineTight` 7 / `fineWide` 9 / `snug` 10 / `snugTight` 11 / `snugFine` 13 / `snugWide` 14 / `loose` 18 / `looseWide` 20 / `wide` 26 / `wider` 30 / `widest` 36；每条 doc comment 含**值 + 现存出现处次数 + 处置批次**。
+- **只增不改**：`AppTokens.gapCard / gapSec / tlGap` 一个未动，避免双真源漂移。
+- **两条轴不耦合**：静态间距轴 = `SpacingTokens`；密度轴 = `DensityProfile.padH/padV/gapSec`（11/14/18、9/12/16、16/22/28）。`0` 不进表（无边距一律 `EdgeInsets.zero`）；`22` 属密度轴，不作为静态例外档。
+- 例外档**只减不增**：新增须用户签收。
+- worker `flutter analyze`（apps\desktop，进程内设镜像变量）逐字 `No issues found! (ran in 11.4s)`，退出码 0。
+
+### 96.5 TOKENS.md §3 口径同步（设计侧真源）
+- `design-demos\TOKENS.md` 定点改 §3（54785 B / sha16 F2789A3429052991 / LF / 无 BOM）：3.1 静态间距阶梯、3.2 在册例外档（16 行 + 批次归属 + 归并优先级注）、3.3 两条轴不耦合、3.4 判定规则 + 实测盘点规模 + 豁免名单留案位（当前为空，不预填）。
+- 口径纪律：改 Dart token 前必须先改 TOKENS.md，两处是同一口径的两面。
+- **重要**：design-demos\ 在 .gitignore 内且**未被 git 跟踪** ⇒ 该文件改动**没有 git diff 可查**，只能靠字节数 + sha16 + 标题/行号对齐自证。控制器已独立回读核对：§1–§8 标题齐全、§3.1–3.4 正确插在 §3 与 §4 之间、批次标注与计划表一致（S2 = {0,1,2,3,5}，其余 12 档 S3）。
+
+### 96.6 分批收敛计划（S1–S6）
+阶梯口径 = 主档 6 档 + 在册例外 16 档；映射规则 = 5 步判定顺序（见 `docs\b137-spacing-plan.md`）。
+- **S1** 主阶梯值等收编（270 行 / 77 文件），拆 S1a / S1b / S1c。
+- **S2** 发丝微调归类（68 行 / 45 文件）= 值集合 {0, 1, 2, 3, 5}，逐处判定「间距 or 豁免」。
+- **S3** 例外档收编（~155 行）= 其余 12 档，换具名常量且**逐字等值**。
+- **S4** 密度轴对齐（5 行）—— **需用户签收**（会改渲染值）。
+- **S5** B 类尺寸轴（604 行）—— 逐处判定「spacer or 控件尺寸」。
+- **S6** 冻结测试 + 巡检。
+- **归并优先级（参考，不是批次定义）**：距主阶梯 ≤1 的例外档 = 3/5/7/9/11/13；≥2 的 = 1/2/6/10/14/18/20/26/30/36。「就近归并到主阶梯」**会改动渲染值**，须用户签收，**不在 S2 / S3 范围内**。
+- **批次归属以计划表为准**：worker 初稿自定的「距主阶梯 ≤1 ⇒ S2」与计划表冲突，worker 已按计划表回改两个文件，其「距主阶梯距离」分析降级为参考性注记。
+
+### 96.7 全量门禁（亲跑）
+**第 1 轮（RUN_AT=2026-12-31 19:34:31，判红）原始读数：**
+GATE_VERDICT=FAIL / GATE_FAILURES=1 / FAIL_ITEM=OUT_OF_SET=3 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS=1 / DESKTOP_TEST_RETRY=NONE / DESKTOP_BASELINE=1401 / DESKTOP_DELTA=800 / DESKTOP_EXPECTED=2201 / CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177 / DESKTOP_ANALYZE=VERBATIM / CORE_DATA_ANALYZE=VERBATIM / CORE_DB_ANALYZE=VERBATIM / CORE_DOMAIN_ANALYZE=VERBATIM / CORE_SYNC_ANALYZE=VERBATIM / VIOLATIONS=0 / OUT_OF_SET=3 / GATE_EXCLUDED=8 / STATUS_LINES=7 / HEAD=b4af460 / AHEAD=0 / GIT_EXIT=0 / PS1_SCAN_EXIT=0 / PS1_MODE=Check / PS1_SCANNED=975 / PS1_NON_ASCII_TOTAL=62 / PS1_ASCII_CLEAN=913 / PS1_NEW_NON_ASCII=0 / PS1_ASCII_FLIPPED=0 / PS1_RESOLVED=0 / PS1_CHANGED_SAME_FLAG=24 / PS1_MISSING_FROM_BASELINE=0 / PS1_ASCII_VIOLATIONS=0 / PS1_BASELINE=F:\soft\00selfmade\fluxlog\reports\task57-ps1-ascii-baseline.txt / PS1_BASELINE_SHA16=5247D49A400CC3F9 / SITE_CHECK_EXIT=0 / ANDROID_GATE=SKIP / ANDROID_GATE_EXIT=0 / SITE_RELEASE_DIR=F:\soft\00selfmade\fluxlog\release / SITE_PKG_COUNT=1 / SITE_PKG=fluxlog-Setup-1.2.28.exe / SITE_PKG_VERSION=1.2.28 / SITE_PKG_BYTES=24233883 / SITE_PKG_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PKG_SHA16=91814FD46DA73100 / SITE_PKG_VERSION_MATCH=1 / SITE_LOCAL_STAGING_PRESENT=1 / SITE_LOCAL_STAGING_PATH=E:\\u529e\u516c\u6587\u4ef6\L1\u7f51\u7ad9\fluxlog / SITE_LOCAL_COPIES_PRESENT=1 / SITE_LOCAL_COPIES_IDENTICAL=1 / SITE_LOCAL_VERSION=1.2.28 / SITE_LOCAL_BYTES=24233883 / SITE_LOCAL_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_LOCAL_VERSION_MATCH=1 / SITE_LOCAL_BYTES_MATCH=1 / SITE_LOCAL_SHA_MATCH=1 / SITE_LOCAL_URL_MATCH=1 / SITE_LOCAL_EXE_PRESENT=1 / SITE_LOCAL_EXE_BYTES=24233883 / SITE_LOCAL_EXE_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_EXE_BYTES_MATCH=1 / SITE_LOCAL_EXE_SHA_MATCH=1 / SITE_LOCAL_VERDICT=PASS / SITE_PUBLIC_COPIES_IDENTICAL=1 / SITE_PUBLIC_VERSION=1.2.28 / SITE_PUBLIC_BYTES=24233883 / SITE_PUBLIC_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PUBLIC_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_PUBLIC_VERSION_MATCH=1 / SITE_PUBLIC_BYTES_MATCH=1 / SITE_PUBLIC_SHA_MATCH=1 / SITE_PUBLIC_URL_MATCH=1 / SITE_PUBLIC_VERDICT=PASS / SITE_VERSION_CHECK=PASS / CACHE_TRIM_TOTAL=3 / CACHE_TRIM_KEEP=2 / CACHE_TRIM_LAUNCHER=E:\Users\Duanyi\.minimax\.minimax\bin\mavis-trash-2a07a0324868.cmd / CACHE_TRIM_ITEM=build_moved_20261231-192016 RESULT=TRASHED EXIT=0 / CACHE_TRIM_TRASHED=1 / CACHE_TRIM_FAILED=0 / CACHE_TRIM_RESULT=OK / FP_AGENTS_MD=AGENTS.md|884712|A94BD0AE0EE6597F / FP_HANDOFF=handoff.md|904329|7BFE63E064D7C765 / FP_PROGRESS=progress.md|530092|D8DF6C17016CEC46 / FP_PLAN=2026-11-07-b1-flutter-implementation.md|766482|80D0AED360347F6C / FP_T50REPORT=task50-w2-report.md|14085|EAB2D577A00169C4 / RUN_AT=2026-12-31 19:34:31
+
+
+**根因（已坐实，非产品缺陷）**：本棒向门禁脚本登记的三条写集路径被追加进了 `reports\task51-gate.ps1` 的 **`$pkgAllowed`** 数组（L1906–2145），而 `$pkgAllowed` 只对 **`packages/` 前缀**做精确 `-notcontains` 比对（脚本 L2150），对 `docs/` 与 `reports/` 路径**完全无效**；真正的写集边界判定走的是 **`$patterns`** 数组（L232–1916）的 `-like` 通配（L2152–2154）⇒ 登记位置错了，条目等于没登记。**复现与证据**：用门禁自身代码块拼装的复现件 `reports\b137\b137-writeboundary-replica.ps1` 输出 `PAT_COUNT=932 / PAT_HAS_B137=False / PAT_HAS_HO=False / OOS: docs/b137-spacing-inventory.md, docs/b137-spacing-plan.md, docs/handoff-b137-20261231.md`（文本扫描数出 1050 条 ⇒ 运行时数组在 L1904 处的闭合括号就已结束）；运行时数组 dump 见 `reports\b137\b137-patterns-runtime.txt`。**处置（只挪登记位置，不放宽任何判据）**：用 `reports\b137\patch-gate-patterns.ps1` 把三条从 `$pkgAllowed` 搬进 `$patterns`（插在该数组闭合括号之前，给前一元素补逗号；`$pkgAllowed` 末条恢复为 B97 那条），改后脚本体检 `PARSE_ERRORS=0 / NON_ASCII_BYTES=0 / BOM=False`；**判据、阈值、计数规则一律未动**（`OUT_OF_SET` 仍是同一条 `-like` 通配判定，只是白名单补齐了应有的条目）。
+
+**第 2 轮（修复后，最终树）：**
+GATE_VERDICT=PASS / GATE_FAILURES=0 / DESKTOP_TESTS=2201 / DESKTOP_TEST_ATTEMPTS=1 / DESKTOP_TEST_RETRY=NONE / DESKTOP_BASELINE=1401 / DESKTOP_DELTA=800 / DESKTOP_EXPECTED=2201 / CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177 / DESKTOP_ANALYZE=VERBATIM / CORE_DATA_ANALYZE=VERBATIM / CORE_DB_ANALYZE=VERBATIM / CORE_DOMAIN_ANALYZE=VERBATIM / CORE_SYNC_ANALYZE=VERBATIM / VIOLATIONS=0 / OUT_OF_SET=0 / GATE_EXCLUDED=8 / STATUS_LINES=7 / HEAD=b4af460 / AHEAD=0 / GIT_EXIT=0 / PS1_SCAN_EXIT=0 / PS1_MODE=Check / PS1_SCANNED=981 / PS1_NON_ASCII_TOTAL=62 / PS1_ASCII_CLEAN=919 / PS1_NEW_NON_ASCII=0 / PS1_ASCII_FLIPPED=0 / PS1_RESOLVED=0 / PS1_CHANGED_SAME_FLAG=24 / PS1_MISSING_FROM_BASELINE=0 / PS1_ASCII_VIOLATIONS=0 / PS1_BASELINE=F:\soft\00selfmade\fluxlog\reports\task57-ps1-ascii-baseline.txt / PS1_BASELINE_SHA16=5247D49A400CC3F9 / SITE_CHECK_EXIT=0 / ANDROID_GATE=SKIP / ANDROID_GATE_EXIT=0 / SITE_RELEASE_DIR=F:\soft\00selfmade\fluxlog\release / SITE_PKG_COUNT=1 / SITE_PKG=fluxlog-Setup-1.2.28.exe / SITE_PKG_VERSION=1.2.28 / SITE_PKG_BYTES=24233883 / SITE_PKG_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PKG_SHA16=91814FD46DA73100 / SITE_PKG_VERSION_MATCH=1 / SITE_LOCAL_STAGING_PRESENT=1 / SITE_LOCAL_STAGING_PATH=E:\\u529e\u516c\u6587\u4ef6\L1\u7f51\u7ad9\fluxlog / SITE_LOCAL_COPIES_PRESENT=1 / SITE_LOCAL_COPIES_IDENTICAL=1 / SITE_LOCAL_VERSION=1.2.28 / SITE_LOCAL_BYTES=24233883 / SITE_LOCAL_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_LOCAL_VERSION_MATCH=1 / SITE_LOCAL_BYTES_MATCH=1 / SITE_LOCAL_SHA_MATCH=1 / SITE_LOCAL_URL_MATCH=1 / SITE_LOCAL_EXE_PRESENT=1 / SITE_LOCAL_EXE_BYTES=24233883 / SITE_LOCAL_EXE_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_LOCAL_EXE_BYTES_MATCH=1 / SITE_LOCAL_EXE_SHA_MATCH=1 / SITE_LOCAL_VERDICT=PASS / SITE_PUBLIC_COPIES_IDENTICAL=1 / SITE_PUBLIC_VERSION=1.2.28 / SITE_PUBLIC_BYTES=24233883 / SITE_PUBLIC_SHA256=91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257 / SITE_PUBLIC_URL=https://www.aiec.fun/fluxlog/study/software/fluxlog-Setup_1.2.28_x64-setup.exe / SITE_PUBLIC_VERSION_MATCH=1 / SITE_PUBLIC_BYTES_MATCH=1 / SITE_PUBLIC_SHA_MATCH=1 / SITE_PUBLIC_URL_MATCH=1 / SITE_PUBLIC_VERDICT=PASS / SITE_VERSION_CHECK=PASS / CACHE_TRIM_TOTAL=3 / CACHE_TRIM_KEEP=2 / CACHE_TRIM_LAUNCHER=E:\Users\Duanyi\.minimax\.minimax\bin\mavis-trash-2a07a0324868.cmd / CACHE_TRIM_ITEM=build_moved_20261231-194329 RESULT=TRASHED EXIT=0 / CACHE_TRIM_TRASHED=1 / CACHE_TRIM_FAILED=0 / CACHE_TRIM_RESULT=OK / FP_AGENTS_MD=AGENTS.md|887725|9160427955F4C1D7 / FP_HANDOFF=handoff.md|904329|7BFE63E064D7C765 / FP_PROGRESS=progress.md|530092|D8DF6C17016CEC46 / FP_PLAN=2026-11-07-b1-flutter-implementation.md|766482|80D0AED360347F6C / FP_T50REPORT=task50-w2-report.md|14085|EAB2D577A00169C4 / RUN_AT=2026-12-31 19:58:02 —— 期望 2201 **精确等值**比对；写集越界判据 `git -c core.quotepath=false status --porcelain -uall`；本棒新增源码仅 `apps\desktop\lib\src\theme\spacing_tokens.dart`（该目录早于本棒已在写集白名单内），另新增 `docs\b137-*` 与 `docs\handoff-b137-*.md`（已登记进 `reports\task51-gate.ps1` 的 `$patterns`，纯登记，不改任何计数/阈值/判据）。
+
+### 96.8 git 写
+**本棒零 git 写**（用户当轮未授权）—— 未 commit / 未 push / 未 tag / 未动 GitHub Release / 未动站内清单 / 未重打安装包。工作树新增文件留在盘上，待授权后入库。
+
+### 96.9 下一棒待办
+- **B137-S1 / S2 / S3 首批逐点替换**（全部**逐字等值**，不改渲染）：按 `docs\b137-spacing-plan.md` §5 推进，每批单独过全量门禁。
+- **B137-S4 密度轴对齐**（5 行）：**需用户签收**后才可动。
+- **B137-S5 B 类尺寸轴**（604 行）：需先人工判别 spacer 与控件尺寸。
+- **B138 通用字号阶梯真源**（约 230+ 处 / 58 文件）：本项目尚无通用字号 token 阶梯，须先定阶梯再替换；落点参考 `apps\desktop\lib\src\theme\app_fonts.dart`。
+- **B137 的 git 入库**：待用户授权。
+
+### 96.10 真源
+本节 = B137 的权威记录 | 盘点全文 `docs\b137-spacing-inventory.md` | 计划全文 `docs\b137-spacing-plan.md` | 本棒交接 `docs\handoff-b137-20261231.md` | 扫描装置与证据目录 `reports\b137\` | 间距 token 真源 `apps\desktop\lib\src\theme\spacing_tokens.dart` | 设计口径 `design-demos\TOKENS.md` §3 | 当前状态快照 AGENTS.md §7.65 | 全量门禁真源 `reports\task51-gate\summary.txt` ｜ 第 1 轮控制台 `reports\b137\gate-b137-console.txt` ｜ 第 2 轮控制台 `reports\b137\gate-b137-console-round2.txt` ｜ 第 1 轮 summary 快照 `reports\b137\gate-b137-summary-round1.txt`
