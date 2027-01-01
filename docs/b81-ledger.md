@@ -6162,3 +6162,215 @@ worker 子会话按目标清单**逐条定点替换**：同文件内按 **Offset
 
 ### 98.10 真源
 本节 = B137-S1b 的权威记录 | 计划全文 `docs\b137-spacing-plan.md` | 盘点全文 `docs\b137-spacing-inventory.md` | 本棒交接 `docs\handoff-b137-s1b-20261231.md` | 目标清单 `reports\b137\s1b-targets.txt` | 全部调用点 `reports\b137\s1b-calls.txt` | 导入路径表 `reports\b137\s1b-files.txt` | 扫描 + 双校验器 `reports\b137\s1b-tool.ps1` | 门禁登记补丁 `reports\b137\patch-gate-patterns-s1b.ps1` | 门禁控制台 `reports\b137\gate-b137-console-s1b.txt` | 全量门禁真源 `reports\task51-gate\summary.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 当前状态快照 AGENTS.md §7.67
+
+## 99. P0 Windows runner 单实例保护（2027-01-01，控制器 + worker 子会话；零 git 写、零版本抬升、零安装包重打）
+
+### 99.1 目标与来源
+用户当轮指令（逐字）：「请先完整阅读 F:/soft/00selfmade/fluxlog/AGENTS.md 与 F:/soft/00selfmade/fluxlog/docs/process-memory-investigation-20270101.md，然后按该文档的 P0（Windows runner 单实例保护）组织 worker 子会话实现并完成验收。」来源 = `docs/process-memory-investigation-20270101.md` §2 P0（现场两个 `fluxlog.exe` 同时存活、关窗只隐藏到托盘，再点快捷方式起第二条实例 ⇒ 双写同一 SQLite、重复提醒、双托盘图标）。计划与写集表 = `docs/p0-single-instance-plan.md`（控制器落盘；收口时按 R1 在 §2 显式追加登记了日期边界测试修复的两个测试文件行）。
+
+### 99.2 写集与实现
+- worker 子会话 `mvs_fe5c35085f6e47238c8fec2a57d87fc9`（R8 偏离：未显式指定 model key = 继承本会话模型 + 显式 `effort=high`）唯一写 `apps/desktop/windows/runner/main.cpp`（+144 / −3 行；19129 B / sha16 `E86CEF785282CDE3`；CRLF=457、裸 LF=0、非 ASCII=0）。`main.cpp` 本就在门禁 `$patterns:325`。
+- 实现：`wWinMain` 最前解析一次 `GetCommandLineArguments()`（同一向量随后交 `DartProject`）；探针/显式目录绕过（`--selftest[=*]` / `--toast-probe[=*]` / `--data-dir[=*]`；`FLUXLOG_/ACTLOG_/PRACTILOG_DATA_DIR` 非空；`*_SELFTEST` / `*_TOAST_PROBE` trim + 小写匹配 `1|true|yes`）；正常启动 `CreateMutexW(nullptr, TRUE, L"Local\\com.fluxlog.app.single")`，空句柄 fail-open，新句柄保持到进程退出；`ERROR_ALREADY_EXISTS` ⇒ `FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", nullptr)`（40×50 ms ≈1.95 s 重试）→ `IsIconic ? SW_RESTORE : SW_SHOW` + `SetForegroundWindow` → `CloseHandle` → 在 COM / DartProject / 窗口之前以 `EXIT_SUCCESS (0)` 退出（找不到窗口也退 0）。
+- 门禁白名单登记：`reports/p0-patch-gate-patterns.ps1` 向 `reports/task51-gate.ps1` 的 `$patterns` 追加 4 条控制器模式（`docs/p0-*`、`docs/handoff-p0-*`、`docs/process-memory-investigation-*`、`reports/p0-*`），备份 `reports/p0-gate-backup/task51-gate.ps1.bak-before-p0`（R4 不删）；`PARSE_ERRORS=0 / CRLF=2554 / LF_ONLY=0 / NON_ASCII_BYTES=0 / LEN=141038`；判据/阈值未动。
+
+### 99.3 构建
+`flutter build windows --release`（apps\desktop，控制器亲跑）⇒ `BUILD_EXIT=0` / `Building Windows application... 270.7s`；产物 `apps\desktop\build\windows\x64\runner\Release\fluxlog.exe`（490496 B，mtime 2027-01-01 11:31:17）。证据 `reports\p0-single-instance-build.txt`。仅构建，不出安装包。
+
+### 99.4 运行时验收（独立后台桌面，`reports\p0-single-instance-verify.txt`，`P0_VERDICT=PASS`）
+- 环境：Default 桌面上两个旧构建用户实例 PID 16344 / 120376 全程未触碰（前后 `PREEXISTING_FLUXLOG_PIDS=POST_FLUXLOG_PIDS=16344,120376`）；全部用例在 `CreateDesktop` 的后台桌面 `fluxlog-p0-113327` 上启动本轮 Release exe（`--enable-software-rendering`），判据用 `EnumDesktopWindows` + `IsWindowVisible` + `IsIconic` + `GetWindowThreadProcessId`。
+- CASE1 PASS：A=PID 812172 可见（`visible=True iconic=False title=FluxLog`）；B=PID 809660 `EXITED=True CODE=0`；A 存活；仅 1 个 runner 窗口（812172:True:False）。
+- CASE2 PASS：等启动日志 `hide on close armed` 后向 A 发 `WM_CLOSE` ⇒ 窗口隐藏、进程存活（`TRAY_HIDE_VIA_WM_CLOSE=1`，真实托盘隐藏路径）；C=PID 813744 退出码 0；A 窗口重新可见（812172:True:False）。
+- CASE3 PASS：并发双启 PID 813416 / 813420 ⇒ 一死一活（`SURVIVOR=813416 EXITED_CODE=0`），幸存者存活且唯一窗口可见。
+- CASE4 PASS（正常实例 A=PID 810416 存活期间）：`--selftest --data-dir` ⇒ `EXITED=True CODE=0 REPORT=True RESULT PASS (10/10)`；`--toast-probe --data-dir` ⇒ `EXITED=True CODE=0 REPORT=True result = OK`；`--data-dir` 完整实例并存 ⇒ 2 窗（`812392:True;810416:True`，`CASE4C=PASS`）；`FLUXLOG_DATA_DIR` 环境变量完整实例并存 ⇒ 2 窗（`805636:True;810416:True`，`CASE4D=PASS`）。
+- 汇总：`CASE1_VERDICT=True / CASE2_VERDICT=True / CASE3_VERDICT=True / CASE4_VERDICT=True / P0_VERDICT=PASS`。
+
+### 99.5 独立只读 verifier
+- 首个 verifier（`mvs_fcffe07d4eb846d3a03d07269c992e4d`）7+ 分钟无输出 ⇒ `task_stop`（不引用未回收自证）；改派精简只读 verifier（`mvs_7fc32822077a458b96dc10abee9775f4`）⇒ **VERDICT: PASS**，无阻断缺陷；核对 Dart 语义（`selftest.dart:37-53`、`toast_probe.dart:49-65`、`app_paths.dart:28-53`）、窗口类名（`win32_window.cpp:19`）、`git diff` 仅 `main.cpp`（+144/−3）、字节/行尾。
+
+### 99.6 全量门禁初跑 FAIL（既有日期边界测试缺陷）与收口补修复
+- **run#1**（控制器亲跑 `reports\task51-gate.ps1 -ExpectDesktopTests 2201`，`RUN_AT=2027-01-01 11:47:27`，控制台 `reports\p0-gate-console.txt`）：`GATE_VERDICT=FAIL / GATE_FAILURES=3 / desktop.test EXIT=1 TESTS=2195 FAILS=3 / COUNT=2195 EXPECT=2201`；其余全绿：五包 analyze `VERBATIM`、core_data 523 / core_db 238 / core_domain 110 / core_sync 177、`VIOLATIONS=0 / OUT_OF_SET=0 / PS1_ASCII_VIOLATIONS=0 / SITE_VERSION_CHECK=PASS`。
+- 失败全为**既有日期边界测试缺陷**（本棒未改任何 Dart 产品代码；定向复跑 `b113 + b112` 稳定 3 失败）：① `b113_recurring_date_paths_test T4`（目标 2027-01-01）`Found 2 widgets with key [<2027-01-01 00:00:00.000>]` —— 共享选日装置 `b136_date_picker_helper.dart` 裸 `find.byKey(ValueKey<DateTime>(day))` 在目标日为 1 号时与 Material `_DayPicker` 的 `ValueKey<DateTime>(month)` 撞键；② `b112_recurring_date_error_test T1/T2`（昨天 = 2026-12-31，跨年）找不到错误文案 —— b112 自带旧 `_pickDateField` 只 `pump()` 一帧、未等 200 ms 月份翻页动画（2026-12-31 当天昨天同月所以此前绿）。另 3 条 `b63_mobile_learning_test` `did not complete`（独立复跑 4/4 通过 ⇒ 隔离区 flake）。
+- **修复（worker 子会话 `mvs_8737fc452d4e4e96b08481bd1a7d4790`；写集已在计划 §2 显式追加登记）**：`apps/desktop/test/b136_date_picker_helper.dart` 日格 finder 改为 `find.descendant(of: find.byType(GridView), matching: find.byKey(...))`；`apps/desktop/test/b112_recurring_date_error_test.dart` 删除本地 `_pickDateField`/`_settle`，改用共享 `pickDateField` + `settleUi`（与 b113 同口径）。仅测试代码（2 文件 +20 / −63），两文件均在 `$patterns`（`apps/desktop/test/b112_*.dart` / `b136_*.dart`）。
+- **定向回归（控制器亲跑）**：`b113 + b112 + b136_date_independence` ⇒ `All tests passed!` 11/11；`b63_mobile_learning_test` 单独 ⇒ `All tests passed!` 4/4。
+
+### 99.7 全量门禁复跑（run#2，修复后最终树）
+- **run#2（控制器亲跑 `reports\task51-gate.ps1 -ExpectDesktopTests 2201`，2027-01-01 11:52:58 启动，`RUN_AT=2027-01-01 12:03:12`，控制台 `reports\p0-gate-console-run2.txt`，`GATE_EXIT=0`）**：`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2201` = `DESKTOP_EXPECTED=2201`（`DESKTOP_TEST_ATTEMPTS=1`、`DESKTOP_TEST_RETRY=NONE`、`DESKTOP_BASELINE=1401`、`DESKTOP_DELTA=800`；`ITEM=desktop.test EXIT=0 TESTS=2201 FAILS=0 RESULT=PASS`）、`CORE_DATA_TESTS=523` / `CORE_DB_TESTS=238` / `CORE_DOMAIN_TESTS=110` / `CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=8`（同 run#1 8 条，含 `.workbuddy-ai/*`）、`STATUS_LINES=9`（`STATUS_PATHS` 8 条：`AGENTS.md`、`apps/desktop/test/b112_recurring_date_error_test.dart`、`apps/desktop/test/b136_date_picker_helper.dart`、`apps/desktop/windows/runner/main.cpp`、`docs/b81-ledger.md`、`docs/handoff-p0-single-instance-20270101.md`、`docs/p0-single-instance-plan.md`、`docs/process-memory-investigation-20270101.md`）、`HEAD=d028478`、`AHEAD=0`、`GIT_EXIT=0`、`PS1_SCAN_EXIT=0`、`PS1_MODE=Check`、`PS1_SCANNED=994`、`PS1_NON_ASCII_TOTAL=62`、`PS1_ASCII_CLEAN=932`、`PS1_NEW_NON_ASCII=0`、`PS1_ASCII_FLIPPED=0`、`PS1_RESOLVED=0`、`PS1_CHANGED_SAME_FLAG=24`、`PS1_MISSING_FROM_BASELINE=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_CHECK_EXIT=0`、`ANDROID_GATE=SKIP`、`SITE_PKG=fluxlog-Setup-1.2.28.exe`（24,233,883 B / sha256 `91814fd46da731000e46ced40fee6f9b30ccba688721d7dc5aa6d48ce6de3257` / `SITE_PKG_VERSION_MATCH=1`）、`SITE_LOCAL_VERDICT=PASS`、`SITE_PUBLIC_VERDICT=PASS`、`SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`（`CACHE_TRIM_TOTAL=6 / CACHE_TRIM_KEEP=2 / CACHE_TRIM_TRASHED=4 / CACHE_TRIM_FAILED=0`，回收 `build_moved_20270101-115258` 与 3 个 `build_stale_p0_targeted_*`）。真源 `reports\task51-gate\summary.txt` ｜ 副本 `reports\p0-gate-summary-run2.txt`。
+
+### 99.8 已验证 / 推断 / 未验证与下一棒
+- 已验证（运行时产物）：单实例互斥与二次启动恢复（含真实 WM_CLOSE 托盘隐藏、并发双启）独立后台桌面全 PASS；四类探针/显式目录绕过并存可跑；用户旧实例 PID 16344/120376 未触碰；Windows release 构建成功；定向日期边界测试与 b63 单跑全绿；全量门禁见 99.7。
+- 推断（未独立实测）：装机包 exe 与本轮构建同源；本棒未重打安装包 / 未装机 ⇒ 已安装版新行为未验证（旧构建实例不持互斥，升级新包后才生效）；`SetForegroundWindow` 是否真正取得键盘焦点未单列判据，验收判据为窗口可见且非最小化。
+- 未验证：P1（内存量测）/ P2 / P3 未开工；双托盘图标/重复提醒目视复核未做（行为推断）；未做 git commit / push（未获当轮授权）。
+- 下一棒：① P1 先量测内存（DevTools 采样 Dart heap、imageCache、字体、drift 缓存、常驻页面；建立冷启动/切页静置 10 分钟基准）再决定 P2；② P3 对外说明/用户侧缓解；③ 若要交付用户机器需获授权后重打安装包 + 装机复验单实例；④ B137-S1c/S2/S3/S4/S5/S6/B138 仍独立排队（本棒未动）。
+
+### 99.9 git 写
+零 git 写（未获当轮 commit/push 授权）。工作树（`git status --porcelain -uall` 可见部分）= `M AGENTS.md`、`M docs/b81-ledger.md`、`M apps/desktop/windows/runner/main.cpp`、`M apps/desktop/test/b136_date_picker_helper.dart`、`M apps/desktop/test/b112_recurring_date_error_test.dart`、`?? docs/p0-single-instance-plan.md`、`?? docs/process-memory-investigation-20270101.md`（既有）、`?? docs/handoff-p0-single-instance-20270101.md`、`?? .workbuddy-ai/memory/2026-12-21.md`（既有、门禁默认排除）；`reports/**` 被 git 忽略（`reports\task51-gate.ps1` 的 4 条白名单模式补丁、验收脚本/证据/日志均在盘上）。零 tag / Release / 站内清单 / 安装包 / 版本抬升。
+
+### 99.10 真源
+本节 = P0 单实例批的权威记录 | 来源 `docs\process-memory-investigation-20270101.md` | 计划 `docs\p0-single-instance-plan.md` | 交接 `docs\handoff-p0-single-instance-20270101.md` | 实现 `apps\desktop\windows\runner\main.cpp` | 验收脚本/证据 `reports\p0-single-instance-verify.ps1` / `reports\p0-single-instance-verify.txt` | 构建日志 `reports\p0-single-instance-build.txt` | 门禁补丁 `reports\p0-patch-gate-patterns.ps1` | 门禁备份 `reports\p0-gate-backup\task51-gate.ps1.bak-before-p0` | 门禁控制台 `reports\p0-gate-console.txt` / `reports\p0-gate-console-run2.txt` | 全量门禁真源 `reports\task51-gate\summary.txt` | 当前状态快照 AGENTS.md §7.68
+
+## 100. P0 更新装机（本机静默升级 1.2.28+26 + 安装版单实例复验）+ P1 派工（2027-01-01，控制器亲跑；零 git 写、零版本抬升、零 release 顶层改动）
+
+### 100.1 目标与来源
+用户当轮指令（要点）：① 任务管理器里 fluxlog 仍有多进程并占大量资源，检查原因、是否软件没更新，并「直接替我进行更新，让我可以进行检查验证」；② 确认 P0 收口后按 `docs\process-memory-investigation-20270101.md` §2 推进 P1 内存量测（worker 子会话建冷启动 10 分钟 / 切页后 10 分钟基线），拿到数据后再决定 P2。前置：P0 已收口（§99，门禁 run#2 `RUN_AT=2027-01-01 12:03:12` PASS，desktop 2201）。
+
+### 100.2 原因判定（取证）
+- 用户机运行的两个 fluxlog：PID 16344（08:17:01，WS 257.5 MB）、PID 120376（08:35:17，WS 177.6 MB），路径 `D:\Program Files\fluxlog\fluxlog.exe`。
+- 已安装 exe = 486,912 B / FileVersion **1.2.27+25** / sha16 `D471B590595C10BF` / mtime 2026-12-30 10:45:34 ⇒ **早于 P0**；P0 构建树 exe = 490,496 B / **1.2.28+26** / sha16 `03A17757B82BF71C`（2027-01-01 11:31:17 构建，含 main.cpp 单实例守卫）。⇒ 「仍然多进程」= 软件未更新到含 P0 的安装版（P0 从未装机），不是 P0 代码失效。
+- fluxlog(5) 里另 4 项（微信输入法/UI/引擎/Bugly）仍是微信输入法 TSF 注入拉起的自有进程（调查文档 §1.2），不属 FluxLog 内存。
+
+### 100.3 更新动作与验收（`reports\p0-update-install-verify.txt`，`TIME=2027-01-01 12:51:52`，`VERDICT=PASS`）
+- 候选包：`make_installer.ps1 -Version 1.2.28 -SkipBuild -OutDir release\_candidate-p0-single-instance` ⇒ `MAKENSIS_EXIT=0`；`release\_candidate-p0-single-instance\fluxlog-Setup-1.2.28.exe`（24,236,838 B / sha16 `ADD1313B84280FC6`）。`release\` 顶层 exe 仍 = 1：`fluxlog-Setup-1.2.28.exe`（24,233,883 B / sha16 `91814FD46DA73100`，未触碰，SITE_VERSION_CHECK 对应包）。
+- 停旧实例：`STOPPED_PIDS=16344,120376` ⇒ `PROCS_AFTER_STOP=0`（旧实例不持互斥；其 wetype 进程属输入法侧）。
+- 静默安装 `/S`：`SETUP_EXIT=0`、`INSTALL_MATCHES_BUILD=True`；落点 `D:\Program Files\fluxlog\fluxlog.exe` = 490,496 B / **1.2.28+26** / sha16 `03A17757B82BF71C`；`data\app.so` `EE1C0BF435B01246` == 构建树（`APPSO_MATCH=True`）；userdata 19 文件安装前后逐字节相同（`USERDATA_IDENTICAL=True`；快照在停旧实例之后取，因旧实例持锁时 `Get-FileHash` 读 fluxlog.db 报 being used）。
+- 启动+安装版单实例复验：启动后 `RUNNING_COUNT_AFTER_LAUNCH=1`（PID **943732**，start 12:53:11，WS 181.5 MB，窗口 `FluxLog`，hwnd 5312938）；二次启动 `SECOND_LAUNCH_EXITED=True / SECOND_LAUNCH_EXITCODE=0`、`RUNNING_COUNT_AFTER_SECOND=1`、`FIRST_STILL_ALIVE=True` ⇒ P0 单实例保护在已安装版生效。
+
+### 100.4 已验证 / 推断 / 未验证与下一棒
+- 已验证（运行时产物）：安装版 = 含 P0 的 1.2.28+26（exe 与 app.so 均与构建树逐字节一致）；userdata 保留；安装版二次启动退出码 0 且仅 1 个 fluxlog.exe；旧 1.2.27 两实例已停；release 顶层唯一可分发包未动；当前 PID 943732 在用户桌面运行可供用户复核。
+- 推断（未独立实测）：旧宿主退出后 wetype 进程不再挂在 fluxlog 下；P0 `SetForegroundWindow` 是否取得键盘焦点未单列判据。
+- 未验证/未做：P1 内存量测（worker `mvs_b292346acf7c4a34be9f64f468fef675` 后台执行中，写集仅 `reports\p1\**`，结果待 §101）；P2/P3 未开工；本棒终轮全量门禁待 P1 交付与台账落盘后在最终树跑；未 git commit/push/tag/Release、未替换 release 顶层包、未上传站内（无当轮授权）。
+- 下一棒：等/审 P1 报告 `reports\p1\p1-report.md` → 跑终轮全量门禁（`reports\task51-gate.ps1 -ExpectDesktopTests 2201`，判据看 `summary.txt` 的 `RUN_AT`）→ 按数据决定 P2（字体子集化/按需加载、页面懒加载与 autoDispose 审计等）。
+
+### 100.5 git 写
+零 git 写（未获当轮 commit/push 授权）；release 顶层包未替换、未发布。
+
+### 100.6 真源
+本节 = P0 更新装机与 P1 派工的权威记录 | 更新脚本/证据 `reports\p0-update-install-verify.ps1` / `reports\p0-update-install-verify.txt` | 交接 `docs\handoff-p0-update-install-20270101.md` | 调查原文 `docs\process-memory-investigation-20270101.md` | P0 台账 §99 | 快照 AGENTS.md §7.69
+
+## 101. P1 内存量测基线（2027-01-01，控制器 + worker 子会话；零 git 写、零产品代码改动、零版本抬升、零安装包重打）
+
+### 101.1 目标与来源
+用户当轮指令（要点）：确认 P0 收口后按 `docs\process-memory-investigation-20270101.md` §2 推进 P1（内存量测）：组织 worker 子会话建立冷启动静置 10 分钟 / 切页后静置 10 分钟基准（DevTools 采样 Dart heap、`imageCache.currentSizeBytes`、字体加载、drift 缓存、常驻页面），拿到数据后再决定 P2。前置：§99（P0 收口）+ §100（本机已升级为含 P0 的 Release 1.2.28+26 / sha16 `03A17757B82BF71C`）。
+
+### 101.2 写集与环境
+- worker 子会话 `mvs_b292346acf7c4a34be9f64f468fef675`（R8：继承模型、未显式指定 model/effort），写集仅 `reports\p1\**`（报告 38,753 B / 235 行 / 占位符 0；10 个脚本纯 ASCII/CRLF/无 BOM；日志与 DB 副本）。`apps\**` / `packages\**` / `docs\**` / `AGENTS.md` / `release\**` 零改动；零 git 写；Release 构建树 exe sha16 前后一致 `03A17757B82BF71C`（另在 build 下产出 Debug/Profile 构建，不覆盖 Release）。
+- 被测 = 已安装 Release 1.2.28+26；每个测试实例 `CreateDesktop` 后台桌面 + 独立 `--data-dir`（12:59:08 只读拷贝用户活库 + WAL，`PRAGMA integrity_check=ok`）；用户实例 PID 943732 全程只读未触碰（前后一致）；测试实例结束后全部终止。
+
+### 101.3 实测结果（报告 `reports\p1\p1-report.md`）
+- 原生基线（默认 GPU 渲染，DPI 168，真等满 10 min：`SAMPLE tag=t600 elapsedSec=600.3` / `page_t600 elapsedSec=600.0`）：
+  - 冷启动 t10（PID 980312）：WorkingSetPrivate **101.09 MiB**（106,004,480 B）/ WS 164.16 MiB / 提交 468.09 MiB / 线程 74 / 句柄 792 / 启动 3.115 s；t1–t10 持平（波动 ≤0.55 MiB，无泄漏趋势）。
+  - 切页后 t10（PID 990664）：WorkingSetPrivate **137.59 MiB**（144,269,312 B）/ WS 201.66 MiB / 提交 526.00 MiB / 线程 73–74 / 句柄 798–804 / 启动 3.220 s；峰值 WS 217.48 MiB；较冷启动 t10 **+36.50 / +37.50 / +57.91 MiB**，一次性抬升、10 分钟不回落；10 次点击 `posted=True` 10/10。
+- Dart/Flutter 侧：
+  - Dart 堆（Profile/AOT 近似 Release）：首页 27.55 MiB → 巡检后 28.25 MiB（+0.70）→ GC 后 27.88 MiB；Debug/JIT 155.58→210.34→GC 后 180.04 MiB 仅对照；Release 无 VM service，未直测。
+  - `imageCache`（debug `evaluate`）：`currentSizeBytes=65,536` / currentSize=1 / liveImageCount=1 / pendingImageCount=0 / maximumSizeBytes=100 MiB 默认；巡检前后不变。
+  - 字体（`QueryWorkingSetEx`）：文件共享映射页、不计入 WorkingSetPrivate；冷启动映射 73.0 MiB / 常驻 2.13 MiB（CJK 1.47：NotoSansSC 1.18、NotoSerifSC 0.29）；切页后映射 105.05 MiB / 常驻 2.93 MiB（全部字体 +0.79）⇒ 不支持「中文全量字体是大头」。
+  - drift：`StreamQueryStore` 仅保留有监听者的流，运行时 12 条 `QueryStream`（浅 <2 KB）；`cachePreparedStatements=true`（原生内存未测）。
+  - 常驻页面：`app.dart:429-461` switch 替换子树；debug `debugDumpApp` 每页仅 1 个页面 widget、巡检后 `today:1`，无旧页残留；12 个根 Riverpod provider 常驻。
+- 切页增量归因：字体 +0.79、Dart 堆 +0.70、imageCache/drift 不变 ⇒ 余额 ~35 MiB WSPrivate / ~58 MiB 提交在原生侧（未拆解），且 `PrintWindow` 取帧探针副作用未分离。
+- P2 推荐：① 不建议先做字体子集化省内存（可另立减安装包任务）；② 不做 imageCache 上限；③ 暂缓页面懒加载/autoDispose 大改；④ **优先「原生内存拆解 + 切页增量归因」**：不取帧切页对照分离 `PrintWindow` 副作用 + 巡检前后 `VirtualQueryEx`/VMMap 分类差分 + 默认 GPU vs `--enable-software-rendering` 对照；⑤ 线程审计保留待办（WeType Dll 装载/线程对照）；⑥ 保留基线为回归门槛。
+
+### 101.4 已验证 / 推断 / 未验证与下一棒
+- 已验证（运行时产物）：§101.3 全部数字自 `reports\p1\logs\*.txt`/JSON 回读；测试实例清理后仅余用户 PID 943732；Release 构建树未变；worker 写集仅在 `reports\p1\**`；探针缺陷如实记录（pages 模式 `frames\release-pages\` 子目录缺失致 11 次保存 ERR、`frames\` 为空；后台桌面 PrintWindow 空白 distinct=1；CIM 首次查询慢 t0 偏晚 9–10 s）。
+- 推断（未独立实测）：Release 真实 Dart 堆 ≈ Profile AOT ~28 MiB；切页增量余额在原生侧；prepared statement 原生内存 < 数 MB。
+- 未验证：切页增量中 `PrintWindow` 副作用占比；地址空间分类（提交 468→526 MiB）；Skia 字形图集私有内存；分代堆；96 线程/WeType DLL 来源；切页 Release 逐页截帧。
+- 下一棒：先做 P2 第一步「不取帧切页对照 + VMMap/`VirtualQueryEx` 差分」归因切页增量与提交 468 MiB，再据数据决定是否改代码（任何 apps/**/packages/** 改动须 worker）；字体子集化改定位为减安装包独立任务；未获授权不做 git 写/发布/重打包。
+
+### 101.5 git 写
+零 git 写（未获当轮 commit/push 授权）。
+
+### 101.6 真源
+本节 = P1 内存量测基线的权威记录 | 报告 `reports\p1\p1-report.md` | 日志/脚本 `reports\p1\logs\*` / `reports\p1\*.ps1` | 交接 `docs\handoff-p1-memory-baseline-20270101.md` | 调查原文 `docs\process-memory-investigation-20270101.md` | 门禁登记补丁 `reports\p1\patch-gate-patterns-p1.ps1` | 全量门禁真源 `reports\task51-gate\summary.txt` | 快照 AGENTS.md §7.70
+
+### 101.7 全量门禁（run#1 环境瞬时失败 → run#2 PASS）
+- **run#1**（13:45:40 启动，`RUN_AT=2027-01-01 13:55:10`，摘要保留 `reports\p1\gate-p1-summary-run1.txt`）`GATE_VERDICT=FAIL / GATE_FAILURES=5`：`desktop.test EXIT=1`（sqlite3 native-assets hook `build.dart returned with exit code: 1`、stderr 空、COUNT=-1）与 `core_domain.analyze EXIT=1 ANALYZE=NO`（日志 0 B）；其余判据全绿。复核：单跑 core_domain `dart analyze`（No issues found!）、desktop `flutter analyze`（No issues found! 9.2s）、`b135_sliding_indicator_test`（All tests passed!）均 exit 0 ⇒ 环境瞬时失败，未改任何代码/文档。
+- **run#2**（同树复跑，`RUN_AT=2027-01-01 14:09:18`，控制台 `reports\p1\gate-p1-console-run2.txt`，副本 `reports\p1\gate-p1-summary-run2.txt`）**`GATE_VERDICT=PASS / GATE_FAILURES=0`**：`DESKTOP_TESTS=2201` = `DESKTOP_EXPECTED=2201`（attempts 1 / retry NONE）、`CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0 / OUT_OF_SET=0 / GATE_EXCLUDED=8`、`STATUS_LINES=11`（新增 `docs/handoff-p0-update-install-20270101.md`、`docs/handoff-p1-memory-baseline-20270101.md`）、`HEAD=d028478 / AHEAD=0 / GIT_EXIT=0`、`PS1_SCANNED=1006 / PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`（`SITE_PKG=fluxlog-Setup-1.2.28.exe`）、`CACHE_TRIM_RESULT=OK`。真源 `reports\task51-gate\summary.txt`。
+### 100.7 补记（版本号碰撞警示 + 安装版托盘恢复复验，2027-01-01）
+- **版本号碰撞风险**：已安装版 1.2.28+26（sha16 `03A17757B82BF71C`，含 P0）与 release 顶层可分发包 `release\fluxlog-Setup-1.2.28.exe`（24,233,883 B / sha16 `91814FD46DA73100`，2026-12-31 打包，**不含 P0**）版本号字符串相同（都是 1.2.28）⇒ 若用户从站内或顶层包重装会静默回退到无单实例保护的版本且更新检查不会提示。**唯一含 P0 的安装包** = `release\_candidate-p0-single-instance\fluxlog-Setup-1.2.28.exe`（24,236,838 B / sha16 `ADD1313B84280FC6`）；若要对外分发须另获授权后重打/升版本并替换站内包。
+- **安装版托盘恢复复验**（`reports\p0-update-install-restore-verify.txt`）：用户实例 PID 943732 当时窗口已关到托盘（`MainWindowHandle=0`）；再启动一次已安装 exe（第二个进程退出码 0、进程数仍 1）后原实例窗口恢复（`MainWindowHandle` 非 0、title `FluxLog`）⇒ 托盘隐藏态下二次启动恢复在已安装版上实测通过（此前仅后台桌面 CASE2 推断）。
+- **收口后补记说明**：全量门禁 run#2（`RUN_AT=2027-01-01 14:09:18`，PASS）跑在 §101.7 门禁结果行与本节补记**追加之前**的同一代码树上；之后只追加了文档文字（`docs\b81-ledger.md` / `AGENTS.md` / `docs\handoff-*.md` / `reports\p0-update-install-restore-verify.txt`），未改任何代码/配置/判据。
+
+## 102. P2 第一步 切页内存归因（不取帧切页对照 + VMMap/VirtualQueryEx 地址空间差分；2027-01-01，控制器 + worker 子会话；零 git 写、零产品代码改动、零版本抬升、零安装包重打）
+
+### 102.1 目标与来源
+用户当轮指令（要点）：先完整阅读 `AGENTS.md`、`docs\b81-ledger.md` §100–§101、`docs\handoff-p1-memory-baseline-20270101.md`、`docs\handoff-p0-update-install-20270101.md`、`reports\p1\p1-report.md`，组织 worker 子会话按 `reports\p1\p1-report.md` §5 第 4 条推进 **P2 第一步**：①不取帧切页对照（分离 `PrintWindow` 副作用）；②巡检前后 VMMap/`VirtualQueryEx` 地址空间分类差分，归因切页后 WSPrivate **+36.5 MiB** 增量与 **468 MiB** 提交；收口更新 handoff + 本台账 + `AGENTS.md` 快照；未获当轮授权不做 git 写/分发/重打包。前置：§101（P1 基线）+ §100（本机已升级为含 P0 的 Release 1.2.28+26 / sha16 `03A17757B82BF71C`）。
+
+### 102.2 写集与环境
+- worker 子会话 `mvs_5cc06cca3e7343989c9378a84cabb4a4`（R8：继承模型、未指定 model/effort），写集仅 `reports\p2\**`：脚本 4 个（`p2-copy-data.ps1` 4,493 B / `p2-addrspace.ps1` 37,382 B / `p2-baseline.ps1` 42,177 B / `p2-diff-all.ps1` 8,025 B，全部 `nonascii=0 lfonly=0 bom=False`）、报告 `reports\p2\p2-report.md`（38,279 B / 392 行 / LF-only，§0–§10）、日志 `reports\p2\logs\` 33 个 `.txt`、快照 `reports\p2\snaps\` 46 个 + `_diag\` 13 个、帧 `reports\p2\frames\pagesframe\` 12 个 PNG（各 19,008 B，空白 `distinct=1`）、数据副本 `reports\p2\data\` 26 个文件。`apps\**`/`packages\**` 零改动；控制器只写 `docs\handoff-p2-page-switch-attribution-20270101.md`、本台账 §102、`AGENTS.md` §7.71、门禁 `$patterns` 登记（备份 `reports\p2\gate-backup\task51-gate.ps1.bak-before-p2`）。
+- 被测 = 已安装 Release **1.2.28+26**（`D:\Program Files\fluxlog\fluxlog.exe`，490,496 B，sha16 `03A17757B82BF71C`，收口复核不变）；每个测试实例 `CreateDesktopW` 后台桌面 + 独立 `--data-dir`；用户实例 PID 943732 全程只读未触碰（三轮 `PREEXISTING_FLUXLOG_PIDS=POST_FLUXLOG_PIDS=943732`）；结束后仅剩用户 PID 943732；`FRAME_CALLS=0/0/12`（仅 pagesframe 对照显式取帧 12 次）。
+
+### 102.3 实测结果（报告 `reports\p2\p2-report.md` + `reports\p2\logs\*`，t600 真等满 10 分钟）
+- 进程级三跑（WorkingSetPrivate / WS / 提交 PrivateMemorySize64）：
+  - 冷启动 t600（`native-cold.txt`）：**102.04 MiB**（106,999,808 B）/ 165.29 MiB（173,322,240）/ **469.63 MiB**（492,441,600）。
+  - 不取帧切页 pre_switch（`native-noframe.txt`）：102.54（107,515,904）/ 165.41（173,441,024）/ 470.07（492,904,448）→ page_t0：138.12（144,830,464）/ 202.49（212,328,448）/ 540.54（566,800,384）→ page_t600：**138.35（145,072,128）/ 203.03（212,889,600）/ 540.51（566,763,520）**。
+  - 取帧切页 page_t0（`native-pagesframe.txt`）：142.32（149,225,472）/ 206.65（216,686,592）/ 546.73（573,292,544）→ page_t600：**142.57（149,491,712）/ 207.25（217,321,472）/ 546.70（573,259,776）**。
+- **切页净增量（noframe t600 − cold t600）= WSPrivate +36.31 MiB / WS +37.73 MiB / 提交 +70.88 MiB**，可复现、与 P1（+36.50 WSPrivate）一致（差 0.19 MiB）⇒ 与 `PrintWindow` 无关。
+- **取帧贡献（pagesframe t600 − noframe t600）= +4.21 WSPrivate / +4.23 WS / +6.20 提交 MiB**，仅占切页 WSPrivate 增量 ~12%；**取帧不是主因**。
+- 地址空间（`VirtualQueryEx` 分类差分）：冷启动 t0 VAD 总提交 **869.54 MiB** = PRIVATE 432.71（298 区，常驻 97.79）+ IMAGE 325.79（735 区，常驻 60.84）+ MAPPED 111.03（78 区，常驻 6.14），reserve 5323.31 MiB；冷 t0→t600 仅 +348,160 B 提交，无泄漏。
+- **切页 pre_switch→page_t0**：`dcommitBytes +107,294,720`（+102.32 MiB）、`dcommitResident +38,887,424`（+37.09 MiB）。按类型：PRIVATE dBytes +73,691,136 / dRes +37,314,560；MAPPED dBytes +33,603,584 / dRes +1,306,624；IMAGE dBytes 0 / dRes +266,240。
+- **ALLOC_DIFF**：常驻增量 Top9 全为 PRIVATE 匿名（`file=` 空），dRes 合计 38,371,328 B = 总常驻增量 38,887,424 B 的 **98.67%**；top1 `0x268DB1D0000` +16,777,216 B、top2 `0x268EAAD0000` +8,015,872 B。
+- **映射**：切页新增 3 个字体映射（msyh.ttc 19,705,856 / seguiemj.ttf 12,935,168 / segoeui.ttf 962,560，共 32.05 MiB 提交字节、常驻 0.20 MiB）；`MAP_GONE=0`；IMAGE 99 条 / 341,614,592 B 前后不变（**无新 DLL**）；字体 17→20 个 / 常驻 +0.78 MiB ⇒ 字体不是常驻增量来源。
+- **逐页**：最大 step01 inbox（+33.00 MiB WS / +51.93 Private / +87.88 MiB commit），step06 learning +4.88 WS / +20.13 Private，step07 calendar −9.65 WS；非单调无泄漏；page_t0→page_t600 常驻 +0.54 MiB、提交 −0.03 MiB。
+- **口径差**：`PrivateMemorySize64` 比 VAD PRIVATE 提交恒定多约 36.6–36.8 MiB（cold-t0 36.59 / page_t0 36.78），推断为记账口径差（COW/页文件私有提交/内核记账），非测量误差；报告两口径并列，勿混用。
+- **是否改代码**：**暂不建议改产品代码**——增量主体为 9 个匿名 PRIVATE 分配组，只归因到"匿名私有内存"一层，无组件级证据；已排除泄漏形态（t0→t600 与冷启动持平 ≤0.5 MiB、逐页非单调）。
+
+### 102.4 已验证 / 推断 / 未验证与下一棒
+- 已验证（运行时产物，控制器独立回读）：§102.3 全部数字自 `reports\p2\logs\native-{cold,noframe,pagesframe}.txt`、`reports\p2\p2-report.md`、`reports\p2\snaps\*` 回读；`FRAME_CALLS=0/0/12`、`POST_FLUXLOG_PIDS=943732`；exe sha16 仍 `03A17757B82BF71C`；`reports\p2\*.ps1` ASCII/CRLF/无 BOM；`reports\p2` 不出现在 `git status --porcelain -uall`（被 gitignore）；`apps/**`/`packages/**`/`docs/**`/`AGENTS.md`/`release/**` 由 worker 零改动；零 git 写。
+- 推断（无直接归因证据，I1–I5）：I1 匿名 PRIVATE 增量来自应用/引擎运行时按需分配（Flutter/Dart 堆、引擎图层/画面缓冲、系统分配器 arena），非字体/镜像/取帧，未定位组件；I2 PRIVATE 提交增长 70.28 MiB 中约 34.7 MiB 为"已提交未常驻"（含 21.38 / 15.25 MiB 两块 resident=0 新增 RW 匿名区），推断预留/批量提交；I3 `PrivateMemorySize64` 与 VAD PRIVATE 提交 ~36.7 MiB 恒定差为记账口径差；I4 P1/P2 心跳级差异为运行间/环境方差；I5 切页运行改写数据副本 WAL（noframe `D52CDD8DC052638E`、pagesframe `8C90E91E3D1ED06C`，诊断重试 `17B8BF2FD72F230B`），cold 运行 db/wal 不变（`B3FCE3092E93BAF1`/`498D68D95D91534B`），推断切页巡检触发 SQLite 写入/checkpoint，未深查。
+- 未验证（U1–U5）：U1 匿名 PRIVATE 增量属哪个组件（Flutter engine / Dart heap / sqlite3.dll / 系统分配器）——未采 ETW（VirtualAlloc/Heap），Release 无 Dart VM Service，未取堆快照；U2 `noframe-sw`（`--enable-software-rendering`，Run C）未跑（`SKIP x-sw-t600-vs-noframe-t600 missing=noframe-sw-page_t600`，`DONE_PAIRS=17 SKIPPED_PAIRS=1`，非脚本报错），GPU 驱动映射（nvwgf2umx/vgpucomp/d3d10warp）与软件渲染差异无数据；U3 noframe 首次尝试（PID 1153184）在 T0 后 ~1.5 s 退出未复现（`logs\noframe-failed-1536.txt`，改用从 `data\cold` 字节复制的 `data\noframe2` 重跑成功）；U4 WAL 改写未深查；U5 pagesframe 的 `maps-*.txt` 未单独导出（TYPE 数据来自 `diff-x-frame-t600-vs-noframe-t600.txt` 与 `per-step.txt`）。
+- 偏差/坑（详见 `reports\p2\p2-report.md` §10 与 handoff §6）：CIM 查询偶发热身 18.9–26.2 s / 单次最高 57.1 s（快照 `META time` 晚于 `SAMPLE time` 数秒至 ~23 s，如实保留未对齐）；小间隔 `-IdleSecs 10` 诊断会让 `page_t10` 看似超时（正式 600 s 三跑 elapsedSec 600.4/600.1/600.3 正常）；后台桌面 PrintWindow 全空白 `distinct=1`（只作取帧路径证据）；跨运行差分 `REGION_DIFF_SKIPPED`（只比 TYPE/CAT/MAP + Top 榜）；`maps-*.txt` 头部 `time=` 为差分生成时刻。
+- 下一棒（建议优先序）：**S1 分配归因（优先）**——noframe 切页到 step01 inbox 时抓 ETW（Kernel-Heap/VirtualAlloc 栈，WPR/PerfView），把 top1/top2 分配组（0x268DB1D0000 +16 MiB、0x268EAAD0000 +8 MiB）对应到调用栈/模块；或诊断用 profile/debug 构建（不改 Release 包）用 Dart VM Service 做堆对比；**S2** 补 Run C `noframe-sw`（脚本已支持）并视需要导出 pagesframe `maps-*.txt`；**S3** 同数据副本再复测 2 次（冷启动→直点 inbox）定方差；**S4** SQLite/WAL 行为核对（低优先）；线程审计（承 P1）保留；任何 `apps/**`/`packages/**` 改动须走 worker 子会话（R1）；未获授权不做 git 写/发布/重打包。
+
+### 102.5 git 写
+零 git 写（未获当轮 commit/push 授权）。
+
+### 102.6 真源
+本节 = P2 第一步切页内存归因的权威记录 | 交接 `docs\handoff-p2-page-switch-attribution-20270101.md` | 报告 `reports\p2\p2-report.md` | 脚本/日志/快照 `reports\p2\*` | 门禁模式补丁备份 `reports\p2\gate-backup\task51-gate.ps1.bak-before-p2` | 前任交接 `docs\handoff-p1-memory-baseline-20270101.md` | 调查原文 `docs\process-memory-investigation-20270101.md` | 全量门禁真源 `reports\task51-gate\summary.txt` | 快照 AGENTS.md §7.71
+
+### 102.7 全量门禁（run#1 PASS）
+- 先登记门禁 `$patterns`（`'docs/handoff-p1-*'` 后加 `,` 并追加 `'docs/handoff-p2-*'`；备份 `reports\p2\gate-backup\task51-gate.ps1.bak-before-p2`；`PARSE_ERRORS=0 / NON_ASCII=0 / LF_ONLY=0 / BOM=False`），再跑 `reports\task51-gate.ps1 -ExpectDesktopTests 2201`（控制台 `reports\p2\gate-p2-console.txt`，副本 `reports\p2\gate-p2-summary.txt`）。
+- 真源 `reports\task51-gate\summary.txt`（3,926 B / sha16 `961356154A513111`，`RUN_AT=2027-01-01 16:33:00`）：**`GATE_VERDICT=PASS / GATE_FAILURES=0`**：`DESKTOP_TESTS=2201 = DESKTOP_EXPECTED=2201`（attempts 1 / retry NONE）、`CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177`、五处 analyze 全 `VERBATIM`、`VIOLATIONS=0 / OUT_OF_SET=0 / GATE_EXCLUDED=8 / STATUS_LINES=12`（新增 `docs/handoff-p2-page-switch-attribution-20270101.md`）、`HEAD=d028478 / AHEAD=0 / GIT_EXIT=0`、`PS1_SCANNED=1010 / PS1_NEW_NON_ASCII=0 / PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`（`SITE_PKG=fluxlog-Setup-1.2.28.exe` / `91814FD46DA73100`）、`CACHE_TRIM_RESULT=OK`（`CACHE_MOVED=...build_moved_20270101-161715`，`CACHE_TRIM_TRASHED=1 / FAILED=0`）。
+- 说明：门禁启动在门禁模式登记与 `docs\handoff-p2-*.md` 落盘之后；§102 / `AGENTS.md` §7.71 正文追加发生在门禁运行期间及结束之后，仅文档文字（同属允许写集），未改任何代码/配置/判据；结果以此真源 `RUN_AT=2027-01-01 16:33:00` 为准。
+
+## 103. 1.2.29 发版（Windows 单实例保护）+ P3 内存归因测量 S1–S4（2027-01-01，控制器 + worker A `mvs_2e565a51b765426e86ccaf875fe10a47` + worker B `mvs_64f34109b3f54498b401df2d18168a60`；git 写 = commit `f4e1ed4` + tag `v1.2.29` + GitHub Release `v1.2.29` + 收口 docs commit，已 push 到 origin/main）
+
+### 103.1 目标与来源
+
+- 用户当轮指令（逐字）：「继续推进下一阶段任务，如需要进行方向选择，不要询问，自动采用你的推荐方案。修改后，请升级版本号打包发版，commit/push/提交到GitHub仓库，更新readme文档。完成本轮任务后，使用非技术语言简要描述任务进度和下一阶段要完成的任务目标。」
+- 控制器定方向（不问，按推荐方案）：① P3 = `reports\p2\p2-report.md` §8 的 S1/S2/S3/S4 测量（写集仅 `reports\p3\**`，worker 子会话）；② 把树中尚未发版的 **P0 单实例保护**抬成 **1.2.29+27** 发版（Windows 通道；**Android 不重建**，保持 1.2.28，因无 Dart 产品代码改动、P0 只动 Windows runner）；③ 获授权做版本抬升 / 打包 / 站内发布 / commit push / tag / GitHub Release / README 双语。
+
+### 103.2 版本 / 构建 / 安装包 / 归档
+
+- 版本 `1.2.28+26` → **`1.2.29+27`**，worker A（effort=high、继承模型，R8 合规）写集 7 文件：`apps\desktop\pubspec.yaml`、`lib\src\app_version.dart`、`lib\src\services\app_update_service.dart`（1 注释）、`b37_learning_display_test.dart` / `b38_learning_alignment_test.dart` / `b43_learning_seed_test.dart` / `task46_font_version_test.dart`（沿革注释追加「P0 出包前抬版 1.2.29+27」）；worker 自验 `flutter analyze` = `No issues found!`、4 目标测试 `+33: All tests passed!`。
+- 构建 `reports\release-129\build-windows.ps1`（纯 ASCII/CRLF/无 BOM、内部 `Set-Location apps\desktop`、Pub 镜像环境）：`WIN_BUILD_EXIT=0` / `ELAPSED_SEC=259.5`；build exe **490,496 B / sha16 `08E618B975E48EE3` / mtime 2027-01-01 16:53:41 / FileVersion 1.2.29+27**；`data\app.so` 13,763,464 B / sha16 `DEE04E92FFC13F50`；日志 `reports\release-129\build-windows.log`。
+- 安装器 `make_installer.ps1 -Version 1.2.29 -SkipBuild -OutDir release`（makensis exit 0）⇒ **`release\fluxlog-Setup-1.2.29.exe` 24,238,251 B / sha16 `66D3E2989908FF48` / sha256 `66D3E2989908FF480733E09FBA03FF99F74D36163F1B5103A83DD16E8755A60B` / built 2027-01-01 16:54:35**；payload `release\payload_20270101-165353` 42 文件 / 65,314,880 B（excluded 5 项 userdata 探针/日志/db 类，不含用户数据）；控制台 `reports\release-129\installer-console.txt`。
+- 归档（R4 只改名不删）：`release\fluxlog-Setup-1.2.28.exe` → `.published-kept`；顶层现存 **1 exe + 1 apk**：`fluxlog-Setup-1.2.29.exe`、`fluxlog-android-1.2.28-arm64.apk`（44,230,434 B，未重建）。
+
+### 103.3 站内 / README / 全量门禁
+
+- 站内：`tools\publish\release-notes-1.2.29.txt`（中文站内惯例、纯 LF、无 BOM、642 B）已写；`publish_site_delta.py --release-exe release\fluxlog-Setup-1.2.29.exe --version 1.2.29 --notes tools\publish\release-notes-1.2.29.txt`（Windows-only，未加 `--apk`）⇒ `[DONE] 1.2.29 published`；站内 1.2.28→**1.2.29**，上传 `version.json` 两份（17,695 B / md5 `7286af842f2b867ff993790a4cceba56`）+ `fluxlog-Setup_1.2.29_x64-setup.exe`（md5 `5761b38d8624b3974c7e3f9e93d801be`）；staging 旧包改名 `.superseded-20270101-165451`；`b53-site-version-check.py` ⇒ `SITE_VERSION_CHECK=PASS`、`SITE_PUBLIC_VERSION=1.2.29`、`SITE_PUBLIC_DLPHP_DOWNLOAD.PHP=PASS`；staging `version.json` `platforms['android-arm64']` 仍 1.2.28 / 44,230,434 B（保留旧安卓块）。控制台 `reports\release-129\publish-console.txt`。
+- README 双语（纯 LF、无 BOM；`README.md` 47,125 B / `README.zh-CN.md` 40,822 B）：Windows 块 → `fluxlog-Setup-1.2.29.exe` 24,238,251 B / 1.2.29 (build 27) / sha16 `66D3E2989908FF48` / 全 sha256 / built 2027-01-01 16:54:35；被取代包列表补 1.2.28；站内描述版本 1.2.29；latest tag `v1.2.29`；安卓块保持 1.2.28。
+- 全量门禁（控制器亲跑 `reports\task51-gate.ps1 -ExpectDesktopTests 2201`，控制台 `reports\release-129\gate-console.txt`，真源 `reports\task51-gate\summary.txt`（4,333 B / sha16 `DCCA37809E9FEAAF`）副本 `reports\release-129\gate-summary.txt`）：`RUN_AT=2027-01-01 17:08:39` **`GATE_VERDICT=PASS / GATE_FAILURES=0`**、`DESKTOP_TESTS=2201 = DESKTOP_EXPECTED=2201`（基线 1401、delta 800、attempts 1 / retry NONE）、`CORE_DATA_TESTS=523 / CORE_DB_TESTS=238 / CORE_DOMAIN_TESTS=110 / CORE_SYNC_TESTS=177`、五处 analyze `VERBATIM`、`VIOLATIONS=0 / OUT_OF_SET=0 / GATE_EXCLUDED=8 / STATUS_LINES=22`、`HEAD=d028478 / AHEAD=0 / GIT_EXIT=0`、`PS1_SCANNED=1012 / PS1_NEW_NON_ASCII=0 / PS1_ASCII_VIOLATIONS=0`、`ANDROID_GATE=SKIP`、`SITE_PKG_COUNT=1 / SITE_PKG=fluxlog-Setup-1.2.29.exe / SITE_VERSION_CHECK=PASS`、`CACHE_TRIM_RESULT=OK`（`CACHE_MOVED=...build_moved_20270101-165715`）。
+- 门禁时序说明：门禁跑在站点切 1.2.29 + release 顶层换 1.2.29 + README 改完之后、commit 之前（HEAD 仍 `d028478`，树内容与 commit `f4e1ed4` 逐字节相同）；其后只新增门禁白名单已注册的 markdown（`docs\handoff-release-*` / `docs\handoff-p3-*` 在跑门禁前已登记进 `$patterns`，备份 `reports\release-129\gate-backup\task51-gate.ps1.bak-before-release129`）⇒ 沿用 B136-R「closure write touches only whitelisted markdown, run stands」口径，不重跑门禁。
+
+### 103.4 Git / tag / GitHub Release
+
+- commit 1 **`f4e1ed4`**（subject `release: FluxLog 1.2.29 for Windows (single-instance protection)`，13 文件 = 7 版本文件 + `apps\desktop\windows\runner\main.cpp` + `b112_recurring_date_error_test.dart` / `b136_date_picker_helper.dart` + README 双语 + `tools\publish\release-notes-1.2.29.txt`），push `origin/main`（`d028478..f4e1ed4`）。
+- annotated tag **`v1.2.29`**（英文注解 `reports\release-129\tag-message-1.2.29.txt`；tag 对象 `b974dab277646295501d26ab5a7c96747dc8064f`），push 成功。
+- GitHub Release **`v1.2.29`**（标题 `FluxLog 1.2.29`、英文说明 `reports\release-129\github-release-notes-1.2.29.md`）：`draft=false`、列表标记 Latest、`url=https://github.com/kizemo/fluxlog/releases/tag/v1.2.29`；资产 `fluxlog-Setup-1.2.29.exe`（24,238,251 B）+ `fluxlog-android-1.2.28-arm64.apk`（44,230,434 B，随版发布但版本保持 1.2.28），两资产 `state=uploaded`。**坑**：`gh release create` 一次带两资产因 44 MB apk 上传超 300 s 命令上限被中断留 draft（exe 已上传）⇒ 改 `gh release upload` 单独补传（900 s 超时）+ `gh release edit --draft=false`。
+- commit 2 = 收口文档（`AGENTS.md`、本 §103、`docs\handoff-release-1.2.29-20270101.md`、`docs\handoff-p3-memory-attribution-20270101.md` 以及历史未提交的 P0/P1/P2 交接与计划/调查原文），push `origin/main`。
+
+### 103.5 P3 内存归因测量（S1–S4；报告 `reports\p3\p3-report.md`，权威对比 `reports\p3\logs\compare-fixed.txt`）
+
+- 环境：被测 = 已安装 Release 1.2.28+26（490,496 B / sha16 `03A17757B82BF71C`，`--data-dir` 旁路单实例互斥）；独立后台桌面 + 独立数据副本（db 708,608 B / `B3FCE3092E93BAF1`、WAL 4,144,752 B / `498D68D95D91534B`）；用户实例 PID 943732 全程未触碰（`POST_FLUXLOG_PIDS=943732`）；`FRAME_CALLS=0 NOFRAME=1`。
+- **S2 `noframe-sw`（软件渲染、不取帧）**：pre_switch→page_t0 WSPrivate **+35.12** / WS +36.63 / 提交私有 **+54.52** MiB；page_t0→page_t600 −0.74 / −1.34 / +0.47；t600 = 136.11 / 199.89 / 525.84。对照 p2-noframe（+35.59 / +37.08 / +70.47）、p2-pagesframe（+40.67 / +42.17 / +75.73）⇒ ① 切页 WSPrivate 跳升在软件渲染下同样出现（与 GPU 路径无关）；② 提交私有增量中约 **16 MiB 属渲染路径**（54.52 vs 70.47；t600 525.84 vs 540.51）；③ 快照 MAPPED 每次固定 +32.05 MiB / 常驻 +0.60（msyh.ttc / seguiemj.ttf / segoeui.ttf 三个字体映射），IMAGE 0 字节变化。
+- **S3 同副本复测 2 次（GPU 不取帧，`-IdleSecs 20`）**：s3a pre 98.73→t0 136.47（**+37.74**）/ 提交私有 +75.46；s3b 101.47→137.73（**+36.25**）/ +73.24；与 p2-noframe（+35.59 / +70.47）合成 n=3：WSPrivate 增量均值 **36.53**、极差 2.15 MiB；提交私有均值 73.06、极差 4.99；含带 WPR 录制的 s1-etw（+42.55 / +76.86，只作上界）n=4 均值 38.03 / sd 3.14。`page_t0→静置末`（t20/t600）全 ≈0 ⇒ 无持续增长/泄漏形态。⇒ P1/P2 的「+36.5 MiB」改写为「**约 35–38 MiB（同机 n=3 极差 2.15 MiB）**」；P2 的「取帧贡献 +4.2 MiB」改写为「**取帧/渲染路径混杂，未分离**」。
+- **S1 ETW（采集完成、解码受阻）**：`p3-s1-etw.py` 等 `T0_WINDOW_VISIBLE` 启 `wpr -start VirtualAllocation -filemode`、等 `label=s1-etw-step01-inbox` 停；`logs\s1-waiter.txt`：start rc=0 dur=11.7s、stop_marker 34.4s、stop rc=0 dur=125.8s（"The trace was successfully saved."）、**ETL 396,361,728 B**（`reports\p3\s1\p3-s1-virtualalloc.etl` + `.NGENPDB`）。本机无 WPA / xperf；`tracerpt.exe -summary` 两种参数均立即 `E_INVALIDARG (0x80070057)` ⇒ **调用栈未得出**，ETL 留待下棒用 WPA 打开或换 `Heap` profile 重采。该轮基线自身完成（page_t0 142.67 / page_t5 142.65；WAL `96035ECCCAB706BD`）。
+- **S4 WAL 核对（已定论）**：切页运行在 WAL 上追加 **21 帧 / 2 提交**（有效帧 99→120、提交 8→10、末提交帧 119）、改写 **11 页**（`sqlite_sequence` 32、`sync_state` 33、`idx_day_log_updated_at` 40、`idx_oplog_entity` 64/113/124、`idx_oplog_lamport` 66、`day_log` 163、`idx_oplog_device` 172、`oplog` 173、`idx_oplog_synced` 175）；行级 = 新增 2 条 `oplog`（day_log upsert，lamport 401/402，created_at 1798789397091）、`sync_state.lamport 400→402`、`day_log.rev 3→5`（updated_at 1798769202284→1798789397090）、`sqlite_sequence 400→402`；db 主文件 173 页未变；`cold` 运行零写入（WAL 前后同 `498D68D95D91534B`）；本轮 noframe-sw（`BB27F47691610C5A`）/ s3a（`D6B8D831443DB7E0`）/ s3b（`C138CC4D7C9B2C37`）/ s1-etw（`96035ECCCAB706BD`）四副本 WAL 均被改写 ⇒ **真实业务写事务（day_log upsert + 同步日志 oplog + lamport 推进），不是 checkpoint 维护**；触发步骤（哪一页）未定位。
+
+### 103.6 已验证 / 推断 / 未验证
+
+- 已验证（运行时产物）：§103.2–§103.5 全部数字自磁盘产物回读（`reports\release-129\*`、`reports\p3\logs\compare-fixed.txt`、`native-*.txt`、`snaps\*.txt`、`wal-analysis.txt`、`wal-rowdiff.txt`、`reports\task51-gate\summary.txt`、`gh release view`）；`apps/**` 本轮仅 main.cpp / 7 版本文件 / 2 测试（均在已登记白名单）。
+- 推断：切页常驻增量主体为匿名 PRIVATE 分配（P2 已有），S2 证明与渲染路径无关但组件未定位；`day_log` upsert 推测由某页初始化/打开触发（未插桩）。
+- 未验证 / 未做：1.2.29 未做本机装机验收（已安装仍 1.2.28+26，sha16 `03A17757B82BF71C`）；Android 未重建、真机在线升级未重验；S1 调用栈归因未完成（ETL 未解码）；day_log upsert 触发点未定位；pagesframe `maps-*.txt` 未导出（P2 遗留）；S3 只到 t20（600 s 静置由 noframe-sw 覆盖）。
+
+### 103.7 证据路径
+
+- 报告 `reports\p3\p3-report.md` ｜ 权威对比 `reports\p3\logs\compare-fixed.txt`（脚本 `reports\p3\p3-compare2.py`；原始 `compare.txt` 解析有缺陷勿引用）｜ 运行日志 `reports\p3\logs\native-{noframe-sw,s3a,s3b,s1-etw}.txt` ｜ 快照 `reports\p3\snaps\` ｜ 链 `reports\p3\logs\p3-chain.txt` ｜ 调度 `reports\p3\p3-run-s3-s1.ps1`
+- S1 `reports\p3\p3-s1-etw.py`、`logs\s1-waiter.txt`、`s1\p3-s1-virtualalloc.etl` ｜ S4 `reports\p3\p3-wal-analysis.py`、`s4\_rowdiff.py`、`logs\wal-analysis.txt`、`logs\wal-rowdiff.txt`
+- 发版：`reports\release-129\`（`build-windows.ps1/.log`、`build-console.txt`、`installer-console.txt`、`publish-console.txt`、`gate-console.txt`、`gate-summary.txt`、`github-release-notes-1.2.29.md`、`tag-message-1.2.29.txt`、`commit-message-1.2.29.txt`、`gate-backup\`）
+- 交接 `docs\handoff-release-1.2.29-20270101.md`、`docs\handoff-p3-memory-attribution-20270101.md` ｜ 快照 `AGENTS.md` §7.72 ｜ 坑 `AGENTS.md` §5 第 339–341 条 ｜ 前任 `docs\handoff-p2-page-switch-attribution-20270101.md`、`docs\handoff-b136-r-20261231.md`
+
+### 103.8 下一棒
+
+1. 如需：把 1.2.29 装到本机并复跑单实例验收（`reports\p0-single-instance-verify.ps1`）。
+2. P3 续：WPA 打开 `reports\p3\s1\p3-s1-virtualalloc.etl`，或 `wpr -start Heap -filemode` 同窗口重采；查 `day_log` upsert 触发点（`apps\desktop` day_log 保存路径 / inbox 初始化）。
+3. 拿到调用栈前不改产品代码；B137 间距批次 / B138 按 `docs\b137-spacing-plan.md` 排队。
