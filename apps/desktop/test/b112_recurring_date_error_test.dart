@@ -29,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'b136_date_picker_helper.dart';
 import 'l10n_harness.dart';
 
 /// 仓储层原文（需要被映射成 l10n 文案的中文错误）。
@@ -80,7 +81,7 @@ final class _Harness {
         language: language,
       ),
     );
-    await _settle(tester);
+    await settleUi(tester);
   }
 }
 
@@ -92,15 +93,8 @@ void _useTallSurface(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-/// 等真库流回来（不用 `pumpAndSettle`：drift 流会挂到超时）。
-Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 60)),
-  );
-  for (var i = 0; i < 16; i++) {
-    await tester.pump(const Duration(milliseconds: 30));
-  }
-}
+// 「等真库流回来 + 动画落定」走共享装置的 `settleUi`（B136 W2；与 b113 同一
+// 套等待口径）。
 
 /// 收尾：卸掉界面放掉 drift 流订阅，再等一拍落库。
 Future<void> _flushTimers(WidgetTester tester) async {
@@ -144,51 +138,8 @@ class _EditDialogHost extends StatelessWidget {
   }
 }
 
-/// 通过 Material 日期选择器把字段 [fieldKey] 改成 [date]。
-///
-/// 选择器的初始月从 `DatePickerDialog.initialDate` 读出，跨月则翻页到目标月
-/// 再点日号；最后点 `OK`（MaterialApp 未配本地化代理 ⇒ 默认英文 OK）。
-Future<void> _pickDateField(
-  WidgetTester tester, {
-  required String fieldKey,
-  required DateTime date,
-}) async {
-  await tester.tap(find.byKey(ValueKey<String>(fieldKey)));
-  await _settle(tester);
-  expect(
-    find.byType(DatePickerDialog),
-    findsOneWidget,
-    reason: '点日期字段必须弹出日期选择器',
-  );
-
-  final DatePickerDialog picker = tester.widget<DatePickerDialog>(
-    find.byType(DatePickerDialog),
-  );
-  final DateTime initial = picker.initialDate ?? DateTime.now();
-  DateTime shown = DateTime(initial.year, initial.month);
-  final DateTime target = DateTime(date.year, date.month);
-  while (shown.isAfter(target)) {
-    await tester.tap(find.byIcon(Icons.chevron_left));
-    await tester.pump();
-    shown = DateTime(shown.year, shown.month - 1);
-  }
-  while (shown.isBefore(target)) {
-    await tester.tap(find.byIcon(Icons.chevron_right));
-    await tester.pump();
-    shown = DateTime(shown.year, shown.month + 1);
-  }
-  await tester.tap(
-    find
-        .descendant(
-          of: find.byType(CalendarDatePicker),
-          matching: find.text('${date.day}'),
-        )
-        .first,
-  );
-  await tester.pump();
-  await tester.tap(find.widgetWithText(TextButton, 'OK'));
-  await _settle(tester);
-}
+// 选日走共享装置 `b136_date_picker_helper.dart`（B136 W2）：与 b113 共用同一条
+// 选日路径，避免两处逻辑分叉。
 
 /// 测试用文案表（英文，避免依赖 l10n 作用域）。
 ExportLabels _exportLabels() {
@@ -242,7 +193,7 @@ Future<void> _submitCreateWithBothDatesYesterday(
   required String title,
 }) async {
   await tester.tap(find.text('open-create'));
-  await _settle(tester);
+  await settleUi(tester);
   expect(find.byType(RecurringTaskDialog), findsOneWidget);
 
   await tester.enterText(
@@ -252,19 +203,19 @@ Future<void> _submitCreateWithBothDatesYesterday(
   await tester.pump();
 
   final DateTime yesterday = _yesterdayOf(harness.today);
-  await _pickDateField(
+  await pickDateField(
     tester,
     fieldKey: 'recurring-dialog-start-date',
     date: yesterday,
   );
-  await _pickDateField(
+  await pickDateField(
     tester,
     fieldKey: 'recurring-dialog-end-date',
     date: yesterday,
   );
 
   await tester.tap(find.byKey(const ValueKey<String>('recurring-dialog-save')));
-  await _settle(tester);
+  await settleUi(tester);
 }
 
 void main() {
@@ -366,11 +317,11 @@ void main() {
 
     await harness.mount(tester, _EditDialogHost(row));
     await tester.tap(find.text('open-edit'));
-    await _settle(tester);
+    await settleUi(tester);
     expect(find.byType(RecurringTaskDialog), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('recurring-dialog-save')));
-    await _settle(tester);
+    await settleUi(tester);
 
     final String expected = AppLocalizations.zh.dialogRecurringEndBeforeStart;
     expect(find.text(expected), findsOneWidget);

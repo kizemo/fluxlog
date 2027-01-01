@@ -86,8 +86,14 @@ Future<void> pickDateField(
   }
 
   // 日格 key = `ValueKey<DateTime>(该日 00:00)`：年月精确，不会命中邻月同号格。
-  final Finder dayCell = find.byKey(
-    ValueKey<DateTime>(DateTime(date.year, date.month, date.day)),
+  // 必须限定在日格 GridView 内：当目标日是 1 号时，`_DayPicker` 自身也带
+  // `ValueKey<DateTime>(month)`（calendar_date_picker.dart:876），与 1 号日格
+  // 的 key 相同 ⇒ 不限定范围会命中 2 个 widget。
+  final Finder dayCell = find.descendant(
+    of: find.byType(GridView),
+    matching: find.byKey(
+      ValueKey<DateTime>(DateTime(date.year, date.month, date.day)),
+    ),
   );
   expect(
     dayCell,

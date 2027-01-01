@@ -224,10 +224,154 @@ flutter::EncodableMap ApplyTaskbarDisplayName(HWND window,
                        readback_ok);
 }
 
+// Single-instance guard (P0). Normal launches share one named mutex so a
+// second start hands focus back to the existing window instead of running a
+// second copy over the same database. Probe / explicit-data-dir launches skip
+// the guard entirely because the test scripts launch them side by side with
+// a normal instance.
+constexpr wchar_t kSingleInstanceMutexName[] =
+    L"Local\\com.fluxlog.app.single";
+constexpr wchar_t kRunnerWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
+
+bool StartsWith(const std::string& value, const char* prefix) {
+  const size_t prefix_length = std::char_traits<char>::length(prefix);
+  return value.size() >= prefix_length &&
+         value.compare(0, prefix_length, prefix) == 0;
+}
+
+std::wstring ReadEnvironmentVariable(const wchar_t* name) {
+  const DWORD needed = ::GetEnvironmentVariableW(name, nullptr, 0);
+  if (needed == 0) {
+    return std::wstring();
+  }
+  std::wstring value(static_cast<size_t>(needed), L'\0');
+  const DWORD written = ::GetEnvironmentVariableW(name, &value[0], needed);
+  if (written == 0 || written >= needed) {
+    return std::wstring();
+  }
+  value.resize(static_cast<size_t>(written));
+  return value;
+}
+
+bool IsAsciiWhitespace(wchar_t character) {
+  return character == L' ' || character == L'\t' || character == L'\r' ||
+         character == L'\n' || character == L'\v' || character == L'\f';
+}
+
+std::wstring TrimWhitespace(const std::wstring& value) {
+  size_t begin = 0;
+  size_t end = value.size();
+  while (begin < end && IsAsciiWhitespace(value[begin])) {
+    ++begin;
+  }
+  while (end > begin && IsAsciiWhitespace(value[end - 1])) {
+    --end;
+  }
+  return value.substr(begin, end - begin);
+}
+
+bool HasNonEmptyEnvironmentVariable(const wchar_t* name) {
+  return !TrimWhitespace(ReadEnvironmentVariable(name)).empty();
+}
+
+// Matches the Dart side (selftest.dart / toast_probe.dart): "1", "true" or
+// "yes" after trimming, case-insensitive. The legacy variable names stay
+// honored because the acceptance scripts still set them.
+bool HasTruthyEnvironmentVariable(const wchar_t* name) {
+  std::wstring value = TrimWhitespace(ReadEnvironmentVariable(name));
+  for (size_t i = 0; i < value.size(); ++i) {
+    if (value[i] >= L'A' && value[i] <= L'Z') {
+      value[i] = static_cast<wchar_t>(value[i] - L'A' + L'a');
+    }
+  }
+  return value == L"1" || value == L"true" || value == L"yes";
+}
+
+bool IsProbeOrDataDirArgument(const std::string& argument) {
+  return argument == "--selftest" || StartsWith(argument, "--selftest=") ||
+         argument == "--toast-probe" ||
+         StartsWith(argument, "--toast-probe=") ||
+         argument == "--data-dir" || StartsWith(argument, "--data-dir=");
+}
+
+// True when this launch must not take part in the single-instance guard:
+// selftest / toast-probe / explicit data directory on the command line or in
+// any of the environment variable spellings the Dart side recognizes.
+bool ShouldBypassSingleInstance(
+    const std::vector<std::string>& command_line_arguments) {
+  for (const std::string& argument : command_line_arguments) {
+    if (IsProbeOrDataDirArgument(argument)) {
+      return true;
+    }
+  }
+  if (HasNonEmptyEnvironmentVariable(L"FLUXLOG_DATA_DIR") ||
+      HasNonEmptyEnvironmentVariable(L"ACTLOG_DATA_DIR") ||
+      HasNonEmptyEnvironmentVariable(L"PRACTILOG_DATA_DIR")) {
+    return true;
+  }
+  return HasTruthyEnvironmentVariable(L"FLUXLOG_SELFTEST") ||
+         HasTruthyEnvironmentVariable(L"ACTLOG_SELFTEST") ||
+         HasTruthyEnvironmentVariable(L"PRACTILOG_SELFTEST") ||
+         HasTruthyEnvironmentVariable(L"FLUXLOG_TOAST_PROBE") ||
+         HasTruthyEnvironmentVariable(L"ACTLOG_TOAST_PROBE") ||
+         HasTruthyEnvironmentVariable(L"PRACTILOG_TOAST_PROBE");
+}
+
+// Brings the main window of the already running instance back into view.
+// A window hidden to the tray still exists, so FindWindowW finds it; a
+// minimized window needs SW_RESTORE, everything else SW_SHOW. The retry loop
+// covers a concurrent cold start where the first instance has not created
+// its window yet (about 2 seconds total at 50 ms per wait).
+bool ActivateExistingWindow() {
+  constexpr int kMaxAttempts = 40;
+  constexpr DWORD kRetryDelayMs = 50;
+  for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+    HWND window = ::FindWindowW(kRunnerWindowClassName, nullptr);
+    if (window != nullptr) {
+      if (::IsIconic(window)) {
+        ::ShowWindow(window, SW_RESTORE);
+      } else {
+        ::ShowWindow(window, SW_SHOW);
+      }
+      ::SetForegroundWindow(window);
+      return true;
+    }
+    if (attempt + 1 < kMaxAttempts) {
+      ::Sleep(kRetryDelayMs);
+    }
+  }
+  return false;
+}
+
 }  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // Parse the command line once: the single-instance guard needs it before
+  // any process setup, and the Dart entrypoint gets the same vector later.
+  std::vector<std::string> command_line_arguments =
+      GetCommandLineArguments();
+
+  // Single-instance guard: probe / explicit-data-dir launches skip it. A
+  // normal launch creates the named mutex and keeps the handle for the
+  // process lifetime; the OS releases it when the process exits. If another
+  // instance already owns the mutex, activate its window and exit with 0
+  // before COM, DartProject or the window exist.
+  if (!ShouldBypassSingleInstance(command_line_arguments)) {
+    HANDLE single_instance_mutex =
+        ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutexName);
+    if (single_instance_mutex != nullptr) {
+      if (::GetLastError() == ERROR_ALREADY_EXISTS) {
+        ActivateExistingWindow();
+        ::CloseHandle(single_instance_mutex);
+        return EXIT_SUCCESS;
+      }
+      // Newly created: intentionally left open until the process exits.
+    }
+    // A null handle fails open: startup continues without the guard instead
+    // of blocking the application.
+  }
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -246,9 +390,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   g_hr_aumid = ::SetCurrentProcessExplicitAppUserModelID(kAppUserModelId);
 
   flutter::DartProject project(L"data");
-
-  std::vector<std::string> command_line_arguments =
-      GetCommandLineArguments();
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
