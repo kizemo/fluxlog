@@ -1188,8 +1188,8 @@ class _DayCell extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 3,
-                      vertical: 1,
+                      horizontal: SpacingTokens.microTight,
+                      vertical: SpacingTokens.hairline,
                     ),
                     child: Text(
                       l10n.calendarTodayBadge,

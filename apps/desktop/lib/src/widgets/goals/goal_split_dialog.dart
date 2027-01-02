@@ -214,8 +214,8 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
                           decoration: const InputDecoration(
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 2,
+                              horizontal: SpacingTokens.snug,
+                              vertical: SpacingTokens.micro,
                             ),
                           ),
                           onChanged: (String _) {

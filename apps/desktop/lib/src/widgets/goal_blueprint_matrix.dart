@@ -225,7 +225,7 @@ class GoalBlueprintMatrix extends StatefulWidget {
   /// 太挤；列宽比例（2 / 5 / 3）不变，窄视口不溢出。
   static const EdgeInsets cellPadding = EdgeInsets.symmetric(
     horizontal: SpacingTokens.sm,
-    vertical: 11,
+    vertical: SpacingTokens.snugTight,
   );
 
   /// 活动标签顶部实色条高度（px，B14 第 3 条）。

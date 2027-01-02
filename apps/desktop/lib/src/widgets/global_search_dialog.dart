@@ -427,7 +427,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   foregroundColor: t.accentInk,
                   padding: const EdgeInsets.symmetric(
                     horizontal: SpacingTokens.xs,
-                    vertical: 2,
+                    vertical: SpacingTokens.micro,
                   ),
                   minimumSize: const Size(0, 28),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -659,7 +659,7 @@ class _NavRowState extends State<_NavRow> {
       // 图标左缘 == 齿轮左缘、文字左缘 == 「设置」文字左缘。
       padding: const EdgeInsets.symmetric(
         horizontal: _navContentInsetX,
-        vertical: 7,
+        vertical: SpacingTokens.fineTight,
       ),
       child: Row(
         // B42 / C7：行首加了图标 ⇒ 垂直对齐由 `baseline` 改为 `center`。
@@ -781,7 +781,7 @@ class _SettingsRowState extends State<_SettingsRow> {
     final Widget content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: _navContentInsetX,
-        vertical: 7,
+        vertical: SpacingTokens.fineTight,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

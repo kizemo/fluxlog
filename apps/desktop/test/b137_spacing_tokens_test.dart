@@ -11,9 +11,10 @@
 //       `spacing/runSpacing/mainAxisSpacing/crossAxisSpacing/gap/margin/padding:`
 //       只允许白名单内 7 行 / 6 文件残余；
 //   T5  A 类跨行/括号平衡裸字面实参巡检：EdgeInsets 4 个构造器调用中
-//       只剩白名单 18 处裸数字实参 = 行级已知 4 处（值 0 x3 属 S2 豁免、
-//       22 x1 属 S4 密度轴待签收）+ 跨行扫描新发现 14 处多行调用残余
-//       （值 0/1/2/3/6/7/10/11，均为在册例外档值而非主阶梯，待后续批次收编/签收）；
+//       只剩白名单 5 处裸数字实参 = 行级已知 4 处（值 0 x3 属 S2 豁免、
+//       22 x1 属 S4 密度轴待签收）+ 跨行 0 豁免 1 处（ledger_paper.dart:94，
+//       前三边为动态 resolved 值）；S6 时 T5 的 18 处中跨行 13 处例外档裸字面
+//       已由 B137-S3c 收编为等值 SpacingTokens 常量（1/2/3/6/7/10/11 逐字等值，N1）；
 //   T6  `spacing:` 等间距关键字（含跨行）后不得再跟裸数字字面量（当前 0 命中）；
 //   T7  S5a 回归闸门：无 child、无 width 的 `SizedBox(height: 裸字面 ≤48)` 必须为 0；
 //   T8  全解析器口径 `SizedBox(height: 裸字面)` 只允许白名单 26 处
@@ -28,9 +29,10 @@
 //   * T4 / T9 逐行复刻 `reports/b137/scan-spacing-literals.ps1` 的过滤规则
 //     （跳过 `//` `*` `/*` 开头行、截断行尾 `//`、同一行首次匹配、`px` 后缀排除）；
 //   * T5 / T6 / T8 在「屏蔽注释与字符串」后的源文上做括号平衡/跨行解析，因此能抓到
-//     跨行书写的裸字面实参；T5 在 HEAD 上实测出 18 处 = 行级可识别的 4 处
-//     （0 x3、22 x1；另 3 行表达式实参不计）+ 跨行新发现 14 处
-//     （13 处例外档裸字面 + 1 处 0），已逐条白名单化，见 _bareWhitelist；
+//     跨行书写的裸字面实参；T5 实测 5 处 = 行级可识别的 4 处
+//     （0 x3、22 x1；另 3 行表达式实参不计）+ 跨行 0 豁免 1 处
+//     （ledger_paper.dart:94），已逐条白名单化，见 _bareWhitelist；
+//     S6 时 T5 的 18 处中跨行 13 处例外档裸字面已由 B137-S3c 收编为等值 token；
 //     但**表达式实参**（如 `AppTokens.gapCard / 2`、`widget.dense ? 6 : 10`、
 //     `viewInsets.bottom + 16`）不是裸数字字面量，
 //     按扫描器口径与 S2/S3b 留案排除，不在此处误报（T4 仍按扫描器行口径锁定其同行为白名单）；
@@ -171,7 +173,7 @@ class _BareHit {
   String get key => '$file|$kind|$arg|$value';
 }
 
-/// T5 裸字面实参白名单：18 处（HEAD 26b0b71 全解析器实测 = 行级已知 4 + 跨行新发现 14）。
+/// T5 裸字面实参白名单：5 处（B137-S3c 收编 13 处跨行例外档裸字面后 = 行级已知 4 + 跨行 0 豁免 1）。
 class _BareWhitelist {
   const _BareWhitelist(
     this.file,
@@ -229,103 +231,8 @@ const List<_BareWhitelist> _bareWhitelist = <_BareWhitelist>[
     1,
     'S4 密度轴 DensityProfile.gapSec，待用户签收',
   ),
-  // 以下 14 处为跨行扫描新发现：S2/S3 行级扫描器只匹配同行调用，漏掉多行写法内的裸字面实参。
-  // 值均落在在册例外档/豁免（0）而非主阶梯；本批写集仅限 test/**，故先逐条白名单化，待后续批次收编。
-  // today_page.dart:679-682 symmetric(horizontal: 10, vertical: 10)
-  _BareWhitelist(
-    'lib/src/pages/today_page.dart',
-    'EdgeInsets.symmetric',
-    'horizontal',
-    '10',
-    1,
-    '跨行漏检残余：例外档 10 应走 SpacingTokens.snug（待后续批次收编）',
-  ),
-  _BareWhitelist(
-    'lib/src/pages/today_page.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '10',
-    1,
-    '跨行漏检残余：例外档 10 应走 SpacingTokens.snug（待后续批次收编）',
-  ),
-  // today_page.dart:1122-1125 symmetric(horizontal: SpacingTokens.sm, vertical: 3)
-  _BareWhitelist(
-    'lib/src/pages/today_page.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '3',
-    1,
-    '跨行漏检残余：发丝档 3 应走 SpacingTokens.microTight（待后续批次收编）',
-  ),
-  // calendar_month_view.dart:1190-1193 symmetric(horizontal: 3, vertical: 1)
-  _BareWhitelist(
-    'lib/src/widgets/calendar_month_view.dart',
-    'EdgeInsets.symmetric',
-    'horizontal',
-    '3',
-    1,
-    '跨行漏检残余：发丝档 3 应走 SpacingTokens.microTight（待后续批次收编）',
-  ),
-  _BareWhitelist(
-    'lib/src/widgets/calendar_month_view.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '1',
-    1,
-    '跨行漏检残余：发丝档 1 应走 SpacingTokens.hairline（待后续批次收编）',
-  ),
-  // contact_event_settings_panel.dart:225-228 symmetric(horizontal: 6, vertical: 6)
-  _BareWhitelist(
-    'lib/src/widgets/contact_event_settings_panel.dart',
-    'EdgeInsets.symmetric',
-    'horizontal',
-    '6',
-    1,
-    '跨行漏检残余：例外档 6 应走 SpacingTokens.fine（待后续批次收编）',
-  ),
-  _BareWhitelist(
-    'lib/src/widgets/contact_event_settings_panel.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '6',
-    1,
-    '跨行漏检残余：例外档 6 应走 SpacingTokens.fine（待后续批次收编）',
-  ),
-  // global_search_dialog.dart:428-431 symmetric(horizontal: SpacingTokens.xs, vertical: 2)
-  _BareWhitelist(
-    'lib/src/widgets/global_search_dialog.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '2',
-    1,
-    '跨行漏检残余：发丝档 2 应走 SpacingTokens.micro（待后续批次收编）',
-  ),
-  // goal_blueprint_matrix.dart:226-229 symmetric(horizontal: SpacingTokens.sm, vertical: 11)
-  _BareWhitelist(
-    'lib/src/widgets/goal_blueprint_matrix.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '11',
-    1,
-    '跨行漏检残余：例外档 11 应走 SpacingTokens.snugTight（待后续批次收编）',
-  ),
-  // goal_split_dialog.dart:216-219 symmetric(horizontal: 10, vertical: 2)
-  _BareWhitelist(
-    'lib/src/widgets/goals/goal_split_dialog.dart',
-    'EdgeInsets.symmetric',
-    'horizontal',
-    '10',
-    1,
-    '跨行漏检残余：例外档 10 应走 SpacingTokens.snug（待后续批次收编）',
-  ),
-  _BareWhitelist(
-    'lib/src/widgets/goals/goal_split_dialog.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '2',
-    1,
-    '跨行漏检残余：发丝档 2 应走 SpacingTokens.micro（待后续批次收编）',
-  ),
+  // B137-S3c 收编：S6 时跨行新发现的 13 处例外档裸字面（值 1/2/3/6/7/10/11）已改为
+  // 等值 SpacingTokens 常量（逐字等值，N1），对应白名单条目同步移除；余下仅此跨行 0 豁免。
   // ledger_paper.dart:90-95 fromLTRB(resolved.left, resolved.top, resolved.right, 0)
   _BareWhitelist(
     'lib/src/widgets/shell/ledger_paper.dart',
@@ -334,15 +241,6 @@ const List<_BareWhitelist> _bareWhitelist = <_BareWhitelist>[
     '0',
     1,
     'S2 豁免：前三边为动态 resolved 值，仅第 4 边为 0，整调用非零保持裸 0',
-  ),
-  // nav_rail.dart:660-663 与 782-785 两处 symmetric(horizontal: _navContentInsetX, vertical: 7)
-  _BareWhitelist(
-    'lib/src/widgets/shell/nav_rail.dart',
-    'EdgeInsets.symmetric',
-    'vertical',
-    '7',
-    2,
-    '跨行漏检残余：例外档 7 应走 SpacingTokens.fineTight（行 662 / 784 两处，待后续批次收编）',
   ),
 ];
 
@@ -1046,7 +944,7 @@ void main() {
     }
   });
 
-  test('B137 S6 · A 类跨行裸字面实参只剩白名单 18 处（EdgeInsets 全解析）', () {
+  test('B137 S6 · A 类跨行裸字面实参只剩白名单 5 处（EdgeInsets 全解析）', () {
     final List<_BareHit> hits = <_BareHit>[];
     for (final File file in _sourceFiles()) {
       final String masked = _maskCommentsAndStrings(file.readAsStringSync());
@@ -1064,7 +962,7 @@ void main() {
     }
     expect(
       hits.length,
-      18,
+      5,
       reason: 'EdgeInsets 裸数字实参回潮：实际 '
           '${hits.map((_BareHit h) => '${h.file}:${h.line} ${h.kind} ${h.key}').toList()}',
     );

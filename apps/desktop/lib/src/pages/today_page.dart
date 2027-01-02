@@ -677,8 +677,8 @@ class _AddPlanItemBarState extends ConsumerState<_AddPlanItemBar> {
                   filled: true,
                   fillColor: t.card,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
+                    horizontal: SpacingTokens.snug,
+                    vertical: SpacingTokens.snug,
                   ),
                   border: _fieldBorder(t.hairStrong),
                   enabledBorder: _fieldBorder(t.hairStrong),
@@ -1121,7 +1121,7 @@ class _TodayHabitMarks extends ConsumerWidget {
                   key: ValueKey<String>('today-habit-mark-${habit.id}'),
                   padding: const EdgeInsets.symmetric(
                     horizontal: SpacingTokens.sm,
-                    vertical: 3,
+                    vertical: SpacingTokens.microTight,
                   ),
                   decoration: BoxDecoration(
                     color: t.sunken,

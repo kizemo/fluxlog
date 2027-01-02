@@ -223,8 +223,8 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
                     hintText: 'HH:mm',
                     hintStyle: small,
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 6,
+                      horizontal: SpacingTokens.fine,
+                      vertical: SpacingTokens.fine,
                     ),
                     border: const OutlineInputBorder(),
                   ),
