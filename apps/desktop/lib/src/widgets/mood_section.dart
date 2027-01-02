@@ -12,6 +12,18 @@ import '../providers_p1.dart';
 import '../theme/spacing_tokens.dart';
 import 'section_card.dart';
 
+/// 心态落库内容的可比较快照，用于「无改动不落库」的脏检查。
+///
+/// 分数表是 `Map`（默认按引用比较、不能直接进 record `==`），故先摊平成
+/// 按 `MoodDimension.all` 固定顺序的签名串；`note` / `nextAction` 取 trim
+/// 后的值，与 `_persistTo` 真正会写下去的内容对齐。
+typedef _MoodSnapshot = ({
+  String scores,
+  bool failed,
+  String note,
+  String nextAction,
+});
+
 /// 心态区块（需求 6）：豆包 3+2 结构 —— 每日核心 3 项 + 每周补充 2 项。
 ///
 /// 三条容易被写错、这里刻意写对的规则：
@@ -42,6 +54,19 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
   String? _seededLogId;
   Timer? _debounce;
 
+  /// 最近一次「库里的值」快照（[_seed] 时取、写成功后更新）。
+  ///
+  /// 离开今日页时的 `dispose()` 与 700ms 防抖都会先跟它比较：内容没变就
+  /// 不调 `saveMood`，否则只读打开再离开会凭空多出空写 oplog、推进
+  /// `day_log.rev` 与 `sync_state.lamport`（`handoff-p3-closeout` §3）。
+  _MoodSnapshot? _baseline;
+
+  /// 在途写入的 (logId, 快照)，用于同一份内容不重复落库（防抖刚触发完
+  /// 立刻卸载时，`dispose()` 不会再补写第二条）。
+  String? _pendingLogId;
+  _MoodSnapshot? _pendingSnapshot;
+  Future<void>? _pendingWrite;
+
   /// 仓储实例的缓存。
   ///
   /// `dispose()` 里不能读 `ref` —— widget 卸载时 Riverpod 会抛
@@ -52,9 +77,11 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
   @override
   void dispose() {
     _debounce?.cancel();
+    // 心态里没落库的内容在退出前再冲一次，避免「打完字关窗全丢」；
+    // 与基线一致（用户没改任何东西）时不写库。
     final logId = _seededLogId;
     final repo = _repo;
-    if (logId != null && repo != null) {
+    if (logId != null && repo != null && _isDirty) {
       unawaited(_persistTo(repo, logId));
     }
     _note.dispose();
@@ -63,20 +90,112 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
   }
 
   Future<void> _persist(String logId) async {
+    if (_seededLogId != logId) {
+      return;
+    }
     await _persistTo(ref.read(repositoriesProvider).dayLog, logId);
+  }
+
+  static String _scoresKey(Map<MoodDimension, int> scores) {
+    final StringBuffer buffer = StringBuffer();
+    for (final MoodDimension dimension in MoodDimension.all) {
+      final int? score = scores[dimension];
+      if (score != null) {
+        buffer.write('${dimension.column}=$score;');
+      }
+    }
+    return buffer.toString();
+  }
+
+  MoodSummary _summaryNow() => MoodRules.summarize(
+    scores: _scores,
+    requestedFailed: _failedRequested,
+    note: _note.text.trim(),
+  );
+
+  _MoodSnapshot _snapshotOf(MoodSummary summary, String nextAction) => (
+    scores: _scoresKey(summary.scores),
+    failed: summary.failed,
+    note: summary.note,
+    nextAction: nextAction,
+  );
+
+  _MoodSnapshot get _snapshot =>
+      _snapshotOf(_summaryNow(), _nextAction.text.trim());
+
+  /// 当前心态草稿与基线（库里的值）是否不同。
+  ///
+  /// 基线为空说明还没 `_seed`（此时 `_seededLogId` 也为空），按「无改动」处理。
+  bool get _isDirty {
+    final _MoodSnapshot? baseline = _baseline;
+    return baseline != null && baseline != _snapshot;
   }
 
   /// 真正的落库动作，与「怎么拿到仓储」解耦。
   ///
   /// 「明日改进点」只走 `saveMood` 的可选参数（该列现在归心态侧所有），
   /// 复盘侧的 `saveReview` 已明确不碰 `next_action`。
+  ///
+  /// 与基线一致时不调仓储（`_isDirty`）；写入用调用时刻的快照，保证
+  /// `dispose()` 里控制器被释放前已把值取走。
   Future<void> _persistTo(DayLogRepository repo, String logId) async {
-    final summary = MoodRules.summarize(
-      scores: _scores,
-      requestedFailed: _failedRequested,
-      note: _note.text.trim(),
+    if (_seededLogId != logId || !_isDirty) {
+      return;
+    }
+    final MoodSummary summary = _summaryNow();
+    final String nextAction = _nextAction.text.trim();
+    final _MoodSnapshot snapshot = _snapshotOf(summary, nextAction);
+    await _writeSnapshot(repo, logId, summary, nextAction, snapshot);
+  }
+
+  /// 把 [snapshot] 写进 [logId]，成功后把它记为基线；同一 (logId, 快照)
+  /// 在途时不重复落库。
+  Future<void> _writeSnapshot(
+    DayLogRepository repo,
+    String logId,
+    MoodSummary summary,
+    String nextAction,
+    _MoodSnapshot snapshot,
+  ) {
+    final Future<void>? pending = _pendingWrite;
+    if (pending != null &&
+        _pendingLogId == logId &&
+        _pendingSnapshot == snapshot) {
+      return pending;
+    }
+    final Future<void> future = _doWriteSnapshot(
+      repo,
+      logId,
+      summary,
+      nextAction,
+      snapshot,
     );
-    await repo.saveMood(logId, summary, nextAction: _nextAction.text.trim());
+    _pendingLogId = logId;
+    _pendingSnapshot = snapshot;
+    _pendingWrite = future;
+    return future;
+  }
+
+  Future<void> _doWriteSnapshot(
+    DayLogRepository repo,
+    String logId,
+    MoodSummary summary,
+    String nextAction,
+    _MoodSnapshot snapshot,
+  ) async {
+    try {
+      await repo.saveMood(logId, summary, nextAction: nextAction);
+      // 切换日志后旧日志的补写不能把新日志的基线改掉。
+      if (_seededLogId == logId) {
+        _baseline = snapshot;
+      }
+    } finally {
+      if (_pendingLogId == logId && _pendingSnapshot == snapshot) {
+        _pendingLogId = null;
+        _pendingSnapshot = null;
+        _pendingWrite = null;
+      }
+    }
   }
 
   void _scheduleSave(String logId) {
@@ -86,7 +205,35 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
     });
   }
 
+  /// 把库里的值灌进表单；只在日志 id 变化时调用一次。
+  ///
+  /// 切到另一条日志时先把旧日志里没落库的改动按旧日志 id 冲掉（快照在覆盖
+  /// 表单之前取），再重置基线为新日志的内容 —— 既不丢字，也不会把旧值
+  /// 写进新日志。
   void _seed(DayLogData log, MoodSummary summary) {
+    final String? previousLogId = _seededLogId;
+    final DayLogRepository? repo = _repo;
+    if (previousLogId != null && previousLogId != log.id) {
+      _debounce?.cancel();
+      final MoodSummary previousSummary = _summaryNow();
+      final String previousNextAction = _nextAction.text.trim();
+      final _MoodSnapshot previousSnapshot = _snapshotOf(
+        previousSummary,
+        previousNextAction,
+      );
+      final _MoodSnapshot? baseline = _baseline;
+      if (repo != null && baseline != null && baseline != previousSnapshot) {
+        unawaited(
+          _writeSnapshot(
+            repo,
+            previousLogId,
+            previousSummary,
+            previousNextAction,
+            previousSnapshot,
+          ),
+        );
+      }
+    }
     _seededLogId = log.id;
     _scores
       ..clear()
@@ -94,6 +241,7 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
     _failedRequested = summary.failed;
     _note.text = summary.note;
     _nextAction.text = log.nextAction;
+    _baseline = _snapshot;
   }
 
   /// 8 个 legacy 列名 → 当前分数（未评为 null），供统计函数复用。

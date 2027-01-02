@@ -12,6 +12,18 @@ import '../theme/app_tokens.dart';
 import '../theme/spacing_tokens.dart';
 import 'section_card.dart';
 
+/// 复盘五段文本的可比较快照，用于「无改动不落库」的脏检查。
+///
+/// `controllable` / `uncontrollable` 虽无输入框，仍纳入快照：它们会被
+/// `saveReview` 原样写回，必须一起参与比对（见字段注释）。
+typedef _ReviewSnapshot = ({
+  String learning,
+  String good,
+  String improve,
+  String controllable,
+  String uncontrollable,
+});
+
 /// 一条复盘的编辑字段。
 class _ReviewField {
   const _ReviewField(this.label, this.hint, this.icon);
@@ -88,6 +100,19 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
   Timer? _debounce;
   String? _seededLogId;
 
+  /// 最近一次「库里的值」快照（[_seed] 时取、写成功后更新）。
+  ///
+  /// 离开今日页时的 `dispose()` 与 700ms 防抖都会先跟它比较：内容没变就
+  /// 不调 `saveReview`，否则只读打开再离开会凭空多出空写 oplog、推进
+  /// `day_log.rev` 与 `sync_state.lamport`（`handoff-p3-closeout` §3）。
+  _ReviewSnapshot? _baseline;
+
+  /// 在途写入的 (logId, 快照)，用于同一份内容不重复落库（防抖刚触发完
+  /// 立刻卸载时，`dispose()` 不会再补写第二条）。
+  String? _pendingLogId;
+  _ReviewSnapshot? _pendingSnapshot;
+  Future<void>? _pendingWrite;
+
   /// 仓储实例的缓存。
   ///
   /// `dispose()` 里不能读 `ref` —— widget 卸载时 Riverpod 会抛
@@ -114,10 +139,11 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
   @override
   void dispose() {
     _debounce?.cancel();
-    // 输入框里没落库的内容在退出前再冲一次，避免「打完字关窗全丢」。
+    // 输入框里没落库的内容在退出前再冲一次，避免「打完字关窗全丢」；
+    // 与基线一致（用户没改任何字）时不写库。
     final logId = _seededLogId;
     final repo = _repo;
-    if (logId != null && repo != null) {
+    if (logId != null && repo != null && _isDirty) {
       unawaited(_persistTo(repo, logId));
     }
     for (final controller in _controllers) {
@@ -126,7 +152,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
     super.dispose();
   }
 
-  ReviewDraft get _draft => ReviewDraft(
+  _ReviewSnapshot get _snapshot => (
     learning: _controllers[0].text,
     good: _controllers[1].text,
     improve: _controllers[2].text,
@@ -134,13 +160,86 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
     uncontrollable: _uncontrollable,
   );
 
+  /// 当前草稿与基线（库里的值）是否不同。
+  ///
+  /// 基线为空说明还没 `_seed`（此时 `_seededLogId` 也为空），按「无改动」处理。
+  bool get _isDirty {
+    final _ReviewSnapshot? baseline = _baseline;
+    return baseline != null && baseline != _snapshot;
+  }
+
+  ReviewDraft _draftOf(_ReviewSnapshot snapshot) => ReviewDraft(
+    learning: snapshot.learning,
+    good: snapshot.good,
+    improve: snapshot.improve,
+    controllable: snapshot.controllable,
+    uncontrollable: snapshot.uncontrollable,
+  );
+
   Future<void> _persist(String logId) async {
+    if (_seededLogId != logId) {
+      return;
+    }
     await _persistTo(ref.read(repositoriesProvider).dayLog, logId);
   }
 
   /// 真正的落库动作，与「怎么拿到仓储」解耦。
-  Future<void> _persistTo(DayLogRepository repo, String logId) async {
-    await repo.saveReview(logId, _draft);
+  ///
+  /// [force] 只给「保存到当日」按钮用：那是用户的显式落库动作，即使内容
+  /// 与库里一致也要走一次仓储（失败时才能把错误原因显示出来）；`dispose()`
+  /// 与防抖回调走 [force] = false，内容没变就一次仓储都不调。
+  Future<void> _persistTo(
+    DayLogRepository repo,
+    String logId, {
+    bool force = false,
+  }) async {
+    if (_seededLogId != logId) {
+      return;
+    }
+    if (!force && !_isDirty) {
+      return;
+    }
+    await _writeSnapshot(repo, logId, _snapshot);
+  }
+
+  /// 把 [snapshot] 写进 [logId]，成功后把它记为基线；同一 (logId, 快照)
+  /// 在途时不重复落库。
+  Future<void> _writeSnapshot(
+    DayLogRepository repo,
+    String logId,
+    _ReviewSnapshot snapshot,
+  ) {
+    final Future<void>? pending = _pendingWrite;
+    if (pending != null &&
+        _pendingLogId == logId &&
+        _pendingSnapshot == snapshot) {
+      return pending;
+    }
+    final Future<void> future = _doWriteSnapshot(repo, logId, snapshot);
+    _pendingLogId = logId;
+    _pendingSnapshot = snapshot;
+    _pendingWrite = future;
+    return future;
+  }
+
+  Future<void> _doWriteSnapshot(
+    DayLogRepository repo,
+    String logId,
+    _ReviewSnapshot snapshot,
+  ) async {
+    try {
+      await repo.saveReview(logId, _draftOf(snapshot));
+      // 切换日志后旧日志的补写不能把新日志的基线改掉。
+      if (_seededLogId == logId) {
+        _baseline = snapshot;
+      }
+    } finally {
+      if (_pendingLogId == logId && _pendingSnapshot == snapshot) {
+        _pendingLogId = null;
+        _pendingSnapshot = null;
+        _pendingWrite = null;
+      }
+    }
   }
 
   void _scheduleSave(String logId) {
@@ -168,7 +267,11 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
       _noticeOk = null;
     });
     try {
-      await _persistTo(ref.read(repositoriesProvider).dayLog, log.id);
+      await _persistTo(
+        ref.read(repositoriesProvider).dayLog,
+        log.id,
+        force: true,
+      );
       if (!mounted) {
         return;
       }
@@ -193,7 +296,21 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
   ///
   /// 不能每次 build 都灌：用户正在打字时 `dayLogProvider` 会因为防抖落库而
   /// 刷新，无条件回灌会把刚敲的字抹掉。
+  ///
+  /// 切到另一条日志时先把旧日志里没落库的改动按旧日志 id 冲掉（快照在覆盖
+  /// 输入框之前取），再重置基线为新日志的内容 —— 既不丢字，也不会把旧值
+  /// 写进新日志。
   void _seed(DayLogData log) {
+    final String? previousLogId = _seededLogId;
+    final DayLogRepository? repo = _repo;
+    if (previousLogId != null && previousLogId != log.id) {
+      _debounce?.cancel();
+      final _ReviewSnapshot previousSnapshot = _snapshot;
+      final _ReviewSnapshot? baseline = _baseline;
+      if (repo != null && baseline != null && baseline != previousSnapshot) {
+        unawaited(_writeSnapshot(repo, previousLogId, previousSnapshot));
+      }
+    }
     _seededLogId = log.id;
     // 这两列没有输入框了，但落库时仍要原样带回（见字段注释）。
     _controllable = log.controllable;
@@ -206,6 +323,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
     for (var index = 0; index < _controllers.length; index++) {
       _controllers[index].text = values[index];
     }
+    _baseline = _snapshot;
   }
 
   /// 取第一句并截断到 40 字。
