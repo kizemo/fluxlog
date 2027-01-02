@@ -91,7 +91,7 @@ class WeekGoalRailPanel extends ConsumerWidget {
     );
     return Container(
       key: ValueKey<String>('week-goal-${goal.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.microTight, horizontal: SpacingTokens.micro),
       child: Text(
         goal.title,
         maxLines: 2,

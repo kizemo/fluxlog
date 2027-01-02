@@ -10,6 +10,7 @@ import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/date_bar.dart';
 import '../widgets/ledger_checkbox.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 习惯页：`kShellNavItems` 里「习惯」项的真实落点（B2 / T11）。
 ///
@@ -160,7 +161,7 @@ class _HabitRow extends ConsumerWidget {
         : null;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
       child: Row(
         children: <Widget>[
           LedgerCheckbox(

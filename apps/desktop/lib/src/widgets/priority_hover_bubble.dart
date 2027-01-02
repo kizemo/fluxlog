@@ -331,7 +331,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
     return Row(
       children: <Widget>[
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.hairline),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
             border: Border.all(color: tokens.ink),
@@ -634,7 +634,7 @@ class _Keycap extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: tokens.keybg,
         borderRadius: BorderRadius.circular(2),
@@ -732,7 +732,7 @@ class _DimensionChipState extends State<_DimensionChip> {
     final bool on = widget.selected;
     final Widget body = Container(
       constraints: const BoxConstraints(minHeight: 26),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: SpacingTokens.microTight),
       decoration: BoxDecoration(
         color: on ? tokens.ink : tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

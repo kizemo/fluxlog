@@ -117,7 +117,7 @@ class KeyCap extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microFine, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(3),
@@ -242,7 +242,7 @@ class KeyHintList extends StatelessWidget {
       children: <Widget>[
         for (final ShellKeyHint hint in resolved)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.microTight),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

@@ -432,7 +432,7 @@ class _DateTimeActionState extends State<_DateTimeAction> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 22),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.radius),
                   border: Border.all(color: t.hairStrong, width: 1),
@@ -1315,7 +1315,7 @@ class _StallHints extends ConsumerWidget {
                       'loop-hint-stall-dismiss-${stall.projectId}',
                     ),
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.micro),
                       minimumSize: const Size(0, 0),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),

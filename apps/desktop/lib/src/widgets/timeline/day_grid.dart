@@ -1996,7 +1996,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
               // 内缩 3px：段外壳自己就有一条 2px 深色边（起点是左边框、
               // 终点是那条收尾右边界），竖线压在它上面等于看不见。
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microTight),
                 child: Container(
                   width: kEdgeHandleBarWidth,
                   height: kEdgeHandleBarHeight,

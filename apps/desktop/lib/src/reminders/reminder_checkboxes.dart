@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'reminder_selection.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 两个提醒通道的勾选框（默认都不勾）。
 class ReminderCheckboxes extends StatelessWidget {
@@ -87,7 +88,7 @@ class ReminderCheckboxes extends StatelessWidget {
         ),
         if (!enabled)
           Padding(
-            padding: const EdgeInsets.only(left: 4, top: 2),
+            padding: const EdgeInsets.only(left: 4, top: SpacingTokens.micro),
             child: Text(
               l10n.commonReminderNoStartTime,
               key: disabledHintKey,

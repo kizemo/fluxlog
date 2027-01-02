@@ -195,7 +195,7 @@ class _RecurringRailPanelState extends ConsumerState<RecurringRailPanel> {
     final ThemeTokens tokens = context.tokens;
     return Padding(
       key: key,
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.micro),
       child: Text(text, style: _bodyStyle(tokens, size: size, color: tokens.faint)),
     );
   }
@@ -365,7 +365,7 @@ class _RuleAction extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Container(
             constraints: const BoxConstraints(minHeight: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(color: tokens.hairStrong, width: 1),

@@ -256,7 +256,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
           ),
           if (_invalid)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: SpacingTokens.micro),
               child: Text(
                 l10n.settingsContactsRemindInvalid,
                 key: ValueKey<String>('contact-remind-error-${event.id}'),

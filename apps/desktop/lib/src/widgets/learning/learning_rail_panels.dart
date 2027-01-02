@@ -13,6 +13,7 @@ import 'learning_button_style.dart';
 import 'learning_downloaded_panel.dart';
 import 'learning_favorites_panel.dart';
 import 'learning_plan_section.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 日志主页右轨的「学习计划」面板（B44 / A2 / 用户第 4 条意见）。
 ///
@@ -99,7 +100,7 @@ class _LearningPlanRailRow extends StatelessWidget {
         ? fallbackTitle
         : materialTitle;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
       child: Row(
         children: <Widget>[
           Expanded(

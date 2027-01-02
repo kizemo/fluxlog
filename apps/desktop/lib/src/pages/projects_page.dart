@@ -915,7 +915,7 @@ class _ProjectCardState extends State<_ProjectCard> {
             const SizedBox(height: 4),
             Wrap(
               spacing: SpacingTokens.sm,
-              runSpacing: 2,
+              runSpacing: SpacingTokens.micro,
               children: <Widget>[
                 for (final String date in scheduledDates)
                   Text(
@@ -1069,7 +1069,7 @@ class _MilestoneLine extends StatelessWidget {
       onTap: onSelect,
       child: Container(
         color: selected ? tokens.accentWash : null,
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.microTight),
         child: Row(
           children: <Widget>[
             // 选中竖条常驻占位（3px）：选中才上色，避免行内容左右抖动。

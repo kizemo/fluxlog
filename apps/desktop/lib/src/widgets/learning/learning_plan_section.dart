@@ -292,7 +292,7 @@ class _LearningPlanRow extends ConsumerWidget {
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: SpacingTokens.sm,
-                runSpacing: 2,
+                runSpacing: SpacingTokens.micro,
                 children: <Widget>[startButton, endButton],
               ),
             ],

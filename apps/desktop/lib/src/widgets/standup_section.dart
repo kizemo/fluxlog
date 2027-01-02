@@ -111,7 +111,7 @@ class _Block extends StatelessWidget {
         ),
         if (entries.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(left: 18, top: 2),
+            padding: const EdgeInsets.only(left: 18, top: SpacingTokens.micro),
             child: Text(
               emptyHint,
               style: theme.textTheme.labelSmall?.copyWith(
@@ -122,7 +122,7 @@ class _Block extends StatelessWidget {
         else
           for (final entry in entries)
             Padding(
-              padding: const EdgeInsets.only(left: 4, top: 3),
+              padding: const EdgeInsets.only(left: 4, top: SpacingTokens.microTight),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -213,7 +213,7 @@ class _MiniTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppTokens.radius),

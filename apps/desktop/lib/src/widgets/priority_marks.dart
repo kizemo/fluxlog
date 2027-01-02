@@ -44,6 +44,7 @@ import '../l10n/l10n_scope.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'priority_chips.dart' show colorFromHex;
+import '../theme/spacing_tokens.dart';
 
 /// 取当前 [AppLocalizations]；无 [L10nScope] 时回落中文档。
 ///
@@ -422,7 +423,7 @@ class _MarkChip extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
           decoration: BoxDecoration(
             color: selected ? tokens.sunken : tokens.card,
             borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -494,7 +495,7 @@ class _ClearChip extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.micro),
           child: Text(
             l10n.commonClear,
             style: TextStyle(

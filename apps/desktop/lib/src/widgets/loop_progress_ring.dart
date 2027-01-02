@@ -147,7 +147,7 @@ class LoopProgressRing extends StatelessWidget {
     final entries = loopSegmentEntries(stats, l10n);
 
     return Container(
-      padding: const EdgeInsets.only(top: 2, bottom: 12),
+      padding: const EdgeInsets.only(top: SpacingTokens.micro, bottom: 12),
       decoration: BoxDecoration(
         color: tokens.paper,
         border: Border(bottom: BorderSide(color: tokens.hair)),
@@ -407,7 +407,7 @@ class LoopTickAxis extends StatelessWidget {
   const LoopTickAxis({
     super.key,
     this.availableWidth = double.infinity,
-    this.padding = const EdgeInsets.only(top: 1, bottom: 2),
+    this.padding = const EdgeInsets.only(top: SpacingTokens.hairline, bottom: SpacingTokens.micro),
   });
 
   /// 可用的逻辑宽度（`Infinity` 表示宽度无界，按自然宽度铺开）。

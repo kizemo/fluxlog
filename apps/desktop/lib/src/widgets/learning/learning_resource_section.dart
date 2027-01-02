@@ -504,7 +504,7 @@ class _CategoryChip extends StatelessWidget {
     final ThemeTokens t = context.tokens;
     return Container(
       key: chipKey,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
       decoration: BoxDecoration(
         color: t.inkWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),

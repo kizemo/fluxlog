@@ -28,6 +28,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/theme_tokens.dart';
 import 'goals/goal_form_dialog.dart';
 import 'goals/goal_section.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 周目标表（表头 + 若干行）。
 class GoalWeekTable extends StatelessWidget {
@@ -367,7 +368,7 @@ class _WeekRow extends StatelessWidget {
           style: bodyStyle,
           decoration: const InputDecoration(
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.micro, vertical: SpacingTokens.micro),
             border: InputBorder.none,
           ),
         ),

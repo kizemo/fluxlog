@@ -263,7 +263,7 @@ class _MobileAxis extends StatelessWidget {
             child: Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.only(right: 6, top: 2),
+                padding: const EdgeInsets.only(right: 6, top: SpacingTokens.micro),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topRight,

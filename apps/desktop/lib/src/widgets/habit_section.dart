@@ -8,6 +8,7 @@ import '../providers.dart';
 import '../providers_p1.dart';
 import '../theme/app_tokens.dart';
 import 'section_card.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 习惯打卡区（P1-6 的习惯回填行）。
 ///
@@ -115,7 +116,7 @@ class _HabitRow extends ConsumerWidget {
         }
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
         child: Row(
           children: [
             Checkbox(

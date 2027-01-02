@@ -171,7 +171,7 @@ class HabitCheckinStrip extends ConsumerWidget {
           // 而不是把三段时间挤成一条）。
           Wrap(
             spacing: 10,
-            runSpacing: 2,
+            runSpacing: SpacingTokens.micro,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: head,
           ),
@@ -257,7 +257,7 @@ class _HabitChipState extends State<_HabitChip> {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Container(
             constraints: const BoxConstraints(minHeight: 30),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: SpacingTokens.microFine),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(

@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../theme/app_tokens.dart';
 import 'chip_row.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 全站唯一日期选择组件（spec §8.2）。
 ///
@@ -363,7 +364,7 @@ class _DayCell extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 38),
         alignment: Alignment.center,
-        margin: const EdgeInsets.all(1),
+        margin: const EdgeInsets.all(SpacingTokens.hairline),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           border: Border.all(

@@ -720,7 +720,7 @@ class _ChoiceTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.radius),
             child: Container(
               constraints: const BoxConstraints(minHeight: 24),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: SpacingTokens.microTight),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppTokens.radius),
                 border: Border.all(

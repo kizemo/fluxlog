@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'export_markdown.dart';
 import 'export_models.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 导出用的中文字体资源（随包分发，OFL）。
 ///
@@ -99,7 +100,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
       for (final ExportField field in entry.fields) {
         widgets.add(
           pw.Padding(
-            padding: const pw.EdgeInsets.only(left: 12, top: 2),
+            padding: const pw.EdgeInsets.only(left: 12, top: SpacingTokens.micro),
             child: pw.Text('${field.label}: ${field.value}'),
           ),
         );

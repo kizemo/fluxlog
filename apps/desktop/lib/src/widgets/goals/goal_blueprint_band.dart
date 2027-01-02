@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 蓝图页片头带。
 ///
@@ -323,7 +324,7 @@ class GoalBlueprintFacetRail extends StatelessWidget {
 
     return Container(
       key: ValueKey<String>('goal-blueprint-facet-$serial'),
-      margin: const EdgeInsets.only(bottom: 2),
+      margin: const EdgeInsets.only(bottom: SpacingTokens.micro),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: active
           ? BoxDecoration(

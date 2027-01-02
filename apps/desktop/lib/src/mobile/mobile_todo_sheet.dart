@@ -427,7 +427,7 @@ class _TodoDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

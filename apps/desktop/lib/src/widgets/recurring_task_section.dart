@@ -161,7 +161,7 @@ class _RecurringRow extends StatelessWidget {
       onTap: onEdit,
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.microTight),
         child: Row(
           children: <Widget>[
             Expanded(

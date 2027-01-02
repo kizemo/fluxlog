@@ -968,7 +968,7 @@ class _TodoRowState extends State<_TodoRow> {
                       focusedBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: t.hairStrong),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 2),
+                      contentPadding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
                       hintText: l10n.dialogPoolEditTitleHint,
                       hintStyle: _bodyStyle(
                         tokens: t,

@@ -451,7 +451,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
   ) {
     final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.only(top: SpacingTokens.micro),
       child: Wrap(
         spacing: 10,
         runSpacing: SpacingTokens.xs,
@@ -486,7 +486,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
         ? Theme.of(context).colorScheme.error
         : t.meta;
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.only(top: SpacingTokens.micro),
       child: Row(
         key: const ValueKey<String>('review-notice'),
         children: <Widget>[
@@ -522,7 +522,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
           return const SizedBox.shrink();
         }
         return Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.only(top: SpacingTokens.micro),
           child: Wrap(
             spacing: 10,
             runSpacing: SpacingTokens.xs,

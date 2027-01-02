@@ -540,7 +540,7 @@ class _GoalsYearPageState extends ConsumerState<GoalsYearPage> {
           style: bodyStyle,
           decoration: const InputDecoration(
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.micro, vertical: SpacingTokens.micro),
             border: InputBorder.none,
           ),
         ),

@@ -566,7 +566,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
       color: tokens.paper,
       // B14（stage 4 · A1）：left 4 → 0，把这 4px 让给 `FittedBox`
       // ⇒ 760 宽真页面的可用宽 +4（标签条自身不再内缩）。
-      padding: const EdgeInsets.only(left: 0),
+      padding: EdgeInsets.zero,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
@@ -759,7 +759,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
       children: <Widget>[
         for (final GoalRow goal in goals)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
             child: Row(
               // B18 第 1 条：行内三段（勾选框 / 标题 / 操作区）垂直居中。
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -894,7 +894,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
         decoration: const InputDecoration(
           isDense: true,
           // 与相邻单元格的文字左缘对齐（不额外撑高行）。
-          contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+          contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.micro, vertical: SpacingTokens.micro),
           border: InputBorder.none,
         ),
       ),
@@ -945,7 +945,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
         decoration: const InputDecoration(
           isDense: true,
           // 与相邻单元格的文字左缘对齐（不额外撑高行）。
-          contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+          contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.micro, vertical: SpacingTokens.micro),
           border: InputBorder.none,
         ),
       ),
@@ -970,7 +970,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
       children: <Widget>[
         for (final GoalRow goal in goals)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: SpacingTokens.micro),
             child: Column(
               // 内层同理：完成日文案比日期行更宽时，日期行也要落在同一中线上。
               crossAxisAlignment: CrossAxisAlignment.center,

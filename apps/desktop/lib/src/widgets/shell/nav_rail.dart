@@ -470,7 +470,7 @@ class _NavRailState extends State<NavRail> {
                 ),
                 for (int i = 0; i < items.length; i++)
                   Padding(
-                    padding: const EdgeInsets.only(right: 2),
+                    padding: const EdgeInsets.only(right: SpacingTokens.micro),
                     child: _NavRow(
                       key: _rowKeyOf(items[i].id),
                       item: items[i],

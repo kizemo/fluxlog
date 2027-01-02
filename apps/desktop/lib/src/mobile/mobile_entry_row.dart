@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../theme/app_tokens.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 // =============================================================================
 // 条目行（今日概览与记录页共用）
@@ -56,7 +57,7 @@ class MobileEntryRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: SpacingTokens.micro),
               child: Icon(
                 done ? Icons.check_circle_outline : Icons.radio_button_unchecked,
                 size: 18,

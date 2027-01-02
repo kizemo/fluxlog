@@ -433,10 +433,10 @@ class _MoodGroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 2),
+      padding: const EdgeInsets.only(top: 10, bottom: SpacingTokens.micro),
       child: Wrap(
         spacing: SpacingTokens.sm,
-        runSpacing: 2,
+        runSpacing: SpacingTokens.micro,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           Text(

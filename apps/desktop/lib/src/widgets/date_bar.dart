@@ -9,6 +9,7 @@ import '../providers.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'date_picker_sheet.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 打开日期点选卡片；选中后把该日期写回 [selectedDateProvider]。
 ///
@@ -221,7 +222,7 @@ class _TitleButtonState extends State<_TitleButton> {
           onTap: widget.onPressed,
           borderRadius: BorderRadius.circular(3),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microFine, vertical: SpacingTokens.hairline),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -263,7 +264,7 @@ class _StateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: t.paper,
         borderRadius: BorderRadius.circular(3),

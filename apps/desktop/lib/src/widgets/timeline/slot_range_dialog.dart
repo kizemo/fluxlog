@@ -10,6 +10,7 @@ import '../../reminders/reminder_checkboxes.dart';
 import '../../reminders/reminder_selection.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 拖动出来的起止区间。
 class SlotRange {
@@ -373,7 +374,7 @@ class _FieldPicker extends StatelessWidget {
           ),
       ],
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microTight, vertical: 4),
         child: Text(
           text,
           style: TextStyle(

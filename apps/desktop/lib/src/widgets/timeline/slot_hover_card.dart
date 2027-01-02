@@ -518,7 +518,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
   /// 脚注级信息行（状态 / 级别）：12px、`faint`、单行。
   Widget _footLine(String keyValue, String text, ThemeTokens t) {
     return Padding(
-      padding: const EdgeInsets.only(top: 3),
+      padding: const EdgeInsets.only(top: SpacingTokens.microTight),
       child: Text(
         text,
         key: ValueKey<String>(keyValue),
