@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 // =============================================================================
 // 底部导航
@@ -74,8 +75,8 @@ class MobileBottomBar extends StatelessWidget {
                   onTap: () => onSelect(i),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 8,
+                      horizontal: SpacingTokens.xs,
+                      vertical: SpacingTokens.sm,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

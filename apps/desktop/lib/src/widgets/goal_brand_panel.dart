@@ -969,7 +969,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
       decoration: const InputDecoration(
         isDense: true,
         border: OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+        contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       ),
     );
     final Widget anchored = SizedBox(key: _anchorKeys[item.code], child: field);
@@ -1030,7 +1030,7 @@ class _HintBubble extends StatelessWidget {
         child: Container(
           key: const ValueKey<String>('goal-position-hint-overlay'),
           width: _hintMaxWidth,
-          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
           decoration: BoxDecoration(
             color: tokens.card,
             borderRadius: BorderRadius.circular(AppTokens.radius),

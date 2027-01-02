@@ -122,7 +122,7 @@ class _Block extends StatelessWidget {
         else
           for (final entry in entries)
             Padding(
-              padding: const EdgeInsets.only(left: 4, top: SpacingTokens.microTight),
+              padding: const EdgeInsets.only(left: SpacingTokens.xs, top: SpacingTokens.microTight),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -287,9 +287,9 @@ class _MobileLearningSessionSheetState
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
+          left: SpacingTokens.lg,
+          right: SpacingTokens.lg,
+          top: SpacingTokens.lg,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
         child: SingleChildScrollView(

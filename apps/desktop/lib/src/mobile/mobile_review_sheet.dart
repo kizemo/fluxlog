@@ -172,9 +172,9 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
+          left: SpacingTokens.lg,
+          right: SpacingTokens.lg,
+          top: SpacingTokens.lg,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
         child: SingleChildScrollView(
@@ -362,7 +362,7 @@ class _StandupBlock extends StatelessWidget {
         else
           for (final StandupEntry entry in entries)
             Padding(
-              padding: const EdgeInsets.only(left: 4, top: SpacingTokens.microTight),
+              padding: const EdgeInsets.only(left: SpacingTokens.xs, top: SpacingTokens.microTight),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

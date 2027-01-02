@@ -495,7 +495,7 @@ class _ClearChip extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.micro),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: SpacingTokens.micro),
           child: Text(
             l10n.commonClear,
             style: TextStyle(

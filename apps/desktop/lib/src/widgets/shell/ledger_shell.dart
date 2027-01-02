@@ -6,6 +6,7 @@ import 'key_bar.dart';
 import 'ledger_paper.dart';
 import 'nav_rail.dart';
 import 'tool_rail.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// B 版「墨径 · 账页流」骨架（等价原型 `div.app`）。
 ///
@@ -144,7 +145,7 @@ class LedgerShell extends StatelessWidget {
     final Widget paper = LedgerPaper(
       key: const Key('shell-ledger-paper'),
       maxWidth: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, 22),
       pinnedHeader: pinnedHeader,
       child: railOnSide
           ? content

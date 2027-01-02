@@ -339,7 +339,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
           border: Border.all(color: _hovered ? t.hair : t.hairSoft),
           borderRadius: BorderRadius.circular(AppTokens.radius),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: SpacingTokens.md),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

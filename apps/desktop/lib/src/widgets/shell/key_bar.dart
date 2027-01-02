@@ -164,7 +164,7 @@ class KeyBar extends StatelessWidget {
         DensityProfile.comfortable.labelSize;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: SpacingTokens.fineTight),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xl, vertical: SpacingTokens.fineTight),
       decoration: BoxDecoration(
         color: tokens.keybg,
         border: Border(top: BorderSide(color: tokens.hair)),

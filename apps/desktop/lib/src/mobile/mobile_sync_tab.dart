@@ -890,7 +890,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
                 // 只可被发现的设备：标注出来，配对由 `_pair` 明确拒绝。
                 if (device.httpPort <= 0)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, 0, SpacingTokens.lg, SpacingTokens.md),
                     child: Text(
                       t.mobileSyncDiscoveryOnly,
                       key: ValueKey<String>(

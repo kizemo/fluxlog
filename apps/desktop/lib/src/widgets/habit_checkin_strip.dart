@@ -158,7 +158,7 @@ class HabitCheckinStrip extends ConsumerWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.fromLTRB(24, SpacingTokens.fineWide, 24, SpacingTokens.snugTight),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.xl, SpacingTokens.fineWide, SpacingTokens.xl, SpacingTokens.snugTight),
       decoration: BoxDecoration(
         color: t.dock,
         border: Border(top: BorderSide(color: t.hair, width: 1)),

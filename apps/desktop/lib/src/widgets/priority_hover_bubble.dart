@@ -293,7 +293,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
     return Container(
       key: const ValueKey<String>('priority-hover-bubble'),
       width: kPriorityBubbleWidth,
-      padding: const EdgeInsets.fromLTRB(12, SpacingTokens.snugTight, 12, SpacingTokens.snug),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.md, SpacingTokens.snugTight, SpacingTokens.md, SpacingTokens.snug),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -331,7 +331,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
     return Row(
       children: <Widget>[
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.hairline),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: SpacingTokens.hairline),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
             border: Border.all(color: tokens.ink),
@@ -634,7 +634,7 @@ class _Keycap extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.hairline),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: tokens.keybg,
         borderRadius: BorderRadius.circular(2),

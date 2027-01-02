@@ -70,7 +70,7 @@ class ToolRail extends StatelessWidget {
     if (stacked) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, SpacingTokens.loose, 16, SpacingTokens.wide),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.loose, SpacingTokens.lg, SpacingTokens.wide),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -93,7 +93,7 @@ class ToolRail extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: const EdgeInsets.fromLTRB(16, SpacingTokens.loose, 16, SpacingTokens.wide),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.loose, SpacingTokens.lg, SpacingTokens.wide),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -226,7 +226,7 @@ class _RailPanelChromeState extends State<_RailPanelChrome> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(SpacingTokens.snugFine, 12, SpacingTokens.snugFine, 12),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.snugFine, SpacingTokens.md, SpacingTokens.snugFine, SpacingTokens.md),
         decoration: BoxDecoration(
           color: tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),

@@ -254,7 +254,7 @@ class _DimensionCard extends StatelessWidget {
     return Container(
       key: ValueKey<String>('mood-page-dim-${def.key}'),
       width: 190,
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: tokens.paper,
         border: Border.all(color: tokens.hairStrong),

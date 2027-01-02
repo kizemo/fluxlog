@@ -681,7 +681,7 @@ class _WeekdayChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Container(
             constraints: const BoxConstraints(minHeight: 24),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: SpacingTokens.microTight),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.microTight),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(
@@ -780,7 +780,7 @@ class _DialogError extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -808,7 +808,7 @@ class _DialogNotice extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.sunken,
         borderRadius: BorderRadius.circular(AppTokens.radius),

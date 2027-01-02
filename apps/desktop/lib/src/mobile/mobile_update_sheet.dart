@@ -166,7 +166,7 @@ class _MobileUpdateSheetState extends State<MobileUpdateSheet> {
     return SafeArea(
       child: Padding(
         key: const ValueKey<String>('mobile-update-sheet'),
-        padding: const EdgeInsets.fromLTRB(SpacingTokens.looseWide, 16, SpacingTokens.looseWide, SpacingTokens.looseWide),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.looseWide, SpacingTokens.lg, SpacingTokens.looseWide, SpacingTokens.looseWide),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

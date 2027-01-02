@@ -210,7 +210,7 @@ class _GoalsTab extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fine),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.fine),
         decoration: BoxDecoration(
           color: selected ? tokens.inkWash : Colors.transparent,
           borderRadius: BorderRadius.circular(AppTokens.radius),

@@ -1267,7 +1267,7 @@ class _ChoiceChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: chipKey,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fineTight),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.fineTight),
         decoration: BoxDecoration(
           color: selected ? tokens.ink : tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1310,7 +1310,7 @@ class _ActionButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: buttonKey,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fineTight),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.fineTight),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           border: Border.all(color: tokens.hairStrong),

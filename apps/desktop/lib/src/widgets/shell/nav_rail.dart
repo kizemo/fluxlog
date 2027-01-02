@@ -416,7 +416,7 @@ class _NavRailState extends State<NavRail> {
     );
     return Container(
       width: NavRail.width,
-      padding: const EdgeInsets.fromLTRB(SpacingTokens.snugWide, SpacingTokens.loose, SpacingTokens.snugWide, 12),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.snugWide, SpacingTokens.loose, SpacingTokens.snugWide, SpacingTokens.md),
       decoration: BoxDecoration(
         // 原型 `linear-gradient(180deg,#F3F1EA 0%,var(--paper) 46%)`；
         // `#F3F1EA` 不在 token 里，用最近的下沉色 sunken 作起点，不新增颜色常量。

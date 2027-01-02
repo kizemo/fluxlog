@@ -55,7 +55,7 @@ class RecurringTaskSection extends ConsumerWidget {
       );
     return Container(
       key: const ValueKey<String>('recurring-section'),
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -87,8 +87,8 @@ class RecurringTaskSection extends ConsumerWidget {
                 style: TextButton.styleFrom(
                   minimumSize: Size.zero,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: SpacingTokens.sm,
+                    vertical: SpacingTokens.xs,
                   ),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   foregroundColor: t.accentInk,

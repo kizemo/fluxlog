@@ -426,7 +426,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                 style: TextButton.styleFrom(
                   foregroundColor: t.accentInk,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                    horizontal: SpacingTokens.xs,
                     vertical: 2,
                   ),
                   minimumSize: const Size(0, 28),
@@ -471,7 +471,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           onTap: () => _select(hit),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               color: selected ? t.inkWash : null,

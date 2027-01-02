@@ -86,7 +86,7 @@ class QuadrantPickerDialog extends StatelessWidget {
     final AppLocalizations l10n = _l10n(context);
     return AlertDialog(
       title: Text(l10n.priorityPickQuadrant),
-      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      contentPadding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, 0),
       content: SizedBox(
         width: 460,
         child: Column(
@@ -328,7 +328,7 @@ class PriorityTagChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.radius),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: SpacingTokens.microTight),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm, vertical: SpacingTokens.microTight),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTokens.radius),
             border: Border.all(color: tokens.hairStrong, width: 1),

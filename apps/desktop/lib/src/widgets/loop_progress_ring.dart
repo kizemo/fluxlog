@@ -147,7 +147,7 @@ class LoopProgressRing extends StatelessWidget {
     final entries = loopSegmentEntries(stats, l10n);
 
     return Container(
-      padding: const EdgeInsets.only(top: SpacingTokens.micro, bottom: 12),
+      padding: const EdgeInsets.only(top: SpacingTokens.micro, bottom: SpacingTokens.md),
       decoration: BoxDecoration(
         color: tokens.paper,
         border: Border(bottom: BorderSide(color: tokens.hair)),
@@ -489,7 +489,7 @@ class _SegmentState extends State<_Segment> {
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(widget.leftPadding, SpacingTokens.snug, 12, SpacingTokens.snug),
+            padding: EdgeInsets.fromLTRB(widget.leftPadding, SpacingTokens.snug, SpacingTokens.md, SpacingTokens.snug),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

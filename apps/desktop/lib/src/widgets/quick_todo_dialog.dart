@@ -454,7 +454,7 @@ class _PoolRow extends StatelessWidget {
         formatEstDuration(todo.estMinutes!, l10n),
     ].join(' · ');
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -564,7 +564,7 @@ class _DialogError extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),

@@ -224,7 +224,7 @@ class GoalBlueprintMatrix extends StatefulWidget {
   /// B12 第 2 条（用户反馈「表格中的内容，适当增加上下边距」）：原先四边各 4px
   /// 太挤；列宽比例（2 / 5 / 3）不变，窄视口不溢出。
   static const EdgeInsets cellPadding = EdgeInsets.symmetric(
-    horizontal: 8,
+    horizontal: SpacingTokens.sm,
     vertical: 11,
   );
 

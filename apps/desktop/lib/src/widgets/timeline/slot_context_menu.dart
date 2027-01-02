@@ -219,7 +219,7 @@ class _ChoiceTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.fineTight),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: SpacingTokens.fineTight),
         child: Row(
           children: <Widget>[
             Icon(icon, size: 15, color: t.ink2),

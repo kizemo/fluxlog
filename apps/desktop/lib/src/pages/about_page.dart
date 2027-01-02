@@ -463,7 +463,7 @@ class _LinkButtonState extends State<_LinkButton> {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: widget.buttonKey,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fineTight),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.fineTight),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           border: Border.all(color: border),

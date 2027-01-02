@@ -100,7 +100,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
       for (final ExportField field in entry.fields) {
         widgets.add(
           pw.Padding(
-            padding: const pw.EdgeInsets.only(left: 12, top: SpacingTokens.micro),
+            padding: const pw.EdgeInsets.only(left: SpacingTokens.md, top: SpacingTokens.micro),
             child: pw.Text('${field.label}: ${field.value}'),
           ),
         );

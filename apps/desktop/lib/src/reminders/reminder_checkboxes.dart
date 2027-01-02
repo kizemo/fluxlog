@@ -88,7 +88,7 @@ class ReminderCheckboxes extends StatelessWidget {
         ),
         if (!enabled)
           Padding(
-            padding: const EdgeInsets.only(left: 4, top: SpacingTokens.micro),
+            padding: const EdgeInsets.only(left: SpacingTokens.xs, top: SpacingTokens.micro),
             child: Text(
               l10n.commonReminderNoStartTime,
               key: disabledHintKey,

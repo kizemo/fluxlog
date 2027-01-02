@@ -374,7 +374,7 @@ class _FieldPicker extends StatelessWidget {
           ),
       ],
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microTight, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.microTight, vertical: SpacingTokens.xs),
         child: Text(
           text,
           style: TextStyle(

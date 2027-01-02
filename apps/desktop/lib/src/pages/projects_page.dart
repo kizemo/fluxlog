@@ -1522,7 +1522,7 @@ class _ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color errorColor = Theme.of(context).colorScheme.error;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radius),
         border: Border.all(color: errorColor, width: 1),

@@ -64,7 +64,7 @@ class DateBar extends ConsumerWidget {
     // `Flexible` + `FittedBox(scaleDown)` 吸收，任何档位都不出 `RenderFlex overflow`。
     // 整组用 `MainAxisAlignment.center` 居中，箭头因此始终贴着日期两侧。
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, SpacingTokens.snug, 12, SpacingTokens.snug),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.md, SpacingTokens.snug, SpacingTokens.md, SpacingTokens.snug),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: t.hair, width: 1)),
       ),

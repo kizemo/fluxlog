@@ -1120,7 +1120,7 @@ class _TodayHabitMarks extends ConsumerWidget {
                 Container(
                   key: ValueKey<String>('today-habit-mark-${habit.id}'),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: SpacingTokens.sm,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
@@ -1591,7 +1591,7 @@ class _NoticeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
