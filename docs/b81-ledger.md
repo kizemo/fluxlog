@@ -6374,3 +6374,610 @@ worker 子会话按目标清单**逐条定点替换**：同文件内按 **Offset
 1. 如需：把 1.2.29 装到本机并复跑单实例验收（`reports\p0-single-instance-verify.ps1`）。
 2. P3 续：WPA 打开 `reports\p3\s1\p3-s1-virtualalloc.etl`，或 `wpr -start Heap -filemode` 同窗口重采；查 `day_log` upsert 触发点（`apps\desktop` day_log 保存路径 / inbox 初始化）。
 3. 拿到调用栈前不改产品代码；B137 间距批次 / B138 按 `docs\b137-spacing-plan.md` 排队。
+
+---
+
+## 104. P3 收尾（2027-01-01，控制器单棒，写集 `reports\p3\**` + `docs\b81-ledger.md` + `AGENTS.md` + `docs\handoff-p3-closeout-20270101.md`，零源码改动、零 git 写）
+
+### 104.1 来源与范围
+
+用户当轮指令（接力）：完整读 `AGENTS.md`、`docs\b81-ledger.md` §101–§103、`docs\handoff-p3-memory-attribution-20270101.md`、`docs\handoff-release-1.2.29-20270101.md`、`reports\p3\p3-report.md`，按 `reports\p3\p3-report.md` §5 与 `handoff-p3-memory-attribution` §5 推进 P3 收尾：S1 调用栈归因（WPA 打开 `reports\p3\s1\p3-s1-virtualalloc.etl` 或换 `Heap` profile 重采）、定位 `day_log` upsert 触发点、需要时做 1.2.29 装机复验；控制器不改 `apps/**`/`packages/**`、证据落盘，收口更新 handoff + 台账 + `AGENTS.md` 快照；未获授权不做 git 写 / 分发 / 重打包。
+
+### 104.2 S4 定论（触发点已定位）
+
+- **盘上证据**（`reports\p3\logs\wal-rowdiff.txt`，本轮重读）：`day_log` 行 `01a2ce9b-7467-787a-b09f-ec8b3ef29b31`（date `2027-01-01`）`rev 3→5`、`updated_at 1798769202284→1798789397090`，内容列全空不变；`oplog` 新增 2 条（`entity_table=day_log`、`op=upsert`、`created_at=1798789397091` 同毫秒）：lamport 401 `payload={"learning":"","good":"","improve":"","controllable":"","uncontrollable":""}`（复盘五段空写）、lamport 402 `payload={"mood_failed":0,"mood_note":"","next_action":""}`（心态空写）；`sync_state.lamport 400→402`、`sqlite_sequence 400→402`。
+- **根因链（源码行号盘上回读）**：`apps\desktop\lib\src\widgets\review_section.dart:114-127` 的 `dispose()` 在 `_seededLogId != null && _repo != null` 时**无条件** `unawaited(_persistTo(repo, logId))`（`:142-144` → `repo.saveReview(logId, _draft)`）；`apps\desktop\lib\src\widgets\mood_section.dart:52-63` 的 `dispose()` 同样无条件 `unawaited(_persistTo(repo, logId))`（`:73-79` → `repo.saveMood(logId, summary, nextAction: ...)`）；两处均无「与 seed 基线比对」的脏检查。`packages\core_data\lib\src\repositories.dart:297-317` `_patch` → `writeWithOplog`：每次 `saveReview`/`saveMood` 都 `rev+1` + 插 1 条 oplog + 推 lamport ⇒ 两次正好 `rev 3→5`、2 条 oplog、lamport +2。
+- **排除 `ensureByDate`**：`providers.dart:185-191` 的 `dayLogProvider` 先 `ensureByDate`，但 `repositories.dart:141-144` 在行已存在时直接返回不写；该行 `created_at=1798762624103` 早于本轮、预扫描已是 rev 3 ⇒ 本轮不由 `ensureByDate` 写。
+- **为何恰好 2 次**：`reports\p2\p2-baseline.ps1:606-617` 的 `$navTargets`（pages 模式）启动后首页即今日页，`:822-836` 依次点击 `inbox → habit_manager → blueprint → goals → projects → learning → calendar → mood → settings → today`；启动至 `_seed` 完成后 step01 点 inbox ⇒ 今日页卸载 ⇒ 两个 `dispose()` 同毫秒各写 1 次；step10 再回今日页只挂载（不写），随后进程退出 ⇒ 整轮只多这 2 条，与 S4 证据完全吻合。
+- **影响**：纯巡检/离开今日页（用户未输入任何内容）⇒ 2 次 SQLite 写事务 + 2 条空写 oplog + lamport 推进 + `synced=0` 脏标 + WAL 改写（S4 现象由此而来；不是 checkpoint 维护、不是后台任务）。
+- **修复方向（本棒未改，须 worker + 授权）**：两个 widget 在 `_seed` 存基线，`dispose()` 前比对无变化不写，`_persistTo` 只在有变化时调用（保留「关窗/切页前冲掉真改动」）；判别性回归：新副本启动→切 inbox 后断言 `oplog` 行数 / `day_log.rev` / `sync_state.lamport` 不变；输入 1 字再切走断言恰好 1 条 oplog；既有「关窗不丢字」测试仍绿。
+
+### 104.3 S1 状态（未完成，工具缺位）
+
+- 本机工具盘点（本轮命令回读）：`wpa` / `xperf` / `perfview` / `cdb` / `windbg` 缺失；`C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit` 不存在；`tracerpt.exe` = `C:\WINDOWS\system32\tracerpt.exe`；`wpr.exe` = 10.0.26100 CoreSystem（`WPR is not recording`）；`wpr -profiles` 可用含 `Heap`、`HeapSnapshot`、`VirtualAllocation`、`Pool`、`ResidentSet`、`CPU` 等。
+- `tracerpt /?`：`-of` 只接受 `CSV|EVTX|XML` ⇒ 上一轮 `-of TEXT` 的 `E_INVALIDARG (0x80070057)` 是参数非法，不是 ETL 坏；但 `tracerpt` 只转储事件、不做调用栈聚合/符号化 ⇒ 即使语法正确也答不了「+25~33 MiB WSPrivate 归到哪个模块/分配器」。`wpr -profilehelp` 是无效选项（帮助入口是 `wpr -help start|stop|status|profiles|providers|heap|advanced`）。
+- 决策：不重采 `Heap`（无解码器，只多 ~400 MB ETL）；保留 `reports\p3\s1\p3-s1-virtualalloc.etl`（396,361,728 B）+ `.NGENPDB`；磁盘 F: 剩 14.25 GB / C: 剩 63.43 GB。工具就位（WPT/ADK 或便携 PerfView/TraceEvent）后直接开旧 ETL，必要时把 `reports\p3\p3-run-s3-s1.ps1:54` 的 profile 参数 `VirtualAllocation` 改 `Heap` 同窗口重采（`p3-s1-etw.py` 原样复用）。
+- 拿到调用栈前不改产品代码（`handoff-p3-memory-attribution` §5 第 3 条）；§104.2 的 S4 修复是独立缺陷，不依赖 S1 栈。
+
+### 104.4 1.2.29 装机核对（只读，通过）
+
+- 已安装：`D:\Program Files\fluxlog\fluxlog.exe` len=490,496 B / mtime 2027-01-01 16:53:40 / FileVersion=ProductVersion `1.2.29+27` / SHA256 `08E618B975E48EE3AA07CF7997604122D98C3104745B487A0F002EFA0CB5B657`（sha16 `08E618B975E48EE3` = §7.72 记录的 1.2.29 构建产物）。⇒ 之前文档「已安装仍 1.2.28+26（sha16 `03A17757B82BF71C`）」已过期，以本条为准。
+- 发布落盘（本轮重读）：`release\fluxlog-Setup-1.2.29.exe` 24,238,251 B / sha16 `66D3E2989908FF48`；`fluxlog-Setup-1.2.28.exe.published-kept` 仍在。
+- 运行实例：PID 1266616，路径 `D:\Program Files\fluxlog\fluxlog.exe`，StartTime 17:44:31（1.2.29 安装后启动）。
+- 未做：`reports\p0-single-instance-verify.ps1` 未重跑（会启动/关闭被测窗口，用户实例在用不打扰）；P3 的 S1–S4 数值未在 1.2.29 上重测。
+
+### 104.5 已验证 / 推断 / 未验证
+
+- 已验证（盘上产物回读）：`wal-rowdiff.txt` 全部字段、`review_section.dart:114-127,142-144` / `mood_section.dart:52-63,73-79` / `repositories.dart:141-144,297-317` / `providers.dart:185-191` 源码、工具缺失清单与 `wpr -profiles` / `tracerpt /?` 输出、安装位 exe 版本/哈希/运行实例、release 顶层文件明细。
+- 推断：S4 两条 oplog 由「启动→step01 切走」触发（navTargets 顺序 + dispose 时机 + 同毫秒时间戳 + 整轮只多 2 条）；每次离开今日页都会产生同样 2 次空写（静态推断，未逐路径插桩）。
+- 未验证 / 未做：S1 调用栈未得出；未重采 Heap；1.2.29 单实例验收脚本未重跑、P3 数值未在 1.2.29 复测；pagesframe `maps-*.txt` 未导出；Android 1.2.29 未重建；git 零写（`HEAD=ad6e28b`，`git status` 仅有 `?? .workbuddy-ai/memory/2026-12-21.md`）。
+
+### 104.6 证据路径
+
+- 交接 `docs\handoff-p3-closeout-20270101.md` ｜ 报告 `reports\p3\p3-report.md` §10 ｜ S4 `reports\p3\logs\wal-rowdiff.txt`、`wal-analysis.txt`、`reports\p3\p3-wal-analysis.py` ｜ S1 `reports\p3\s1\p3-s1-virtualalloc.etl`、`reports\p3\p3-s1-etw.py`、`reports\p3\logs\s1-waiter.txt` ｜ 门禁 `reports\p3\gate-closeout-console.txt`、`reports\task51-gate\summary.txt` ｜ 快照 `AGENTS.md` §7.73 ｜ 坑 `AGENTS.md` §5 第 339–343 条
+
+### 104.7 门禁
+
+（已回填）：`RUN_AT=2027-01-01 21:04:21`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2201`（`DESKTOP_EXPECTED=2201`、`DESKTOP_TEST_ATTEMPTS=3`、`DESKTOP_TEST_RETRY=ATTEMPT3`；前两遍为 dart test runner `did not complete` 基础设施签名，分别落在 b121_global_search_v2_widget_test / calendar_page_test，非断言失败）、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、五包 analyze 均 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=ad6e28b`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\p3\gate-closeout-console.txt`
+
+### 104.8 下一棒
+
+1. 修今日页空写缺陷（推荐；worker + 判别性测试，见 §104.2 修复方向）。
+2. 装 WPT/ADK 或便携 PerfView 后补 S1 栈归因（开旧 ETL 或 `Heap` 重采）。
+3. 用户不占桌面时重跑 `reports\p0-single-instance-verify.ps1` 并在 1.2.29 上复测 P3 S2/S3。
+4. 遗留：pagesframe `maps-*.txt`、Android 未重建、B137/B138 排队。
+
+## §105 S4 修复落地：今日页离页空写脏检查（2027-01-01 控制器单棒 + worker 执行）
+
+### 105.1 来源与范围
+
+- 用户当轮指令：「继续推进下一阶段任务，如需要进行方向选择，不要询问，自动采用你的推荐方案」；控制器按 `docs\handoff-p3-closeout-20270101.md` §10 推荐第 1 项执行（修补 `day_log` 空写缺陷）。
+- 授权口径：本轮授权包含改动 `apps\**`（经 worker 子会话执行，控制器未碰源码）；仍未获 git 写（add/commit/push/tag）、重新打包/发版、安装系统软件（WPT/ADK）授权。
+
+### 105.2 修复内容（worker 产物，控制器只审写集）
+
+- `apps\desktop\lib\src\widgets\review_section.dart`（+130 行）：新增 `_ReviewSnapshot`（19–25）与 `_baseline` / `_pendingLogId` / `_pendingSnapshot` / `_pendingWrite`（103–114）；`dispose()` 改为仅 `_isDirty` 才 `unawaited(_persistTo(...))`（139–153）；`_persist` 加 `_seededLogId != logId` 守卫（179–184）；`_persistTo` 无变化直接返回、`force` 仅显式按钮 `_saveToDay`（191–203、270–274）；`_writeSnapshot` / `_doWriteSnapshot` 按 (logId, snapshot) 在途去重，写成功后更新基线（207–243）；`_seed` 在 logId 变化时先按旧 id 冲掉旧日志脏改动再重置基线（303–327）。
+- `apps\desktop\lib\src\widgets\mood_section.dart`（+160 行）：`_MoodSnapshot`（20–25，scores 摊平为 `_scoresKey`）；`_baseline` / 在途字段（57–68）；`dispose()` 脏检查（78–90）；`_persist` logId 守卫（92–97）；summary 快照与 `_isDirty`（110–132）；`_persistTo` 无变化返回（141–149）；`_writeSnapshot` / `_doWriteSnapshot` 去重并写后更新基线（153–199）；`_seed` 切日志先冲旧（213–245）。
+- 新增判别性测试 `apps\desktop\test\today_section_dirty_guard_test.dart`（9 条，基于真 in-memory 库，断言 `oplog`（`entity_table='day_log'`）条数、`day_log.rev`、`sync_state['lamport']` 与回库列值）。覆盖：A 只读打开再离开 → `oplog` 不多 1 条（复盘 + 心态各 1 条）；B 改 1 字不等防抖离开 → `dispose` 恰好补写 1 次（复盘 + 心态）；C 防抖只在有改动时写 1 次、改回基线不写、写成功后再卸载不重复写（复盘 + 心态）；D 切换日志时旧日志脏改动按旧 id 冲掉、新日志不被旧值污染（复盘 + 心态）。
+- 保留的例外：复盘「保存到今日」显式按钮 `_saveToDay` 传 `force: true`（既有测试 `review_section_test.dart:140-201` 在未编辑文本时点按钮仍期望走仓储并显示报错原话，写集不允许改它）；自动路径（`dispose()` / 700ms 防抖 / `_seed` 切日志）严格按基线比对、无变化不调仓储。
+
+### 105.3 局部验证（worker 自测）
+
+- `flutter analyze`（apps\desktop）：逐字 `No issues found!`（末次 `No issues found! (ran in 7.9s)`）。
+- 8 个相关测试文件 39 通过 / 0 失败：`today_section_dirty_guard_test.dart` 9、`review_section_test.dart` 2、`today_review_layout_test.dart` 2、`b63_mobile_review_test.dart` 10、`mood_section_test.dart` 5、`b43_b_forms_chart_mood_test.dart` 4、`b44_mood_curves_test.dart` 2、`b45_mood_palette_test.dart` 5。
+- worker 首次一条新用例预期写错（`diligent` / `fast` 同属「效率」维度，应为 `已评 2/5 维`），已修正后全绿。
+
+### 105.4 门禁（控制器亲跑）
+
+- `reports\task51-gate.ps1 -ExpectDesktopTests 2210`（2201 + 新增 9 条）；控制台 `reports\p3\gate-s4fix-console.txt`；真源 `reports\task51-gate\summary.txt`。
+- `RUN_AT=2027-01-01 21:53:54`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（= `DESKTOP_EXPECTED=2210`，`DESKTOP_DELTA=809`，`DESKTOP_TEST_ATTEMPTS=1`，`DESKTOP_TEST_RETRY=NONE`）、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、五包 analyze 均 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`（扫描 1013）、`SITE_VERSION_CHECK=PASS`、`HEAD=ad6e28b`、`AHEAD=0`。
+
+### 105.5 已验证 / 推断 / 未验证
+
+- **已验证**：3 个写集文件改动（`git status --porcelain=v1 -uall`：仅两源码 M + 新测试 ??）；9 条新用例通过；`RESULT`/全量门禁 PASS（含新增 9 条在内共 2210 条桌面测试）。
+- **推断**：真实「切日期」provider 链路的 logId 切换未端到端测（用例用手动 stream 注入两条日志走 `_seed` logId 变化分支）；`_pendingWrite` 只对相同 (logId, snapshot) 去重，旧日志在途时出现不同 snapshot 新写入会并发发起而非排队；两区块无入参 ⇒ `didUpdateWidget` 不适用。
+- **未验证**：未打包、未在 1.2.29 安装版上验证修复效果（安装位仍是 1.2.29+27，无新包）；S1 调用栈归因仍缺工具（WPA/PerfView 未装）；未做真机界面取证（纯逻辑修复，验证靠库级测试）。
+
+### 105.6 证据路径
+
+- 源码：`apps\desktop\lib\src\widgets\review_section.dart`、`apps\desktop\lib\src\widgets\mood_section.dart`；测试：`apps\desktop\test\today_section_dirty_guard_test.dart`
+- 门禁：`reports\p3\gate-s4fix-console.txt`、`reports\task51-gate\summary.txt`、`reports\task51-gate\desktop.test.txt`
+- 交接：`docs\handoff-p3-s4-fix-20270101.md` ｜ 报告：`reports\p3\p3-report.md` §11 ｜ 前棒：`docs\handoff-p3-closeout-20270101.md`（§3.2 / §3.5）
+
+### 105.7 未获授权事项（本棒未做）
+
+git add/commit/push/tag、重新打包/发版/站内替换、安装系统软件（WPT/ADK）、重跑会打扰用户实例的 `reports\p0-single-instance-verify.ps1`。
+
+### 105.8 下一棒
+
+1. **S1 调用栈归因**：装 WPT（ADK）或便携 PerfView，打开 `reports\p3\s1\p3-s1-virtualalloc.etl`；必要时 `Heap` profile 同窗口重采（`reports\p3\p3-s1-etw.py` 复用）。
+2. **打包 + 装机复验**：获授权后重打包新版本，装机后实测「切走今日页不再空写」与全量门禁。
+3. 可选加固：真实切日期链路的端到端用例；并发写竞态如担心改为串行队列。
+4. 仍挂账：pagesframe `maps-*.txt`；Android 未重建；B137 / B138 排队（`docs\b137-spacing-plan.md`）。
+
+## §106 P3 · S1 调用栈归因：ETL 完整解码 + 切页窗口 VirtualAlloc 归因（2027-01-01 控制器单棒）
+
+### 106.1 来源与范围
+
+- 用户当轮指令（接力）：按 `docs\handoff-p3-s4-fix-20270101.md` §10 推荐第 1 项推进下一棒——安装 WPT 或便携 PerfView 解码 `reports\p3\s1\p3-s1-virtualalloc.etl`、完成 S1 调用栈归因；获得授权后重新打包并在安装版复验今日页空写修复（重跑 `reports\p0-single-instance-verify.ps1` 与全量门禁）；控制器不改 `apps\**` / `packages\**`，证据写入文件，收口更新 handoff、台账与 `AGENTS.md` 快照，未获当轮授权不做 git 写、分发、重新打包。
+- 本棒实际授权边界：允许安装/使用便携工具（NuGet TraceEvent 包落入 `reports\p3\s1\tools\`）与只读解码旧 ETL；**未获**重新打包/发版/站内替换、git 写、重跑会打扰用户实例的 `reports\p0-single-instance-verify.ps1` 授权，均未做。未改任何 `apps\**` / `packages\**`。
+
+### 106.2 工具链与构建（控制器亲做）
+
+- 便携 PerfView.exe v4.0.2（GitHub Release，23,360,352 B）直连下载约 10 分钟只到 1,257,472 B（`reports\p3\s1\tools\PerfView.exe` 残缺未用）⇒ 改用 NuGet `Microsoft.Diagnostics.Tracing.TraceEvent 4.0.2.nupkg`（5,411,905 B，秒下），解包 `reports\p3\s1\tools\traceevent\`。
+- 用 .NET Framework 4.x `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`（C# 5）编译 `P3EtlConvert.exe` / `P3EtlAnalyze.exe` / `P3EtlWindow.exe`（源码同名 `.cs` 同目录）；补 5 个依赖 DLL（System.Runtime.CompilerServices.Unsafe 6.0.3.0、System.Collections.Immutable 10.0.0.7、System.Reflection.Metadata 9.0.0.8、System.Reflection.TypeExtensions 4.1.5.0、Microsoft.Win32.Registry 5.0.0.0）+ `*.exe.config` 绑定重定向。
+
+### 106.3 解码根因与绕过（实测）
+
+- 首次转换（`ContinueOnError=true`）结果：`EventCount=8370`、`EventsLost=0`、`HasCallStacks=True`、`Processes=66`，全部事件 `t=[0,522.8] ms`（`sec=0 events=8370`），payload 总计仅 534,429 B，无 fluxlog PID 1253676 事件。`logs\etl-survey.txt.convert.log` 头部：`System.IO.InvalidDataException: Field extends beyond the event payload.` @ `TraceLog.GenerateMemInfoRecordsPerProcess(MemoryProcessMemInfoTraceData ...)`；`ContinueOnError=true` 打印「continue processing what we have」后 ProcessTrace 回调被中断，**后续 ~1.73M 事件全部丢失**。结论：ETL 未截断，是 TraceEvent 4.0.2 该事件解析与 OS 10.0.26300 负载长度不匹配。
+- 绕过：`P3EtlConvert.exe`：`ETWTraceEventSource(etl)` + `AddDispatchHook` 按 `data.GetType().Name == "MemoryProcessMemInfoTraceData"` 跳过（`skipped=570`），`ContinueOnError=false`；`CONVERT_OK ret=...\p3-s1-virtualalloc-full.etlx sec=9.7 total=2373936 skipped=570 etlxBytes=310116813`；转换日志：1,276 进程、1,733,352 events、485,550 events with stack traces、3,191,498 unique stacks。
+- 旧失败/中间件保留：`reports\p3\s1\p3-s1-virtualalloc.etlx`（1,766,060 B，8,370 事件版）、`reports\p3\s1\p3-s1-virtualalloc.etlx.failed-0events`（1,885 B）、`logs\etl-survey.txt.convert.log`。
+
+### 106.4 时间轴校正与窗口归因（实测读数）
+
+- 时间轴：`native-s1-etw.txt` 中 `T0_WINDOW_VISIBLE time=17:23:05.631`、`SAMPLE pre_switch time=17:23:07.141`、`PAGES_DONE_RETURN_HOME time=17:24:20.413`；`s1-waiter.txt` 中 `wpr_start rc=0 dur=11.7s`、`stop_marker seen=True after 34.4s`、`wpr_stop rc=0 dur=125.8s recSec=160.2`。`p2-baseline.ps1` 的 `Sample()` 先取 time 再跑慢 CIM 查询（本轮 `CIM_WARMUP_MS=42346`，`page_t0`→`page_t5` 相隔 ~55 s）⇒ `SAMPLE pre_switch time=17:23:07.141` 不是点击时刻；实际点击/pre_switch 快照在 trace 相对 t≈42.1 s（17:23:49.1），step01-inbox 快照行 17:23:51.8，step02 点击在 t≈44.9 s（17:23:51.9）⇒ step01 窗口取 **t=41.5–44.8 s**。
+- 目标 PID 1253676 = `fluxlog.exe`（ETLX `TARGET_PROC pid=1253676 name=fluxlog image=fluxlog.exe`）。窗口读数（`logs\etl-window-step01-nosym.txt`）：`WIN_ALLOC cnt=97 bytes=115302400 (109.96 MiB) stackless=0`；时间线集中于 `t=42.1s 5.40 MiB / 42.2s 98.75 / 42.3s 0.56 / 42.4s 0.63 / 42.5s 0.13 / 42.6s 4.50`；同窗 `VirtualMem/Free` 40,603,648 B（t=42.2s 33.22 MiB + t=42.6s 5.50 MiB）⇒ 窗口净提交 +74,698,752 B（+71.24 MiB，近似值：窗口内 free 可能释放 trace 起点前旧分配），对照快照 `pre_switch commitBytes=909,447,168 → step01-inbox commitBytes=994,385,920`（+84,938,752 B = +81.0 MiB）同量级；WSPrivate 增量 +42.55 MiB 是其中的驻留子集（VirtualAllocation profile 只记 VirtualAlloc/Free commit，不记 resident）。
+- 线程：`tid=1252624 96.97 MiB`、`tid=1252504 11.99 MiB`、`tid=1249708 1.00 MiB`。
+- 模块链：**63.84 MiB（58%）** `ntoskrnl ← dxgmms2.sys ← dxgkrnl.sys ← … ← win32u ← dxcore ← d3d11 ← nvwgf2umx`（GPU/D3D11 驱动路径；栈 #1 38.36 MiB n=3、#2 21.38 n=1、#6 1.69 n=6、#7 1.50 n=13）；**46.11 MiB（42%）** `flutter_windows.dll` 路径：33.80 `ntdll ← flutter_windows`（含栈 #3 16.03 MiB `flutter_windows+0xFE7D17`、#4 16.02 MiB `flutter_windows+0xFE8D64` 两笔 16 MiB）、5.00 `ntdll ← kernelbase ← flutter_windows+0x0`、2.09 `ntdll ← flutter_windows+0x0`、2.00 `ntdll ← kernelbase ← flutter_windows`、2.00 `ntdll ← kernelbase ← kernel32 ← flutter_windows`、1.00 `ntdll ← kernelbase ← flutter_windows ← kernel32 ← ntdll`、dwrite 路径 ~0.22（kernelbase/ucrtbase ← dwrite ← flutter_windows）。无 SQLite / 业务数据层分配栈。
+- 典型大额事件：`t=42.25 tid=1252624 16.03 MiB base=0x14113030000`、`16.02 MiB base=0x14114040000`（Flutter/ntdll 路径）；`t=42.26 16.00 MiB base=0x1416B75F000`、`t=42.27 21.38 MiB`（dxgmms2/dxgkrnl/d3d11/nvwgf2umx）。
+- 局限：函数级符号未解析（`SymbolReader` 走 `srv*...*https://msdl.microsoft.com/download/symbols` 卡住 >1 分钟、symcache 0 文件；curl 直连 msdl <1 s 正常）⇒ 栈为模块+偏移；`WIN_ALLOC_FATE` fate 字段因 BaseAddr 复用错配，仅留档不引用；全 trace 其它 PID 字节数有 TB 级异常值，只采信目标 PID；被测为安装版 1.2.28+26，1.2.29 未重测。
+
+### 106.5 已验证 / 推断 / 未验证
+
+- **已验证**：完整转换（1,733,352 事件 / 485,550 带栈 / 570 跳过 / EventsLost=0 / HasCallStacks=True）；PID 1253676=fluxlog.exe；step01 窗口总量、线程、模块链、大额事件读数（`logs\etl-window-step01-nosym.txt`）；时间轴由 `native-s1-etw.txt` 与 `s1-waiter.txt` 互证。
+- **推断**：dxgmms2/dxgkrnl/d3d11/nvwgf2umx 链是 NVIDIA D3D11 驱动在切页时申请 GPU 资源；flutter_windows 链是引擎/Dart 侧 VirtualAlloc（含两条 16 MiB 大块）；未做函数符号/堆快照对照，不能断言具体函数或对象。
+- **未验证**：函数级符号；`app.so` Dart 帧；WSPrivate 驻留页归因；1.2.29 上 S1 重测；重新打包与安装版复验今日页空写修复；`reports\p0-single-instance-verify.ps1`。
+
+### 106.6 证据路径
+
+- 详版：`reports\p3\s1\s1-decode-summary.md`；交接：`docs\handoff-p3-s1-decode-20270101.md`；报告：`reports\p3\p3-report.md` §12
+- ETL `reports\p3\s1\p3-s1-virtualalloc.etl`（396,361,728 B）；完整 ETLX `reports\p3\s1\p3-s1-virtualalloc-full.etlx`（310,116,813 B）
+- 工具 `reports\p3\s1\tools\`（P3EtlConvert/Analyze/Window .cs/.exe/.config、`traceevent\`、`pkgs\`、`PerfView.exe` 残缺）、日志 `reports\p3\s1\logs\`（`etl-full-convert.log`、`etl-survey.txt.convert.log`、`etl-survey.txt`、`etl-meta.txt`、`etl-big.txt`、`etl-valloc-full.txt`、`etl-window-step01-nosym.txt`、`etl-window-step01.txt.symbols.log`）
+- 基线/waiter：`reports\p3\logs\native-s1-etw.txt`、`logs\s1-waiter.txt`
+
+### 106.7 门禁（控制器亲跑）
+
+- `reports\task51-gate.ps1 -ExpectDesktopTests 2210`（仅文档新增/修改，无源码/测试改动）；控制台 `reports\p3\gate-s1decode-console.txt`；真源 `reports\task51-gate\summary.txt`。读数（已回填）：`RUN_AT=2027-01-01 23:07:24`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`、`DESKTOP_TEST_ATTEMPTS=1`、`DESKTOP_TEST_RETRY=NONE`）、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、五包 analyze 均 `VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=ad6e28b`、`AHEAD=0`；门禁跑完后仅文档文字回填（AGENTS.md 961,967→961,837 B），run stands。
+
+### 106.8 未获授权事项 / 下一棒
+
+- 未做（待用户当轮明确授权）：git add/commit/push/tag、重新打包/发版/站内替换、重跑 `reports\p0-single-instance-verify.ps1`（会打扰运行中实例 PID 1266616）、安装系统软件（WPT/ADK）。
+- 下一棒：1) **打包 + 安装版复验**（重打含今日页空写修复的新版本，安装后验证「切走今日页不再空写」，再跑 `reports\p0-single-instance-verify.ps1` 与全量门禁 `-ExpectDesktopTests 2210`）；2) 可选 S1 函数级符号补全（curl 预取 PDB 到 `reports\p3\s1\tools\symcache` 后重跑 `P3EtlWindow.exe ... 1`）；3) 可选真实切日期链路端到端用例 / 并发写串行队列；4) 挂账 pagesframe `maps-*.txt`、Android 重建、B137/B138。
+
+
+## §107 P3 S1 函数级符号补全（2027-01-01）
+
+### 107.1 目标与授权边界
+
+- 用户指令：继续推进下一阶段任务，方向选择自动采用推荐方案；收口用非技术语言简述进度与下一阶段目标。用户此前明确「暂不授权，保持现状」⇒ 本轮只做 S1 符号补全（前棒 handoff §9 第 2 项），零源码改动、零 git 写、未重打包、未跑 `reports\p0-single-instance-verify.ps1`、未装 WPT/ADK。
+
+### 107.2 根因订正（替代 §106「SymbolReader 走 msdl 卡死」表述）
+
+- 旧说法是症状不是根因。实测四层叠加：① .NET Framework HTTP 栈访问 msdl 302 目标 Azure blob 时 TLS `WriteHeaders` 反复 `SocketException: 远程主机强迫关闭了一个现有的连接`（`P3SymProbe.exe` 单模块 win32u、全新缓存：73.0 s、namedAddr=0/997，`tools\probe-symbols.log` 31,977 B；curl 同 URL 正常；该探针运行时同时缺 System.Memory/DIA，网络只是并列阻塞之一）；② 本地打开 PDB 缺 `System.Memory 4.0.2.0`（`PEFile.PEHeader` `FileNotFoundException`；补 nuget `system.memory 4.6.3` `lib/netstandard2.0/System.Memory.dll` + bindingRedirect）；③ 缺 DIA `msdia140.dll`（TraceEvent 固定找 `<exe 上级>\native\amd64\msdia140.dll`；复制 VS BuildTools `DIA SDK\bin\amd64\msdia140.dll` 到 `reports\p3\s1\native\amd64\msdia140.dll`，2,698,040 B）；④ `TraceCodeAddress.FullMethodName` 只返回裸函数名（无 `模块!` 前缀），旧 `FrameStr` 判 `IndexOf('!')` 误弃所有已解析帧。
+
+### 107.3 模块清单与 PDB 预取
+
+- 新工具 `P3EtlModules.exe` 从 ETLX 读出窗口栈 11 个模块（d3d11, dxcore, dxgkrnl.sys, dxgmms2.sys, flutter_windows, kernel32, kernelbase, ntdll, ntoskrnl, nvwgf2umx, win32u）的 PdbName/Signature/Age（`logs\etl-modules.txt`）。
+- curl 预取 9 个微软 PDB 共 **35,254,272 B** 到 `reports\p3\s1\tools\symcache\<pdb>\<GUID大写N><age>\<pdb>`，收口复核 9 个文件前 24 字节均为 `Microsoft C/C++ MSF 7.00` 且字节数与 Content-Range 一致：ntkrnlmp 11,554,816 / kernelbase 12,570,624 / d3d11 3,338,240 / dxgkrnl 3,026,944 / ntdll 1,929,216 / kernel32 1,069,056 / dxgmms2 806,912 / DXCore 675,840 / win32u 282,624 B。
+- msdl 行为：302 跳 Azure blob（需 `curl -L`）；单连接 9.5–30 KB/s、8 路分块约 180 KB/s；curl `-Z` 多 URL 时 `-r` 是全局选项（必须 `--next` 分隔每段范围，否则拼出重复错位内容）；长连接停在 12 KB 时换新 URL 单段重取。`nvwgf2umx.pdb` 与 `flutter_windows.dll.pdb`（fluxlog key `700A6C4746784832B977375A7747070C`）msdl 均 HTTP 404。
+
+### 107.4 带符号重跑结果
+
+- `P3EtlWindow.exe <etlx> logs\etl-window-step01-sym.txt 1253676 41.5 44.8 1 tools\symcache`（仅本地缓存 + fail-fast `LocalOnlyHandler` 阻断网络 360 次）：`SYM_RESOLVE_DONE sec=0.9`、`SYM_DONE modules=67 sec=0.9`（67 为遍历的模块条目数，工具无条件打印 RESOLVED；实际仅 9 个预取 x64 微软 PDB 缓存命中出函数名）、符号日志 `exc=0`；`WIN_ALLOC cnt=97 bytes=115,302,400 (109.96 MiB) stackless=0` 与无符号版一致；`freedByWinEnd=5.61 MiB freedLater=3.50 MiB stillLiveAtTraceEnd=66.82 MiB`；模块链分布不变（63.84/46.11/5.00/2.09/2.00/2.00/1.00/0.11 MiB）。
+- 函数级归因：58% GPU 链 = `dxgmms2.sys!VIDMM_RECYCLE_RANGE::Commit ← VIDMM_RECYCLE_HEAP::Allocate ← VIDMM_GLOBAL::CommitLocalBackingStore ← dxgkrnl.sys!DxgkCreateAllocation ← win32u!NtGdiDdDDICreateAllocation ← dxcore!D3DKMTCreateAllocation ← d3d11!NDXGI::CDevice::AllocateCB ← nvwgf2umx+偏移`（STACK#1 38.36 MiB n=3 trace 末仍 live；STACK#2 21.38 MiB 走 `VidMmAllocateVirtualMemory ← VIDMM_RECYCLE_BLOCK::Allocate`）；42% Flutter 链 = `ntdll!RtlpHpAllocVirtBlockCommitFirst ← RtlpAllocateHeap ← RtlAllocateHeap ← flutter_windows+0xFE7D17/+0xFE8D64`（16.03/16.02 MiB）、`kernelbase!VirtualAlloc2 ← ntdll!NtAllocateVirtualMemoryEx ← flutter_windows+0x8A3030 链`（3.50/0.50 MiB）、`ntdll!RtlpFindAndCommitPages ← RtlpExtendHeap`（0.98 MiB）；新识别 STACK#10/#11 各 1.00 MiB 线程栈 = `kernel32!CreateThreadStub ← kernelbase!CreateRemoteThreadEx ← ntdll!NtCreateThreadEx ← ntoskrnl!PspCreateThread ← RtlCreateUserStack ← MmAllocateUserStack ← flutter_windows+0xFC1C02 链`。
+- 口径：**微软模块部分符号化**，不是函数级归因完成；`nvwgf2umx`、`flutter_windows.dll` 无 msdl 符号，`app.so` Dart 帧未符号化。
+
+### 107.5 文档同步
+
+- 新增 `docs\handoff-p3-s1-symbols-20270101.md`、`reports\p3\s1\s1-symbols-summary.md`；订正追加到 `docs\handoff-p3-s1-decode-20270101.md`、`reports\p3\s1\s1-decode-summary.md`、`reports\p3\p3-report.md` §13；`AGENTS.md` 坑 348 改写 + 新增坑 349–350 + §7.76。
+
+### 107.6 未验证 / 推断
+
+- 推断：GPU 链为 NVIDIA D3D11 驱动经 `DxgkCreateAllocation` 的 VIDMM 本地 backing store 提交；Flutter 链为引擎堆分配 + 2 条新建线程用户栈；不能定位到 Dart/Flutter 具体对象或函数。
+- 未验证：`app.so` Dart 帧；WSPrivate 驻留页归因；1.2.29 安装版重测 S1；与 S2 的 dCommit 张力（软件渲染下 63.84 MiB GPU 链是否仍现未做对照）。
+
+### 107.7 门禁（控制器亲跑）
+
+- `reports\task51-gate.ps1 -ExpectDesktopTests 2210`（仅文档 + `reports\p3\s1\**`）：RUN_AT=2027-01-02 00:10:48、GATE_VERDICT=PASS、GATE_FAILURES=0、DESKTOP_TESTS=2210（DESKTOP_EXPECTED=2210、DESKTOP_TEST_ATTEMPTS=1、DESKTOP_TEST_RETRY=NONE）、DESKTOP_DELTA=809、CORE_DATA_TESTS=523、CORE_DB_TESTS=238、CORE_DOMAIN_TESTS=110、CORE_SYNC_TESTS=177、五包 analyze 均 VERBATIM、VIOLATIONS=0、OUT_OF_SET=0、PS1_SCANNED=1016、PS1_ASCII_VIOLATIONS=0、SITE_VERSION_CHECK=PASS、HEAD=ad6e28b、AHEAD=0、CACHE_TRIM_RESULT=OK；真源 reports\task51-gate\summary.txt（3820 B，mtime 2027-01-02 00:10:48），控制台 reports\p3\gate-s1symbols-console.txt。
+
+### 107.8 未获授权事项 / 下一棒
+
+- 未做（待用户当轮明确授权）：git add/commit/push/tag、重新打包/发版/站内替换、重跑 `reports\p0-single-instance-verify.ps1`、安装系统软件（WPT/ADK）。
+- 下一棒：1) **待授权** 重新打包含今日页空写修复的新版本 → 安装版复验（切走今日页 `oplog`/`day_log.rev`/`lamport` 不变）→ 跑 `p0-single-instance-verify.ps1` 与全量门禁；2) 可选：1.2.29/软件渲染下重采 ETL 对照 GPU 链是否仍现，消解 S2/S1 张力，或导出 `app.so` Dart 符号；3) 挂账：pagesframe `maps-*.txt`、Android 1.2.29 重建、B137/B138。
+
+## 108. B137-S1c 第三批间距字面量逐点替换（`EdgeInsets.only` + `EdgeInsets.fromLTRB`，44 文件 / 151 字面实参；git 写 = 提交 459e379，已 push 到 origin/main）
+
+### 108.1 本棒范围与授权
+用户当轮指令（逐字）：「授权全部执行」。本批为 B137 间距收敛计划（`docs\b137-spacing-plan.md`）的第三批 S1c：把 `EdgeInsets.only(...)` / `EdgeInsets.fromLTRB(...)` 里的裸数字换成等值常量 `SpacingTokens.xxx`。硬约束照旧：值等替换、界面零变化（N1）；不删文件（N2）；不新增第二个真源（N4）；改 `apps\` 经 worker 子会话（N5）；控制器亲跑全量门禁（N6）。本批**不做**：S2 / S3 / S4（密度轴，需用户签收）/ S5 / S6 / B138。
+
+### 108.2 目标集（worker 实测）
+扫描 `apps\desktop\lib\**` 全部 `.dart`，遮罩注释与字符串后解析 `EdgeInsets.only(` / `EdgeInsets.fromLTRB(` 调用实参，**仅当该调用全部数值实参都落在主阶梯 {4,8,12,16,24,32}** 才纳入；混合、非阶梯、表达式实参一律排除。结果：**44 文件 / 73 个调用点 / 151 处字面实参**（4→xs 23、8→sm 34、12→md 12、16→lg 60、24→xl 20、32→xxl 2）；16 个文件新增 `SpacingTokens` import；**排除 91 个调用点**（59 个含非主阶梯值、28 个含表达式实参、4 个混合）。目标清单与脚本落盘 `.workbuddy-ai\b137-s1c\`（`scan-s1c.ps1` 7,100 B、`transform-s1c.ps1` 4,693 B、`verify-s1c-values.ps1` 13,304 B、`s1c-targets.txt` 16,820 B、`s1c-calls.txt` 20,625 B、`s1c-files.txt` 6,916 B；`.workbuddy-ai\` 未被 git 跟踪、门禁排除）。
+
+### 108.3 替换与验证（worker 子会话 `bg_6ea4c363-3bf3-407d-92e2-817d6d559027`）
+- 定点替换：同文件内按偏移逆序，每次替换前断言原值；写回 UTF-8 无 BOM、保持 LF；每文件恰好增加一行 import（插在既有 import 区末尾）。
+- 独立校验：`verify-s1c-values.ps1` 回读工作树逐处核对替换前后数值相等 ⇒ `FAILURES=0`、`S1C_VERIFY=PASS`。
+- `flutter analyze`：逐字 `No issues found! (ran in 13.1s)`。
+- 受影响测试 12 个文件：`00:47 +84: All tests passed!`。
+- 提交写集 = 44 个 dart 文件（+89 / −73），逐文件点名 `git add`，无其他文件混入。
+
+### 108.4 门禁（控制器亲跑，两次）
+- **首次 FAIL（白名单漏登记）**：`RUN_AT=2027-01-02 14:10:24`、`GATE_VERDICT=FAIL`、`GATE_FAILURES=1`、`FAIL_ITEM=OUT_OF_SET=2`，`OUT_OF_SET_PATH` = `apps/desktop/lib/src/widgets/section_header.dart`（S1c 改了但未登记）与 `docs/b138-font-scale-plan.md`（新文档）；其余项全过（desktop 2210 等）。
+- **修白名单**：控制器改 `reports\task51-gate.ps1`，在 `$patterns` 尾部 `'docs/handoff-release-*')` 前插入：B137-S1c 的 44 个目标文件（逐路径登记，`git diff --name-only` 过滤 `^apps/desktop/lib/src/`）+ B138 模式 `'docs/b138-*', 'docs/handoff-b138-*', 'reports/b138/*'`；AST ParseFile `PARSE_ERRORS=0`、纯 ASCII 重写无 BOM；备份沿用 reports 内既有惯例。
+- **重跑 PASS**：`RUN_AT=2027-01-02 14:24:35`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`SITE_PUBLIC_VERSION=1.2.30`、`HEAD=bda9995`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s1c-rerun-console.txt`。
+
+### 108.5 本轮偏差与新坑
+① 计划表 S1c 写「73 行 / ~40 文件」：本批行数与调用点 73 逐字一致，文件数实测 44（再次验证坑 326：**行数可信、文件数列当估值**）。② 门禁白名单重跑期间不得写任何仓库文件，否则指纹越界或 OUT_OF_SET。③ 新文档（本类 `docs\b138-*`）必须在跑门禁前注册进 `$patterns`，否则即使只读文档也会让整轮 FAIL。
+
+### 108.6 git 写
+提交 = `459e379814bdbb1bbff98b23de677965703c7b53`（`chore(desktop): replace main-ladder edge insets with SpacingTokens (B137-S1c)`），已 push 到 `origin/main`（`bda9995..459e379`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 108.7 下一棒待办
+**B137-S2**（发丝档 0/1/2/3/5，逐处判定「间距 or 豁免」）/ **B137-S3**（例外档 6…36，逐字等值，只减不增）/ **B137-S4 密度轴（需用户签收）** / **B137-S5**（B 类 `SizedBox` 604 行）/ **B137-S6**（冻结测试 + 巡检）/ **B138** 字号阶梯（先 S1 立真源 + 12/13 档）。
+
+### 108.8 真源
+本节 = B137-S1c 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 目标清单 `.workbuddy-ai\b137-s1c\s1c-targets.txt` | 校验脚本 `.workbuddy-ai\b137-s1c\verify-s1c-values.ps1` | 门禁真源 `reports\task51-gate\summary.txt` | 门禁控制台 `reports\release-130\gate-s1c-rerun-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 本棒发布交接 `docs\handoff-release-1.2.30-20270102.md`
+
+## 109. B137-S2 第四批间距字面量逐点替换（发丝档 0/1/2/3/5，41 文件 / 71 处；git 写 = 提交 b002d90，已 push 到 origin/main）
+
+### 109.1 本棒范围与授权
+用户当轮指令（逐字）：「授权全部执行」。本批为 B137 间距收敛计划（`docs\b137-spacing-plan.md`）的第四批 S2：发丝档值集合 {0,1,2,3,5}，逐处判定「间距 → 值等 token」或「非间距/零值 → 豁免」。硬约束：值等替换（N1）、不删文件（N2）、不新增第二个真源（N4）、改 `apps\` 经 worker 子会话（N5）、控制器亲跑全量门禁（N6）、例外档只减不增（N7）。本批不做：S3 / S4（密度轴，需签收）/ S5 / S6 / B138。
+
+### 109.2 目标集（worker 实测，先重扫）
+- 原始盘点（reports\b137\spacing-rows.csv）中 S2 候选 68 行 / 45 文件；因 S1c 插入 import 导致 **51 行行号漂移**，以开工重扫 `.workbuddy-ai\b137-s2\scan-before\` 为准。
+- 68 行全为 EdgeInsets / runSpacing 语义；其中 1 处 `AppTokens.gapCard / 2` 的 `2` 是算术除数（扫描误报）、2 处 `i == 0 ? 0 : _itemGap` 的 0 在条件表达式内不可改写。全文件重扫额外找到 5 处盘点外多行调用，按「不越出 68 行范围」原则排除并记录。
+- 最终目标：**41 文件 / 71 处替换** = 70 处值等 token（1→hairline 10、2→micro 44、3→microTight 13、5→microFine 3）+ 1 处整调用零值（`goal_blueprint_matrix.dart:569` `const EdgeInsets.only(left: 0)` → `EdgeInsets.zero`）；12 个文件新增 `SpacingTokens` import；**0 个新 token**（`spacing_tokens.dart` 与 HEAD 字节一致）。
+- 保留裸数字 6 行 / 8 处，逐条写入 `design-demos\TOKENS.md` §3.4 豁免表（该目录被 `.gitignore:59` 忽略、不入 git）：5 行裸 `0`（`mobile_sync_tab.dart:893`、`priority_chips.dart:89`、`app_top_bar.dart:175`、`learning_study_body_markdown.dart:494/522`）+ 1 行算术除数 `2`（`section_card.dart:86`）。
+
+### 109.3 替换与验证（worker 子会话 `bg_3f0764f1-a48a-4121-92a3-3bf94b6948c1`）
+- 定点偏移替换（同文件逆序、断言原值）；脚本与产物在 `.workbuddy-ai\b137-s2\`（`scan-s2.ps1`、`s2-targets.txt`、`s2-zero-targets.txt`、`transform-s2.ps1`、`s2-transform-report.txt`、`verify-s2.ps1`、`s2-verify-output.txt`、`s2-report.md`、`s2-tables.md` 等，纯 ASCII/CRLF/无 BOM，`.workbuddy-ai\` 未被 git 跟踪）。
+- 独立校验 `verify-s2.ps1`：HEAD 精确重建 + import 规则 + N1 值相等 + 范围 + 扫描复跑 + TOKENS 内容 ⇒ `FAILURES=0`、`S2_VERIFY=PASS`。
+- 扫描复跑：`A_ROWS 203→167`、`ROWS_TOTAL 807→771`，S2 行 **68→6（DROP=62 ≥ 25 达标）**，`{0,1,2,3,5}` 值出现 **79→8**（0=7、2=1，1/3/5=0）。
+- `flutter analyze`：逐字 `No issues found! (ran in 10.1s)`；9 个受影响测试文件：`+41: All tests passed!`。
+- 提交写集 = 41 个 dart 文件（+74 / −62），逐文件点名 `git add`，无其他文件混入；`design-demos\TOKENS.md` 因被 git 忽略仅在磁盘。
+
+### 109.4 门禁（控制器亲跑）
+- 写集登记：`reports\task51-gate.ps1` 的 `$patterns` 补登 S2 改动中 5 个尚未在册的文件（`export_pdf.dart`、`reminder_checkboxes.dart`、`goal_blueprint_band.dart`、`learning_rail_panels.dart`、`slot_range_dialog.dart`），插在 `$patterns` 闭合括号前（AST ParseFile `PARSE_ERRORS=0`，纯 ASCII 重写，文件 145,111 B / 2627 行）；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 14:53:30`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`、`DESKTOP_TEST_ATTEMPTS=1`、`DESKTOP_TEST_RETRY=NONE`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`GATE_EXCLUDED=8`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=459e379`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s2-console.txt`。
+
+### 109.5 偏差与新坑
+① 盘点 CSV 行号在 S1c 插入 import 后漂移 51 行 ⇒ 再一次证明必须开工重扫。② 行级扫描器会漏掉多行 `EdgeInsets.*` 调用 ⇒ 整文件解析器找到 5 处盘点外命中，需按批次白名单截断避免越界。③ `design-demos/` 被 `.gitignore:59` 整体忽略且不在 HEAD ⇒ 校验脚本不能靠 `git status` 判断其改动，要直接读盘校验内容。④ 该目录里 `TOKENS.md` 的豁免表更新只在磁盘、不入库。
+
+### 109.6 git 写
+提交 = `b002d90`（`chore(desktop): replace hairline spacing literals with SpacingTokens (B137-S2)`），已 push 到 `origin/main`（`459e379..b002d90`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 109.7 下一棒待办
+**B137-S3**（例外档 6/7/9/10/11/13/14/18/20/26/30/36，逐字等值）/ **B137-S4 密度轴（需用户签收）** / **B137-S5**（B 类 `SizedBox` 604 行）/ **B137-S6**（冻结测试 + 巡检）/ **B138** 字号阶梯。
+
+### 109.8 真源
+本节 = B137-S2 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s2\s2-report.md` | 校验 `.workbuddy-ai\b137-s2\verify-s2-output.txt` | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s2-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart`
+
+## 110. B137-S3 第五批间距字面量逐点替换（例外档 6…36，61 文件 / 182 处；git 写 = 提交 78fc4c4，已 push 到 origin/main）
+
+### 110.1 本棒范围与授权
+用户当轮指令（逐字）：「授权全部执行」。B137 间距收敛计划第五批 S3：把例外档值集合 {6,7,9,10,11,13,14,18,20,26,30,36} 的裸字面实参换成等值 `SpacingTokens` 常量（逐字等值 N1，不新增常量 N7，不删文件 N2，不新增真源 N4，worker 实施 N5，控制器亲跑门禁 N6）。不做：22（密度轴，S4 需签收）、0/1/2/3/5（S2 已处理）、B 类 `SizedBox`（S5）、S6、B138。
+
+### 110.2 目标集（worker 实测，重扫取基线）
+- 开工重扫（`.workbuddy-ai\b137-s3\scan-before\`）：A_ROWS=167、A_FILES=68；A 类值分布 0=7、2=1、4=11、6=76、7=8、8=18、9=4、10=57、11=2、12=23、13=2、14=10、16=13、18=11、20=6、22=1、24=3、26=4、30=1、36=1。
+- S3 白名单 = A 类且值含目标集合的行：**148 行 / 61 文件 / 182 处**（计划表「约 155 行 / 70 文件」为估值，实测 148 行 / 61 文件）。
+- 映射与计数：fine=6（76）、fineTight=7（8）、fineWide=9（4）、snug=10（57）、snugTight=11（2）、snugFine=13（2）、snugWide=14（10）、loose=18（11）、looseWide=20（6）、wide=26（4）、wider=30（1）、widest=36（1），合计 182。
+- 11 个文件新增 `spacing_tokens.dart` import：`mobile_update_sheet.dart`、`gantt_chart.dart`、`goal_month_review.dart`、`habit_completion_chart.dart`、`add_learning_plan_dialog.dart`、`learning_button_style.dart`、`learning_study_body_markdown.dart`、`project_domain_stats_panel.dart`、`quote_banner.dart`、`ledger_paper.dart`、`tool_rail.dart`。
+- 0 个新 token（`spacing_tokens.dart` 与 HEAD 字节一致）；0 处豁免（`design-demos\TOKENS.md` 未改）。
+
+### 110.3 替换与验证（worker 子会话 `bg_a335a891-bec3-4aa2-9d0a-2c897de79ab7`）
+- 偏移定点替换（同文件逆序、断言原值）；脚本与产物在 `.workbuddy-ai\b137-s3\`（`scan-s3.ps1`、`build-targets-s3.ps1`、`transform-s3.ps1`、`verify-s3.ps1`、`s3-targets.txt` 183 行、`s3-transform-report.txt` 182 行全 OK、`s3-report.md` 34,600 B、`s3-replacement-table.md`、`scan-before/`、`scan-after/`；纯 ASCII/CRLF/无 BOM）。
+- 独立校验 `verify-s3.ps1`：HEAD 重建 + import 规则 + N1 值等 + 范围 + 扫描复跑 ⇒ `S3_ROWS_BEFORE=148`、`S3_ROWS_AFTER=0`、`DROP=148`、`FAILURES=0`、`S3_VERIFY=PASS`。
+- 扫描复跑：`A_ROWS 167→57`、`A_FILES 68→42`、`ROWS_TOTAL 771→661`、`B_ROWS 604→604`；S3 的 12 个值改后全部为 0；非本批值（0/2/4/8/12/16/22/24）计数不变。
+- `flutter analyze`：逐字 `No issues found! (ran in 7.2s)`；10 个受影响测试文件：`00:12 +58: All tests passed!`（另有补充复跑 +27、+8 均通过）。
+- 提交写集 = 61 个 dart 文件（+159 / −148），逐文件点名 `git add`。
+
+### 110.4 门禁（控制器亲跑）
+- 写集登记：`reports\task51-gate.ps1` 的 `$patterns` 补登 S3 改动中 5 个尚未在册的文件（插在闭合括号前；`PARSE_ERRORS=0`，纯 ASCII 重写；文件 2635 行）；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 15:13:52`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=b002d90`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s3-console.txt`。
+
+### 110.5 偏差与观察
+① 计划表行数/文件数是估值（148 行、61 文件 vs 约 155 行、70 文件）。② S3 收编后 A 类仍剩 57 行 / 42 文件：其中 4/8/12/16/24 主阶梯残值来自 S1b/S1c 当初整条排除的混合调用（另派 S3b 补收），0/2 为 S2 豁免，22 为密度轴（S4 签收）。
+
+### 110.6 git 写
+提交 = `78fc4c4`（`chore(desktop): replace exception-tier spacing literals with SpacingTokens (B137-S3)`），已 push 到 `origin/main`（`b002d90..78fc4c4`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 110.7 下一棒待办
+**B137-S3b**（主阶梯残值 4/8/12/16/24 补收）/ **B137-S4 密度轴（需用户签收）** / **B137-S5**（B 类 `SizedBox` 604 行）/ **B137-S6**（冻结测试 + 巡检）/ **B138** 字号阶梯（S1 立真源 + 12/13 档）。
+
+### 110.8 真源
+本节 = B137-S3 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s3\s3-report.md` | 校验 `.workbuddy-ai\b137-s3\s3-verify-output.txt` | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s3-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart`
+
+## 111. B137-S3b 主阶梯残值补收（A 类值 ∈ {4,8,12,16,24,32}，43 文件 / 84 处；git 写 = 提交 73dd155，已 push 到 origin/main）
+
+### 111.1 本棒范围与授权
+用户「授权全部执行」覆盖 B137 剩余批次（S1c/S2/S3/S5/S6）与 B138 实施；S3b 是 S3 收编后发现主阶梯残值的补收批，授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_dcbceb0d-681b-4c4a-b479-e588e1f3dece`；S4（密度轴对齐，值 22）需用户签收，不在本批。
+
+### 111.2 目标集（worker 实测，重扫取基线）
+- 改前扫描：`FILES_SCANNED=198 ROWS_TOTAL=661 A_ROWS=57 A_FILES=42 B_ROWS=604 B_FILES=102 BSP_ROWS=479`。
+- A 类残余主阶梯字面量出现 68 处（4=11、8=18、12=23、16=13、24=3、32=0），来自 S1b/S1c 当初整条排除的混合调用（`EdgeInsets.fromLTRB` 15、`EdgeInsets.only` 8、`EdgeInsets.symmetric` 34 等）。
+- 全解析器另发现 8 个跨行混合调用（含 16 个字面量）并纳入。
+
+### 111.3 替换与验证（worker 子会话 `bg_dcbceb0d-681b-4c4a-b479-e588e1f3dece`）
+- 改动：43 个文件 / 84 处替换（4→xs 14、8→sm 22、12→md 23、16→lg 22、24→xl 3）。
+- 新增 import 2 处：`mobile/mobile_bottom_bar.dart`、`widgets/shell/ledger_shell.dart`；新增 token 0（`spacing_tokens.dart` 与 HEAD 字节一致，22 常量不变）；新增豁免 0。
+- 扫描：`A_ROWS 57 -> 7`、`A_FILES 42 -> 6`、`ROWS_TOTAL 661 -> 611`、`B_ROWS 604` 不变；主阶梯字面量出现 68 → 0；改后 A 类只剩 `0=7, 2=1, 22=1`（0/2 为 S2 豁免口径；22 属密度轴 S4 待签收）。全解析器重扫 `TOKEN_TARGETS=0`。
+- 独立校验：`verify-s3b.ps1`（纯 ASCII/CRLF/无 BOM，15,031 字节）→ `FAILURES=0`、`S3B_VERIFY=PASS`；逐处 N1 值等、从 HEAD 重建逐字比对、清单外零变动。
+- `flutter analyze`：`No issues found! (ran in 8.7s)`（exit 0，逐字）。
+- `flutter test`：12 个受影响测试文件 → `00:21 +72: All tests passed!`（exit 0；基线不变，2210）。
+- 未改动：`apps/desktop/lib/src/theme/spacing_tokens.dart`、`design-demos/TOKENS.md`、`apps/desktop/test/**`、`pubspec*`、`AGENTS.md`、`docs/**`、`reports/**`。
+- 产物：`.workbuddy-ai\b137-s3b\`（`s3b-report.md`、`verify-s3b.ps1`、`s3b-verify-output.txt`、`scan-after\`、`rescan-after\`）。
+
+### 111.4 门禁（控制器亲跑）
+- 写集登记：S3b 的 43 个改动文件经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`MISSING=0`），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 15:30:40`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`）、`DESKTOP_ANALYZE=VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=78fc4c4`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s3b-console.txt`（后台任务 `bg_e428665f-4da4-4540-8a6d-c11ff45570d2`，15:21:00 启动，15:30:40 出结果）。
+
+### 111.5 偏差与观察
+① S3b 本不在 B137 计划表的分批内，是 S3 收编后按实测残余单立的补收批；计划表行数为估值，本批实测 43 文件 / 84 处。② 门禁运行期间严禁写仓库文件（本轮遵守，控制台落盘在启动前重定向）。③ `git add` 仍按 `git status --porcelain -uall` 过滤 `^ M apps/desktop/lib` 逐文件点名，未使用 `-A`/`.`；`AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs 未混入产品 commit。
+
+### 111.6 git 写
+提交 = `73dd155`（`chore(desktop): replace remaining main-ladder spacing literals with SpacingTokens (B137-S3b)`，43 files changed, 71 insertions(+), 69 deletions(-)），已 push 到 `origin/main`（`78fc4c4..73dd155`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 111.7 下一棒待办
+**B137-S5**（B 类 `SizedBox` 604 行 / 102 文件：S5a `SizedBox(height ≤ 48)` 479 行 / 92 文件逐处判别 spacer vs 控件，S5b 125 行 / 53 文件不收编登记留案到 `design-demos\TOKENS.md` §3.4）/ **B137-S6**（冻结测试 + 巡检固化 + 门禁期望上调 2210→2210+K）/ **B137-S4**（密度轴，需用户签收）/ **B138** 字号阶梯（S1 立真源 + 12/13 档，S2/S3/S5）/ B136 观感三项（需用户肉眼签收）。
+
+### 111.8 真源
+本节 = B137-S3b 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s3b\s3b-report.md` | 校验 `.workbuddy-ai\b137-s3b\s3b-verify-output.txt` | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s3b-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 提交消息 `reports\release-130\commit-message-b137-s3b.txt`
+
+## 112. B137-S5 B 类 `SizedBox` 尺寸字面量收编与留案（S5a 93 文件 / 480 处等值替换；S5b 125 行 / 53 文件留案；git 写 = 提交 26b0b71，已 push 到 origin/main）
+
+### 112.1 本棒范围与授权
+用户「授权全部执行」覆盖 B137 剩余批次（S1c/S2/S3/S5/S6）与 B138 实施；本批 = B137-S5（间距阶梯收尾：B 类 `SizedBox` spacer/控件判别 + 尺寸轴留案），授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_d61c639a-6cad-4c50-93b8-424e36256bb0`。S4（密度轴对齐，值 22）需用户签收，不在本批。
+
+### 112.2 目标集（worker 实测，重扫取基线）
+- 改前扫描：`FILES_SCANNED=198 ROWS_TOTAL=611 A_ROWS=7 A_FILES=6 B_ROWS=604 B_FILES=102 BSP_ROWS=479`。
+- 479 处 B-spacer 全部单行、单参数 `SizedBox(height: n)`、无 `child`、无 `width`（其中 5 处 `pw.SizedBox`）；值全部落在既有 22 常量值集合（1,2,3,4,5,6,8,9,10,12,14,16,18,20,24）。
+- 全量括号平衡解析器另检出：480 个无 child 的 `height ≤ 48` 调用（含 `todo_rail_panel.dart:232-235` 跨行带 `key` 的 `height: 6`），22 处带 `child` 的 `height ≤ 48`（控件尺寸，留案），以及 `width` / `height > 48` 的 S5b 集合。
+- 判别结论：480 处无 child 纯 spacer 全部落入 Column / ListView / children 列表 / `_HeaderRow` 行包装器 / PDF widgets 列表 → 判为纯间隔；带 `child` 22 处属控件尺寸不收编。
+
+### 112.3 替换与验证（worker 子会话 `bg_d61c639a-6cad-4c50-93b8-424e36256bb0`）
+- 改动：93 个文件 / 480 处数字字面量等值替换为 `SpacingTokens.*`（只替换数字，保留 `const`/`key`/`pw.` 原结构；LF、无 BOM）；新增 import 13 处（在最后一个 import 后追加相对前缀 `theme/spacing_tokens.dart`）；新增 token 0（`spacing_tokens.dart` 与 HEAD 字节等价，22 常量不变）；新增豁免 0。
+- 特殊项：`widgets/timeline/todo_rail_panel.dart:232-235` 跨行带 key 的纯间隔 `height: 6` → `SpacingTokens.fine`；`export/export_pdf.dart:79/83/92/108/110` 5 处 `pw.SizedBox` 同规则替换。
+- S5b 留案：扫描器 125 行 / 53 文件（`width` + `height > 48`）不收编，按文件汇总登记到 `design-demos\TOKENS.md` §3.4（另附全解析器 174 处 / 68 文件含 50 处跨行 `width`、`height>48` 4 处作补充说明；该文件磁盘现状 UTF-8 无 BOM + LF，沿用既有行尾，被 `.gitignore` 忽略不入 git）；S5a 22 处带 child 控件尺寸留案表同节登记。
+- 扫描前后：`ROWS_TOTAL 611 -> 132`、`B_ROWS 604 -> 125`、`BSP_ROWS 479 -> 0`、`A_ROWS 7` 不变、`B width 124` 不变、`B height 480 -> 1`（仅 `mobile_todo_tab.dart:43` h120）；全解析器重扫无 child 且 `height≤48` 残余 = 0。
+- 独立校验：`verify-s5.ps1`（ASCII/CRLF/无 BOM）→ `FAILURES=0`、`S5_VERIFY=PASS`（exit 0）：480 处值→token 等值映射与分布、93 文件按 HEAD+替换+import 逐字节重建、改动集合 == 目标集合、无未使用 `spacing_tokens.dart` import、暂存区为空。
+- `flutter analyze`：`No issues found! (ran in 10.6s)`（exit 0，逐字）。
+- `flutter test`：18 个受影响测试文件 → `00:35 +137: All tests passed!`（exit 0；基线不变，2210）。
+- 未改动：`apps/desktop/lib/src/theme/spacing_tokens.dart`、`apps/desktop/test/**`、`pubspec*`、`AGENTS.md`、`docs/**`、`reports/**`；未 commit/push/tag、未抬版本。
+- 产物：`.workbuddy-ai\b137-s5\`（`s5-report.md`、`build-targets-s5.ps1`、`transform-s5.ps1`、`verify-s5.ps1`、`s5-targets.txt`、`s5-transform-report.txt`、`s5-verify-output.txt`、`scan-before\`、`scan-after\`、`rescan-after\`；`dbg.ps1` 为调试遗留未删）。
+
+### 112.4 门禁（控制器亲跑）
+- 写集登记：S5 的 93 个改动文件经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`MISSING=0`，`$patterns` 共 1061 条），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 15:54:49`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2210`（`DESKTOP_EXPECTED=2210`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=73dd155`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s5-console.txt`（后台任务 `bg_055038a6-de07-4355-920a-78a5f699d4ef`，15:45:45 启动，15:54:49 出结果）。
+
+### 112.5 偏差与观察
+① `todo_rail_panel.dart:232` 跨行带 key 无 child 的 `SizedBox(height: 6)` 判为纯 spacer 并纳入（值等、保留 key/const），已写入 verify 期望。② `TOKENS.md` 磁盘现状为 UTF-8 无 BOM 纯 LF（CR=0），按保留既有行尾沿用 LF，未整文件转 CRLF。③ S5b 留案口径以扫描器 125 行 / 53 文件为主，全解析器 174 处 / 68 文件作补充说明写入文档。④ 计划表行数/文件数为估值，本批实测 93 文件 / 480 处（S5b 125 行 / 53 文件）；全解析器覆盖高出扫描器（480 vs 479）。⑤ 门禁运行期间未写任何仓库文件；git add 仍逐文件点名（93 个），未使用 `-A`/`.`；`AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs 未混入产品 commit。
+
+### 112.6 git 写
+提交 = `26b0b71`（`chore(desktop): replace B-class SizedBox spacers with SpacingTokens (B137-S5)`，93 files changed, 493 insertions(+), 480 deletions(-)），已 push 到 `origin/main`（`73dd155..26b0b71`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 112.7 下一棒待办
+**B137-S6**（冻结测试 `apps\desktop\test\b137_spacing_tokens_test.dart` 断言 22 常量值 + 巡检固化 A 类裸字面量 = 0/仅豁免 + 门禁期望上调 2210→2210+K）/ **B137-S4**（密度轴，需用户签收）/ **B138** 字号阶梯（S1 立真源 + 12/13 档，S2/S3/S5）/ B136 观感三项（需用户肉眼签收）。
+
+### 112.8 真源
+本节 = B137-S5 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s5\s5-report.md` | 校验 `.workbuddy-ai\b137-s5\s5-verify-output.txt` | 留案表 `design-demos\TOKENS.md` §3.4 | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s5-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 提交消息 `reports\release-130\commit-message-b137-s5.txt`
+
+## 113. B137-S6 冻结测试与防回潮巡检固化（新增 `apps/desktop/test/b137_spacing_tokens_test.dart`，K=9；门禁期望 2210→2219；git 写 = 提交 508d0d1，已 push 到 origin/main）
+
+### 113.1 本棒范围与授权
+用户「授权全部执行」覆盖 B137 剩余批次（S1c/S2/S3/S5/S6）与 B138 实施；本批 = B137-S6（冻结 22 个 `SpacingTokens` 常量 + 巡检固化防回潮），授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_2fbb12c5-4526-4dd4-8f81-4f42f12c16b9`。本批不改 `lib/**`（0 处源码改动），只新增测试；S4（密度轴）需用户签收不在本批。
+
+### 113.2 交付物与断言点（worker 实测）
+- 新增 `apps/desktop/test/b137_spacing_tokens_test.dart`（38,588 bytes，无 BOM，0 CR，1183 LF；9 个 `test()`）：
+  - T1/T2：冻结 `SpacingTokens` 22 个常量的名字与精确 double 值（主阶梯 6 个 + 例外档 16 个）。
+  - T3：源文恰好包含 22 个 `static const double` 声明（无 0/22 之外的常量）。
+  - T4：行级口径复刻扫描器，A 类白名单锁定 7 行 / 6 文件（`mobile/mobile_sync_tab.dart:893` 值 0、`widgets/priority_chips.dart:89` 值 0、`widgets/section_card.dart:86` 值 2 除数、`widgets/learning/learning_study_body_markdown.dart:495/523` 值 0、`widgets/shell/app_top_bar.dart:175` 值 0、`widgets/shell/ledger_shell.dart:148` 值 22 密度轴待签收）。
+  - T5：跨行 + 括号平衡解析 `EdgeInsets.all/symmetric/only/fromLTRB` 裸字面实参，白名单 18 处，并断言都不在主阶梯 {4,8,12,16,24,32} 内。
+  - T6：屏蔽注释与字符串后跨行扫描 7 个间距关键字，命中 0 处。
+  - T7：S5a 回归闸门——无 child、无 width 且 `height ≤ 48` 的 `SizedBox(height: 裸字面)` 为 0 处。
+  - T8：全解析器锁定 `SizedBox(height: 裸字面)` 白名单 26 处（1 处无 child 的 h120 + 3 处带 child 且 >48 + 22 处带 child 且 ≤48，即 S5a 控件尺寸留案）。
+  - T9：B 类行级基线——`SizedBox.width` 124 行、`SizedBox.height > 48` 仅 1 行（`mobile/mobile_todo_tab.dart:43` 的 h120）。
+- 复扫（与改前一致，本批未改源码）：`FILES_SCANNED=198 ROWS_TOTAL=132 A_ROWS=7 A_FILES=6 B_ROWS=125 B_FILES=53 BSP_ROWS=0`。
+- 产物：`.workbuddy-ai\b137-s6\`（`s6-report.md`、`scan-s6.ps1`（5,895 bytes，ASCII，BOM=False，CR=146/LF=146）、`scan-baseline\`、`scan-after\`）。
+
+### 113.3 验证（worker 实跑）
+- `flutter analyze`：逐字 `No issues found! (ran in 17.1s)`（exit 0）。
+- 新测试单独：`flutter test test/b137_spacing_tokens_test.dart --reporter compact` → `00:29 +9: All tests passed!`（exit 0）。
+- 相关子集：`test/theme_tokens_test.dart test/b136_visual_tokens_test.dart test/b135_w2_tokens_test.dart` → `00:23 +21: All tests passed!`（exit 0；该次运行在最终仅改测试头注释之前，其后复跑 analyze 与新测试并通过）。
+- 工作区：暂存区为空；`apps/desktop/lib/**` 零改动；本批新增仅测试文件（控制器提交）与 `.workbuddy-ai/b137-s6/**`；控制器资产未触碰。
+
+### 113.4 门禁（控制器亲跑）
+- 写集登记：新测试文件 `apps/desktop/test/b137_spacing_tokens_test.dart` 经比对已被 `reports\task51-gate.ps1` 的 `$patterns` 既有通配覆盖（`HIT=True`，无需补登；`$patterns` 1061 条，文件未改）。
+- 期望上调：`-ExpectDesktopTests 2210` → **`2219`**（2210 + K，K=9）。
+- 全量门禁：`RUN_AT=2027-01-02 16:25:23`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2219`（`DESKTOP_EXPECTED=2219`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=26b0b71`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s6-console.txt`（后台任务 `bg_d3e7b7de-397f-43db-8df8-b23575de6752`，16:12:14 启动，16:25:23 出结果）。
+
+### 113.5 偏差与观察（重要发现）
+① **行级扫描器漏检 14 处多行 `EdgeInsets` 裸字面实参**（S2/S3 未收编）：`today_page.dart:680/681`（10/10）、`:1124`（3）、`calendar_month_view.dart:1191/1192`（3/1）、`contact_event_settings_panel.dart:226/227`（6/6）、`global_search_dialog.dart:430`（2）、`goal_blueprint_matrix.dart:228`（11）、`goal_split_dialog.dart:217/218`（10/2）、`shell/nav_rail.dart:662/784`（7，合并计数 2），共 13 处例外档 + 1 处 0（`shell/ledger_paper.dart:94`，S2 豁免）。本批写集禁改 `lib/**`，已在 T5 白名单锁定；另立 S3c 补收（见 §113.7）。② 表达式实参（`AppTokens.gapCard / 2`、三元、`viewInsets.bottom + 16` 等）按 S2/S3b 留案被 T5 排除，只在 T4 行级白名单锁定。③ 门禁运行期间未写任何仓库文件；S6 产品提交仅 1 文件（逐文件点名 add），`AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs 未混入。④ 测试头注释曾有计数表述不准确，已修正并复跑通过。
+
+### 113.6 git 写
+提交 = `508d0d1`（`test(desktop): freeze SpacingTokens constants and guard spacing literal regressions (B137-S6)`，1 file changed, 1183 insertions(+)），已 push 到 `origin/main`（`26b0b71..508d0d1`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 113.7 下一棒待办
+**B137-S3c**（补收 13 处漏检例外档多行 `EdgeInsets` 裸字面，并收紧 T5 白名单）/ **B137-S4**（密度轴，需用户签收）/ **B138** 字号阶梯（S1 立真源 + 12/13 档，S2/S3/S5；门禁期望现为 2219）/ B136 观感三项（需用户肉眼签收）。
+
+### 113.8 真源
+本节 = B137-S6 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s6\s6-report.md` | 冻结测试 `apps\desktop\test\b137_spacing_tokens_test.dart` | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s6-console.txt` | 间距 token `apps\desktop\lib\src\theme\spacing_tokens.dart` | 提交消息 `reports\release-130\commit-message-b137-s6.txt`
+
+## 114. B137-S3c 多行 `EdgeInsets` 漏检补收（7 文件 / 13 处等值替换 + 冻结测试白名单 18→5；git 写 = 提交 9f40c44，已 push 到 origin/main）
+
+### 114.1 本棒范围与授权
+用户「授权全部执行」覆盖 B137 剩余批次（S1c/S2/S3/S5/S6）与 B138 实施；S3c 是 S6 跨行解析新发现的行扫描器漏检项的补收批，授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_8d67b336-6991-4983-b324-8ac160bef309`。S4（密度轴）需用户签收，不在本批。
+
+### 114.2 目标集（worker 实测，重扫取基线）
+- 改前基线（与 S6 一致）：`FILES_SCANNED=198 ROWS_TOTAL=132 A_ROWS=7 A_FILES=6 B_ROWS=125 B_FILES=53 BSP_ROWS=0`。
+- S6 的 T5 跨行解析器发现的行级扫描器漏检 14 处多行 `EdgeInsets` 裸字面实参，其中 13 处为例外档（值 10×3、3×2、7×2、6×2、2×2、1×1、11×1）可收编；另 1 处为 `shell/ledger_paper.dart:94` 的 0（S2 豁免口径，不动）。
+- 目标构造脚本 `build-targets-s3c.ps1` 从磁盘重推恰好 13 个目标 / 7 文件，并检出 5 个保留裸字面（与 T5 剩余白名单一致）。
+
+### 114.3 替换与验证（worker 子会话 `bg_8d67b336-6991-4983-b324-8ac160bef309`）
+- 改动：7 个 lib 文件 / 13 处等值替换（跨行 `EdgeInsets.symmetric` 裸字面实参 → 既有 `SpacingTokens` 常量；import 新增 0，7 个文件均已 import `spacing_tokens.dart`）：
+  - `pages/today_page.dart`：3 处（10→`snug`×2，3→`microTight`）
+  - `widgets/calendar_month_view.dart`：2 处（3→`microTight`，1→`hairline`）
+  - `widgets/contact_event_settings_panel.dart`：2 处（6→`fine`×2）
+  - `widgets/global_search_dialog.dart`：1 处（2→`micro`）
+  - `widgets/goal_blueprint_matrix.dart`：1 处（11→`snugTight`）
+  - `widgets/goals/goal_split_dialog.dart`：2 处（10→`snug`，2→`micro`）
+  - `widgets/shell/nav_rail.dart`：2 处（7→`fineTight`×2）
+- 冻结测试同步收紧：`apps/desktop/test/b137_spacing_tokens_test.dart` 的 T5 白名单 18 → 5（保留 `mobile/mobile_sync_tab.dart:893`、`widgets/priority_chips.dart:89`、`widgets/shell/app_top_bar.dart:175`、`widgets/shell/ledger_shell.dart:148`、`widgets/shell/ledger_paper.dart:94`），断言 18→5，测试名与注释同步；未放宽其它断言。
+- 新增 token 0（`spacing_tokens.dart` 与 HEAD 字节一致，22 常量不变）；新增豁免 0。
+- 扫描：行级扫描器前后一致（`FILES_SCANNED=198 ROWS_TOTAL=132 A_ROWS=7 A_FILES=6 B_ROWS=125 B_FILES=53`）；全解析器重扫 `TOKEN_TARGETS=0`、`KEEP_LITERALS=5`。
+- 独立校验：`verify-s3c.ps1`（ASCII/CRLF/无 BOM）→ `FAILURES=0`、`S3C_VERIFY=PASS`（exit 0）：13 处签名逐一对上审计清单、从 HEAD 逐字节重建 7 文件、`APPLIED|TOKEN=13|IMPORTS_ADDED=0`、lib 改动 7 / 测试改动 1、无越界改动、暂存区为空、无未用 import、`reports/task51-gate.ps1` mtime 早于本批锚点（SHA256 `18794C76...82EA3`）。
+- `flutter analyze`：逐字 `No issues found! (ran in 9.8s)`（exit 0）。
+- `flutter test`：`test/b137_spacing_tokens_test.dart` → `+9: All tests passed!`；相关子集（`theme_tokens_test.dart`、`b136_visual_tokens_test.dart`、`b135_w2_tokens_test.dart`）→ `+21: All tests passed!`。
+- 未改动：`spacing_tokens.dart`、`pubspec*`、`AGENTS.md`、`docs/**`、`reports/**`；未 commit/push/tag、未抬版本。
+- 产物：`.workbuddy-ai\b137-s3c\`（`s3c-report.md`、`scan-s3c.ps1`、`build-targets-s3c.ps1`、`transform-s3c.ps1`、`verify-s3c.ps1`、`s3c-targets.txt`、`s3c-review-before.txt`、`s3c-transform-report.txt`、`s3c-verify-output.txt`、`s3c-analyze-output.txt`、`s3c-test-output.txt`、`s3c-subset-output.txt`、`scan-before\`、`scan-after\`、`rescan-after\`）。
+- 偏差已修正：① `verify-s3c.ps1` 初版范围判定含 `-like '*.ps1'` 误报 `.workbuddy-ai/` 未跟踪脚本 27 条，改为仅限 `apps/`、`packages/`、`reports/`、`tools/`、`design-demos/`、`pubspec*` 后重跑通过；② `reports/` 被 `.gitignore` 忽略、gate 脚本不在 HEAD，改用 mtime 早于批次锚点 + SHA256 证明未改动。
+
+### 114.4 门禁（控制器亲跑）
+- 写集登记：S3c 的 8 个改动文件（7 lib + 1 测试）经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`MISSING=0`），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 16:43:05`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2219`（`DESKTOP_EXPECTED=2219`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=508d0d1`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-s3c-console.txt`（后台任务 `bg_d7b392a3-137e-4a31-9955-9d34b94c1bdc`，16:34:25 启动，16:43:05 出结果）。
+
+### 114.5 偏差与观察
+① 本批属 S3 漏检补收，计划表无此批；实测 7 文件 / 13 处（均为例外档，1 处 0 保留）。② 行级扫描器前后不变（它本就漏检这些跨行书写），T5 跨行解析是唯一能锁住它们的闸门；收紧后白名单只剩 5 处（4 处行级已知 0/22 + 1 处跨行 0）。③ 门禁运行期间未写任何仓库文件；产品提交逐文件点名 8 个文件，未混入 `AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs。
+
+### 114.6 git 写
+提交 = `9f40c44`（`chore(desktop): collect multi-line EdgeInsets spacing literals missed by line scanner (B137-S3c)`，8 files changed, 26 insertions(+), 128 deletions(-)），已 push 到 `origin/main`（`508d0d1..9f40c44`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 114.7 下一棒待办
+**B138** 字号阶梯（计划 `docs\b138-font-scale-plan.md`；S1 立真源 + 值 12/13 128 处 / 48 文件 → S2 其余主阶梯 95 处 / 41 文件 → S3 例外档 110 处 / 30 文件 → S4 B 类 4 处需用户签收 → S5 冻结测试 + 巡检 + 门禁期望上调；门禁期望现为 2219）/ **B137-S4**（密度轴，需用户签收）/ B136 观感三项（需用户肉眼签收）。
+
+### 114.8 真源
+本节 = B137-S3c 的权威记录 | 计划 `docs\b137-spacing-plan.md` | 报告 `.workbuddy-ai\b137-s3c\s3c-report.md` | 校验 `.workbuddy-ai\b137-s3c\s3c-verify-output.txt` | 冻结测试 `apps\desktop\test\b137_spacing_tokens_test.dart` | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-s3c-console.txt` | 提交消息 `reports\release-130\commit-message-b137-s3c.txt`
+
+## 115. B138-S1 字号阶梯真源（`AppFonts` 17 令牌）+ 值 12/13 全量等值替换（48 文件 / 128 处；git 写 = 提交 0c3799e，已 push 到 origin/main）
+
+### 115.1 本棒范围与授权
+用户「授权全部执行」覆盖 B138 实施（S1/S2/S3/S5；S4 需用户签收不在授权内）；本批 = B138-S1（立真源 + 最高频主阶梯档 12/13），授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_f10f39aa-2429-460f-b3e3-78e307050387`。计划 `docs\b138-font-scale-plan.md`；N1 不改渲染值、N4 不新增第二个真源、N7 例外只在建表期一次性登记。
+
+### 115.2 真源与目标集（worker 实测，重扫取基线）
+- 改前基线（重扫与计划快照一致）：`FILES_SCANNED=198`、`CSV_ROWS_TOTAL=397`、`DIRECT_FONTSIZE_ROWS=272`、`DIRECT_LITERAL_ROWS=213`、`DIRECT_NONLITERAL_ROWS=59`、`INDIRECT_LITERAL_ROWS=125`、`LITERAL_ROWS_TOTAL=338`、`A_LITERAL=333 B_LITERAL=4 E_LITERAL=1`。
+- S1 目标 = 值 12（73 处 / 37 文件）+ 13（55 处 / 28 文件），实测 128 行 / 48 文件（直接 `fontSize:` 94、间接 helper 调用 33、helper 默认参数 1），与计划一致；15 个文件需补 `app_fonts.dart` import。
+- 真源落地：`apps/desktop/lib/src/theme/app_fonts.dart` 在 `AppFonts` 类内新增 17 个 `static const double`（主阶梯 11：`fs10=10`、`fs11=11`、`fs12=12`、`fs13=13`、`fs14=14`、`fs15=15`、`fs16=16`、`fs18=18`、`fs19=19`、`fs20=20`、`fs24=24`；在册例外 6：`fs10_5=10.5`、`fs11_5=11.5`、`fs12_5=12.5`、`fs14_5=14.5`、`fs15_5=15.5`、`fs22=22`）；文件头第 31–36 行新增「字号阶梯真源」注释；类内第 77–132 行；既有字体族常量未改动。
+- 口径文档：`design-demos/TOKENS.md` 在 §2.3 之后新增 `### 2.4 静态字号阶梯（Flutter 侧真源，B138）`（第 228 行起至 `## 3. 间距与节奏` 第 269 行前；UTF-8 无 BOM + LF；被 `.gitignore` 忽略、不入 git）。
+
+### 115.3 替换与验证（worker 子会话 `bg_f10f39aa-2429-460f-b3e3-78e307050387`）
+- 改动：`apps/desktop/lib/src/**` 48 个文件 / 128 处等值替换（`12 → AppFonts.fs12` 73 处、`13 → AppFonts.fs13` 55 处；直接 94 + 间接 34）；15 个文件新增 `import '.../theme/app_fonts.dart';`（无重复、无未使用）。合计 `apps/desktop/lib` 49 个文件（含 `app_fonts.dart`），`git diff --stat` = `49 files changed, 207 insertions(+), 128 deletions(-)`。
+- 未触碰：`spacing_tokens.dart`、`app_tokens.dart`、`theme_tokens.dart`、`motion_tokens.dart`、`DensityProfile`（verify 核对 7 个 theme 文件字节等于 HEAD）；值 10/11/14/15/16/18/19/20/24/10.5/11.5/12.5/14.5/15.5/22（留给 S2/S3）与 B 类 9.5/13.5、`0`、`density.*` 均未动。
+- 扫描（改前 → 改后，与计划 §5 S1 期望逐项一致）：`FILES_SCANNED=198 → 198`、`CSV_ROWS_TOTAL=397 → 363`、`DIRECT_FONTSIZE_ROWS=272 → 272`、`DIRECT_LITERAL_ROWS=213 → 119`、`DIRECT_NONLITERAL_ROWS=59 → 153`、`INDIRECT_LITERAL_ROWS=125 → 91`、`LITERAL_ROWS_TOTAL=338 → 210`、`A_LITERAL=333 → 205`、`B_LITERAL=4 → 4`、`E_LITERAL=1 → 1`；残留 12/13 字面行 = 0；独立复扫 `scan-verify` 与 `scan-after` CSV 字节一致。
+- 独立校验：`verify-s1.ps1`（ASCII/CRLF/无 BOM）→ `FAILURES=0`、`S1_VERIFY=PASS`（exit 0）：17 常量名/值与计划 §3.2/§3.3 逐字核对；128/128 逐处 N1 值等；HEAD + 替换清单逐字节重建 48 文件与磁盘一致；白名单外零变动；import 卫生；`reports/task51-gate.ps1` SHA256 `18794C76CA8A9D8A38A655CDD885863CDB626DEC1EFA55FBAEBFED83E4482EA3` 未变；`reports/b138` 盘点三文件 mtime 未触碰；`TOKENS.md` §2.4 存在。
+- `flutter analyze`：逐字 `No issues found! (ran in 12.4s)`（exit 0）。
+- `flutter test`：最小主题/字号测试集 → `00:10 +132: All tests passed!`（exit 0；见 §115.5 偏差 ①）。
+- 产物：`.workbuddy-ai\b138-s1\`（`s1-report.md`、`scan-s1.ps1`、`scan-before.txt`、`scan-after.txt`、`scan-before\`、`scan-after\`、`scan-verify\`、`build-targets-s1.ps1`、`s1-targets.txt`、`transform-s1.ps1`、`s1-transform-report.txt`、`s1-files.txt`、`s1-per-file-stats.txt`、`verify-s1.ps1`、`s1-verify-output.txt`、`s1-analyze-output.txt`、`s1-test-output.txt`）。
+
+### 115.4 门禁（控制器亲跑）
+- 写集登记：S1 的 49 个改动文件经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`MISSING=0`，`CHANGED=49`，`STAGED=0`），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 17:01:10`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2219`（`DESKTOP_EXPECTED=2219`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=9f40c44`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-b138-s1-console.txt`（后台任务 `bg_a5c92923-9c1b-4a2d-a2c5-280484e76d01`，16:53:15 启动，17:01:10 出结果）。
+
+### 115.5 偏差与观察
+① 派工书列的最小测试集 12 个文件名，实跑输出只显示 8 个测试文件（`app_theme_test`、`b135_w2_tokens_test`、`b136_visual_tokens_test`、`b14_theme_test`、`b19_period_font_test`、`dark_theme_widget_test`、`density_profile_test`、`font_bundle_test`，共 +132）；全量判据以门禁 2219 为准（已 PASS）。② 扫描用副本 `.workbuddy-ai\b138-s1\scan-s1.ps1`（仅加 `-OutDir` 参数），未覆盖 `reports\b138\` 下原盘点文件。③ verify 首轮 1 项 FAIL：`reports\b138` 旧盘点快照与重扫按字节比对有 154 行行号漂移（B137 间距改动所致，计数不变）；改为「mtime 早于本批锚点且计数不变」判据后 PASS。④ 门禁运行期间未写任何仓库文件；产品提交逐文件点名 49 个文件，未混入 `AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs（`design-demos\TOKENS.md` 被忽略不入 git）。
+
+### 115.6 git 写
+提交 = `0c3799e`（`chore(desktop): add AppFonts size ladder and replace 12/13 font size literals (B138-S1)`，49 files changed, 207 insertions(+), 128 deletions(-)），已 push 到 `origin/main`（`9f40c44..0c3799e`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 115.7 下一棒待办
+**B138-S2**（其余主阶梯 10/11/14/15/16/18/19/20/24，约 95 处 / 41 文件）→ **B138-S3**（例外档 10.5/11.5/12.5/14.5/15.5/22，约 110 处 / 30 文件）→ **B138-S4**（B 类 9.5/13.5，需用户签收）→ **B138-S5**（冻结测试 + 巡检 + 门禁期望上调）/ **B137-S4**（密度轴，需用户签收）/ B136 观感三项（需用户肉眼签收）。门禁期望现为 2219。
+
+### 115.8 真源
+本节 = B138-S1 的权威记录 | 计划 `docs\b138-font-scale-plan.md` | 报告 `.workbuddy-ai\b138-s1\s1-report.md` | 校验 `.workbuddy-ai\b138-s1\s1-verify-output.txt` | 真源 `apps\desktop\lib\src\theme\app_fonts.dart` | 口径 `design-demos\TOKENS.md` §2.4 | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-b138-s1-console.txt` | 提交消息 `reports\release-130\commit-message-b138-s1.txt`
+
+## 116. B138-S2 其余主阶梯档位字号字面量等值替换（41 文件 / 95 处；git 写 = 提交 be2431b，已 push 到 origin/main）
+
+### 116.1 本棒范围与授权
+用户「授权全部执行」覆盖 B138 实施（S1/S2/S3/S5；S4 需用户签收不在授权内）；本批 = B138-S2（主阶梯其余档 10/11/14/15/16/18/19/20/24），授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_11e45155-6aeb-42fd-a440-d57da051fb8a`。计划 `docs\b138-font-scale-plan.md` §5 S2；N1 不改渲染值、N4 不新增第二个真源、N7 例外档不动。
+
+### 116.2 真源与目标集（worker 实测，重扫取基线）
+- 改前基线（S1 收口后重扫）：`FILES_SCANNED=198`、`CSV_ROWS_TOTAL=363`、`DIRECT_FONTSIZE_ROWS=272`、`DIRECT_LITERAL_ROWS=119`、`DIRECT_NONLITERAL_ROWS=153`、`INDIRECT_LITERAL_ROWS=91`、`LITERAL_ROWS_TOTAL=210`、`A_LITERAL=205 B_LITERAL=4 E_LITERAL=1`。
+- S2 目标 = 值 `10`(15)、`11`(42)、`14`(13)、`15`(12)、`16`(7)、`18`(2)、`19`(1)、`20`(1)、`24`(2)，实测 95 处 / 41 文件（直接 `fontSize:` 80、间接 15：helper 调用 9 + helper 默认 2 + const 1 + fallback 1 + widget 默认 1 + helper 返回 1），与计划一致；3 个文件补 `app_fonts.dart` import：`apps/desktop/lib/src/mobile/festival_settings_page.dart:23`、`apps/desktop/lib/src/widgets/recurring_task_section.dart:36`、`apps/desktop/lib/src/widgets/timeline/unscheduled_strip.dart:33`；其余 38 个文件原有 import 保留。
+- 特殊目标：`goal_blueprint_matrix.dart:206` 的 `_tabFontSize = AppFonts.fs15`（常量名保留）；`learning_study_body_markdown.dart:320` 的 `return 18;` → `return AppFonts.fs18;`（同文件 22/15.5 留给 S3）；`priority_marks.dart:228` `this.size = AppFonts.fs10`（const 默认值合法，不改 Icon 逻辑）；`habit_checkin_strip.dart:243` `base.fontSize ?? AppFonts.fs14`；`export_pdf.dart` 的 `pw.TextStyle` 用 `AppFonts.fs20` / `AppFonts.fs15`（值等，A 类）。
+
+### 116.3 替换与验证（worker 子会话 `bg_11e45155-6aeb-42fd-a440-d57da051fb8a`）
+- 改动：`apps/desktop/lib/src/**` 41 个文件 / 95 处等值替换（`10→AppFonts.fs10`、`11→fs11`、`14→fs14`、`15→fs15`、`16→fs16`、`18→fs18`、`19→fs19`、`20→fs20`、`24→fs24`）；`git diff --stat` = `41 files changed, 98 insertions(+), 95 deletions(-)`。
+- 未触碰：`app_fonts.dart`、`spacing_tokens.dart`、`app_tokens.dart`、`theme_tokens.dart`、`motion_tokens.dart`、`DensityProfile`、`pubspec*`、测试文件；S3 例外档 `10.5/11.5/12.5/14.5/15.5/22` 与 B 类 `9.5/13.5`、`0`、`density.*` 均未动。
+- 扫描（改前 → 改后，与计划 §5 S2 期望逐项一致）：`FILES_SCANNED=198 → 198`、`CSV_ROWS_TOTAL=363 → 348`、`DIRECT_FONTSIZE_ROWS=272 → 272`、`DIRECT_LITERAL_ROWS=119 → 39`、`DIRECT_NONLITERAL_ROWS=153 → 233`、`INDIRECT_LITERAL_ROWS=91 → 76`、`LITERAL_ROWS_TOTAL=210 → 115`、`A_LITERAL=205 → 110`、`B_LITERAL=4 → 4`、`E_LITERAL=1 → 1`；残留 S2 字面行 = 0；独立复扫 `scan-verify` 与 `scan-after` CSV 字节一致。
+- 独立校验：`verify-s2.ps1`（ASCII/CRLF/无 BOM）→ `FAILURES=0`、`S2_VERIFY=PASS`（exit 0）：95/95 逐处 N1 值等；从 HEAD（`0c3799e`）逐字节重建 41 文件与磁盘一致；白名单外零改动；import 卫生；`reports/task51-gate.ps1` 未改动（mtime 早于批次锚点且 SHA256 `18794C76CA8A9D8A38A655CDD885863CDB626DEC1EFA55FBAEBFED83E4482EA3` 与 S1 基线一致）；`reports/b138` 盘点三文件 mtime 未触碰。
+- `flutter analyze`：逐字 `No issues found! (ran in 8.2s)`（exit 0）。
+- `flutter test`：最小主题/字号测试集 12 文件分两批覆盖（第一批实载 8 个 `+132`、补跑其余 4 个 `+48`），合计 `+180`，两批 exit 0（见 §116.5 偏差 ①）。
+- 产物：`.workbuddy-ai\b138-s2\`（`s2-report.md`、`scan-s2.ps1`、`build-targets-s2.ps1`、`transform-s2.ps1`、`verify-s2.ps1`、`run-analyze-s2.ps1`、`run-tests-s2.ps1`、`run-tests-s2-extra.ps1`、`s2-targets.txt`、`s2-files.txt`、`s2-target-table.md`、`s2-transform-report.txt`、`s2-verify-output.txt`、`s2-analyze-output.txt`、`s2-test-output.txt`、`s2-test-extra-output.txt`、`scan-before.txt`、`scan-after.txt`、`scan-before\`、`scan-after\`、`scan-verify\`）。
+
+### 116.4 门禁（控制器亲跑）
+- 写集登记：S2 的 41 个改动文件经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`CHANGED=41`、`MISSING=0`、`PATS=1061`），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 17:24:05`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2219`（`DESKTOP_EXPECTED=2219`）、`DESKTOP_ANALYZE=VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=0c3799e`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-b138-s2-console.txt`（后台任务 `bg_b0692716-c875-44b6-b7ba-b70a4b3e1e15`，17:13:35 启动，17:24:05 出结果）。
+
+### 116.5 偏差与观察
+① 派工书列的最小测试集 12 个文件名，单次 `flutter test` 实跑只加载 8 个（`+132`），worker 补跑其余 4 个（`+48`）合并记 `+180`，未做一次性 12 文件合并重跑；全量判据以门禁 2219 为准（已 PASS）。② `verify-s2.ps1` 沿用 S1 的判定：`reports\task51-gate.ps1` 不在 git HEAD（gitignore），用 mtime 早于批次锚点 + SHA256 与 S1 基线一致证明未改动。③ 扫描用副本 `.workbuddy-ai\b138-s2\scan-s2.ps1`（仅加 `-OutDir`），未覆盖 `reports\b138\` 下原盘点文件。④ 门禁运行期间未写任何仓库文件；产品提交逐文件点名 41 个文件，未混入 `AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs。
+
+### 116.6 git 写
+提交 = `be2431b`（`chore(desktop): replace remaining main-ladder font size literals (B138-S2)`，41 files changed, 98 insertions(+), 95 deletions(-)），已 push 到 `origin/main`（`0c3799e..be2431b`，`git ls-remote` 复核 `refs/heads/main` = `be2431b484647f6088adaed7e482c45f0e407f2a`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 116.7 下一棒待办
+**B138-S3**（例外档 10.5/11.5/12.5/14.5/15.5/22，约 110 处 / 30 文件；`KeyCap.fontSize` 仅改右值）→ **B138-S4**（B 类 9.5/13.5，需用户签收）→ **B138-S5**（冻结测试 + 巡检 + 门禁期望上调 2219→2219+K）/ **B137-S4**（密度轴，需用户签收）/ B136 观感三项（需用户肉眼签收）。门禁期望现为 2219。
+
+### 116.8 真源
+本节 = B138-S2 的权威记录 | 计划 `docs\b138-font-scale-plan.md` | 报告 `.workbuddy-ai\b138-s2\s2-report.md` | 校验 `.workbuddy-ai\b138-s2\s2-verify-output.txt` | 真源 `apps\desktop\lib\src\theme\app_fonts.dart` | 口径 `design-demos\TOKENS.md` §2.4 | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-b138-s2-console.txt` | 提交消息 `reports\release-130\commit-message-b138-s2.txt`
+
+## 117. B138-S3 在册例外档字号字面量等值替换（30 文件 / 110 处；git 写 = 提交 7c3be3b，已 push 到 origin/main）
+
+### 117.1 本棒范围与授权
+用户「授权全部执行」覆盖 B138 实施（S1/S2/S3/S5；S4 需用户签收不在授权内）；本批 = B138-S3（在册例外档 10.5/11.5/12.5/14.5/15.5/22），授权范围内。铁律 R1（控制器不改 `apps\**`），实现经 worker 子会话 `bg_5affe841-aebc-4aba-8feb-9e11fb65b69f`。计划 `docs\b138-font-scale-plan.md` §3.3、§4、§5 S3；N1 不改渲染值、N4 不新增第二个真源、N7 例外档只用既有令牌不再新增。
+
+### 117.2 真源与目标集（worker 实测，重扫取基线）
+- 改前基线（与 S2 收口一致，`scan-before.txt`）：`FILES_SCANNED=198`、`CSV_ROWS_TOTAL=348`、`DIRECT_FONTSIZE_ROWS=272`、`DIRECT_LITERAL_ROWS=39`、`DIRECT_NONLITERAL_ROWS=233`、`INDIRECT_LITERAL_ROWS=76`、`LITERAL_ROWS_TOTAL=115`、`A_LITERAL=110 B_LITERAL=4 E_LITERAL=1`。
+- S3 目标 = 值 `10.5`(10)、`11.5`(45)、`12.5`(52)、`14.5`(1)、`15.5`(1)、`22`(1)，实测 110 处 / 30 文件（直接 `fontSize:` 34 + 间接 76：helper 调用 56、helper 默认 12、fallback 4、helper 返回 2、const 2、widget 默认 0），与计划一致；仅 1 个文件补 import：`apps/desktop/lib/src/widgets/chip_row.dart`（在 `import '../theme/app_tokens.dart';` 之前插入 `import '../theme/app_fonts.dart';`，按相对 import 字典序）；其余 29 个文件原有 import 保留。
+- 特殊约定落实：`widgets/shell/key_bar.dart` 的 `KeyCap.fontSize` 仅改右值为 `AppFonts.fs11_5`（字段名与引用保留）；`widgets/shell/nav_rail.dart` 的 `_navLabelFontSize = AppFonts.fs14_5`；`widgets/learning/learning_study_body_markdown.dart` 的 `_headingFontSize` 返回 `AppFonts.fs22` / `AppFonts.fs15_5`；fallback 4 处（如 `labelSize ?? AppFonts.fs12_5`）保持字段名与逻辑。
+
+### 117.3 替换与验证（worker 子会话 `bg_5affe841-aebc-4aba-8feb-9e11fb65b69f`）
+- 改动：`apps/desktop/lib/src/**` 30 个文件 / 110 处等值替换（`10.5→AppFonts.fs10_5`、`11.5→fs11_5`、`12.5→fs12_5`、`14.5→fs14_5`、`15.5→fs15_5`、`22→fs22`）；`git diff --stat` = `30 files changed, 111 insertions(+), 110 deletions(-)`。
+- 未触碰：`app_fonts.dart`、`spacing_tokens.dart`、`app_tokens.dart`、`theme_tokens.dart`、`motion_tokens.dart`、`DensityProfile`、`app_theme.dart`、`contrast` 等 7 个 token/theme 文件与 HEAD 字节一致；`apps/desktop/test/**`、`pubspec*` 未动；B 类 `9.5/13.5`（S4 待签收）、E 类 `fontSize: 0`、`density.*` 均未动。
+- 扫描（改前 → 改后）：`FILES_SCANNED=198 → 198`、`CSV_ROWS_TOTAL=348 → 272`、`DIRECT_FONTSIZE_ROWS=272 → 272`、`DIRECT_LITERAL_ROWS=39 → 5`、`DIRECT_NONLITERAL_ROWS=233 → 267`、`INDIRECT_LITERAL_ROWS=76 → 0`、`LITERAL_ROWS_TOTAL=115 → 5`、`A_LITERAL=110 → 0`、`B_LITERAL=4 → 4`、`E_LITERAL=1 → 1`；残留 5 行 = B 类 4（`calendar_month_view.dart:517` 的 `0` 为 E；`loop_progress_ring.dart:429` 9.5；`quote_banner.dart:108`、`learning_study_body_markdown.dart:410`、`slot_context_menu.dart:233` 13.5）；目标值残留 0、S1/S2 主阶梯残留 0；独立复扫 `scan-verify` 与 `scan-after` CSV 逐字节一致（SHA256 `C207156F…3FD8402`）。
+- 独立校验：`verify-s3.ps1`（ASCII/CRLF/无 BOM）→ `FAILURES=0`、`S3_VERIFY=PASS`（exit 0）：110/110 逐处 N1 值等；从 HEAD（`be2431b`）逐字节重建 30 文件与磁盘一致（仅 `chip_row.dart` 插 1 行 import）；白名单外零改动；import 无重复/未使用；`reports/task51-gate.ps1` 未改动（mtime 早于批次锚点 + SHA256 `18794C76CA8A9D8A38A655CDD885863CDB626DEC1EFA55FBAEBFED83E4482EA3`）；`reports/b138` 盘点三件 mtime 未变；新增自洽校验 `CSV_ROWS_TOTAL = DIRECT_FONTSIZE_ROWS + INDIRECT_LITERAL_ROWS`（272 = 272 + 0）。
+- `flutter analyze`：逐字 `No issues found! (ran in 11.6s)`（exit 0）。
+- `flutter test`：第一批 8 文件 `00:07 +82: All tests passed!`；第二批 4 文件 `00:05 +50: All tests passed!`；另对 compact reporter 未打印路径行的 3 个文件（`density_profile_test`、`theme_tokens_test`、`b98_theme_tokens_test`）单独补跑 `+28: All tests passed!`；三批均 exit 0。
+- 产物：`.workbuddy-ai\b138-s3\`（`s3-report.md`、`scan-s3.ps1`、`run-scan-s3.ps1`、`build-targets-s3.ps1`、`transform-s3.ps1`、`verify-s3.ps1`、`run-analyze-s3.ps1`、`run-tests-s3.ps1`、`run-tests-s3-extra.ps1`、`s3-targets.txt`、`s3-files.txt`、`s3-transform-report.txt`、`s3-verify-output.txt`、`s3-analyze-output.txt`、`s3-test-output.txt`、`s3-test-extra-output.txt`、`scan-before.txt`、`scan-after.txt`、`scan-before\`、`scan-after\`、`scan-verify\`）。
+
+### 117.4 门禁（控制器亲跑）
+- 写集登记：S3 的 30 个改动文件经比对全部已在 `reports\task51-gate.ps1` 的 `$patterns` 在册（`CHANGED=30`、`MISSING=0`、`PATS=1061`、`STAGED=0`），无需补登；判据/阈值未动。
+- 全量门禁：`RUN_AT=2027-01-02 17:40:02`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2219`（`DESKTOP_EXPECTED=2219`）、`DESKTOP_ANALYZE=VERBATIM`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=be2431b`、`AHEAD=0`；真源 `reports\task51-gate\summary.txt`，控制台 `reports\release-130\gate-b138-s3-console.txt`（后台任务 `bg_a43c5fa5-26a3-4eb2-a29d-b22473a48e4e`，17:32 启动，17:40:02 出结果）。
+
+### 117.5 偏差与观察
+① 派工书里控制器笔误写「改后 `CSV_ROWS_TOTAL=238`」，worker 实测 272 并正确指出：`272 直接 fontSize 行 − 全部保留 + 0 间接字面行`，即 `348 − 76 = 272`（34 条直接字面改令牌后仍计入直接 `fontSize:` 行）；计划 §5 S3 原文未列该计数、其余计数逐项吻合，verify 已加自洽校验。② compact reporter 未打印 3 个测试文件路径行，worker 补跑确认 +28 全过并静态核对第一批 82 用例与实跑一致。③ 扫描用副本 `.workbuddy-ai\b138-s3\scan-s3.ps1`，未覆盖 `reports\b138\` 原盘点文件。④ 门禁运行期间未写任何仓库文件；产品提交逐文件点名 30 个文件，未混入 `AGENTS.md`、`docs\b81-ledger.md` 与未跟踪 docs。
+
+### 117.6 git 写
+提交 = `7c3be3b`（`chore(desktop): replace registered exception font sizes with AppFonts tokens (B138-S3)`，30 files changed, 111 insertions(+), 110 deletions(-)），已 push 到 `origin/main`（`be2431b..7c3be3b`，`git ls-remote` 复核 `refs/heads/main` = `7c3be3b222224ed03385b0345512c90d4e6e77eb`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 117.7 下一棒待办
+**B138-S5**（冻结测试 `apps/desktop/test/b138_fonts_tokens_test.dart`：冻结主阶梯 11 + 例外档 6 常量值与「0 不入表」，巡检裸字面量按当前未签收状态留 B 类 4 处 + E 类 1 处白名单；门禁期望 2219 → 2219+K）→ **B138-S4**（B 类 9.5/13.5，需用户签收）/ **B137-S4**（密度轴，需用户签收）/ B136 观感三项（需用户肉眼签收）。门禁期望现为 2219。
+
+### 117.8 真源
+本节 = B138-S3 的权威记录 | 计划 `docs\b138-font-scale-plan.md` | 报告 `.workbuddy-ai\b138-s3\s3-report.md` | 校验 `.workbuddy-ai\b138-s3\s3-verify-output.txt` | 真源 `apps\desktop\lib\src\theme\app_fonts.dart` | 口径 `design-demos\TOKENS.md` §2.4 | 门禁真源 `reports\task51-gate\summary.txt` | 控制台 `reports\release-130\gate-b138-s3-console.txt` | 提交消息 `reports\release-130\commit-message-b138-s3.txt`
+
+## 118. B138-S5 字号阶梯冻结与裸字面量巡检守卫（新增测试 1 文件 / K=8；门禁 2219→2227；git 写 = 提交 3761a08，已 push 到 origin/main）
+
+### 118.1 本棒范围与授权
+- 来源：用户「授权全部执行」（2027-01-02）含 B138 实施与 git 写、重新打包/安装版复验、Android 重建、ETL 重采、B137/B138 实施；S4 需用户签收不在授权内。
+- 本棒 = B138-S5：新增守卫测试 `apps/desktop/test/b138_fonts_tokens_test.dart`（冻结 `AppFonts` 17 个字号令牌 + 巡检裸 `fontSize:` 字面量；按未签收现状白名单 5 行 = B 类 4 + E 类 1）。不改 `apps/desktop/lib/**`、不改既有测试、不动 S4 目标、不做版本抬升/打包（1.2.30 已发包）。
+- 写集：`apps/desktop/test/b138_fonts_tokens_test.dart`（新）+ `.workbuddy-ai\b138-s5\**`；控制器负责提交、门禁、台账、收口文档。
+
+### 118.2 交付物与测试断言（worker 子会话 `bg_2d44d613-39aa-4928-a820-235ba52be45f`）
+- 新文件 `apps/desktop/test/b138_fonts_tokens_test.dart`：28,417 B、UTF-8 无 BOM、纯 LF、`TEST_CALLS=8`、`PRINT_CALLS=0`；纯 Dart（`dart:io` + `flutter_test`），扫描器内置于测试文件，不依赖 PowerShell / 外部脚本 / 新依赖。**K=8**，门禁期望 `2219 → 2227`。
+- 8 条测试：
+  - T1 主阶梯 11 常量冻结：`fs10=10`、`fs11=11`、`fs12=12`、`fs13=13`、`fs14=14`、`fs15=15`、`fs16=16`、`fs18=18`、`fs19=19`、`fs20=20`、`fs24=24`。
+  - T2 在册例外档 6 常量冻结（只减不增）：`fs10_5=10.5`、`fs11_5=11.5`、`fs12_5=12.5`、`fs14_5=14.5`、`fs15_5=15.5`、`fs22=22`。
+  - T3 真源源文 `apps/desktop/lib/src/theme/app_fonts.dart` 恰有 17 个 `static const double`，名单与顺序 = T1+T2，无 `= 0` 令牌、无 `fs0`。
+  - T4 直接 `fontSize:` 裸字面量巡检：白名单内 = 5 / 白名单外 = 0 / 总数 = 5，且实测 map 与期望 map 逐键相等（逐行复刻 `reports/b138/scan-fontsize-literals.ps1` 口径）。
+  - T5 残余 5 行分列：A 类（主阶梯/在册例外）= 0；B 类 4（9.5×1、13.5×3）；E 类 1（0×1）；锁定四路径键。
+  - T6 17 个已注册值不得再作为直接 `fontSize:` 裸字面量出现。
+  - T7 间接字号字面量清零：helper 默认参数与调用实参 0 命中（屏蔽注释/字符串 + 括号平衡解析）。
+  - T8 间接字号字面量清零：命名常量 / `??` fallback / widget 默认 / helper `return` 0 命中。
+
+### 118.3 残余白名单（5 行 / 5 文件，与 S3 收口逐字一致）
+- `lib/src/widgets/calendar_month_view.dart:517` = `0`（E 类：`_compatText` 用 `fontSize: 0` 隐藏文本；0 不入表）。
+- `lib/src/widgets/loop_progress_ring.dart:429` = `9.5`（B 类：S4 待用户签收，环刻度字）。
+- `lib/src/widgets/quote_banner.dart:108` = `13.5`（B 类：S4 待签收，中文正文基样式）。
+- `lib/src/widgets/learning/learning_study_body_markdown.dart:410` = `13.5`（B 类：S4 待签收，Markdown 正文基样式）。
+- `lib/src/widgets/timeline/slot_context_menu.dart:233` = `13.5`（B 类：S4 待签收，菜单项标签）。
+
+### 118.4 worker 验证（最终文件态）
+- `flutter analyze` 逐字 `No issues found! (ran in 9.8s)`（exit 0）。
+- 新测单跑 `flutter test --reporter compact test/b138_fonts_tokens_test.dart` 尾行 `00:04 +8: All tests passed!`（exit 0）。
+- 相关子集回归（7 文件：`b137_spacing_tokens_test`、`b136_visual_tokens_test`、`b135_w2_tokens_test`、`theme_tokens_test`、`font_bundle_test`、`app_theme_test`、`density_profile_test`）`00:11 +63: All tests passed!`（exit 0）。
+- 迭代记录：首次单跑 T7/T8 因 `substring` 第二参数误写为长度触发 `RangeError`（改为 `masked.substring(braceRel, closeBrace + 1)` / `masked.substring(bb, eb + 1)`）；首次 analyze 报 3 条 `prefer_interpolation_to_compose_strings`（拼接正则改 `${RegExp.escape(...)}` 插值）；均在最终文件态复跑通过。
+- 产物：`.workbuddy-ai\b138-s5\`（`s5-report.md`、`s5-changed-files.txt`、`run-s5-test.ps1`、`run-s5-subset.ps1`、`run-s5-analyze.ps1`、`s5-test-output.txt`、`s5-subset-output.txt`、`s5-analyze-output.txt`）。
+
+### 118.5 门禁（控制器亲跑）
+- 写集登记：`git status --porcelain -uall -- apps/` 仅 `?? apps/desktop/test/b138_fonts_tokens_test.dart`；白名单比对 `CHANGED_APPS=1 MISSING=0`（`apps/desktop/test/*` 通配覆盖），无需补登；判据/阈值未动。
+- 首跑 FAIL：`RUN_AT=2027-01-02 17:55:15`，`GATE_VERDICT=FAIL`，`DESKTOP_TESTS=2226`（`EXPECT=2227`）；唯一失败项 = 既有 `b125_global_search_v6_widget_test.dart:223` 找不到 `global-search-hit-todo-<id>`（该用例 `_settle` 用固定 100ms 真实延时，属并发下时序敏感）；单跑该文件 `+3: All tests passed!`（exit 0），非本批回归；控制台 `reports\release-130\gate-b138-s5-console.txt`。按既有有界重试口径原样重跑（期望 2227 未放松）。
+- 重跑 PASS：`RUN_AT=2027-01-02 18:04:05`、`GATE_VERDICT=PASS`、`GATE_FAILURES=0`、`DESKTOP_TESTS=2227`（`DESKTOP_EXPECTED=2227`、`DESKTOP_TEST_ATTEMPTS=1`、`DESKTOP_TEST_RETRY=NONE`、`DESKTOP_DELTA=826`）、`DESKTOP_ANALYZE=VERBATIM`、`CORE_DATA_TESTS=523`、`CORE_DB_TESTS=238`、`CORE_DOMAIN_TESTS=110`、`CORE_SYNC_TESTS=177`、`VIOLATIONS=0`、`OUT_OF_SET=0`、`PS1_SCANNED=1022`、`PS1_ASCII_VIOLATIONS=0`、`SITE_VERSION_CHECK=PASS`、`HEAD=7c3be3b`、`AHEAD=0`、`CACHE_TRIM_RESULT=OK`；真源 `reports\task51-gate\summary.txt`（3789 B，mtime 2027-01-02 18:04:05），控制台 `reports\release-130\gate-b138-s5-console-retry.txt`。门禁运行期间未写任何仓库文件。
+
+### 118.6 偏差与观察
+① 门禁时 HEAD 仍为 `7c3be3b`（S5 测试文件在树未提交），门禁后产品提交为 `3761a08`；测试文件字节未变（28,417 B）。② 首跑失败项为既有 flaky 用例，未修改该测试；是否做 stabilize 留待下一棒决定。③ 测试文件纯 LF（与既有 `b137_spacing_tokens_test.dart` 同款）；`.workbuddy-ai\b138-s5\` 与 `reports\**` 不入库。④ 本批未改任何 `apps/desktop/lib/**`，S4/B137-S4/B136 观感均未动。
+
+### 118.7 git 写
+提交 = `3761a08`（`test(desktop): freeze AppFonts size ladder and guard font size literals (B138-S5)`，1 file changed, 834 insertions(+)），已 push 到 `origin/main`（`7c3be3b..3761a08`，`git ls-remote` 复核 `refs/heads/main` = `3761a08688add5264580fa1b57f9040a5584213f`）。零 tag / 零 Release / 零重打包 / 零版本抬升。
+
+### 118.8 下一棒待办（收口）
+B138 可实施批次（S1/S2/S3/S5）已全部完成；门禁期望 **2227 PASS**。待用户签收/决定项（不在既有授权内）：① **B138-S4**：B 类 4 行（9.5×1、13.5×3）归并到在册档或登记 `fs13_5`（计划 `docs\b138-font-scale-plan.md` §3.4/§5 S4）；② **B137-S4**：密度轴 5 行/4 文件；③ **B136 观感三项** 肉眼签收。可选工程项：`b125_global_search_v6_widget_test.dart` 固定 100ms `_settle` 时序敏感（本次门禁首跑唯一 flake）是否改为 pump 条件等待，待下一棒决定。收口文档 = `docs\handoff-b138-closeout-20270102.md`。
+
+### 118.9 真源
+本节 = B138-S5 的权威记录 | 计划 `docs\b138-font-scale-plan.md` | 报告 `.workbuddy-ai\b138-s5\s5-report.md` | 新测试 `apps/desktop\test\b138_fonts_tokens_test.dart` | 真源 `apps\desktop\lib\src\theme\app_fonts.dart` | 口径 `design-demos\TOKENS.md` §2.4 | 门禁真源 `reports\task51-gate\summary.txt` | 首跑控制台 `reports\release-130\gate-b138-s5-console.txt` | 重跑控制台 `reports\release-130\gate-b138-s5-console-retry.txt` | 提交消息 `reports\release-130\commit-message-b138-s5.txt`
