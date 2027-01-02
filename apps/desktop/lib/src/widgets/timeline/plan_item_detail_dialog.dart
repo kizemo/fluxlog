@@ -70,6 +70,7 @@ import '../time_field.dart';
 import 'slot_fill.dart';
 import 'slot_state.dart';
 import '../../theme/spacing_tokens.dart';
+import '../../theme/app_fonts.dart';
 
 /// 详情窗的提交结果。
 ///
@@ -601,7 +602,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
               controller: _content,
               minLines: 2,
               maxLines: 4,
-              style: TextStyle(fontSize: 13, color: t.ink2),
+              style: TextStyle(fontSize: AppFonts.fs13, color: t.ink2),
               decoration: InputDecoration(
                 isDense: true,
                 labelText: l10n.timelineContentLabel,
@@ -629,7 +630,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
               enabled: !_future,
               minLines: 2,
               maxLines: 4,
-              style: TextStyle(fontSize: 13, color: t.ink2),
+              style: TextStyle(fontSize: AppFonts.fs13, color: t.ink2),
               decoration: InputDecoration(
                 isDense: true,
                 labelText: l10n.timelineBackfillContentLabel,

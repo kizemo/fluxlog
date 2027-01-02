@@ -306,7 +306,7 @@ class _RailAddButtonState extends State<RailAddButton> {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 13,
+                    fontSize: AppFonts.fs13,
                     height: 1,
                     color: tokens.ink,
                   ),

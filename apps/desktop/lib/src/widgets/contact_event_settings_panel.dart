@@ -144,7 +144,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
     final TextStyle small = TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       height: 1.2,
       color: ink.withValues(alpha: 0.7),
     );
@@ -167,7 +167,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 13,
+                    fontSize: AppFonts.fs13,
                     height: 1.2,
                     color: ink,
                   ),
@@ -180,7 +180,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
                 style: TextStyle(
                   fontFamily: AppFonts.mono,
                   fontFamilyFallback: AppFonts.monoFallback,
-                  fontSize: 12,
+                  fontSize: AppFonts.fs12,
                   height: 1.2,
                   color: ink.withValues(alpha: 0.6),
                 ),

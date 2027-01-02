@@ -478,7 +478,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 13,
+            fontSize: AppFonts.fs13,
             height: 1.4,
             color: tokens.meta,
           ),
@@ -499,7 +499,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.2,
             color: tokens.faint,
           ),
@@ -512,7 +512,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.2,
             color: tokens.faint,
           ),

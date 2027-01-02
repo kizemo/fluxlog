@@ -30,7 +30,7 @@ ButtonStyle learningTextButtonStyle(
     textStyle: TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 13,
+      fontSize: AppFonts.fs13,
       fontWeight: active ? FontWeight.w600 : FontWeight.w500,
     ),
   );

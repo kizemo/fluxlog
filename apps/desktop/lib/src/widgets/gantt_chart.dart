@@ -426,7 +426,7 @@ class _GanttChartState extends State<GanttChart> {
         child: Text(
           widget.emptyLabel,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: tokens.faint),
+          style: TextStyle(fontSize: AppFonts.fs12, color: tokens.faint),
         ),
       );
     }

@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import '../data/project_domain_stats.dart';
 import '../theme/app_tokens.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 项目领域分布面板：一行一个领域桶（标签 + 项目数 + 比例条）。
 ///
@@ -138,7 +139,7 @@ class _DomainStatRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: tokens.ink2),
+                  style: TextStyle(fontSize: AppFonts.fs12, color: tokens.ink2),
                 ),
               ),
               const SizedBox(width: 8),

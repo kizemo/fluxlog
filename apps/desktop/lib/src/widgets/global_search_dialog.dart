@@ -265,7 +265,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   textInputAction: TextInputAction.search,
                   onChanged: _onChanged,
                   onSubmitted: (_) => _openSelected(),
-                  style: _bodyStyle(size: 13, color: t.ink),
+                  style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
                   decoration: _fieldDecoration(l10n.shellSearchHint, t),
                 ),
                 const SizedBox(height: SpacingTokens.md),
@@ -432,7 +432,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   minimumSize: const Size(0, 28),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFonts.fs12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -588,7 +588,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
   return InputDecoration(
     hintText: hint,
-    hintStyle: _bodyStyle(size: 13, color: tokens.faint),
+    hintStyle: _bodyStyle(size: AppFonts.fs13, color: tokens.faint),
     isDense: true,
     filled: true,
     fillColor: tokens.card,

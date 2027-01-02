@@ -69,7 +69,7 @@ class HabitsPage extends ConsumerWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 12,
+              fontSize: AppFonts.fs12,
               height: 1.5,
               color: t.meta,
             ),

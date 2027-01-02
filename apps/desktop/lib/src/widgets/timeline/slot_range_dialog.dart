@@ -11,6 +11,7 @@ import '../../reminders/reminder_selection.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
 import '../../theme/spacing_tokens.dart';
+import '../../theme/app_fonts.dart';
 
 /// 拖动出来的起止区间。
 class SlotRange {
@@ -263,7 +264,7 @@ class _StepperRow extends StatelessWidget {
           width: 44,
           child: Text(
             label,
-            style: TextStyle(fontSize: 13, color: t.meta),
+            style: TextStyle(fontSize: AppFonts.fs13, color: t.meta),
           ),
         ),
         IconButton(
@@ -364,7 +365,7 @@ class _FieldPicker extends StatelessWidget {
             child: Text(
               _two(value),
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppFonts.fs13,
                 color: value == selected ? t.ink : t.meta,
                 fontFeatures: const <FontFeature>[
                   FontFeature.tabularFigures(),

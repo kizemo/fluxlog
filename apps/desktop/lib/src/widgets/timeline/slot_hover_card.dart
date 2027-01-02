@@ -39,6 +39,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
 import '../../theme/spacing_tokens.dart';
+import '../../theme/app_fonts.dart';
 
 /// 悬停浮窗的固定宽度。
 ///
@@ -524,7 +525,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
         key: ValueKey<String>(keyValue),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, height: 1.3, color: t.faint),
+        style: TextStyle(fontSize: AppFonts.fs12, height: 1.3, color: t.faint),
       ),
     );
   }

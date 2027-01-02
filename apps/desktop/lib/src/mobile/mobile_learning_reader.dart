@@ -312,7 +312,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
             style: const TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 13,
+              fontSize: AppFonts.fs13,
             ),
           ),
         );

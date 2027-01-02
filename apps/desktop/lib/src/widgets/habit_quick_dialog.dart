@@ -274,7 +274,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
             controller: _name,
             autofocus: true,
             enabled: !_submitting,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogHabitNameLabel, t),
             onSubmitted: (_) => _submit(),
           ),
@@ -283,7 +283,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
             key: const ValueKey<String>('habit-dialog-description'),
             controller: _description,
             enabled: !_submitting,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogHabitNoteLabel, t),
             onSubmitted: (_) => _submit(),
           ),
@@ -914,7 +914,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
   return InputDecoration(
     hintText: hint,
-    hintStyle: _bodyStyle(size: 13, color: tokens.faint),
+    hintStyle: _bodyStyle(size: AppFonts.fs13, color: tokens.faint),
     isDense: true,
     filled: true,
     fillColor: tokens.card,

@@ -485,7 +485,7 @@ class _FuturePlanHint extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: Text(
           l10n.todayFuturePlanOnly,
-          style: _bodyStyle(size: 12, color: t.meta, tokens: t),
+          style: _bodyStyle(size: AppFonts.fs12, color: t.meta, tokens: t),
         ),
       ),
     );
@@ -669,10 +669,10 @@ class _AddPlanItemBarState extends ConsumerState<_AddPlanItemBar> {
                 controller: _controller,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
-                style: _bodyStyle(size: 13, color: t.ink, tokens: t),
+                style: _bodyStyle(size: AppFonts.fs13, color: t.ink, tokens: t),
                 decoration: InputDecoration(
                   hintText: l10n.todayAddPlanHint,
-                  hintStyle: _bodyStyle(size: 13, color: t.faint, tokens: t),
+                  hintStyle: _bodyStyle(size: AppFonts.fs13, color: t.faint, tokens: t),
                   isDense: true,
                   filled: true,
                   fillColor: t.card,
@@ -789,7 +789,7 @@ class _FutureLockedSection extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: SpacingTokens.sm),
         child: Text(
           detail,
-          style: _bodyStyle(size: 12, color: t.meta, tokens: t),
+          style: _bodyStyle(size: AppFonts.fs12, color: t.meta, tokens: t),
         ),
       ),
     );
@@ -927,7 +927,7 @@ class HabitOverviewPanel extends ConsumerWidget {
                             Text(
                               doneIds.contains(habit.id) ? '✓' : '○',
                               style: _monoStyle(
-                                size: 12,
+                                size: AppFonts.fs12,
                                 color: doneIds.contains(habit.id)
                                     ? t.ink
                                     : t.faint,
@@ -1130,7 +1130,7 @@ class _TodayHabitMarks extends ConsumerWidget {
                   ),
                   child: Text(
                     habit.name,
-                    style: _bodyStyle(size: 12, color: t.ink, tokens: t),
+                    style: _bodyStyle(size: AppFonts.fs12, color: t.ink, tokens: t),
                   ),
                 ),
             ],
@@ -1166,7 +1166,7 @@ class _HabitDragChip extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _bodyStyle(size: 12, color: t.ink, tokens: t),
+          style: _bodyStyle(size: AppFonts.fs12, color: t.ink, tokens: t),
         ),
       ),
     );

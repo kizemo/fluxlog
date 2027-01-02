@@ -50,7 +50,7 @@ class LearningDownloadedPanel extends ConsumerWidget {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           height: 1.4,
           color: t.meta,
         ),
@@ -94,7 +94,7 @@ class _DownloadedRow extends ConsumerWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 13,
+            fontSize: AppFonts.fs13,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: t.ink,

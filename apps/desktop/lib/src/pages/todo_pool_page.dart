@@ -170,7 +170,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
             controller: _title,
             focusNode: _titleFocus,
             textInputAction: TextInputAction.done,
-            style: _bodyStyle(tokens: t, size: 13, color: t.ink),
+            style: _bodyStyle(tokens: t, size: AppFonts.fs13, color: t.ink),
             onSubmitted: (_) => _submit(),
             decoration: _fieldDecoration(
               tokens: t,
@@ -230,7 +230,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
           child: TextField(
             key: const ValueKey<String>('todo-new-due'),
             controller: _due,
-            style: _bodyStyle(tokens: t, size: 13, color: t.ink),
+            style: _bodyStyle(tokens: t, size: AppFonts.fs13, color: t.ink),
             // 点一下弹全站唯一日历盘（C6）。仍然可手输 —— 日历盘是多出来的入口，
             // 不是替换掉键盘输入。
             onTap: _pickDue,
@@ -929,7 +929,7 @@ class _TodoRowState extends State<_TodoRow> {
                       child: Text(
                         '✅',
                         key: ValueKey<String>('todo-done-mark-${widget.todo.id}'),
-                        style: _bodyStyle(tokens: t, size: 13, color: t.ink),
+                        style: _bodyStyle(tokens: t, size: AppFonts.fs13, color: t.ink),
                       ),
                     )
                   : SizedBox(
@@ -959,7 +959,7 @@ class _TodoRowState extends State<_TodoRow> {
                     focusNode: _focus,
                     readOnly: widget.saving,
                     maxLines: 1,
-                    style: _bodyStyle(tokens: t, size: 13, color: t.ink),
+                    style: _bodyStyle(tokens: t, size: AppFonts.fs13, color: t.ink),
                     onSubmitted: (_) => widget.onTitle(_title.text),
                     decoration: InputDecoration(
                       isDense: true,
@@ -972,7 +972,7 @@ class _TodoRowState extends State<_TodoRow> {
                       hintText: l10n.dialogPoolEditTitleHint,
                       hintStyle: _bodyStyle(
                         tokens: t,
-                        size: 13,
+                        size: AppFonts.fs13,
                         color: t.faint,
                       ),
                     ),
@@ -1089,7 +1089,7 @@ class _TodoRowState extends State<_TodoRow> {
                 height: 32,
                 child: Text(
                   yesLabel,
-                  style: _bodyStyle(tokens: t, size: 12, color: t.ink),
+                  style: _bodyStyle(tokens: t, size: AppFonts.fs12, color: t.ink),
                 ),
               ),
               PopupMenuItem<bool>(
@@ -1097,13 +1097,13 @@ class _TodoRowState extends State<_TodoRow> {
                 height: 32,
                 child: Text(
                   noLabel,
-                  style: _bodyStyle(tokens: t, size: 12, color: t.ink),
+                  style: _bodyStyle(tokens: t, size: AppFonts.fs12, color: t.ink),
                 ),
               ),
             ],
             child: Text(
               value == null ? '—' : (value ? yesLabel : noLabel),
-              style: _bodyStyle(tokens: t, size: 12, color: t.meta),
+              style: _bodyStyle(tokens: t, size: AppFonts.fs12, color: t.meta),
             ),
           ),
         ),

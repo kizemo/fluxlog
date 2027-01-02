@@ -39,6 +39,7 @@ import '../theme/app_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 一条复盘的编辑字段（标题 / 占位 / 图标）。
 class _ReviewField {
@@ -456,7 +457,7 @@ class _MiniTag extends StatelessWidget {
         text,
         style: theme.textTheme.labelSmall?.copyWith(
           color: theme.colorScheme.primary,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
         ),
       ),
     );

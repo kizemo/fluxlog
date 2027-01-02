@@ -71,7 +71,7 @@ class MoodPage extends ConsumerWidget {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 12,
+                fontSize: AppFonts.fs12,
                 color: Theme.of(context).colorScheme.error,
               ),
             ),
@@ -162,7 +162,7 @@ class _MoodBody extends ConsumerWidget {
               style: TextStyle(
                 fontFamily: AppFonts.mono,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 12,
+                fontSize: AppFonts.fs12,
                 height: 1.4,
                 color: tokens.ink,
               ),
@@ -192,7 +192,7 @@ class _GroupHeader extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.4,
             color: tokens.ink2,
           ),
@@ -272,7 +272,7 @@ class _DimensionCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 13,
+                    fontSize: AppFonts.fs13,
                     height: 1.4,
                     color: tokens.ink,
                   ),
@@ -283,7 +283,7 @@ class _DimensionCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.mono,
                   fontFamilyFallback: AppFonts.bodyFallback,
-                  fontSize: 12,
+                  fontSize: AppFonts.fs12,
                   height: 1.4,
                   color: value == null ? tokens.faint : tokens.accent,
                 ),
@@ -652,7 +652,7 @@ class MoodCurvesPainter extends CustomPainter {
 TextStyle _metaStyle(ThemeTokens tokens) => TextStyle(
   fontFamily: AppFonts.body,
   fontFamilyFallback: AppFonts.bodyFallback,
-  fontSize: 12,
+  fontSize: AppFonts.fs12,
   height: 1.5,
   color: tokens.meta,
 );

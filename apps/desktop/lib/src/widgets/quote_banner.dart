@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'marquee_line.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 日期条下方的一句中英对照警句（随机 + 刷新换句）。
 ///
@@ -109,7 +110,7 @@ class _QuoteBannerState extends State<QuoteBanner> {
       color: t.ink,
     );
     final TextStyle enStyle = (base ?? const TextStyle()).copyWith(
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       height: 1.2,
       color: t.meta,
     );

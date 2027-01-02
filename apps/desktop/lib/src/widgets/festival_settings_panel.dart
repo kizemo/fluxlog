@@ -181,7 +181,7 @@ class _FestivalRow extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 13,
+                fontSize: AppFonts.fs13,
                 height: 1.2,
                 color: ink,
               ),

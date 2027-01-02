@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 「小时下拉 + 分钟下拉」时间选择控件（0..1439 的分钟数口径）。
 class TimeField extends StatelessWidget {
@@ -75,7 +76,7 @@ class TimeField extends StatelessWidget {
               isExpanded: true,
               hint: Text(
                 l10n.timeFieldSelectHour,
-                style: TextStyle(fontSize: 13, color: t.meta),
+                style: TextStyle(fontSize: AppFonts.fs13, color: t.meta),
               ),
               items: <DropdownMenuItem<int>>[
                 for (int h = 0; h < 24; h++)
@@ -83,7 +84,7 @@ class TimeField extends StatelessWidget {
                     value: h,
                     child: Text(
                       _twoDigits(h),
-                      style: TextStyle(fontSize: 13, color: t.ink),
+                      style: TextStyle(fontSize: AppFonts.fs13, color: t.ink),
                     ),
                   ),
               ],
@@ -112,7 +113,7 @@ class TimeField extends StatelessWidget {
               isExpanded: true,
               hint: Text(
                 l10n.timeFieldSelectMinute,
-                style: TextStyle(fontSize: 13, color: t.meta),
+                style: TextStyle(fontSize: AppFonts.fs13, color: t.meta),
               ),
               items: <DropdownMenuItem<int>>[
                 for (int m = 0; m < 60; m++)
@@ -120,7 +121,7 @@ class TimeField extends StatelessWidget {
                     value: m,
                     child: Text(
                       _twoDigits(m),
-                      style: TextStyle(fontSize: 13, color: t.ink),
+                      style: TextStyle(fontSize: AppFonts.fs13, color: t.ink),
                     ),
                   ),
               ],

@@ -419,7 +419,7 @@ TextStyle _bodyStyle(
 }
 
 /// 等宽字体样式（时段、数字用）。
-TextStyle _monoStyle(ThemeTokens tokens, {double size = 12, Color? color}) {
+TextStyle _monoStyle(ThemeTokens tokens, {double size = AppFonts.fs12, Color? color}) {
   return TextStyle(
     fontFamily: AppFonts.mono,
     fontFamilyFallback: AppFonts.monoFallback,

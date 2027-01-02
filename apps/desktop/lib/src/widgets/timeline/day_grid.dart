@@ -38,6 +38,7 @@ import 'slot_range_dialog.dart';
 import 'slot_state.dart';
 import 'timeline_store.dart';
 import '../../theme/spacing_tokens.dart';
+import '../../theme/app_fonts.dart';
 
 /// 四态 → 底色。绘制层只做这一处映射，判定顺序在 `slot_state.dart`。
 ///
@@ -443,7 +444,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
                   formatMinute(win.startMinute + row * 60),
                   key: ValueKey<String>('day-grid-hour-${win.startHour + row}'),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFonts.fs12,
                     height: 1,
                     color: t.faint,
                     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
@@ -587,7 +588,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
                         child: Text(
                           AppLocalizations.of(context).timelineEmptyGridHint,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: t.faint),
+                          style: TextStyle(fontSize: AppFonts.fs12, color: t.faint),
                         ),
                       ),
                   ],

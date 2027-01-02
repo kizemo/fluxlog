@@ -27,6 +27,13 @@
 /// `Noto Sans SC` 是 `bodyFallback` 的首项 ⇒ **中文正文不再依赖系统字体**；
 /// `TOKENS.md` §8「桌面端缺字库时必须自带」的要求已满足，`144dpi` / `200%`
 /// 字号验收的字库前置条件不再缺失。
+///
+/// **字号阶梯真源**（口径见 `design-demos/TOKENS.md` §2 与
+/// `docs/b138-font-scale-plan.md` §3）：
+/// - 主阶梯 11 档 `fs10`–`fs24`：新代码只允许取这 11 档；
+/// - 在册例外 6 档 `fs10_5 / fs11_5 / fs12_5 / fs14_5 / fs15_5 / fs22`：只减不增（N7）；
+/// - `0` 不入表（隐藏文本技巧）；密度轴（`DensityProfile` 与日历字号）独立，不迁入本表。
+/// 使用点只写 `AppFonts.fsNN`，不写裸数字。
 class AppFonts {
   const AppFonts._();
 
@@ -66,4 +73,61 @@ class AppFonts {
     'Courier New',
     'monospace',
   ];
+
+  // ---------------------------------------------------------------------------
+  // 字号阶梯真源（主阶梯 11 档 + 在册例外 6 档；TOKENS.md §2 / b138-font-scale-plan.md §3）
+  // 命名 = 值派生名 `fs<值>`（小数点写 `_`）；`static const double` 可直接用于
+  // `const TextStyle(...)` 与默认参数。`0` 不入表；密度轴不迁入本表。
+  // ---------------------------------------------------------------------------
+
+  /// 主阶梯 · 10：小号辅助文字（含 `PriorityMarks` 默认与 1 处 helper 调用）。
+  static const double fs10 = 10;
+
+  /// 主阶梯 · 11：辅助 / 微型文字主档。
+  static const double fs11 = 11;
+
+  /// 主阶梯 · 12：最高频档（`--fs-label` 12.5 邻近整数档）。
+  static const double fs12 = 12;
+
+  /// 主阶梯 · 13：次高频档（正文 / 标签过渡）。
+  static const double fs13 = 13;
+
+  /// 主阶梯 · 14：正文小档（TOKENS 正文 ≥14px 硬底线）。
+  static const double fs14 = 14;
+
+  /// 主阶梯 · 15：`--fs-body` 舒适档 15px。
+  static const double fs15 = 15;
+
+  /// 主阶梯 · 16：正文大档 / 标题小档。
+  static const double fs16 = 16;
+
+  /// 主阶梯 · 18：标题档（`_headingFontSize` H2、`mobile_brand_head`）。
+  static const double fs18 = 18;
+
+  /// 主阶梯 · 19：`--fs-h2` 19px（`nav_rail` 品牌标题）。
+  static const double fs19 = 19;
+
+  /// 主阶梯 · 20：PDF 导出 `pw.TextStyle`（`export_pdf.dart`）。
+  static const double fs20 = 20;
+
+  /// 主阶梯 · 24：页头 24px（`calendar_page`、`todo_pool_page`）。
+  static const double fs24 = 24;
+
+  /// 在册例外 · 10.5：TOKENS §2.2 已知例外 `.ticks` 10.5px。
+  static const double fs10_5 = 10.5;
+
+  /// 在册例外 · 11.5：TOKENS §2.2 已知例外 `.keybar kbd` 11.5px（含 `KeyCap.fontSize`）。
+  static const double fs11_5 = 11.5;
+
+  /// 在册例外 · 12.5：`--fs-label` 舒适档 / 密度舒适档 `labelSize` 12.5。
+  static const double fs12_5 = 12.5;
+
+  /// 在册例外 · 14.5：`.nav a` 14.5px（`_navLabelFontSize`，`nav_rail.dart`）。
+  static const double fs14_5 = 14.5;
+
+  /// 在册例外 · 15.5：learning Markdown D-38-c H3 尺度（`_headingFontSize` 返回）。
+  static const double fs15_5 = 15.5;
+
+  /// 在册例外 · 22：learning Markdown D-38-c H1 尺度（`_headingFontSize` 返回）。
+  static const double fs22 = 22;
 }

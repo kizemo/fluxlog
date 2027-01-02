@@ -183,7 +183,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
             controller: _title,
             autofocus: true,
             textInputAction: TextInputAction.next,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogTodoTitleHint, t),
           ),
           const SizedBox(height: SpacingTokens.snug),
@@ -196,7 +196,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
             key: const ValueKey<String>('quick-todo-due'),
             controller: _due,
             enabled: !_submitting && !_saved,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             // 点一下弹系统日历盘；手输同样可用（与待办池页同一策略）。
             onTap: _pickDue,
             decoration: _fieldDecoration(l10n.dialogPoolDueHint, t),
@@ -220,7 +220,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
                   ),
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _submit(),
-                  style: _bodyStyle(size: 13, color: t.ink),
+                  style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
                   decoration: _fieldDecoration(l10n.dialogTodoEstHint, t),
                 ),
               ),
@@ -683,7 +683,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
   return InputDecoration(
     hintText: hint,
-    hintStyle: _bodyStyle(size: 13, color: tokens.faint),
+    hintStyle: _bodyStyle(size: AppFonts.fs13, color: tokens.faint),
     isDense: true,
     filled: true,
     fillColor: tokens.card,

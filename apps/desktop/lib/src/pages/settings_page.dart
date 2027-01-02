@@ -912,7 +912,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 13,
+                      fontSize: AppFonts.fs13,
                       color: tokens.ink,
                     ),
                   ),
@@ -924,7 +924,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       style: TextStyle(
                         fontFamily: AppFonts.body,
                         fontFamilyFallback: AppFonts.bodyFallback,
-                        fontSize: 13,
+                        fontSize: AppFonts.fs13,
                         color: tokens.ink,
                       ),
                       decoration: InputDecoration(
@@ -1185,7 +1185,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 13,
+          fontSize: AppFonts.fs13,
           height: 1.4,
           fontWeight: FontWeight.w600,
           color: tokens.ink,
@@ -1225,7 +1225,7 @@ class _SettingRow extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 13,
+              fontSize: AppFonts.fs13,
               height: 1.4,
               color: tokens.ink,
             ),
@@ -1278,7 +1278,7 @@ class _ChoiceChip extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.2,
             color: selected ? tokens.paper : tokens.ink2,
           ),
@@ -1320,7 +1320,7 @@ class _ActionButton extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.2,
             color: tokens.ink,
           ),
@@ -1362,7 +1362,7 @@ class _HourDropdown extends StatelessWidget {
         style: TextStyle(
           fontFamily: AppFonts.mono,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           color: tokens.ink,
         ),
         onChanged: (int? next) {
@@ -1389,7 +1389,7 @@ class _HourDropdown extends StatelessWidget {
 TextStyle _hintStyle(ThemeTokens tokens) => TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       height: 1.5,
       color: tokens.meta,
     );

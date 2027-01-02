@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'reminder_selection.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 两个提醒通道的勾选框（默认都不勾）。
 class ReminderCheckboxes extends StatelessWidget {
@@ -67,7 +68,7 @@ class ReminderCheckboxes extends StatelessWidget {
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(
             l10n.commonReminderPc,
-            style: TextStyle(fontSize: 13, color: t.ink),
+            style: TextStyle(fontSize: AppFonts.fs13, color: t.ink),
           ),
         ),
         CheckboxListTile(
@@ -83,7 +84,7 @@ class ReminderCheckboxes extends StatelessWidget {
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(
             l10n.commonReminderMobile,
-            style: TextStyle(fontSize: 13, color: t.ink),
+            style: TextStyle(fontSize: AppFonts.fs13, color: t.ink),
           ),
         ),
         if (!enabled)
@@ -92,7 +93,7 @@ class ReminderCheckboxes extends StatelessWidget {
             child: Text(
               l10n.commonReminderNoStartTime,
               key: disabledHintKey,
-              style: TextStyle(fontSize: 12, color: t.meta),
+              style: TextStyle(fontSize: AppFonts.fs12, color: t.meta),
             ),
           ),
       ],

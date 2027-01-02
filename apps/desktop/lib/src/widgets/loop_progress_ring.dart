@@ -302,7 +302,7 @@ class LoopHintBar extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.mono,
                   fontFamilyFallback: AppFonts.monoFallback,
-                  fontSize: 12,
+                  fontSize: AppFonts.fs12,
                   color: accentColor,
                 ),
               ),
@@ -344,7 +344,7 @@ class LoopHintBar extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: AppFonts.mono,
                         fontFamilyFallback: AppFonts.monoFallback,
-                        fontSize: 13,
+                        fontSize: AppFonts.fs13,
                         fontWeight: FontWeight.w500,
                         color: accentColor,
                         fontFeatures: const <FontFeature>[
@@ -501,7 +501,7 @@ class _SegmentState extends State<_Segment> {
                       style: TextStyle(
                         fontFamily: AppFonts.mono,
                         fontFamilyFallback: AppFonts.monoFallback,
-                        fontSize: 13,
+                        fontSize: AppFonts.fs13,
                         color: accentColor,
                       ),
                     ),

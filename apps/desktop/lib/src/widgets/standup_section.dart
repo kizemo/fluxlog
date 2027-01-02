@@ -10,6 +10,7 @@ import '../theme/app_tokens.dart';
 import 'priority_chips.dart';
 import 'section_card.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 站会三段视图（P1-2）：昨日亮点 / 今日优先 / 阻塞项。
 ///
@@ -222,7 +223,7 @@ class _MiniTag extends StatelessWidget {
         text,
         style: Theme.of(
           context,
-        ).textTheme.labelSmall?.copyWith(color: color, fontSize: 12),
+        ).textTheme.labelSmall?.copyWith(color: color, fontSize: AppFonts.fs12),
       ),
     );
   }

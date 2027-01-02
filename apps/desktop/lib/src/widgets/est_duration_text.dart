@@ -198,7 +198,7 @@ class _EstUnitChip extends StatelessWidget {
     return TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       color: color,
       height: 1.45,
     );

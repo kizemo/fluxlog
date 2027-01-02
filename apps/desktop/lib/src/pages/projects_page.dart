@@ -405,7 +405,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         const SizedBox(height: SpacingTokens.xs),
         Text(
           t.projectsSubtitle,
-          style: TextStyle(fontSize: 12, color: tokens.meta),
+          style: TextStyle(fontSize: AppFonts.fs12, color: tokens.meta),
         ),
         const SizedBox(height: AppTokens.gapCard),
         // 甘特图置顶：先给整体形状，再给逐条卡片。
@@ -539,7 +539,7 @@ class _NewProjectFormState extends State<_NewProjectForm> {
             Expanded(
               child: TextField(
                 controller: _name,
-                style: TextStyle(fontSize: 13, color: tokens.ink),
+                style: TextStyle(fontSize: AppFonts.fs13, color: tokens.ink),
                 decoration: _fieldDecoration(widget.nameHint),
                 onSubmitted: (_) {
                   unawaited(_submit());
@@ -929,7 +929,7 @@ class _ProjectCardState extends State<_ProjectCard> {
           if (project.milestones.isEmpty)
             Text(
               t.projectsNoTask,
-              style: TextStyle(fontSize: 12, color: tokens.faint),
+              style: TextStyle(fontSize: AppFonts.fs12, color: tokens.faint),
             )
           else
             for (final MilestoneRow milestone in project.milestones)
@@ -1192,7 +1192,7 @@ class _MilestoneLine extends StatelessWidget {
 /// 本身，同一渲染轮内所有任务行拿到同一个宽度 ⇒ 定宽 + 等宽占位成立。
 double _actionColumnWidth(BuildContext context, String label) {
   final TextPainter painter = TextPainter(
-    text: TextSpan(text: label, style: const TextStyle(fontSize: 12)),
+    text: TextSpan(text: label, style: const TextStyle(fontSize: AppFonts.fs12)),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
@@ -1429,7 +1429,7 @@ class _TaskFormState extends State<_TaskForm> {
                     child: TextField(
                       controller: _title,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFonts.fs13,
                         height: 1,
                         color: tokens.ink,
                       ),
@@ -1471,7 +1471,7 @@ class _TaskFormState extends State<_TaskForm> {
                       fontFamily: range == null ? null : AppFonts.mono,
                       fontFamilyFallback:
                           range == null ? null : AppFonts.monoFallback,
-                      fontSize: 12,
+                      fontSize: AppFonts.fs12,
                       color: range == null ? tokens.faint : tokens.ink,
                     ),
                   ),
@@ -1507,7 +1507,7 @@ class _GhostButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: tokens.accentInk,
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12)),
+      child: Text(label, style: const TextStyle(fontSize: AppFonts.fs12)),
     );
   }
 }
@@ -1527,7 +1527,7 @@ class _ErrorBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.radius),
         border: Border.all(color: errorColor, width: 1),
       ),
-      child: Text(message, style: TextStyle(fontSize: 12, color: errorColor)),
+      child: Text(message, style: TextStyle(fontSize: AppFonts.fs12, color: errorColor)),
     );
   }
 }
@@ -1545,7 +1545,7 @@ class _EmptyHint extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 12, color: context.tokens.faint),
+        style: TextStyle(fontSize: AppFonts.fs12, color: context.tokens.faint),
       ),
     );
   }

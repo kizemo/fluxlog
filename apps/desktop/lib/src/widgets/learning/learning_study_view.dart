@@ -247,7 +247,7 @@ int _currentIndex(List<LearningSectionProgress> sections, String? sectionId) {
 TextStyle _bodyStyle(ThemeTokens t) => TextStyle(
   fontFamily: AppFonts.body,
   fontFamilyFallback: AppFonts.bodyFallback,
-  fontSize: 12,
+  fontSize: AppFonts.fs12,
   height: 1.4,
   color: t.meta,
 );
@@ -442,7 +442,7 @@ class _StudyProgressHeaderState extends State<_StudyProgressHeader> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 13,
+                fontSize: AppFonts.fs13,
                 height: 1.4,
                 color: section.done ? t.ink2 : t.ink,
               ),
@@ -560,7 +560,7 @@ class _MarkSectionDone extends ConsumerWidget {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           height: 1.4,
           color: t.ink2,
         ),

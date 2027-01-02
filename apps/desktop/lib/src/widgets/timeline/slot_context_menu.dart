@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
 import '../../theme/spacing_tokens.dart';
+import '../../theme/app_fonts.dart';
 
 /// 右键菜单选出来的动作。
 sealed class SlotMenuChoice {
@@ -195,7 +196,7 @@ class _EmptyLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: SpacingTokens.fine),
       child: Text(
         text,
-        style: TextStyle(fontSize: 13, color: t.faint),
+        style: TextStyle(fontSize: AppFonts.fs13, color: t.faint),
       ),
     );
   }

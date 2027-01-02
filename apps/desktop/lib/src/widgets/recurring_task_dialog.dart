@@ -421,7 +421,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             controller: _title,
             autofocus: true,
             enabled: !_submitting,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogRecurringTitleLabel, t),
             onSubmitted: (_) => _submit(),
           ),
@@ -430,7 +430,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             children: <Widget>[
               Text(
                 l10n.dialogHabitWeekday,
-                style: _bodyStyle(size: 12, color: t.meta),
+                style: _bodyStyle(size: AppFonts.fs12, color: t.meta),
               ),
               const SizedBox(width: 8),
               Text(
@@ -522,7 +522,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             controller: _duration,
             enabled: !_submitting,
             keyboardType: TextInputType.number,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogRecurringDurationLabel, t),
             onSubmitted: (_) => _submit(),
           ),
@@ -531,7 +531,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             key: const ValueKey<String>('recurring-dialog-note'),
             controller: _note,
             enabled: !_submitting,
-            style: _bodyStyle(size: 13, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogRecurringNoteLabel, t),
             onSubmitted: (_) => _submit(),
           ),
@@ -645,7 +645,7 @@ class _DateField extends StatelessWidget {
           filled ? value! : hint,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _bodyStyle(size: 13, color: color),
+          style: _bodyStyle(size: AppFonts.fs13, color: color),
         ),
       ),
     );
@@ -816,7 +816,7 @@ class _DialogNotice extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: _bodyStyle(size: 12, color: t.ink2),
+        style: _bodyStyle(size: AppFonts.fs12, color: t.ink2),
       ),
     );
   }
@@ -989,7 +989,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
   return InputDecoration(
     hintText: hint,
-    hintStyle: _bodyStyle(size: 13, color: tokens.faint),
+    hintStyle: _bodyStyle(size: AppFonts.fs13, color: tokens.faint),
     isDense: true,
     filled: true,
     fillColor: tokens.card,

@@ -418,7 +418,7 @@ class LearningMarkdownView extends StatelessWidget {
     final TextStyle code = base.copyWith(
       fontFamily: AppFonts.mono,
       fontFamilyFallback: AppFonts.monoFallback,
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       height: 1.6,
       backgroundColor: t.hairSoft,
       color: t.ink2,

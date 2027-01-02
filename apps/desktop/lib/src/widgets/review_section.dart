@@ -11,6 +11,7 @@ import '../providers.dart';
 import '../theme/app_tokens.dart';
 import '../theme/spacing_tokens.dart';
 import 'section_card.dart';
+import '../theme/app_fonts.dart';
 
 /// 复盘五段文本的可比较快照，用于「无改动不落库」的脏检查。
 ///
@@ -464,7 +465,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
           ),
           Text(
             l10n.todayReviewSaveToDayHint,
-            style: TextStyle(fontSize: 12, color: t.faint),
+            style: TextStyle(fontSize: AppFonts.fs12, color: t.faint),
           ),
         ],
       ),
@@ -493,7 +494,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
           Flexible(
-            child: Text(notice, style: TextStyle(fontSize: 12, color: color)),
+            child: Text(notice, style: TextStyle(fontSize: AppFonts.fs12, color: color)),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'export_markdown.dart';
 import 'export_models.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 导出用的中文字体资源（随包分发，OFL）。
 ///
@@ -94,7 +95,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
       widgets.add(
         pw.Text(
           exportEntryHeadline(entry),
-          style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+          style: pw.TextStyle(fontSize: AppFonts.fs12, fontWeight: pw.FontWeight.bold),
         ),
       );
       for (final ExportField field in entry.fields) {

@@ -46,7 +46,7 @@ class LearningPlanRailPanel extends ConsumerWidget {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           height: 1.4,
           color: t.meta,
         ),
@@ -112,7 +112,7 @@ class _LearningPlanRailRow extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 12,
+                fontSize: AppFonts.fs12,
                 height: 1.4,
                 color: t.ink,
               ),

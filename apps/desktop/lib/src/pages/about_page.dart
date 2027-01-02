@@ -375,7 +375,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 13,
+          fontSize: AppFonts.fs13,
           height: 1.4,
           fontWeight: FontWeight.w600,
           color: tokens.ink,
@@ -406,7 +406,7 @@ class _TocEntry extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.4,
             color: tokens.ink2,
           ),
@@ -473,7 +473,7 @@ class _LinkButtonState extends State<_LinkButton> {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12,
+            fontSize: AppFonts.fs12,
             height: 1.2,
             color: enabled ? tokens.ink : tokens.faint,
           ),
@@ -487,7 +487,7 @@ class _LinkButtonState extends State<_LinkButton> {
 TextStyle _paragraphStyle(ThemeTokens tokens) => TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 13,
+      fontSize: AppFonts.fs13,
       height: 1.6,
       color: tokens.ink2,
     );
@@ -496,7 +496,7 @@ TextStyle _paragraphStyle(ThemeTokens tokens) => TextStyle(
 TextStyle _hintStyle(ThemeTokens tokens) => TextStyle(
       fontFamily: AppFonts.body,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 12,
+      fontSize: AppFonts.fs12,
       height: 1.5,
       color: tokens.meta,
     );

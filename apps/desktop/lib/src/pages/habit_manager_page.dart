@@ -256,7 +256,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 12,
+              fontSize: AppFonts.fs12,
               height: 1.5,
               color: Theme.of(context).colorScheme.error,
             ),
@@ -284,7 +284,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 13,
+                    fontSize: AppFonts.fs13,
                     height: 1.5,
                     color: t.meta,
                   ),
@@ -355,7 +355,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           height: 1.5,
           color: t.meta,
         ),
@@ -841,7 +841,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
                       focusNode: _freqFocus,
                       autofocus: true,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: AppFonts.fs12),
                       decoration: InputDecoration(
                         isDense: true,
                         labelText: l10n.habitManagerTimesLabel(_unit!.maxTimes),
@@ -1076,7 +1076,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
             const SizedBox(height: SpacingTokens.snug),
             Text(
               l10n.habitManagerFrequencyLabel,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: AppFonts.fs12),
             ),
             const SizedBox(height: SpacingTokens.xs),
             Wrap(
@@ -1121,7 +1121,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
                 _error!,
                 key: const ValueKey<String>('habit-manager-form-error'),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFonts.fs12,
                   color: Theme.of(context).colorScheme.error,
                 ),
               ),

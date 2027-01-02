@@ -461,7 +461,7 @@ class _DragChip extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _bodyStyle(size: 12, color: t.ink),
+          style: _bodyStyle(size: AppFonts.fs12, color: t.ink),
         ),
       ),
     );
@@ -481,7 +481,7 @@ class _RailNote extends StatelessWidget {
     return Text(
       text,
       style: _bodyStyle(
-        size: 12,
+        size: AppFonts.fs12,
         color: danger ? t.accentInk : t.faint,
       ),
     );

@@ -134,7 +134,7 @@ class _LedgerCheckboxState extends State<LedgerCheckbox> {
                   style: TextStyle(
                     fontFamily: AppFonts.mono,
                     fontFamilyFallback: AppFonts.monoFallback,
-                    fontSize: 13,
+                    fontSize: AppFonts.fs13,
                     height: 1,
                     color: glyphColor,
                   ),

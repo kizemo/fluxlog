@@ -80,7 +80,7 @@ class LearningPlanSection extends ConsumerWidget {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12,
+          fontSize: AppFonts.fs12,
           height: 1.4,
           color: t.meta,
         ),
@@ -141,7 +141,7 @@ double _buttonWidth(String label, FontWeight weight) {
       style: TextStyle(
         fontFamily: AppFonts.body,
         fontFamilyFallback: AppFonts.bodyFallback,
-        fontSize: 13,
+        fontSize: AppFonts.fs13,
         fontWeight: weight,
       ),
     ),
@@ -237,7 +237,7 @@ class _LearningPlanRow extends ConsumerWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 12,
+              fontSize: AppFonts.fs12,
               height: 1.4,
               color: t.ink2,
             ),
