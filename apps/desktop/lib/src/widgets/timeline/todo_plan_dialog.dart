@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_selection.dart';
 import '../time_field.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 「加入主页计划」对话框的出参。
 @immutable
@@ -164,7 +165,7 @@ class _TodoPlanDialogState extends State<TodoPlanDialog> {
               key: const ValueKey<String>('todo-plan-task'),
               style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             InkWell(
               key: const ValueKey<String>('todo-plan-date'),
               onTap: _pickDate,
@@ -177,13 +178,13 @@ class _TodoPlanDialogState extends State<TodoPlanDialog> {
                 child: Text(_date),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             // B93-W2（B2）：手填 `HH:mm` 已换成小时/分下拉。
             TimeField(
               minuteOfDay: _plannedStart,
               onChanged: (int? value) => setState(() => _plannedStart = value),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             CheckboxListTile(
               key: const ValueKey<String>('todo-plan-notify-pc'),
               value: reminderEnabled && _notifyPc,
@@ -210,7 +211,7 @@ class _TodoPlanDialogState extends State<TodoPlanDialog> {
               title: Text(l10n.commonReminderMobile),
             ),
             if (!reminderEnabled) ...<Widget>[
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 l10n.commonReminderNoStartTime,
                 key: const ValueKey<String>('todo-plan-notify-disabled-hint'),

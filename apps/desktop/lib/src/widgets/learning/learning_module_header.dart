@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 学习页的模块标题（上部「学习计划」/ 下部「学习资源」）。
 ///
@@ -33,7 +34,7 @@ class LearningModuleHeader extends StatelessWidget {
             letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         Container(height: 1, color: t.hair),
       ],
     );

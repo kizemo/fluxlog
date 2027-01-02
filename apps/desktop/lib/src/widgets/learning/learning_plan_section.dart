@@ -209,7 +209,7 @@ class _LearningPlanRow extends ConsumerWidget {
               color: t.ink,
             ),
           ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(
           schedule,
           maxLines: 1,
@@ -223,7 +223,7 @@ class _LearningPlanRow extends ConsumerWidget {
           ),
         ),
         if (progress != null) ...<Widget>[
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           Text(
             progress.isComplete
                 ? l10n.learningPlanProgressDone
@@ -288,7 +288,7 @@ class _LearningPlanRow extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               info,
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: SpacingTokens.sm,

@@ -117,28 +117,28 @@ class _MobileMoreTabState extends State<MobileMoreTab> {
       padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileMoreTitle, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(t.mobileMoreSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 20),
+        const SizedBox(height: SpacingTokens.looseWide),
         const _MobileReviewEntry(),
-        const SizedBox(height: 20),
+        const SizedBox(height: SpacingTokens.looseWide),
         const MobileRecurringSection(),
-        const SizedBox(height: 20),
+        const SizedBox(height: SpacingTokens.looseWide),
         const _MobileContactsEntry(),
-        const SizedBox(height: 20),
+        const SizedBox(height: SpacingTokens.looseWide),
         const _MobileFestivalEntry(),
-        const SizedBox(height: 20),
+        const SizedBox(height: SpacingTokens.looseWide),
         Column(
           key: const ValueKey<String>('mobile-more-update-section'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(t.updateSectionTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             Text(
               t.updateCurrentVersion(kAppVersionFull),
               style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             OutlinedButton(
               key: const ValueKey<String>('mobile-more-update-check'),
               onPressed: _checking
@@ -171,9 +171,9 @@ class _MobileReviewEntry extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(t.domainReviewLabel, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(t.mobileReviewEntrySubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         FilledButton(
           key: const ValueKey<String>('mobile-more-review-entry'),
           onPressed: () {
@@ -202,9 +202,9 @@ class _MobileContactsEntry extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(t.mobileMoreContactsTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(t.mobileMoreContactsSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         OutlinedButton(
           key: const ValueKey<String>('mobile-more-contacts-entry'),
           onPressed: () {
@@ -235,9 +235,9 @@ class _MobileFestivalEntry extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(t.mobileMoreFestivalTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(t.mobileMoreFestivalSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         OutlinedButton(
           key: const ValueKey<String>('mobile-more-festival-entry'),
           onPressed: () {

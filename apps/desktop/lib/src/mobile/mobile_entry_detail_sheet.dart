@@ -232,20 +232,20 @@ class _EntryDetailSheetState extends ConsumerState<MobileEntryDetailSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(
               _isNew ? t.mobileEntryNewTitle : t.mobileEntrySheetTitle,
               style: theme.textTheme.titleLarge,
             ),
             // 日期 + 状态只对既有条目有意义：新增行还没有 date / status。
             if (entry != null) ...<Widget>[
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 '${entry.date} · ${t.mobileStatusLabel(entry.status)}',
                 style: theme.textTheme.bodySmall,
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             TextField(
               key: const ValueKey<String>('mobile-entry-title'),
               controller: _title,
@@ -255,7 +255,7 @@ class _EntryDetailSheetState extends ConsumerState<MobileEntryDetailSheet> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-entry-detail'),
               controller: _detail,
@@ -268,13 +268,13 @@ class _EntryDetailSheetState extends ConsumerState<MobileEntryDetailSheet> {
               ),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 _error!,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,

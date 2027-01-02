@@ -444,7 +444,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(title, style: TextStyle(fontSize: 10, color: t.meta)),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         ChipRow(
           key: rowKey,
           // `multi: true` 才能「再点已选 = 取消」；单选由 `_applyChipTap` 兜。
@@ -476,13 +476,13 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
           _kChipOutcome,
           OutcomeComposer.outcomeLabels,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         _chipGroup(
           l10n.domainReasonLabel,
           _kChipReason,
           OutcomeComposer.reasonLabels,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         _chipGroup(
           l10n.domainNextStepLabel,
           _kChipNextStep,
@@ -584,7 +584,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             // ① 标题：可编辑（Task 46 · W2 放开；写 `plan_item.title`）。
             //    未来日同样可改 —— 预排时本来就要能修订标题。
             Text(l10n.commonTitle, style: TextStyle(fontSize: 10, color: t.meta)),
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             TextField(
               key: const ValueKey<String>('plan-detail-title'),
               controller: _title,
@@ -611,7 +611,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             const SizedBox(height: AppTokens.gapCard),
             // ③ 级别：复用既有四维标记选择器（两轴各自二选一 + 清除）。
             Text(l10n.timelineLevelLabel, style: TextStyle(fontSize: 10, color: t.meta)),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             PriorityMarkPicker(
               value: _quadrant,
               onChanged: (Quadrant? next) {
@@ -649,7 +649,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             // 未来日不渲染（回填整体不可用）；模板层开着时收起（同一批标签
             // 摆两层既冗余，也会让 `find.text(...)` 撞车）。
             if (!_future && !_composing) ...<Widget>[
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               _inlinePickers(),
             ],
             Align(
@@ -666,7 +666,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             //    承担**（起止双空 + 两个提醒勾选归零）。
             //    B95：起止皆空 ⇒ 显示「未排时段」空态，**不回落 09:00**。
             Text(l10n.timelineStartLabel, style: TextStyle(fontSize: 10, color: t.meta)),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             TimeField(
               key: _kStartTime,
               minuteOfDay: _displayMinute(startMinute),
@@ -684,9 +684,9 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             // 结束时刻：**有开始（或有结束落位）时才渲染** —— 没有开始就没有
             // 「结束」可言；未排时段里先选开始，结束自动补一格，下拉随即出现。
             if (startMinute != null || endMinute != null) ...<Widget>[
-              const SizedBox(height: 10),
+              const SizedBox(height: SpacingTokens.snug),
               Text(l10n.timelineEndLabel, style: TextStyle(fontSize: 10, color: t.meta)),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               TimeField(
                 key: _kEndTime,
                 minuteOfDay: _displayMinute(endMinute),

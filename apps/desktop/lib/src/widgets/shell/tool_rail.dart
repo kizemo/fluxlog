@@ -238,7 +238,7 @@ class _RailPanelChromeState extends State<_RailPanelChrome> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             header,
-            const SizedBox(height: 9),
+            const SizedBox(height: SpacingTokens.fineWide),
             widget.panel.child,
           ],
         ),

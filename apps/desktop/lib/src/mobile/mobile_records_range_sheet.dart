@@ -116,9 +116,9 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(t.mobileRecordsRangeTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.xs,
@@ -131,7 +131,7 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-records-range-start'),
               controller: _start,
@@ -140,7 +140,7 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-records-range-end'),
               controller: _end,
@@ -150,13 +150,13 @@ class _RecordsRangeSheetState extends ConsumerState<MobileRecordsRangeSheet> {
               ),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 _error!,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,

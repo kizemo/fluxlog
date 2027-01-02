@@ -22,6 +22,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 起止日期的编辑结果。
 class GoalPeriodResult {
@@ -93,7 +94,7 @@ class _GoalPeriodDialogState extends State<_GoalPeriodDialog> {
             text: _dateText(_hasStart ? _startMs : null),
             onPressed: _pickStart,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           _row(
             rowKey: 'goal-period-end',
             label: widget.t.goalBlueprintPeriodEnd,

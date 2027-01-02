@@ -203,14 +203,14 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           Text(
             t.onlineUpgradeDisabled,
             key: const ValueKey<String>('about-online-upgrade-reason'),
             style: _hintStyle(tokens),
           ),
           if (result != null) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             // Task 46 · G4：结果原来是不可选中的单个 `Text`（鼠标划不中、
             // 也复制不了）⇒ 换成「结果文本 + 复制按钮」一行。`about-check-result`
             // 仍挂在那枚 `Text` 上（Task 39 的逐字断言依赖它），新增的
@@ -236,7 +236,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           ],
           // G5：有更新时才给「打开发布页」，目标由常量拼出，不伪造任何直链。
           if (hasNewer) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: _LinkButton(
@@ -303,7 +303,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             key: const ValueKey<String>('about-developer'),
             style: _paragraphStyle(tokens).copyWith(color: tokens.ink),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             t.developerIntro,
             style: _paragraphStyle(tokens),
@@ -323,7 +323,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             t.alphaFileManagerIntro,
             style: _paragraphStyle(tokens),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           _LinkButton(
             buttonKey: const ValueKey<String>('about-open-alpha'),
             label: kAlphaFileManagerUrl,
@@ -335,7 +335,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             style: _paragraphStyle(tokens),
           ),
           if (!kPageWeaverVerified) ...<Widget>[
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             // 「PageWeaver ↔ kizemo/weavepage」的对应关系**未坐实**（本轮没有
             // 联网核实仓库 README 的产品名）⇒ 如实标注，不替它编产品名。
             Text(
@@ -344,7 +344,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               style: _hintStyle(tokens),
             ),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           _LinkButton(
             buttonKey: const ValueKey<String>('about-open-pageweaver'),
             label: kPageWeaverUrl,

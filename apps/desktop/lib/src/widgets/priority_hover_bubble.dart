@@ -312,13 +312,13 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           _header(value),
-          const SizedBox(height: 9),
+          const SizedBox(height: SpacingTokens.fineWide),
           _dimensionRow(isUrgency: true, current: value.isUrgent),
-          const SizedBox(height: 5),
+          const SizedBox(height: SpacingTokens.microFine),
           _dimensionRow(isUrgency: false, current: value.isImportant),
-          const SizedBox(height: 9),
+          const SizedBox(height: SpacingTokens.fineWide),
           _conclusion(style),
-          const SizedBox(height: 9),
+          const SizedBox(height: SpacingTokens.fineWide),
           _footer(),
         ],
       ),
@@ -472,7 +472,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(
           style.advice,
           style: TextStyle(

@@ -31,6 +31,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'goal_category.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 一个类别分区（泛型版：行模型可以是 `Goal`，也可以是读侧的 `GoalRow`）。
 class GoalSectionGroup<T> {
@@ -217,7 +218,7 @@ class GoalSectionList<T> extends StatelessWidget {
           key: ValueKey<String>('goal-section-title-${group.displayKey}'),
           style: style,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         for (final T item in group.items) rowBuilder(context, item),
       ],
     );

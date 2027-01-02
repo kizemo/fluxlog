@@ -111,15 +111,15 @@ class GoalUpstreamPanel extends StatelessWidget {
               context,
             ).textTheme.titleLarge?.copyWith(color: tokens.ink),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Container(height: 1, color: tokens.hair),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             hint,
             key: ValueKey<String>('goal-upstream-hint-${kind.code}'),
             style: _metaStyle(context),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           if (loading)
             const _PanelLoading()
           else if (errorText != null)

@@ -389,7 +389,7 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               TextField(
                 key: const ValueKey<String>('mood-note'),
                 controller: _note,

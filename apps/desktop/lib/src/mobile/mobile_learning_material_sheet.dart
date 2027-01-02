@@ -272,12 +272,12 @@ class _MobileLearningMaterialSheetState
                 style: theme.textTheme.titleMedium,
                 key: const ValueKey<String>('mobile-learning-material-titlebar'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningCategoryLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               TextField(
                 key: const ValueKey<String>('mobile-learning-material-category'),
                 controller: _categoryController,
@@ -286,12 +286,12 @@ class _MobileLearningMaterialSheetState
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningMaterialTitleLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               TextField(
                 key: const ValueKey<String>('mobile-learning-material-name'),
                 controller: _titleController,
@@ -300,12 +300,12 @@ class _MobileLearningMaterialSheetState
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningSourceUrlLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               TextField(
                 key: const ValueKey<String>('mobile-learning-material-url'),
                 controller: _urlController,
@@ -315,12 +315,12 @@ class _MobileLearningMaterialSheetState
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningSectionsLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               for (int i = 0; i < _sections.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
@@ -374,12 +374,12 @@ class _MobileLearningMaterialSheetState
                   child: Text(t.mobileLearningAddSectionAction),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 t.mobileLearningDailyMinutesLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               TextField(
                 key: const ValueKey<String>('mobile-learning-material-daily'),
                 controller: _dailyController,
@@ -389,12 +389,12 @@ class _MobileLearningMaterialSheetState
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningWeekdaysLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Wrap(
                 spacing: SpacingTokens.fine,
                 runSpacing: SpacingTokens.fine,
@@ -418,25 +418,25 @@ class _MobileLearningMaterialSheetState
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(
                 t.mobileLearningStartDateLabel,
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               OutlinedButton(
                 key: const ValueKey<String>('mobile-learning-material-startday'),
                 onPressed: _pickStartDay,
                 child: Text(_startDay),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               // B93-W2（B2）：手填 `HH:mm` 换成小时/分下拉。
               TimeField(
                 minuteOfDay: _remindMinute,
                 onChanged: (int? value) =>
                     setState(() => _remindMinute = value),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               CheckboxListTile(
                 key: const ValueKey<String>('mobile-learning-notify-pc'),
                 value: _remindMinute != null && _notifyPc,
@@ -461,7 +461,7 @@ class _MobileLearningMaterialSheetState
                 title: Text(t.commonReminderMobile),
               ),
               if (_remindMinute == null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 Text(
                   t.commonReminderNoStartTime,
                   key: const ValueKey<String>('mobile-learning-notify-hint'),
@@ -470,7 +470,7 @@ class _MobileLearningMaterialSheetState
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               if (_error != null)
                 Text(
                   _error == 'required'

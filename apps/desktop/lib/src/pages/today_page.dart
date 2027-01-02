@@ -137,7 +137,7 @@ class _TodayBody extends ConsumerWidget {
         const SizedBox(height: AppTokens.gapCard),
         const QuoteBanner(),
         if (notice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           _NoticeBanner(
             l10n: l10n,
             message: notice,
@@ -163,13 +163,13 @@ class _TodayBody extends ConsumerWidget {
         // （例如「执行日志开发」）照样一条不少地留在上面。
         const SizedBox(height: AppTokens.gapSec),
         const _HandwrittenDivider(),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         _AddPlanItemBar(date: date),
         // C2：今日页直接给出「添加习惯 / 添加待办」两个入口。
         // 两者都**复用专页同一份弹窗**（`showHabitQuickDialog` /
         // `showQuickTodoDialog`），字段集与写库路径与专页逐字段一致 ——
         // 不另造第二套表单，否则两边迟早各写一份、字段漂移。
-        const SizedBox(height: 10),
+        const SizedBox(height: SpacingTokens.snug),
         Row(
           children: <Widget>[
             _GhostAction(
@@ -693,7 +693,7 @@ class _AddPlanItemBarState extends ConsumerState<_AddPlanItemBar> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         // 日期 + 时刻是**一个**按钮，且与重要/紧急芯片**同一行**（Task 40 需求 2）。
         //
         // 原先拆成两枚并排芯片，用户要在两枚之间认「哪一枚改的是日期」，窄屏和
@@ -731,7 +731,7 @@ class _AddPlanItemBarState extends ConsumerState<_AddPlanItemBar> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         // 提醒勾选：默认都不勾。没有开始时刻时禁用并显示说明文案 ——
         // 不能让用户勾了却被静默丢弃（B79 §3.4）。
         ReminderCheckboxes(
@@ -1110,7 +1110,7 @@ class _TodayHabitMarks extends ConsumerWidget {
             l10n.habitManagerCheckinToday,
             style: _monoStyle(size: 11, color: t.faint, tokens: t),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           Wrap(
             key: const ValueKey<String>('today-habit-marks'),
             spacing: SpacingTokens.fine,
@@ -1291,7 +1291,7 @@ class _StallHints extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const SizedBox(height: 10),
+        const SizedBox(height: SpacingTokens.snug),
         for (final ProjectStall stall in visible)
           Padding(
             key: ValueKey<String>('loop-hint-stall-${stall.projectId}'),

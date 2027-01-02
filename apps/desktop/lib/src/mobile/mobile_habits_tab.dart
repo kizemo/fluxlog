@@ -84,7 +84,7 @@ class MobileHabitsTab extends ConsumerWidget {
             ],
           ),
           Text(t.mobileHabitsSubtitle, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           if (habitsAsync.isLoading && habits.isEmpty)
             Text(t.mobileLoading)
           else if (habitsAsync.hasError)
@@ -97,7 +97,7 @@ class MobileHabitsTab extends ConsumerWidget {
               t.mobileHabitsSummary(doneCount, habits.length),
               style: theme.textTheme.bodyMedium,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             if (habits.isEmpty)
               Text(t.mobileHabitEmpty, style: theme.textTheme.bodyMedium)
             else

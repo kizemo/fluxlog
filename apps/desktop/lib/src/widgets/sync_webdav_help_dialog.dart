@@ -55,11 +55,11 @@ class SyncWebDavHelpDialog extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(t.syncWebDavHelpIntro, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             _item(theme, hint, t.syncWebDavHelpEndpoint),
             _item(theme, hint, t.syncWebDavHelpUser),
             _item(theme, hint, t.syncWebDavHelpPassword),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.xs,
@@ -74,9 +74,9 @@ class SyncWebDavHelpDialog extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Text(t.syncWebDavHelpImageCaption, style: hint),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             ClipRRect(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               child: Image.asset(

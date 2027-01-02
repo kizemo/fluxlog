@@ -179,7 +179,7 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(t.mobileTodoCreateTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-todo-title'),
               controller: _titleCtrl,
@@ -187,7 +187,7 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(labelText: t.mobileTodoFieldTitle),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('mobile-todo-estimate'),
               controller: _estimateCtrl,
@@ -196,18 +196,18 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
                 labelText: t.mobileTodoFieldEstimate,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('mobile-todo-due'),
               controller: _dueCtrl,
               decoration: InputDecoration(labelText: t.mobileTodoFieldDue),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(
               t.mobileTodoFieldQuadrant,
               style: theme.textTheme.labelLarge,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.xs,
@@ -224,7 +224,7 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             SwitchListTile(
               key: const ValueKey<String>('mobile-todo-pull-today'),
               value: _pullToday,
@@ -233,7 +233,7 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
               onChanged: (bool value) => setState(() => _pullToday = value),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 _error!,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -241,13 +241,13 @@ class _MobileTodoCreateSheetState extends ConsumerState<MobileTodoCreateSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             FilledButton(
               key: const ValueKey<String>('mobile-todo-save'),
               onPressed: _busy ? null : _save,
               child: Text(t.mobileTodoSave),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             TextButton(
               key: const ValueKey<String>('mobile-todo-cancel'),
               onPressed: _busy ? null : () => Navigator.of(context).pop(),
@@ -364,13 +364,13 @@ class _MobileTodoDetailBody extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(t.mobileTodoDetailTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(todo.title, style: theme.textTheme.titleMedium),
             if (todo.detail.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(todo.detail, style: theme.textTheme.bodyMedium),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             _TodoDetailRow(
               label: t.mobileTodoLabelStatus,
               value: t.mobileTodoStatusLabel(todo.status.code),
@@ -387,7 +387,7 @@ class _MobileTodoDetailBody extends ConsumerWidget {
               label: t.mobileTodoLabelEstimate,
               value: estimate,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             FilledButton(
               key: const ValueKey<String>('mobile-todo-detail-toggle'),
               onPressed: () => _toggle(context, ref),
@@ -395,13 +395,13 @@ class _MobileTodoDetailBody extends ConsumerWidget {
                 done ? t.mobileTodoActionUndone : t.mobileTodoActionDone,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             OutlinedButton(
               key: const ValueKey<String>('mobile-todo-detail-plan'),
               onPressed: done ? null : () => _plan(context, ref),
               child: Text(t.mobileTodoActionPlan),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextButton(
               key: const ValueKey<String>('mobile-todo-detail-delete'),
               onPressed: () => _delete(context, ref),

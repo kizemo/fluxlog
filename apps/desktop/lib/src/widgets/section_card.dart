@@ -157,7 +157,7 @@ class _SectionCardState extends State<SectionCard> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             widget.child,
           ],
         ),

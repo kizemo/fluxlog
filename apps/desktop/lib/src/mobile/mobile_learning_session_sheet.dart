@@ -302,13 +302,13 @@ class _MobileLearningSessionSheetState
                 style: theme.textTheme.titleMedium,
                 key: const ValueKey<String>('mobile-learning-session-title'),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 widget.materialTitle,
                 style: theme.textTheme.bodySmall,
                 key: const ValueKey<String>('mobile-learning-session-material'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               if (isStudy) ...<Widget>[
                 if (widget.section != null)
                   Text(
@@ -317,13 +317,13 @@ class _MobileLearningSessionSheetState
                     style: theme.textTheme.bodyMedium,
                     key: const ValueKey<String>('mobile-learning-session-section'),
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 Text(
                   t.mobileLearningElapsed(_elapsedSeconds()),
                   key: const ValueKey<String>('mobile-learning-session-elapsed'),
                   style: theme.textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 if (_startedAt == null)
                   ElevatedButton(
                     key: const ValueKey<String>('mobile-learning-study-start'),
@@ -341,7 +341,7 @@ class _MobileLearningSessionSheetState
                   t.mobileLearningPickSectionLabel,
                   style: theme.textTheme.bodySmall,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Wrap(
                   spacing: SpacingTokens.sm,
                   runSpacing: SpacingTokens.sm,
@@ -357,20 +357,20 @@ class _MobileLearningSessionSheetState
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SpacingTokens.md),
                 Text(t.mobileLearningDateLabel, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 OutlinedButton(
                   key: const ValueKey<String>('mobile-learning-backfill-date'),
                   onPressed: _busy ? null : _pickDate,
                   child: Text(_date),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SpacingTokens.md),
                 Text(
                   t.mobileLearningMinutesLabel,
                   style: theme.textTheme.bodySmall,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 TextField(
                   key: const ValueKey<String>('mobile-learning-backfill-minutes'),
                   controller: _minutesController,
@@ -380,14 +380,14 @@ class _MobileLearningSessionSheetState
                     isDense: true,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SpacingTokens.md),
                 ElevatedButton(
                   key: const ValueKey<String>('mobile-learning-backfill-save'),
                   onPressed: _busy ? null : _saveBackfill,
                   child: Text(t.mobileLearningSaveAction),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               if (_error != null)
                 Text(
                   _error == 'minutes'
@@ -416,7 +416,7 @@ class _MobileLearningSessionSheetState
                   key: const ValueKey<String>('mobile-learning-session-noplan'),
                   style: theme.textTheme.bodySmall,
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(

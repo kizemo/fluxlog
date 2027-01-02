@@ -76,11 +76,11 @@ List<pw.Widget> _buildBody(ExportDocument document) {
       document.title,
       style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
     ),
-    pw.SizedBox(height: 6),
+    pw.SizedBox(height: SpacingTokens.fine),
     pw.Text(
       '${document.rangeLabel}: ${document.rangeStart} ~ ${document.rangeEnd}',
     ),
-    pw.SizedBox(height: 12),
+    pw.SizedBox(height: SpacingTokens.md),
   ];
   for (final ExportSection section in document.sections) {
     widgets.add(
@@ -89,7 +89,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
         style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
       ),
     );
-    widgets.add(pw.SizedBox(height: 4));
+    widgets.add(pw.SizedBox(height: SpacingTokens.xs));
     for (final ExportEntry entry in section.entries) {
       widgets.add(
         pw.Text(
@@ -105,9 +105,9 @@ List<pw.Widget> _buildBody(ExportDocument document) {
           ),
         );
       }
-      widgets.add(pw.SizedBox(height: 6));
+      widgets.add(pw.SizedBox(height: SpacingTokens.fine));
     }
-    widgets.add(pw.SizedBox(height: 8));
+    widgets.add(pw.SizedBox(height: SpacingTokens.sm));
   }
   return widgets;
 }

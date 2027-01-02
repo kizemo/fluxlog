@@ -43,7 +43,7 @@ class FestivalSettingsPanel extends ConsumerWidget {
             height: 1.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         prefs.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: SpacingTokens.lg),
@@ -76,7 +76,7 @@ class FestivalSettingsPanel extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               for (final FestivalDefinition def in _visibleFestivals(l10n))
                 _FestivalRow(
                   festivalKey: def.key,

@@ -90,9 +90,9 @@ class _HabitManagerSheetState extends ConsumerState<MobileHabitManagerSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(t.mobileHabitManagerTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             if (_formOpen)
               _HabitForm(
                 // key 随「新建 / 编辑哪一条」切换：换一条习惯必须是全新的表单状态，
@@ -127,7 +127,7 @@ class _HabitManagerSheetState extends ConsumerState<MobileHabitManagerSheet> {
           child: Text(t.mobileHabitNew),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SpacingTokens.sm),
       if (async.isLoading && habits.isEmpty)
         Text(t.mobileLoading)
       else if (async.hasError)
@@ -238,9 +238,9 @@ Future<void> showMobileHabitCreateSheet(BuildContext context) {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(t.mobileHabitNew, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               _HabitForm(
                 key: const ValueKey<String>('mobile-habit-form-new'),
                 habit: null,
@@ -248,7 +248,7 @@ Future<void> showMobileHabitCreateSheet(BuildContext context) {
                 showBackAction: false,
                 onDone: () => Navigator.of(sheetContext).pop(),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
@@ -464,7 +464,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
             border: const OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         TextField(
           key: const ValueKey<String>('mobile-habit-description'),
           controller: _description,
@@ -475,9 +475,9 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
             border: const OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Text(t.mobileHabitFrequencyLabel, style: theme.textTheme.labelLarge),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.xs,
@@ -493,7 +493,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         TextField(
           key: const ValueKey<String>('mobile-habit-times'),
           controller: _times,
@@ -504,13 +504,13 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
           ),
         ),
         if (_error != null) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           Text(
             _error!,
             style: TextStyle(color: theme.colorScheme.error),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.sm,

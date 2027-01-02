@@ -289,7 +289,7 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
               key: ValueKey<String>('goal-year-cell-${yearly.id}-$month'),
               style: bodyStyle,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             Text('${widget.t.goalSelfScore} $score', style: metaStyle),
           ],
         ),
@@ -324,7 +324,7 @@ class _GoalYearMatrixState extends State<GoalYearMatrix> {
               border: const OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           TextButton(
             key: ValueKey<String>('goal-year-cell-add-${yearly.id}-$month'),
             onPressed: () => _submit(yearly.id, month),

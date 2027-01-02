@@ -248,7 +248,7 @@ class _DatePickerSheetState extends State<DatePickerSheet> {
                   });
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: SpacingTokens.snug),
               Shortcuts(
                 shortcuts: <ShortcutActivator, Intent>{
                   const SingleActivator(LogicalKeyboardKey.pageUp):

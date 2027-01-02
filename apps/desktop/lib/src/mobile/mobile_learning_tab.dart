@@ -81,7 +81,7 @@ class MobileLearningTab extends ConsumerWidget {
       children: <Widget>[
         Text(t.mobileLearningTitle, style: theme.textTheme.titleLarge),
         Text(t.mobileLearningSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.sm,
@@ -100,7 +100,7 @@ class MobileLearningTab extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Align(
           alignment: Alignment.centerLeft,
           child: ElevatedButton(
@@ -109,9 +109,9 @@ class MobileLearningTab extends ConsumerWidget {
             child: Text(t.mobileLearningNewMaterial),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Text(t.mobileLearningPlansTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         if (plansAsync.isLoading && plans.isEmpty)
           Text(t.mobileLoading)
         else if (plansAsync.hasError)
@@ -138,9 +138,9 @@ class MobileLearningTab extends ConsumerWidget {
                   )
                   .length,
             ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Text(t.mobileLearningFavoritesTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         if (favorites.isEmpty)
           Text(t.mobileLearningFavoritesEmpty, style: theme.textTheme.bodyMedium)
         else
@@ -156,12 +156,12 @@ class MobileLearningTab extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Text(
           t.mobileLearningDownloadedTitle,
           style: theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         if (downloaded.isEmpty)
           Text(
             t.mobileLearningDownloadedEmpty,
@@ -341,7 +341,7 @@ class _LearningPlanCard extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyLarge,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 <String>[
                   t.mobileLearningProgress(
@@ -357,7 +357,7 @@ class _LearningPlanCard extends ConsumerWidget {
                 style: theme.textTheme.bodySmall,
               ),
               if (progress != null && progress.totalSections > 0) ...<Widget>[
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 LinearProgressIndicator(value: progress.ratio),
               ],
             ],
@@ -443,12 +443,12 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Text(
               t.mobileLearningSectionsTitle,
               style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.xs,
@@ -500,7 +500,7 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             if (sectionsAsync.isLoading && sections.isEmpty)
               Text(t.mobileLoading)
             else if (sectionsAsync.hasError)
@@ -558,7 +558,7 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(

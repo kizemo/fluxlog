@@ -723,9 +723,9 @@ class _GoalCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(color: tokens.ink),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Container(height: 1, color: tokens.hair),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
           ],
           child,
         ],

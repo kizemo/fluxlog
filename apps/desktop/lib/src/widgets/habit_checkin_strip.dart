@@ -177,7 +177,7 @@ class HabitCheckinStrip extends ConsumerWidget {
           ),
           if (chips.isNotEmpty) ...<Widget>[
             // `.dock-row{margin-top:8px; gap:8px}`：窄屏折行，不横向滚动。
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(spacing: SpacingTokens.sm, runSpacing: SpacingTokens.sm, children: chips),
           ],
         ],

@@ -567,7 +567,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               color: tokens.ink,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(t.settingsSubtitle, style: _hintStyle(tokens)),
           const SizedBox(height: AppTokens.gapCard),
 
@@ -774,7 +774,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             Text(
               '${t.executablePath}  $exePath',
               key: const ValueKey<String>('settings-executable-path'),
@@ -786,7 +786,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           // 操作反馈（B75）：这段原先渲染在「系统集成」块内部，标签化之后切到其它
           // 标签就看不见了 —— 移到条件块之外，任何标签下都可见。
           if (_status != null) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             Text(
               _status!,
               key: const ValueKey<String>('settings-status'),
@@ -824,7 +824,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     .setDailyWindow(prefs.dailyStartHour, hour),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             Text(
               t.planWindowHint,
               key: const ValueKey<String>('settings-plan-window-hint'),
@@ -916,7 +916,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       color: tokens.ink,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SpacingTokens.fine),
                   SizedBox(
                     width: 220,
                     child: TextField(
@@ -935,7 +935,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       onSubmitted: _applyEnableDate,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SpacingTokens.fine),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: _ActionButton(
@@ -1028,9 +1028,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       onTap: _snapshotBusy ? null : _refreshSnapshots,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SpacingTokens.fine),
                   ..._snapshotListWidgets(tokens, t),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: SpacingTokens.sm),
                   Wrap(
                     spacing: SpacingTokens.sm,
                     runSpacing: SpacingTokens.sm,
@@ -1060,7 +1060,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ],
                   ),
                   if (_snapshotStatus != null) ...<Widget>[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: SpacingTokens.fine),
                     Text(
                       _snapshotStatus!,
                       key: const ValueKey<String>('settings-snapshot-status'),
@@ -1157,7 +1157,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ],
       ),
       if (result.skippedPaths.isNotEmpty) ...<Widget>[
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(
           '${t.snapshotSkipped} ${result.skippedPaths.join(', ')}',
           key: const ValueKey<String>('settings-snapshot-skipped'),
@@ -1231,10 +1231,10 @@ class _SettingRow extends StatelessWidget {
             ),
           ),
           if (hint != null) ...<Widget>[
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             Text(hint!, style: _hintStyle(tokens)),
           ],
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           control,
         ],
       ),

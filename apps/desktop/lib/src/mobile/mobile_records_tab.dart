@@ -104,7 +104,7 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
 
     final List<_RecordsRow> items = <_RecordsRow>[
       _HeaderRow(Text(t.mobileRecordsTitle, style: theme.textTheme.titleLarge)),
-      const _HeaderRow(SizedBox(height: 2)),
+      const _HeaderRow(SizedBox(height: SpacingTokens.micro)),
       _HeaderRow(
         // 副标题与两个入口同一行：不新增一行垂直高度，列表首屏可视区不变。
         Row(
@@ -130,7 +130,7 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
           ],
         ),
       ),
-      const _HeaderRow(SizedBox(height: 12)),
+      const _HeaderRow(SizedBox(height: SpacingTokens.md)),
       _HeaderRow(
         Semantics(
           label: t.mobileRecordsSearchLabel,
@@ -162,7 +162,7 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
           ),
         ),
       ),
-      const _HeaderRow(SizedBox(height: 8)),
+      const _HeaderRow(SizedBox(height: SpacingTokens.sm)),
       _HeaderRow(
         Wrap(
           spacing: SpacingTokens.sm,
@@ -183,7 +183,7 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
           ],
         ),
       ),
-      const _HeaderRow(SizedBox(height: 8)),
+      const _HeaderRow(SizedBox(height: SpacingTokens.sm)),
     ];
     if (async.isLoading && all.isEmpty) {
       items.add(_HeaderRow(Text(t.mobileLoading)));

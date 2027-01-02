@@ -249,7 +249,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
           ],
         ),
         if (_error != null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           Text(
             _error!,
             key: const ValueKey<String>('habit-manager-error'),
@@ -316,7 +316,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         ),
         const SizedBox(height: AppTokens.gapSec),
         _Title(text: l10n.habitManagerChartTitle, t: t),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.fine,
@@ -391,7 +391,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
               ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: SpacingTokens.snug),
         checkins.when(
           loading: () => const LinearProgressIndicator(),
           error: (Object error, StackTrace stack) => Text(
@@ -703,7 +703,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 _nameCell(t, l10n, done),
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 _frequencyCell(t, l10n),
               ],
             ),
@@ -1065,7 +1065,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
               autofocus: true,
               decoration: InputDecoration(labelText: l10n.habitManagerNameLabel),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('habit-manager-desc-field'),
               controller: _description,
@@ -1073,12 +1073,12 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
                 labelText: l10n.habitManagerDescriptionLabel,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             Text(
               l10n.habitManagerFrequencyLabel,
               style: const TextStyle(fontSize: 12),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Wrap(
               spacing: SpacingTokens.fine,
               runSpacing: SpacingTokens.xs,
@@ -1105,7 +1105,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
               ],
             ),
             if (_unit != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               TextField(
                 key: const ValueKey<String>('habit-manager-times-field'),
                 controller: _times,
@@ -1116,7 +1116,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
               ),
             ],
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 _error!,
                 key: const ValueKey<String>('habit-manager-form-error'),

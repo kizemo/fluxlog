@@ -88,7 +88,7 @@ class MobileBottomBar extends StatelessWidget {
                               ? theme.colorScheme.primary
                               : theme.colorScheme.onSurfaceVariant,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: SpacingTokens.micro),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(

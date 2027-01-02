@@ -43,14 +43,14 @@ class MobileShellOffline extends StatelessWidget {
           padding: const EdgeInsets.all(SpacingTokens.xl),
           children: <Widget>[
             Text(t.appName, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(t.mobileOfflineNotice, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 24),
+            const SizedBox(height: SpacingTokens.xl),
             ..._offlineRows(t),
             if (dataDirPath != null) ...<Widget>[
-              const SizedBox(height: 24),
+              const SizedBox(height: SpacingTokens.xl),
               Text(t.mobileDataDirLabel, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               SelectableText(dataDirPath!, style: theme.textTheme.bodySmall),
             ],
           ],

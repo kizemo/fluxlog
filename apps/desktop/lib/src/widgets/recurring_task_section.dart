@@ -103,7 +103,7 @@ class RecurringTaskSection extends ConsumerWidget {
           // 空列表只留标题 + 「添加」：不画空态插画、不写「还没有循环任务」
           // 之类的第二套文案（l10n 不在本批写集内）。
           for (final RecurringTaskData rule in rows) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             _RecurringRow(
               key: ValueKey<String>('recurring-row-${rule.id}'),
               rule: rule,
@@ -176,7 +176,7 @@ class _RecurringRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12.5, color: t.ink),
                   ),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: SpacingTokens.hairline),
                   Text(
                     '$time · ${l10n.dialogRecurringSummary(weekdayText, rule.durationMinutes, l10n.dialogRuleActiveOn)}',
                     maxLines: 1,

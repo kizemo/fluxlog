@@ -76,7 +76,7 @@ class GoalBlueprintBand extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: SpacingTokens.fine),
                       // 页面既有契约：`blueprint-title` 必须是 `shellNavBlueprint`。
                       Text(
                         t.shellNavBlueprint,
@@ -87,7 +87,7 @@ class GoalBlueprintBand extends StatelessWidget {
                           height: 1.15,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: SpacingTokens.fine),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 660),
                         child: Text(
@@ -118,7 +118,7 @@ class GoalBlueprintBand extends StatelessWidget {
                         letterSpacing: 0.6,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SpacingTokens.micro),
                     Text(
                       today,
                       key: const ValueKey<String>('goal-blueprint-band-today'),
@@ -293,7 +293,7 @@ class GoalBlueprintFacetRail extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         for (int i = 0; i < names.length; i++)
           _facet(
             index: i + 1,

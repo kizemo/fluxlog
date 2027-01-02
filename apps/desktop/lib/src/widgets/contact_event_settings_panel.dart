@@ -39,7 +39,7 @@ class ContactEventSettingsPanel extends ConsumerWidget {
             height: 1.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         events.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: SpacingTokens.lg),
@@ -187,7 +187,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           Row(
             children: <Widget>[
               _SwitchLabel(

@@ -352,7 +352,7 @@ class _NavRailState extends State<NavRail> {
     final ThemeTokens tokens = context.tokens;
     final List<Widget> children = <Widget>[
       _Brand(t: t, showSubtitle: true, padded: true),
-      const SizedBox(height: 8),
+      const SizedBox(height: SpacingTokens.sm),
     ];
     children.add(
       // B42 / C7：导航 8 → 9 项 ⇒ 导航区改为**可滚动**，底部「设置」仍沉底。
@@ -599,7 +599,7 @@ class _Brand extends StatelessWidget {
             ),
           ),
           if (showSubtitle && t.language == AppLanguage.zh) ...<Widget>[
-            const SizedBox(height: 3),
+            const SizedBox(height: SpacingTokens.microTight),
             Text(
               'FluxLog',
               style: TextStyle(

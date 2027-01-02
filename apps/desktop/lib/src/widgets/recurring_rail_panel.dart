@@ -141,13 +141,13 @@ class _RecurringRailPanelState extends ConsumerState<RecurringRailPanel> {
         _SectionTitle(text: l10n.dialogRecurringSection),
         ..._buildRules(rules),
         if (_actionError != null) ...<Widget>[
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           _RailError(text: _actionError!),
         ],
         // 物化失败照样要看得见：面板不再列「今日」条目，但「今天该排的没排上」
         // 仍然是用户必须知道的事，所以错误挂在规则区下方。
         if (materializeError != null) ...<Widget>[
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           _RailError(text: materializeError),
         ],
       ],

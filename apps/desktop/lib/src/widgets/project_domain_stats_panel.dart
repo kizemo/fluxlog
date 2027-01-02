@@ -79,7 +79,7 @@ class ProjectDomainStatsPanel extends StatelessWidget {
               color: tokens.meta,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           if (stats.isEmpty)
             // 空态不另造文案：`labelOf('')` 就是「未分类」，语义上等价于
             // 「一个桶都没有」。页面侧另有一道 `isNotEmpty` 闸门，这里只兜底。
@@ -148,7 +148,7 @@ class _DomainStatRow extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           _RatioBar(domainKey: domainKey, ratio: ratio),
         ],
       ),

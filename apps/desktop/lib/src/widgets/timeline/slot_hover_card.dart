@@ -433,7 +433,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
           fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
         ),
       ),
-      const SizedBox(height: 3),
+      const SizedBox(height: SpacingTokens.microTight),
       Text(
         widget.title,
         key: const ValueKey<String>('slot-hover-card-title'),

@@ -163,7 +163,7 @@ class GoalWeekTable extends StatelessWidget {
                   SizedBox(width: _actionsWidth),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             // B17 F 条：按类别分区渲染（顺序与标题全部委托 `goal_category.dart`，
             // 本表只把 `GoalWeekItem` 喂给泛型分组函数）。分区键 ⇒
             // `goal-section-<displayKey>` / `goal-section-title-<displayKey>`。
@@ -193,7 +193,7 @@ class GoalWeekTable extends StatelessWidget {
                     onTitleSubmit: onTitleSubmit,
                     onTitleCancel: onTitleCancel,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SpacingTokens.fine),
                 ],
               ),
             ),
@@ -292,10 +292,10 @@ class _WeekRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _titleCell(goal, bodyStyle),
-              const SizedBox(height: 2),
+              const SizedBox(height: SpacingTokens.micro),
               Text(_subLine(stats), style: metaStyle),
               if (stats.isUnplaced) ...<Widget>[
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 Text(
                   t.goalsUnplaced,
                   style: Theme.of(

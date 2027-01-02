@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// `TOKENS.md:238-239` 的 `<1280px` 断点边界。
 const double tlNarrowBreakpoint = 1280;
@@ -98,7 +99,7 @@ class TimelineSection extends StatelessWidget {
                 height: 10,
                 decoration: tlNodeDecoration(hasGap: hasGap, tokens: t),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               Text(
                 tlNodeLabel(
                   hasGap: hasGap,
@@ -112,7 +113,7 @@ class TimelineSection extends StatelessWidget {
                   color: tlNodeTextColor(hasGap: hasGap, tokens: t),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Text(
                 label,
                 textAlign: TextAlign.center,

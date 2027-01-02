@@ -231,7 +231,7 @@ class _TodoGroupHeader extends StatelessWidget {
     if (date == null || date.isEmpty) {
       return const SizedBox(
         key: ValueKey<String>('rail-todo-group-undated'),
-        height: 6,
+        height: SpacingTokens.fine,
       );
     }
     final ThemeTokens t = context.tokens;

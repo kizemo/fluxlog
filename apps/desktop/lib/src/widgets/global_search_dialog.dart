@@ -257,7 +257,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                     color: t.ink,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SpacingTokens.md),
                 TextField(
                   key: const ValueKey<String>('global-search-field'),
                   controller: _controller,
@@ -268,7 +268,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   style: _bodyStyle(size: 13, color: t.ink),
                   decoration: _fieldDecoration(l10n.shellSearchHint, t),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SpacingTokens.md),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 420),
                   child: _buildBody(l10n, t),
@@ -516,7 +516,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   ],
                 ),
                 if (hit.snippet.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SpacingTokens.micro),
                   Text.rich(
                     _highlightSpan(
                       hit.snippet,

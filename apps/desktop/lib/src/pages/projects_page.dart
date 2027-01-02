@@ -402,7 +402,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
             color: tokens.ink,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(
           t.projectsSubtitle,
           style: TextStyle(fontSize: 12, color: tokens.meta),
@@ -558,7 +558,7 @@ class _NewProjectFormState extends State<_NewProjectForm> {
           ],
         ),
         if (error != null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           _ErrorBanner(message: error),
         ],
       ],
@@ -901,7 +901,7 @@ class _ProjectCardState extends State<_ProjectCard> {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           Text(
             _rangeText,
             style: TextStyle(
@@ -912,7 +912,7 @@ class _ProjectCardState extends State<_ProjectCard> {
             ),
           ),
           if (scheduledDates.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.micro,
@@ -925,7 +925,7 @@ class _ProjectCardState extends State<_ProjectCard> {
               ],
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           if (project.milestones.isEmpty)
             Text(
               t.projectsNoTask,
@@ -945,7 +945,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                 onSetAchieved: _setAchieved,
                 onRename: _renameMilestone,
               ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Row(
             children: <Widget>[
               // 契约 D3：入口就是「＋」（符号不是文案，不进 l10n 表）；悬停与读屏
@@ -961,7 +961,7 @@ class _ProjectCardState extends State<_ProjectCard> {
             ],
           ),
           if (_adding) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             _TaskForm(
               key: ValueKey<String>('project-task-form-${project.id}'),
               localizations: t,
@@ -971,7 +971,7 @@ class _ProjectCardState extends State<_ProjectCard> {
             ),
           ],
           if (error != null) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             _ErrorBanner(message: error),
           ],
         ],
@@ -1479,7 +1479,7 @@ class _TaskFormState extends State<_TaskForm> {
               ],
             ),
             if (error != null) ...<Widget>[
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               _ErrorBanner(message: error),
             ],
           ],

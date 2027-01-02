@@ -130,7 +130,7 @@ class _MobileContactsPageState extends ConsumerState<MobileContactsPage> {
         padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
         children: <Widget>[
           Text(t.mobileContactsSubtitle, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           FilledButton(
             key: const ValueKey<String>('mobile-contacts-import'),
             onPressed: _busy ? null : _import,
@@ -139,7 +139,7 @@ class _MobileContactsPageState extends ConsumerState<MobileContactsPage> {
             ),
           ),
           if (_message != null) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(
               _message!,
               key: const ValueKey<String>('mobile-contacts-message'),
@@ -148,7 +148,7 @@ class _MobileContactsPageState extends ConsumerState<MobileContactsPage> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: SpacingTokens.lg),
           events.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: SpacingTokens.xl),
@@ -285,7 +285,7 @@ class _MobileContactRowState extends ConsumerState<_MobileContactRow> {
             ),
             style: theme.textTheme.titleSmall,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Row(
             children: <Widget>[
               Expanded(
@@ -304,7 +304,7 @@ class _MobileContactRowState extends ConsumerState<_MobileContactRow> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Row(
             children: <Widget>[
               Expanded(

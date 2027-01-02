@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
 import '../outcome_composer.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 一次回填的结果：勾没勾「完成」+ 编码后的进展串。
 class SlotFillEdit {
@@ -57,7 +58,7 @@ Future<SlotFillEdit?> showSlotFillDialog(
               title,
               style: TextStyle(fontSize: 12, color: t.meta),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             OutcomeComposer(
               initial: initialNote,
               onSubmit: (String encoded, {required bool markDone}) =>

@@ -97,7 +97,7 @@ class QuadrantPickerDialog extends StatelessWidget {
               PriorityDisplay.quadrantHeaderHint,
               style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             GridView.count(
               shrinkWrap: true,
               crossAxisCount: 2,
@@ -200,12 +200,12 @@ class _QuadrantCell extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Text(
                   style.label,
                   style: theme.textTheme.bodySmall?.copyWith(color: secondary),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 Text(
                   style.advice,
                   maxLines: 2,

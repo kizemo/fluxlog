@@ -187,9 +187,9 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
                 style: theme.textTheme.titleMedium,
                 key: const ValueKey<String>('mobile-review-title'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               _buildStandup(l10n, theme, brief),
-              const SizedBox(height: 18),
+              const SizedBox(height: SpacingTokens.loose),
               _buildReview(l10n, theme, dayLog),
             ],
           ),
@@ -225,7 +225,7 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
               style: theme.textTheme.titleSmall,
               key: const ValueKey<String>('mobile-review-standup-title'),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             _StandupBlock(
               l10n: l10n,
               label: l10n.todayStandupYesterday,
@@ -233,7 +233,7 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
               entries: data.yesterdayHighlights,
               emptyHint: l10n.todayStandupYesterdayEmpty,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             _StandupBlock(
               l10n: l10n,
               label: l10n.todayStandupToday,
@@ -241,7 +241,7 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
               entries: data.todayPriorities,
               emptyHint: l10n.todayStandupTodayEmpty,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             _StandupBlock(
               l10n: l10n,
               label: l10n.todayStandupBlockers,
@@ -287,7 +287,7 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
               style: theme.textTheme.titleSmall,
               key: const ValueKey<String>('mobile-review-write-title'),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             for (int index = 0; index < fields.length; index++)
               Padding(
                 padding: const EdgeInsets.only(bottom: SpacingTokens.snug),

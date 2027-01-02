@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'chip_row.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 三段合成器（结论 → 原因 → 下一步）。
 ///
@@ -203,7 +204,7 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
             _note.rawText,
             style: theme.textTheme.bodyMedium?.copyWith(color: t.ink),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Row(
             children: [
               TextButton(
@@ -228,7 +229,7 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.domainConclusionLabel, style: theme.textTheme.labelLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         ChipRow(
           options: <ChipOption>[
             for (final label in OutcomeComposer.outcomeLabels)
@@ -241,9 +242,9 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
           onChanged: (next) =>
               _setSegment(ResultNoteLabel.outcome, next.isEmpty ? '' : next.first),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: SpacingTokens.snug),
         Text(l10n.domainReasonLabel, style: theme.textTheme.labelLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         ChipRow(
           options: <ChipOption>[
             for (final label in OutcomeComposer.reasonLabels)
@@ -256,9 +257,9 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
           onChanged: (next) =>
               _setSegment(ResultNoteLabel.reason, next.isEmpty ? '' : next.first),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: SpacingTokens.snug),
         Text(l10n.domainNextStepLabel, style: theme.textTheme.labelLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         ChipRow(
           options: <ChipOption>[
             for (final label in OutcomeComposer.nextStepLabels)
@@ -274,7 +275,7 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
               ? _typeNextStep('')
               : _pickNextStepChip(next.first),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         TextField(
           controller: _nextStepController,
           maxLength: ResultNote.maxTextLength,
@@ -287,7 +288,7 @@ class _OutcomeComposerState extends State<OutcomeComposer> {
           ),
           onChanged: _typeNextStep,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [

@@ -179,7 +179,7 @@ class LoopProgressRing extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Container(height: 1, color: tokens.hair),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -357,7 +357,7 @@ class LoopHintBar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           // 静态填充（不走 500ms 补间）：右栏是读数面板，比例要能一眼读定；
           // 也让测试能直接读 `FractionallySizedBox.widthFactor` 判比例，
           // 不必靠像素猜。
@@ -379,7 +379,7 @@ class LoopHintBar extends StatelessWidget {
             ),
           ),
           if (showTicks) ...<Widget>[
-            const SizedBox(height: 3),
+            const SizedBox(height: SpacingTokens.microTight),
             _TickRow(
               availableWidth: availableWidth,
               textStyle: LoopTickAxis.tickStyle(tokens),
@@ -541,7 +541,7 @@ class _SegmentState extends State<_Segment> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2.5),
                   child: Container(
@@ -566,7 +566,7 @@ class _SegmentState extends State<_Segment> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: SpacingTokens.microFine),
                 _TickRow(
                   availableWidth: widget.tickRowWidth,
                   textStyle: TextStyle(

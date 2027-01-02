@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../theme/app_fonts.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 手机端品牌头（`AppBar` 的标题位）：正方形图标 + 主标题 + 副标题。
 ///
@@ -92,7 +93,7 @@ class MobileBrandHead extends StatelessWidget {
                 ),
               ),
               if (zh) ...<Widget>[
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 Text(
                   'FluxLog',
                   maxLines: 1,

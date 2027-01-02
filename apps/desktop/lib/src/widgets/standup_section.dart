@@ -52,7 +52,7 @@ class StandupSection extends ConsumerWidget {
                 entries: data.yesterdayHighlights,
                 emptyHint: l10n.todayStandupYesterdayEmpty,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: SpacingTokens.snug),
               _Block(
                 l10n: l10n,
                 label: l10n.todayStandupToday,
@@ -60,7 +60,7 @@ class StandupSection extends ConsumerWidget {
                 entries: data.todayPriorities,
                 emptyHint: l10n.todayStandupTodayEmpty,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: SpacingTokens.snug),
               _Block(
                 l10n: l10n,
                 label: l10n.todayStandupBlockers,

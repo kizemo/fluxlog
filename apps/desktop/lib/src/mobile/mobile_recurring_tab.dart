@@ -84,9 +84,9 @@ class MobileRecurringSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(t.mobileRecurringTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(t.mobileRecurringSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.tonalIcon(
@@ -96,7 +96,7 @@ class MobileRecurringSection extends ConsumerWidget {
             label: Text(t.mobileRecurringNew),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         asyncRules.when(
           data: (List<RecurringTaskData> rules) => rules.isEmpty
               ? _empty(t, theme)

@@ -13,6 +13,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import 'learning_button_style.dart';
 import 'learning_study_body.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 学习页的「学习」标签页（B35 W4）。
 ///
@@ -340,7 +341,7 @@ class _StudyProgressHeaderState extends State<_StudyProgressHeader> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Row(
             key: const ValueKey<String>('learning-study-progress-bar'),
             children: <Widget>[
@@ -504,7 +505,7 @@ class _StudySectionCard extends StatelessWidget {
             key: const ValueKey<String>('learning-study-section-index'),
             style: _metaStyle(t),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             section.title,
             key: const ValueKey<String>('learning-study-section-title'),
@@ -517,7 +518,7 @@ class _StudySectionCard extends StatelessWidget {
               color: t.ink,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           Text(
             l10n.learningSectionMinutes(section.minutes),
             key: const ValueKey<String>('learning-study-section-minutes'),

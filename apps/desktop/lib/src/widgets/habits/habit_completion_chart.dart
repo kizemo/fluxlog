@@ -353,7 +353,7 @@ class HabitCompletionChart extends StatelessWidget {
             _markerLegend(t.faint, l10n.habitManagerChartUnmet, 'unmet'),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         SizedBox(
           height: _chartHeight,
           child: CustomPaint(
@@ -368,7 +368,7 @@ class HabitCompletionChart extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         Row(
           children: <Widget>[
             Text(_axisLabel(startDate), style: _axisStyle(t)),

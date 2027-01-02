@@ -278,7 +278,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
             decoration: _fieldDecoration(l10n.dialogHabitNameLabel, t),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           TextField(
             key: const ValueKey<String>('habit-dialog-description'),
             controller: _description,
@@ -287,28 +287,28 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
             decoration: _fieldDecoration(l10n.dialogHabitNoteLabel, t),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           _scheduleSection(),
           if (_kind == _ScheduleKind.everyNDays ||
               _kind == _ScheduleKind.everyNWeeks) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             _intervalRow(),
           ],
           if (_needsWeekdays) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             _weekdayRow(),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           _frequencyRow(),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           _startDateRow(),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           _targetCountRow(),
           if (_error != null) ...<Widget>[
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             _DialogError(message: _error!),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: SpacingTokens.snugWide),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
@@ -339,7 +339,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _SectionLabel(l10n.dialogHabitSchedule),
-        const SizedBox(height: 5),
+        const SizedBox(height: SpacingTokens.microFine),
         Wrap(
           key: const ValueKey<String>('habit-dialog-schedule'),
           spacing: SpacingTokens.fine,
@@ -427,7 +427,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _SectionLabel(l10n.dialogHabitWeekday),
-        const SizedBox(height: 5),
+        const SizedBox(height: SpacingTokens.microFine),
         Wrap(
           key: const ValueKey<String>('habit-dialog-weekdays'),
           spacing: SpacingTokens.fine,
@@ -483,7 +483,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _SectionLabel(l10n.habitManagerFrequencyLabel),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Wrap(
           spacing: SpacingTokens.fine,
           runSpacing: SpacingTokens.xs,
@@ -512,7 +512,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
           ],
         ),
         if (unit != null) ...<Widget>[
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: SpacingTokens.fine,
@@ -654,12 +654,12 @@ class _HabitDialog extends StatelessWidget {
                   color: t.ink,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: SpacingTokens.microTight),
               Text(
                 l10n.dialogHabitCreateSubtitle,
                 style: _bodyStyle(size: 11.5, color: t.faint),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Flexible(
                 child: SingleChildScrollView(child: child),
               ),

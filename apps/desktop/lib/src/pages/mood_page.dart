@@ -139,11 +139,11 @@ class _MoodBody extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _GroupHeader(text: t.moodPageDailyGroup, tokens: tokens),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         _DimensionGrid(defs: daily, summary: summary, t: t, tokens: tokens),
         const SizedBox(height: AppTokens.gapSec),
         _GroupHeader(text: t.moodPageWeeklyGroup, tokens: tokens),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         _DimensionGrid(defs: weekly, summary: summary, t: t, tokens: tokens),
         const SizedBox(height: AppTokens.gapSec),
         Row(
@@ -290,7 +290,7 @@ class _DimensionCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           // 1..5 点阵：已达分的点用 accent，其余 hair —— 不给维度新配色。
           Row(
             children: <Widget>[
@@ -306,7 +306,7 @@ class _DimensionCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             moodDimensionDesc(def, t),
             style: TextStyle(
@@ -354,7 +354,7 @@ class _MoodCurveSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _GroupHeader(text: title, tokens: tokens),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         history.when(
           loading: () => const LinearProgressIndicator(),
           error: (Object error, StackTrace stack) => Text(
@@ -386,7 +386,7 @@ class _MoodCurveSection extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 _CurveLegend(series: series, tokens: tokens),
-                const SizedBox(height: 6),
+                const SizedBox(height: SpacingTokens.fine),
                 SizedBox(
                   height: 132,
                   child: Row(
@@ -417,7 +417,7 @@ class _MoodCurveSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Row(
                   children: <Widget>[
                     const SizedBox(width: 28),

@@ -468,7 +468,7 @@ class _GanttChartState extends State<GanttChart> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

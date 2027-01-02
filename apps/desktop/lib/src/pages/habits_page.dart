@@ -49,7 +49,7 @@ class HabitsPage extends ConsumerWidget {
             color: t.ink,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(
           '$date · ${weekdayLabelOf(date, l10n)}',
           key: const ValueKey<String>('habits-page-date'),

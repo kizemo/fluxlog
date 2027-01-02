@@ -72,7 +72,7 @@ class UnscheduledStrip extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11.5, color: t.meta),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           Wrap(
             spacing: SpacingTokens.sm,
             runSpacing: SpacingTokens.sm,

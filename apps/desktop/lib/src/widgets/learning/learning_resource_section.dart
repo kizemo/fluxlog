@@ -97,7 +97,7 @@ class _LearningResourceSectionState
                       color: t.meta,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: SpacingTokens.snug),
                   _CategoryTab(
                     buttonKey: const ValueKey<String>('learning-category-all'),
                     indicatorKey: const ValueKey<String>(
@@ -362,7 +362,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                       color: t.ink,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SpacingTokens.fine),
                   Wrap(
                     spacing: SpacingTokens.sm,
                     runSpacing: SpacingTokens.xs,
@@ -392,9 +392,9 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                     ],
                   ),
                   if (activePlan != null) ...<Widget>[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: SpacingTokens.fine),
                     _MaterialPlanLine(plan: activePlan),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SpacingTokens.micro),
                     Text(
                       l10n.learningMaterialInPlan,
                       key: ValueKey<String>(

@@ -115,7 +115,7 @@ class _GoalsYearPageState extends ConsumerState<GoalsYearPage> {
             key: const ValueKey<String>('goal-year-error'),
             style: _metaStyle(context),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
         ],
         _GoalCard(
           title: t.goalYearGoalsSection,
@@ -427,9 +427,9 @@ class _GoalsYearPageState extends ConsumerState<GoalsYearPage> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         addButton,
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         _headerRow(t),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         GoalSectionList<GoalRow>(
           groups: groups,
           rowBuilder: (BuildContext context, GoalRow goal) =>
@@ -622,9 +622,9 @@ class _GoalCard extends StatelessWidget {
               context,
             ).textTheme.titleLarge?.copyWith(color: tokens.ink),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Container(height: 1, color: tokens.hair),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           child,
         ],
       ),

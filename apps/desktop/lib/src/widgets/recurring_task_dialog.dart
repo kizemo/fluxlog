@@ -425,7 +425,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             decoration: _fieldDecoration(l10n.dialogRecurringTitleLabel, t),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           Row(
             children: <Widget>[
               Text(
@@ -448,7 +448,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           Wrap(
             spacing: SpacingTokens.fine,
             runSpacing: SpacingTokens.fine,
@@ -462,7 +462,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           // 起止日期（D-3）：起始日默认 = **今天**（B104：不再默认成面板当前
           // 选中的那天，那正是「计划主页面被回填历史日期」的根因），截止日默认
           // 「不限」。两个字段都可点开日历改，也可点尾部 × 清空。
@@ -499,7 +499,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           // 开始时刻：B93 需求 2 起改用共用 [TimeField]（小时下拉 + 分钟下拉），
           // 不再手填 `HH:mm`。外层键保留 `recurring-dialog-time` —— 既有用例与
           // 新用例都按它定位这一块。
@@ -516,7 +516,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
               });
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           TextField(
             key: const ValueKey<String>('recurring-dialog-duration'),
             controller: _duration,
@@ -526,7 +526,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             decoration: _fieldDecoration(l10n.dialogRecurringDurationLabel, t),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           TextField(
             key: const ValueKey<String>('recurring-dialog-note'),
             controller: _note,
@@ -535,7 +535,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             decoration: _fieldDecoration(l10n.dialogRecurringNoteLabel, t),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           // 两端提醒（D-3）：循环规则有 `start_minute` ⇒ 通道始终可勾。
           ReminderCheckboxes(
             value: _reminder,
@@ -543,14 +543,14 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
             onChanged: _submitting ? null : _onReminderChanged,
           ),
           if (_error != null) ...<Widget>[
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             _DialogError(message: _error!),
           ],
           if (_notice != null) ...<Widget>[
-            const SizedBox(height: 10),
+            const SizedBox(height: SpacingTokens.snug),
             _DialogNotice(key: const ValueKey<String>('recurring-dialog-notice'), message: _notice!),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: SpacingTokens.snugWide),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
@@ -754,10 +754,10 @@ class _RecurringDialog extends StatelessWidget {
                 ),
               ),
               if (subtitle != null) ...<Widget>[
-                const SizedBox(height: 3),
+                const SizedBox(height: SpacingTokens.microTight),
                 Text(subtitle!, style: _bodyStyle(size: 11.5, color: t.faint)),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               // B90 起面板多了「起止日期 + 提醒勾选框」两段，窄屏/小窗会超出
               // 安全高度 ⇒ 内容改为可滚动。`Flexible` 保住外层 MainAxisSize.min。
               Flexible(child: SingleChildScrollView(child: child)),

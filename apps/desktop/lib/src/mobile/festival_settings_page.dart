@@ -45,7 +45,7 @@ class MobileFestivalSettingsPage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
             children: <Widget>[
               Text(t.mobileFestivalSubtitle, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Row(
                 children: <Widget>[
                   OutlinedButton(
@@ -61,7 +61,7 @@ class MobileFestivalSettingsPage extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               for (final FestivalDefinition festival in _visibleFestivals(t))
                 CheckboxListTile(
                   key: ValueKey<String>(

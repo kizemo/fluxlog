@@ -178,7 +178,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(l10n.commonTitle, style: _bodyStyle(size: 11.5, color: t.faint)),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           TextField(
             controller: _title,
             autofocus: true,
@@ -186,12 +186,12 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
             style: _bodyStyle(size: 13, color: t.ink),
             decoration: _fieldDecoration(l10n.dialogTodoTitleHint, t),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogPoolDueHint,
             style: _bodyStyle(size: 11.5, color: t.faint),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           TextField(
             key: const ValueKey<String>('quick-todo-due'),
             controller: _due,
@@ -201,12 +201,12 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
             onTap: _pickDue,
             decoration: _fieldDecoration(l10n.dialogPoolDueHint, t),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogTodoEstLabel,
             style: _bodyStyle(size: 11.5, color: t.faint),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -236,18 +236,18 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogTodoPriorityLabel,
             style: _bodyStyle(size: 11.5, color: t.faint),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           PriorityMarkPicker(
             value: _quadrant,
             enabled: !_submitting,
             onChanged: (next) => setState(() => _quadrant = next),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           // 200% 缩放下文案会变长，用 `Expanded` 包住让它换行而不是挤出面板。
           Row(
             children: <Widget>[
@@ -267,10 +267,10 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
             ],
           ),
           if (_error != null) ...<Widget>[
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             _DialogError(message: _error!),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: SpacingTokens.snugWide),
           // 按钮行用 `Wrap`：200% 下两枚按钮放不下时自然换行，不溢出。
           Wrap(
             alignment: WrapAlignment.end,
@@ -404,10 +404,10 @@ class _PullFromPoolDialogState extends ConsumerState<PullFromPoolDialog> {
                 ),
               ),
               if (_error != null) ...<Widget>[
-                const SizedBox(height: 6),
+                const SizedBox(height: SpacingTokens.fine),
                 _DialogError(message: _error!),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Wrap(
                 alignment: WrapAlignment.end,
                 children: <Widget>[
@@ -473,7 +473,7 @@ class _PoolRow extends StatelessWidget {
                   style: _bodyStyle(size: 12.5, color: t.ink),
                 ),
                 if (meta.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SpacingTokens.micro),
                   Text(meta, style: _monoStyle(color: t.faint)),
                 ],
               ],
@@ -537,13 +537,13 @@ class _LedgerDialog extends StatelessWidget {
                 ),
               ),
               if (subtitle != null) ...<Widget>[
-                const SizedBox(height: 3),
+                const SizedBox(height: SpacingTokens.microTight),
                 Text(
                   subtitle!,
                   style: _bodyStyle(size: 11.5, color: t.faint),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               child,
             ],
           ),

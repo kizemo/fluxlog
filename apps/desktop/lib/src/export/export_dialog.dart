@@ -111,7 +111,7 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(t.exportContentCategories),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Wrap(
                 spacing: SpacingTokens.sm,
                 runSpacing: SpacingTokens.sm,
@@ -124,9 +124,9 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
                   _categoryChip(t, ExportCategory.goal, t.exportCategoryGoal),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: SpacingTokens.snugWide),
               Text(t.exportDateRange),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -146,9 +146,9 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: SpacingTokens.snugWide),
               Text(t.exportFormat),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Wrap(
                 spacing: SpacingTokens.sm,
                 runSpacing: SpacingTokens.sm,
@@ -159,7 +159,7 @@ class _ExportRecordsDialogState extends ConsumerState<ExportRecordsDialog> {
                 ],
               ),
               if (_status != null) ...<Widget>[
-                const SizedBox(height: 14),
+                const SizedBox(height: SpacingTokens.snugWide),
                 Text(
                   _status!,
                   key: const ValueKey<String>('export-dialog-status'),

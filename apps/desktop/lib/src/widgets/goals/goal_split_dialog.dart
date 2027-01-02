@@ -198,9 +198,9 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(t.goalSplitDialogHint),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Text(widget.parentTitle, style: text.labelLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               for (final _SplitRow row in _rows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
@@ -246,9 +246,9 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
                 ),
               ),
               if (_showsTargetSelector) ...<Widget>[
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Text(t.goalSplitDialogTargetLabel),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Wrap(
                   spacing: SpacingTokens.sm,
                   children: <Widget>[
@@ -271,7 +271,7 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
                   ],
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(t.goalSplitDialogNote, style: text.labelSmall),
               if (_showEmptyRow)
                 Padding(

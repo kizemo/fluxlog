@@ -11,6 +11,7 @@ import '../../theme/app_tokens.dart';
 import 'learning_button_style.dart';
 import 'learning_download_service.dart';
 import 'learning_meta_store.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 右轨「已下载」面板：列出**真的下载到本地**的资料。
 ///
@@ -99,7 +100,7 @@ class _DownloadedRow extends ConsumerWidget {
             color: t.ink,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,

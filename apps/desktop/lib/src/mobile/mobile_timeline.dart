@@ -415,9 +415,9 @@ class MobileTimelineSection extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(t.mobileTimelineHint, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         if (async.isLoading && rows.isEmpty)
           Text(t.mobileLoading)
         else if (async.hasError)
@@ -840,23 +840,23 @@ class _MobileTimelineCreateSheetState
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(
               t.mobileTimelineCreateTitle(range),
               style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: SpacingTokens.micro),
             Text(
               widget.intent == MobileSlotIntent.backfill
                   ? t.mobileTimelineBackfillNote
                   : t.mobileTimelinePlannedNote,
               style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             // 习惯选择（B63 W4b 诉求 3）：一个习惯都没有时整块不出现，不留空白区。
             if (habits.isNotEmpty) ...<Widget>[
               Text(t.mobileHabitTitle, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Wrap(
                 spacing: SpacingTokens.sm,
                 runSpacing: SpacingTokens.xs,
@@ -877,7 +877,7 @@ class _MobileTimelineCreateSheetState
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SpacingTokens.lg),
             ],
             TextField(
               key: const ValueKey<String>('mobile-timeline-create-title'),
@@ -889,7 +889,7 @@ class _MobileTimelineCreateSheetState
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-timeline-create-detail'),
               controller: _detail,
@@ -905,10 +905,10 @@ class _MobileTimelineCreateSheetState
               ),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 12),
+              const SizedBox(height: SpacingTokens.md),
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,

@@ -831,7 +831,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(color: tokens.ink),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Container(height: 1, color: tokens.hair),
             // 宽视口：四问并成 1×4 单行（A 稿骨架），列间用 1px 竖线分隔；
             // 窄视口保留原来的纵向堆叠 —— 键位、浮窗、保存逻辑两条分支完全一致。
@@ -922,7 +922,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SpacingTokens.fine),
           _buildInput(item),
           // B13 第 1 条：状态行槽常驻（出现与否都占 20px）⇒ 四列总高一致。
           SizedBox(
@@ -1158,7 +1158,7 @@ class _TagsBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(t.goalPositionTagsTitle, style: chipStyle),
-                const SizedBox(height: 6),
+                const SizedBox(height: SpacingTokens.fine),
                 Wrap(
                   spacing: SpacingTokens.fine,
                   runSpacing: SpacingTokens.fine,

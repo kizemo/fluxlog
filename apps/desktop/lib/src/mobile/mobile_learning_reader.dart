@@ -173,28 +173,28 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
           style: theme.textTheme.titleMedium,
           key: const ValueKey<String>('mobile-learning-reader-material'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Text(
           t.mobileLearningReaderNoBody,
           key: const ValueKey<String>('mobile-learning-reader-empty'),
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Text(t.mobileLearningReaderDownloadHint, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         if (summary.isNotEmpty) ...<Widget>[
           Text(
             t.mobileLearningReaderSummaryLabel,
             style: theme.textTheme.titleSmall,
             key: const ValueKey<String>('mobile-learning-reader-summary-label'),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             summary,
             key: const ValueKey<String>('mobile-learning-reader-summary'),
             style: theme.textTheme.bodyMedium,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
         ],
         if (source.isNotEmpty) ...<Widget>[
           Text(
@@ -202,13 +202,13 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
             style: theme.textTheme.titleSmall,
             key: const ValueKey<String>('mobile-learning-reader-source-label'),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             source,
             key: const ValueKey<String>('mobile-learning-reader-source'),
             style: theme.textTheme.bodyMedium,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
         ],
         if (_error != null)
           Text(
@@ -246,7 +246,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
           style: theme.textTheme.titleMedium,
           key: const ValueKey<String>('mobile-learning-reader-material'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         if (!pick.matched)
           Padding(
             padding: const EdgeInsets.only(bottom: SpacingTokens.sm),

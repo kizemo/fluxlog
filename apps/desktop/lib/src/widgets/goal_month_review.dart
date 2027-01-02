@@ -84,14 +84,14 @@ class _GoalMonthReviewState extends State<GoalMonthReview> {
                   key: ValueKey<String>('goal-review-title-${goal.id}'),
                   style: titleStyle,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
                 Text(widget.t.goalMonthReviewReason, style: metaStyle),
                 Text(
                   goal.reviewNote ?? widget.t.goalMonthReviewReasonMissing,
                   key: ValueKey<String>('goal-review-reason-${goal.id}'),
                   style: goal.reviewNote == null ? warnStyle : metaStyle,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Text(widget.t.goalMonthImprove, style: metaStyle),
                 TextField(
                   key: ValueKey<String>('goal-review-improve-${goal.id}'),

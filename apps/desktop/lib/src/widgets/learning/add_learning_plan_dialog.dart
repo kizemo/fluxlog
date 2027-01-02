@@ -109,7 +109,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
                 color: t.ink,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: SpacingTokens.snugWide),
             Text(
               l10n.learningPlanWeekdayLabel,
               style: TextStyle(
@@ -120,7 +120,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
                 color: t.meta,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             Wrap(
               spacing: SpacingTokens.fine,
               runSpacing: SpacingTokens.fine,
@@ -141,7 +141,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             InputDecorator(
               decoration: InputDecoration(
                 labelText: l10n.learningPlanDailyMinutes,
@@ -166,7 +166,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: SpacingTokens.snugWide),
             // B90（D-4）：提醒时刻可留空。留空 ⇒ 本轮计划一条 `plan_item`
             // 都不带 `planned_start`，提醒通道逐条置灰（见 `ReminderCheckboxes`
             // 的 `enabled`）—— 排了时刻才谈得上勾通道。
@@ -175,7 +175,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
               minuteOfDay: _remindMinute,
               onChanged: (int? value) => setState(() => _remindMinute = value),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             ReminderCheckboxes(
               value: _reminder,
               enabled: _remindMinute != null,

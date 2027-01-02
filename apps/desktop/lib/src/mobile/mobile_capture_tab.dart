@@ -102,9 +102,9 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
       padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileCaptureTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(t.mobileCaptureSubtitle, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         TextField(
           key: const ValueKey<String>('mobile-capture-title'),
           controller: _title,
@@ -114,7 +114,7 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
             border: const OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         TextField(
           key: const ValueKey<String>('mobile-capture-detail'),
           controller: _detail,
@@ -126,21 +126,21 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
             alignLabelWithHint: true,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         FilledButton(
           key: const ValueKey<String>('mobile-capture-save'),
           onPressed: _saving ? null : _save,
           child: Text(_saving ? t.mobileCaptureSaving : t.mobileCaptureSave),
         ),
         if (_error != null) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           Text(
             _error!,
             style: TextStyle(color: theme.colorScheme.error),
           ),
         ],
         if (readBack != null) ...<Widget>[
-          const SizedBox(height: 16),
+          const SizedBox(height: SpacingTokens.lg),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(SpacingTokens.md),
@@ -151,7 +151,7 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
                     t.mobileCaptureReadBack(readBack.title),
                     style: theme.textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SpacingTokens.xs),
                   Text(
                     '${readBack.date} · ${t.mobileStatusLabel(readBack.status)}',
                     style: theme.textTheme.bodySmall,

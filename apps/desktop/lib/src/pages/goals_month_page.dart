@@ -616,7 +616,7 @@ class _GoalsMonthPageState extends ConsumerState<GoalsMonthPage> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SpacingTokens.fine),
         GoalSectionList<GoalRow>(
           groups: groups,
           rowBuilder: (BuildContext context, GoalRow goal) =>
@@ -768,9 +768,9 @@ class _GoalCard extends StatelessWidget {
               context,
             ).textTheme.titleLarge?.copyWith(color: tokens.ink),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Container(height: 1, color: tokens.hair),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           child,
         ],
       ),

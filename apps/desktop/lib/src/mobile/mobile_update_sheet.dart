@@ -175,18 +175,18 @@ class _MobileUpdateSheetState extends State<MobileUpdateSheet> {
               t.updateNewVersion(widget.info.version),
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Text(
               t.updateCurrentVersion(kAppVersionFull),
               style: theme.textTheme.bodySmall,
             ),
             if (widget.info.notes != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(widget.info.notes!, style: theme.textTheme.bodySmall),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: SpacingTokens.lg),
             ..._buildPhaseBody(t, theme, progress),
-            const SizedBox(height: 14),
+            const SizedBox(height: SpacingTokens.snugWide),
             FilledButton(
               key: const ValueKey<String>('mobile-update-download'),
               onPressed: _busy ? null : () => _downloadAndInstall(),
@@ -198,7 +198,7 @@ class _MobileUpdateSheetState extends State<MobileUpdateSheet> {
                         : t.updateDownload,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SpacingTokens.fine),
             TextButton(
               key: const ValueKey<String>('mobile-update-later'),
               onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
@@ -222,7 +222,7 @@ class _MobileUpdateSheetState extends State<MobileUpdateSheet> {
             key: const ValueKey<String>('mobile-update-progress'),
             value: progress,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _total > 0
                 ? t.updateProgress((_received * 100 ~/ _total).clamp(0, 100))

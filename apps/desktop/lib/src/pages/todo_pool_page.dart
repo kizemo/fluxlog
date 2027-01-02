@@ -115,7 +115,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
         const SizedBox(height: AppTokens.gapCard),
         _buildCreateForm(),
         if (error != null) ...<Widget>[
-          const SizedBox(height: 10),
+          const SizedBox(height: SpacingTokens.snug),
           _ErrorBanner(
             key: const ValueKey<String>('todo-pool-error'),
             message: error,
@@ -177,7 +177,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
               hint: l10n.dialogPoolTitleHint,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           // B90：提醒时刻与两个通道挪进了「加入主页计划」对话框
           // （`showTodoPlanDialog`）。原先这排写死禁用的勾选框已撤场 ——
           // 让用户在点「加入主页计划」时决定时刻与通道，而不是在新建表单上
@@ -201,7 +201,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   _buildFormAxes(t, l10n),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: SpacingTokens.sm),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[_buildFormActions(l10n)],
@@ -802,7 +802,7 @@ class _PoolHead extends StatelessWidget {
             color: t.ink,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Text(subtitle, style: _monoStyle(tokens: t, size: 11.5, color: t.faint)),
       ],
     );

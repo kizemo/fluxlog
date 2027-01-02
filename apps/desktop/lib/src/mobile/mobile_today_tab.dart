@@ -72,10 +72,10 @@ class MobileTodayTab extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
           Text(t.mobileTodayTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 2),
+          const SizedBox(height: SpacingTokens.micro),
           Text('$date · ${t.mobilePullToRefresh}',
               style: theme.textTheme.bodySmall),
-          const SizedBox(height: 16),
+          const SizedBox(height: SpacingTokens.lg),
           Wrap(
             spacing: SpacingTokens.sm,
             runSpacing: SpacingTokens.sm,
@@ -88,13 +88,13 @@ class MobileTodayTab extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: SpacingTokens.xl),
           // 图形化时间轴（B63 W1）：与桌面 `today_page` 同口径的 15 分钟网格，
           // 纯展示 + 手势都在移动侧自写，不 import 桌面平台件。
           const MobileTimelineSection(),
-          const SizedBox(height: 24),
+          const SizedBox(height: SpacingTokens.xl),
           Text(t.mobileRecentTitle, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           if (entriesAsync.isLoading && entries.isEmpty)
             Text(t.mobileLoading)
           else if (entriesAsync.hasError)
@@ -107,7 +107,7 @@ class MobileTodayTab extends ConsumerWidget {
           else
             for (final PlanItemData entry in entries.take(3))
               MobileEntryRow(entry: entry),
-          const SizedBox(height: 24),
+          const SizedBox(height: SpacingTokens.xl),
           // 小节标题右侧挂「管理习惯」入口（B61 T1）：管理口径是
           // `listActive()`，与今日是否排程无关。
           Row(
@@ -125,7 +125,7 @@ class MobileTodayTab extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           if (habitsAsync.isLoading && habits.isEmpty)
             Text(t.mobileLoading)
           else if (habitsAsync.hasError)

@@ -286,7 +286,7 @@ class _MobileRecurringCreateSheetState
               t.mobileRecurringCreateTitle,
               style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             TextField(
               key: const ValueKey<String>('mobile-recurring-title'),
               controller: _titleCtrl,
@@ -296,7 +296,7 @@ class _MobileRecurringCreateSheetState
                 labelText: t.mobileRecurringFieldTitle,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('mobile-recurring-note'),
               controller: _noteCtrl,
@@ -304,7 +304,7 @@ class _MobileRecurringCreateSheetState
                 labelText: t.mobileRecurringFieldNote,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             // 起止日期（D-3）：起始日默认今天，截止日默认「不限」。
             Row(
               children: <Widget>[
@@ -329,13 +329,13 @@ class _MobileRecurringCreateSheetState
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             // B93-W2（B2）：手填 `HH:mm` 换成小时/分下拉。
             TimeField(
               minuteOfDay: _startMinute,
               onChanged: (int? value) => setState(() => _startMinute = value),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('mobile-recurring-duration'),
               controller: _durationCtrl,
@@ -344,12 +344,12 @@ class _MobileRecurringCreateSheetState
                 labelText: t.mobileRecurringFieldDuration,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             Text(
               t.mobileRecurringFieldWeekdays,
               style: theme.textTheme.labelLarge,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Wrap(
               spacing: SpacingTokens.fine,
               runSpacing: SpacingTokens.xs,
@@ -368,7 +368,7 @@ class _MobileRecurringCreateSheetState
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             // 两端提醒（D-3）：循环规则有 `start_minute` ⇒ 通道始终可勾。
             ReminderCheckboxes(
               value: _reminder,
@@ -379,7 +379,7 @@ class _MobileRecurringCreateSheetState
                         setState(() => _reminder = selection),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 _error!,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -387,13 +387,13 @@ class _MobileRecurringCreateSheetState
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             FilledButton(
               key: const ValueKey<String>('mobile-recurring-save'),
               onPressed: _busy ? null : _save,
               child: Text(t.mobileRecurringSave),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             TextButton(
               key: const ValueKey<String>('mobile-recurring-cancel'),
               onPressed: _busy ? null : () => Navigator.of(context).pop(),

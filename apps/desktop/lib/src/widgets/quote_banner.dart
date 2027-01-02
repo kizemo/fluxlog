@@ -129,7 +129,7 @@ class _QuoteBannerState extends State<QuoteBanner> {
                   text: q.zh,
                   style: zhStyle,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SpacingTokens.micro),
               ],
               MarqueeLine(
                 key: const Key('quote.en'),

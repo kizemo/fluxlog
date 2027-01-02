@@ -108,7 +108,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                         color: t.ink,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SpacingTokens.micro),
                     Text(
                       l10n.calendarMonthLabel(_month),
                       style: TextStyle(

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 「小时下拉 + 分钟下拉」时间选择控件（0..1439 的分钟数口径）。
 class TimeField extends StatelessWidget {
@@ -159,7 +160,7 @@ class TimeField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(label, style: TextStyle(fontSize: 10, color: meta)),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         child,
       ],
     );

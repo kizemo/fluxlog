@@ -376,7 +376,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
               // 来自这条线，而不是多套一层容器：线用 `hair`，与格子区边框同阶，
               // 不引入新色。
               Container(height: 1, color: t.hair),
-              const SizedBox(height: 6),
+              const SizedBox(height: SpacingTokens.fine),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

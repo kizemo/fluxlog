@@ -75,7 +75,7 @@ class MobileEntryRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyLarge,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SpacingTokens.micro),
                   Text(
                     <String>[
                       entry.date,

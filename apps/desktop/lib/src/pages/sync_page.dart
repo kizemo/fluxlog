@@ -954,16 +954,16 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                   data: uri,
                   size: 220,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 Text(
                   '$host:$port',
                   key: const ValueKey<String>('sync-pair-qr-endpoint'),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Text(t.syncQrExpires),
-                const SizedBox(height: 8),
+                const SizedBox(height: SpacingTokens.sm),
                 Text(t.syncQrHint),
-                const SizedBox(height: 4),
+                const SizedBox(height: SpacingTokens.xs),
                 Text(t.syncQrWarning),
               ],
             ),
@@ -1057,15 +1057,15 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(t.syncTitle, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Text(t.syncSubtitle, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
+            const SizedBox(height: SpacingTokens.md),
             const LinearProgressIndicator(
               key: ValueKey<String>('sync-loading'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(t.syncOverviewLoading, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             _overview(t, theme, loading: true),
           ],
         ),
@@ -1079,11 +1079,11 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(t.syncTitle, style: theme.textTheme.headlineSmall),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(t.syncSubtitle, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           _overview(t, theme),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           // 通道切换：默认局域网，B80 的既有卡片只在 `lan` 下出现。
           SegmentedButton<SyncChannelView>(
             key: const ValueKey<String>('sync-channel-switch'),
@@ -1107,26 +1107,26 @@ class _SyncPageState extends ConsumerState<SyncPage> {
               setState(() => _channel = value.first);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           if (_loadError != null) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(_loadError!, style: TextStyle(color: theme.colorScheme.error)),
           ],
           _card(theme, t.syncSectionIdentity, <Widget>[
             Text('${t.syncDeviceIdLabel}: $_deviceId'),
-            const SizedBox(height: 4),
+            const SizedBox(height: SpacingTokens.xs),
             Text(
               '${t.syncMachineCodeLabel}: '
               '${_machineCode.isEmpty ? t.syncMachineCodeUnset : _machineCode}',
               key: const ValueKey<String>('sync-machine-code'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             TextField(
               key: const ValueKey<String>('sync-display-name'),
               controller: _nameController,
               decoration: InputDecoration(labelText: t.syncDisplayNameLabel),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,
@@ -1152,9 +1152,9 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 helperText: t.syncPasswordHint,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Text(t.syncPasswordNote, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,
@@ -1190,14 +1190,14 @@ class _SyncPageState extends ConsumerState<SyncPage> {
               ],
             ),
             if (_scanNotice != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 _scanNotice!,
                 key: const ValueKey<String>('sync-scan-notice'),
               ),
             ],
             if (_pairNotice != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 _pairNotice!,
                 key: const ValueKey<String>('sync-pair-notice'),
@@ -1215,7 +1215,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                         '${device.address}:${device.httpPort}'
                     : '${t.syncAddressLabel}: ${device.address}',
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SpacingTokens.xs),
               // `httpPort == 0` = 对端只可被发现、没有可连的 HTTP 端口。
               // 给它一个「配对」按钮是骗人的：按下必然连到 0 号端口并失败。
               if (device.httpPort > 0)
@@ -1291,7 +1291,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
             if (_serverRunning)
               Text('${t.syncServerPort}: $_serverPort'),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             SizedBox(
               width: 140,
               child: TextField(
@@ -1301,7 +1301,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 decoration: InputDecoration(labelText: t.syncServerPort),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             Wrap(
               spacing: SpacingTokens.sm,
               runSpacing: SpacingTokens.sm,
@@ -1321,7 +1321,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             // 多网卡时让用户自己选：本机同时有 WLAN / 以太网 / Hyper-V 虚拟网卡，
             // 自动猜同网段不可靠（虚拟网卡那类地址手机根本连不上）。
             if (_lanHosts.length > 1)
@@ -1389,13 +1389,13 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 'https://cloud.example.com/remote.php/dav/files/me/FluxLog/',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('sync-webdav-user'),
           controller: _webDavUserController,
           decoration: InputDecoration(labelText: t.syncWebDavUserLabel),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('sync-webdav-password'),
           controller: _webDavPasswordController,
@@ -1405,7 +1405,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             helperText: t.syncWebDavPasswordNote,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.sm,
@@ -1430,14 +1430,14 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           ],
         ),
         if (_webDavConfigNotice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _webDavConfigNotice!,
             key: const ValueKey<String>('sync-webdav-config-notice'),
           ),
         ],
         if (_webDavTestNotice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _webDavTestNotice!,
             key: const ValueKey<String>('sync-webdav-test-notice'),
@@ -1454,7 +1454,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           controller: _webDavCodeController,
           decoration: InputDecoration(labelText: t.syncWebDavPeerCodeLabel),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.sm,
@@ -1471,7 +1471,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('sync-webdav-pair-password'),
           controller: _webDavPairPasswordController,
@@ -1481,21 +1481,21 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             helperText: t.syncWebDavPairPasswordNote,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         FilledButton(
           key: const ValueKey<String>('sync-webdav-pair'),
           onPressed: _webDavBusy ? null : () => _pairWebDav(t),
           child: Text(t.syncWebDavPair),
         ),
         if (_webDavPairNotice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _webDavPairNotice!,
             key: const ValueKey<String>('sync-webdav-pair-notice'),
           ),
         ],
         if (_webDavScanNotice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _webDavScanNotice!,
             key: const ValueKey<String>('sync-webdav-scan-notice'),
@@ -1504,7 +1504,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         for (final String code in _webDavPeers) ...<Widget>[
           const Divider(height: 20),
           Text(code, key: ValueKey<String>('sync-webdav-peer-$code')),
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           FilledButton(
             key: ValueKey<String>('sync-webdav-use-$code'),
             onPressed: () => _pickWebDavPeer(code),
@@ -1975,7 +1975,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(title, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: SpacingTokens.sm),
             ...children,
           ],
         ),
@@ -2142,7 +2142,7 @@ class _PairDialogState extends State<_PairDialog> {
               decoration: InputDecoration(labelText: t.syncAddressLabel),
             ),
             if (_error != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SpacingTokens.sm),
               Text(
                 _error!,
                 key: const ValueKey<String>('sync-pair-dialog-error'),

@@ -22,6 +22,7 @@ import '../data/goal_store.dart';
 import '../data/project_domain_catalog.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/theme_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 平衡轮的一个数据点（一个领域）。
 class GoalBalancePoint {
@@ -186,7 +187,7 @@ class GoalBalanceWheel extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         for (final GoalBalancePoint point in data.points)
           Text(
             '${t.projectDomainLabel(point.domainKey)} · '

@@ -10,6 +10,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import 'learning_button_style.dart';
 import 'learning_meta_store.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 右轨「收藏」面板：列出**真的收藏过**的资料。
 ///
@@ -96,7 +97,7 @@ class _FavoriteRow extends ConsumerWidget {
             color: t.ink,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: SpacingTokens.micro),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(

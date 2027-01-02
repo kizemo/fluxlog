@@ -810,17 +810,17 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
       padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileSyncTitle, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(t.mobileSyncSubtitle, style: theme.textTheme.bodyMedium),
         if (_discoveryFailed) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             t.mobileSyncDiscoveryUnavailable,
             key: const ValueKey<String>('mobile-sync-discovery-error'),
             style: theme.textTheme.bodySmall,
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
@@ -831,13 +831,13 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ),
         if (_scanning) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           const LinearProgressIndicator(
             key: ValueKey<String>('mobile-sync-scan-progress'),
           ),
         ],
         if (_scanFailed) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _scanFailureText(t),
             key: const ValueKey<String>('mobile-sync-scan-error'),
@@ -846,7 +846,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ],
         if (_scanDone && !_scanFailed && _devices.isEmpty) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             t.mobileSyncScanEmpty,
             key: const ValueKey<String>('mobile-sync-empty'),
@@ -904,14 +904,14 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         const Divider(height: 28),
         Text(t.mobileSyncPairTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(
           t.mobileSyncQrScanHint,
           key: const ValueKey<String>('mobile-sync-qr-hint'),
           style: theme.textTheme.bodySmall,
         ),
         if (_qrNotice != null) ...<Widget>[
-          const SizedBox(height: 4),
+          const SizedBox(height: SpacingTokens.xs),
           Text(
             _qrNotice!,
             key: const ValueKey<String>('mobile-sync-qr-notice'),
@@ -919,7 +919,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
                 ?.copyWith(color: theme.colorScheme.error),
           ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-machine-code'),
           controller: _machineCode,
@@ -929,7 +929,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
             hintText: 'ABCD-EFGH-IJKL-MNOP',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-password'),
           controller: _password,
@@ -938,7 +938,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
             labelText: t.mobileSyncPasswordLabel,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton(
@@ -948,7 +948,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ),
         if (pairFailure != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _pairFailureText(t, pairFailure),
             key: const ValueKey<String>('mobile-sync-pair-error'),
@@ -958,7 +958,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
         ],
         const Divider(height: 28),
         Text(t.mobileSyncPeersTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         if (_peers.isEmpty)
           Text(
             t.mobileSyncPeersEmpty,
@@ -990,7 +990,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
                 ),
               ),
             ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SpacingTokens.lg),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
@@ -1001,7 +1001,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ),
         if (peer != null) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SpacingTokens.md),
           Card(
             key: const ValueKey<String>('mobile-sync-status'),
             child: Padding(
@@ -1019,13 +1019,13 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
                     key: const ValueKey<String>('mobile-sync-status-peer'),
                     style: theme.textTheme.bodyLarge,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SpacingTokens.xs),
                   Text(
                     _lastSyncText(t, peer),
                     key: const ValueKey<String>('mobile-sync-status-last'),
                     style: theme.textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SpacingTokens.xs),
                   Text(
                     t.mobileSyncApplied(_lastApplied),
                     key: const ValueKey<String>('mobile-sync-status-applied'),
@@ -1037,7 +1037,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ],
         if (_syncFailed) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             t.mobileSyncSyncFailed,
             key: const ValueKey<String>('mobile-sync-error'),
@@ -1047,7 +1047,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
         ],
         const Divider(height: 28),
         Text(t.mobileSyncWebDavTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(
           t.mobileSyncWebDavHint,
           key: const ValueKey<String>('mobile-sync-webdav-hint'),
@@ -1062,7 +1062,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
             child: Text(t.syncWebDavHelp),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-webdav-endpoint'),
           controller: _webDavEndpoint,
@@ -1072,13 +1072,13 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
                 'https://cloud.example.com/remote.php/dav/files/me/FluxLog/',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-webdav-user'),
           controller: _webDavUser,
           decoration: InputDecoration(labelText: t.mobileSyncWebDavUserLabel),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-webdav-password'),
           controller: _webDavRemotePassword,
@@ -1087,7 +1087,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
             labelText: t.mobileSyncWebDavPasswordLabel,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         TextField(
           key: const ValueKey<String>('mobile-sync-webdav-pair-password'),
           controller: _webDavPairPassword,
@@ -1096,7 +1096,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
             labelText: t.mobileSyncWebDavPairPasswordLabel,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton(
@@ -1110,7 +1110,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           ),
         ),
         if (_webDavNotice != null) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SpacingTokens.sm),
           Text(
             _webDavNotice!,
             key: const ValueKey<String>('mobile-sync-webdav-notice'),

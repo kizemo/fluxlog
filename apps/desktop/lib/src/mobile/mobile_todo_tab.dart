@@ -71,9 +71,9 @@ class MobileTodoTab extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileTodoTitle, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: SpacingTokens.xs),
         Text(t.mobileTodoSubtitle, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingTokens.md),
         Wrap(
           spacing: SpacingTokens.sm,
           runSpacing: SpacingTokens.sm,
@@ -95,12 +95,12 @@ class MobileTodoTab extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         Text(
           t.mobileTodoSummary(open, done),
           style: theme.textTheme.labelMedium,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SpacingTokens.sm),
         if (todos.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: SpacingTokens.xl),
