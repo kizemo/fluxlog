@@ -314,12 +314,12 @@ List<InlineSpan> buildLearningInlineSpans(
 /// 标题字号（D-38-c）：H1 22 / H2 18 / H3 15.5。
 double _headingFontSize(int level) {
   if (level <= 1) {
-    return 22;
+    return AppFonts.fs22;
   }
   if (level == 2) {
     return AppFonts.fs18;
   }
-  return 15.5;
+  return AppFonts.fs15_5;
 }
 
 /// 标题行高（D-38-c）：H1 1.35 / H2 1.4 / H3 1.5。

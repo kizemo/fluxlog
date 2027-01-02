@@ -288,7 +288,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
         child: Text(
           l10n.shellSearchEmptyQuery,
           key: const ValueKey<String>('global-search-empty-query'),
-          style: _bodyStyle(size: 12.5, color: t.faint),
+          style: _bodyStyle(size: AppFonts.fs12_5, color: t.faint),
         ),
       );
     }
@@ -316,7 +316,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
         child: Text(
           l10n.shellSearchNoResults,
           key: const ValueKey<String>('global-search-no-results'),
-          style: _bodyStyle(size: 12.5, color: t.faint),
+          style: _bodyStyle(size: AppFonts.fs12_5, color: t.faint),
         ),
       );
     }
@@ -412,7 +412,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
             child: Text(
               title,
               key: ValueKey<String>('global-search-group-$keySuffix'),
-              style: _bodyStyle(size: 11.5, color: t.faint),
+              style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
             ),
           ),
           for (int i = 0; i < shown.length; i++)
@@ -496,7 +496,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                         child: Text.rich(
                           _highlightSpan(
                             title,
-                            _bodyStyle(size: 12.5, color: t.ink),
+                            _bodyStyle(size: AppFonts.fs12_5, color: t.ink),
                             t.accentInk,
                           ),
                           maxLines: 1,
@@ -510,7 +510,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                         key: ValueKey<String>(
                           'global-search-hit-label-$categoryKey-${hit.id}',
                         ),
-                        style: _bodyStyle(size: 10.5, color: t.faint),
+                        style: _bodyStyle(size: AppFonts.fs10_5, color: t.faint),
                       ),
                     ],
                   ],
@@ -520,7 +520,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   Text.rich(
                     _highlightSpan(
                       hit.snippet,
-                      _bodyStyle(size: 11.5, color: t.meta),
+                      _bodyStyle(size: AppFonts.fs11_5, color: t.meta),
                       t.accentInk,
                     ),
                     maxLines: 2,
@@ -601,7 +601,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
 /// 正文字体样式（`AppFonts.body` + 兜底族）。
 TextStyle _bodyStyle({
-  double size = 12.5,
+  double size = AppFonts.fs12_5,
   required Color color,
 }) {
   return TextStyle(

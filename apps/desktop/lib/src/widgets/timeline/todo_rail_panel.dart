@@ -242,7 +242,7 @@ class _TodoGroupHeader extends StatelessWidget {
         date,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: _monoStyle(size: 10.5, color: t.ink2),
+        style: _monoStyle(size: AppFonts.fs10_5, color: t.ink2),
       ),
     );
   }
@@ -308,7 +308,7 @@ class _DraggableEntry extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Row(
         children: <Widget>[
-          Text('○', style: _monoStyle(size: 11.5, color: t.faint)),
+          Text('○', style: _monoStyle(size: AppFonts.fs11_5, color: t.faint)),
           const SizedBox(width: 6),
           if (entry.quadrant != null) ...<Widget>[
             // 悬停即可读两维取值；待办侧暂为只读（见 `_ReadOnlyEntry` 注释）。
@@ -324,7 +324,7 @@ class _DraggableEntry extends StatelessWidget {
               entry.label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: _bodyStyle(size: 12.5, color: t.ink2),
+              style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink2),
             ),
           ),
           // B23 · D3.2-1：截止日期挂在条目尾部（没有日期就整块不出现）。
@@ -333,7 +333,7 @@ class _DraggableEntry extends StatelessWidget {
             Text(
               entry.dueText,
               maxLines: 1,
-              style: _monoStyle(size: 10.5, color: t.faint),
+              style: _monoStyle(size: AppFonts.fs10_5, color: t.faint),
             ),
           ],
           // B90 · D-1 第二处入口：与拖拽并存 —— 既能拖进时间轴，也能点它
@@ -400,7 +400,7 @@ class _ReadOnlyEntry extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Row(
         children: <Widget>[
-          Text('○', style: _monoStyle(size: 11.5, color: t.faint)),
+          Text('○', style: _monoStyle(size: AppFonts.fs11_5, color: t.faint)),
           const SizedBox(width: 6),
           if (quadrant != null) ...<Widget>[
             // 已排期条目同样只能读：它的数据源是 todo，而 `TodoRepository`
@@ -418,7 +418,7 @@ class _ReadOnlyEntry extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: _bodyStyle(size: 12.5, color: t.faint),
+              style: _bodyStyle(size: AppFonts.fs12_5, color: t.faint),
             ),
           ),
           const SizedBox(width: 6),
@@ -427,11 +427,11 @@ class _ReadOnlyEntry extends StatelessWidget {
             Text(
               dueText,
               maxLines: 1,
-              style: _monoStyle(size: 10.5, color: t.faint),
+              style: _monoStyle(size: AppFonts.fs10_5, color: t.faint),
             ),
             const SizedBox(width: 6),
           ],
-          Text(slottedLabel, style: _monoStyle(size: 10.5, color: t.faint)),
+          Text(slottedLabel, style: _monoStyle(size: AppFonts.fs10_5, color: t.faint)),
         ],
       ),
     );
@@ -492,7 +492,7 @@ class _RailNote extends StatelessWidget {
 ///
 /// 颜色必须由调用方从 `context.tokens` 传入：Dart 的默认参数只能是编译期常量，
 /// 而主题色是运行期值（浅色 / 深色两套）。
-TextStyle _bodyStyle({double size = 12.5, required Color color}) {
+TextStyle _bodyStyle({double size = AppFonts.fs12_5, required Color color}) {
   return TextStyle(
     fontFamily: AppFonts.body,
     fontFamilyFallback: AppFonts.bodyFallback,
@@ -503,7 +503,7 @@ TextStyle _bodyStyle({double size = 12.5, required Color color}) {
 }
 
 /// 数字/键帽字体样式（`AppFonts.mono` + `tabular-nums`）。
-TextStyle _monoStyle({double size = 11.5, required Color color}) {
+TextStyle _monoStyle({double size = AppFonts.fs11_5, required Color color}) {
   return TextStyle(
     fontFamily: AppFonts.mono,
     fontFamilyFallback: AppFonts.monoFallback,

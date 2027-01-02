@@ -341,7 +341,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 10.5,
+              fontSize: AppFonts.fs10_5,
               height: 1.2,
               color: tokens.ink,
               fontFeatures: const <FontFeature>[
@@ -442,7 +442,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
               style: TextStyle(
                 fontFamily: AppFonts.mono,
                 fontFamilyFallback: AppFonts.monoFallback,
-                fontSize: 10.5,
+                fontSize: AppFonts.fs10_5,
                 height: 1.2,
                 color: tokens.faint,
               ),
@@ -465,7 +465,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 12.5,
+                fontSize: AppFonts.fs12_5,
                 height: 1.3,
                 color: tokens.meta,
               ),
@@ -748,7 +748,7 @@ class _DimensionChipState extends State<_DimensionChip> {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 12.5,
+              fontSize: AppFonts.fs12_5,
               height: 1.2,
               color: on ? tokens.paper : tokens.ink2,
             ),

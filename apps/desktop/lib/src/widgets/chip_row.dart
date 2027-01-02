@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import '../theme/spacing_tokens.dart';
 import 'focus_ring.dart';
@@ -120,7 +121,7 @@ class _ChipButtonState extends State<_ChipButton> {
     final checked = widget.checked;
     final theme = Theme.of(context);
     final t = context.tokens;
-    final labelSize = theme.textTheme.labelLarge?.fontSize ?? 12.5;
+    final labelSize = theme.textTheme.labelLarge?.fontSize ?? AppFonts.fs12_5;
 
     final Color background;
     final Color foreground;

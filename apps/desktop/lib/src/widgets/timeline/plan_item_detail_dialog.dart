@@ -643,7 +643,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
                 child: Text(
                   l10n.timelineFutureDayBackfillBlocked,
                   key: const ValueKey<String>('plan-detail-note-locked'),
-                  style: TextStyle(fontSize: 11.5, color: t.meta),
+                  style: TextStyle(fontSize: AppFonts.fs11_5, color: t.meta),
                 ),
               ),
             // 用户需求 4：可选项就摆在回填框下面，不要多一跳。
@@ -679,7 +679,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
                 child: Text(
                   l10n.unscheduledStripTitle,
                   key: const ValueKey<String>('plan-detail-unscheduled'),
-                  style: TextStyle(fontSize: 12.5, color: t.meta),
+                  style: TextStyle(fontSize: AppFonts.fs12_5, color: t.meta),
                 ),
               ),
             // 结束时刻：**有开始（或有结束落位）时才渲染** —— 没有开始就没有

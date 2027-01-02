@@ -75,7 +75,7 @@ class ProjectDomainStatsPanel extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFonts.fs11_5,
               fontWeight: FontWeight.w500,
               color: tokens.meta,
             ),
@@ -86,7 +86,7 @@ class ProjectDomainStatsPanel extends StatelessWidget {
             // 「一个桶都没有」。页面侧另有一道 `isNotEmpty` 闸门，这里只兜底。
             Text(
               labelOf(''),
-              style: TextStyle(fontSize: 11.5, color: tokens.faint),
+              style: TextStyle(fontSize: AppFonts.fs11_5, color: tokens.faint),
             )
           else
             for (final ProjectDomainStat stat in stats)
@@ -145,7 +145,7 @@ class _DomainStatRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 countLabel,
-                style: TextStyle(fontSize: 11.5, color: tokens.meta),
+                style: TextStyle(fontSize: AppFonts.fs11_5, color: tokens.meta),
               ),
             ],
           ),

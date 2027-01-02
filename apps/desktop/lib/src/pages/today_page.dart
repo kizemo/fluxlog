@@ -447,12 +447,12 @@ class _DateTimeActionState extends State<_DateTimeAction> {
                     Text(
                       widget.l10n.todayDateLabel(widget.date),
                       key: const ValueKey<String>('add-plan-date-chip'),
-                      style: _bodyStyle(size: 11.5, color: ink, tokens: t),
+                      style: _bodyStyle(size: AppFonts.fs11_5, color: ink, tokens: t),
                     ),
                     Text(
                       timeLabel,
                       key: const ValueKey<String>('add-plan-time-chip'),
-                      style: _bodyStyle(size: 11.5, color: ink, tokens: t),
+                      style: _bodyStyle(size: AppFonts.fs11_5, color: ink, tokens: t),
                     ),
                   ],
                 ),
@@ -828,7 +828,7 @@ class _NotePane extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: Text(
         text,
-        style: _bodyStyle(size: 12.5, color: t.faint, tokens: t),
+        style: _bodyStyle(size: AppFonts.fs12_5, color: t.faint, tokens: t),
       ),
     );
   }
@@ -849,7 +849,7 @@ class _ErrorPane extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: SpacingTokens.lg),
       child: SelectableText(
         '$error',
-        style: _bodyStyle(size: 12.5, color: t.accentInk, tokens: t),
+        style: _bodyStyle(size: AppFonts.fs12_5, color: t.accentInk, tokens: t),
       ),
     );
   }
@@ -939,7 +939,7 @@ class HabitOverviewPanel extends ConsumerWidget {
                               child: Text(
                                 habit.name,
                                 style: _bodyStyle(
-                                  size: 12.5,
+                                  size: AppFonts.fs12_5,
                                   color: doneIds.contains(habit.id)
                                       ? t.ink
                                       : t.meta,
@@ -1303,7 +1303,7 @@ class _StallHints extends ConsumerWidget {
                 Text(
                   l10n.todayStallHint(stall.name, stall.daysSinceIncrement),
                   style: _bodyStyle(
-                    size: 11.5,
+                    size: AppFonts.fs11_5,
                     color: tokens.meta,
                     tokens: tokens,
                   ),
@@ -1354,7 +1354,7 @@ class _RailNote extends StatelessWidget {
     return Text(
       text,
       style: _bodyStyle(
-        size: 12.5,
+        size: AppFonts.fs12_5,
         color: danger ? t.accentInk : t.faint,
         tokens: t,
       ),
@@ -1367,7 +1367,7 @@ class _RailNote extends StatelessWidget {
 /// [tokens] 必填：正文默认色 `ink` 从「静态常量」改为「按当前主题解析」。
 /// 不给默认值 —— 留一个可以回落到浅色的口子，深色档就会重新长出浅色字。
 TextStyle _bodyStyle({
-  double size = 12.5,
+  double size = AppFonts.fs12_5,
   Color? color,
   TextDecoration? decoration,
   required ThemeTokens tokens,
@@ -1386,7 +1386,7 @@ TextStyle _bodyStyle({
 ///
 /// [tokens] 必填，理由同 [_bodyStyle]。
 TextStyle _monoStyle({
-  double size = 11.5,
+  double size = AppFonts.fs11_5,
   Color? color,
   required ThemeTokens tokens,
 }) {
@@ -1604,7 +1604,7 @@ class _NoticeBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: _bodyStyle(size: 12.5, color: t.accentInk, tokens: t),
+              style: _bodyStyle(size: AppFonts.fs12_5, color: t.accentInk, tokens: t),
             ),
           ),
           const SizedBox(width: 8),

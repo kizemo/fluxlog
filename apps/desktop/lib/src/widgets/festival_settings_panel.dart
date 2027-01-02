@@ -39,7 +39,7 @@ class FestivalSettingsPanel extends ConsumerWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12.5,
+            fontSize: AppFonts.fs12_5,
             height: 1.5,
           ),
         ),
@@ -196,7 +196,7 @@ class _FestivalRow extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 11.5,
+              fontSize: AppFonts.fs11_5,
               height: 1.2,
               color: ink.withValues(alpha: 0.6),
             ),
@@ -232,7 +232,7 @@ class _BulkButton extends StatelessWidget {
         textStyle: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 12.5,
+          fontSize: AppFonts.fs12_5,
         ),
         foregroundColor: ink,
       ),

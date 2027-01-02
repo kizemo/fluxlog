@@ -111,7 +111,7 @@ class KeyCap extends StatelessWidget {
   final String label;
 
   /// 键帽字号（原型 `.keybar kbd{font-size:11.5px}`）。
-  static const double fontSize = 11.5;
+  static const double fontSize = AppFonts.fs11_5;
 
   @override
   Widget build(BuildContext context) {

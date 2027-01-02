@@ -201,7 +201,7 @@ class _SlotRangeDialogState extends State<SlotRangeDialog> {
             const SizedBox(height: AppTokens.gapCard),
             Text(
               l10n.timelineTotalMinutes(_end - _start),
-              style: TextStyle(fontSize: 12.5, color: t.meta),
+              style: TextStyle(fontSize: AppFonts.fs12_5, color: t.meta),
             ),
             if (widget.showReminder) ...<Widget>[
               const SizedBox(height: AppTokens.gapCard),

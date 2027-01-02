@@ -272,7 +272,7 @@ class _StateBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 12.5, color: t.accentInk),
+        style: TextStyle(fontSize: AppFonts.fs12_5, color: t.accentInk),
       ),
     );
   }

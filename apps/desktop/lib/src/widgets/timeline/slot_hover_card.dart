@@ -511,7 +511,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
         key: ValueKey<String>(keyValue),
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12.5, height: 1.35, color: t.meta),
+        style: TextStyle(fontSize: AppFonts.fs12_5, height: 1.35, color: t.meta),
       ),
     );
   }

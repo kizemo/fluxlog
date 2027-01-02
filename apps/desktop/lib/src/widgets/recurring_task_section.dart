@@ -75,7 +75,7 @@ class RecurringTaskSection extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFonts.fs12_5,
                     fontWeight: FontWeight.w600,
                     color: t.ink,
                   ),
@@ -96,7 +96,7 @@ class RecurringTaskSection extends ConsumerWidget {
                 ),
                 child: Text(
                   l10n.recurringTaskAddAction,
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: AppFonts.fs11_5),
                 ),
               ),
             ],
@@ -175,7 +175,7 @@ class _RecurringRow extends StatelessWidget {
                     key: ValueKey<String>('recurring-title-${rule.id}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: t.ink),
+                    style: TextStyle(fontSize: AppFonts.fs12_5, color: t.ink),
                   ),
                   const SizedBox(height: SpacingTokens.hairline),
                   Text(
@@ -199,7 +199,7 @@ class _RecurringRow extends StatelessWidget {
               ),
               child: Text(
                 l10n.recurringTaskEditAction,
-                style: const TextStyle(fontSize: 11.5),
+                style: const TextStyle(fontSize: AppFonts.fs11_5),
               ),
             ),
           ],

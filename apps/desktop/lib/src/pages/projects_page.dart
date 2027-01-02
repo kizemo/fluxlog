@@ -907,7 +907,7 @@ class _ProjectCardState extends State<_ProjectCard> {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 11.5,
+              fontSize: AppFonts.fs11_5,
               color: tokens.meta,
             ),
           ),
@@ -1118,7 +1118,7 @@ class _MilestoneLine extends StatelessWidget {
                       id: milestone.id,
                       text: milestone.title,
                       keyPrefix: 'project-milestone-title',
-                      style: TextStyle(fontSize: 12.5, color: tokens.ink),
+                      style: TextStyle(fontSize: AppFonts.fs12_5, color: tokens.ink),
                       onSubmit: (String value) => onRename(milestone, value),
                     ),
                   ),
@@ -1156,7 +1156,7 @@ class _MilestoneLine extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.mono,
                   fontFamilyFallback: AppFonts.monoFallback,
-                  fontSize: 11.5,
+                  fontSize: AppFonts.fs11_5,
                   fontFeatures: const <FontFeature>[
                     FontFeature.tabularFigures(),
                   ],
@@ -1556,7 +1556,7 @@ InputDecoration _fieldDecoration(String hint) {
   return InputDecoration(
     hintText: hint,
     isDense: true,
-    hintStyle: const TextStyle(fontSize: 12.5),
+    hintStyle: const TextStyle(fontSize: AppFonts.fs12_5),
     contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radius)),
   );

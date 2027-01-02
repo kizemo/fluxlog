@@ -391,7 +391,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
       spacing: SpacingTokens.fine,
       runSpacing: SpacingTokens.xs,
       children: <Widget>[
-        Text(l10n.dialogHabitEvery, style: _bodyStyle(size: 11.5, color: t.faint)),
+        Text(l10n.dialogHabitEvery, style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint)),
         _StepButton(
           key: const ValueKey<String>('habit-dialog-interval-minus'),
           label: '−',
@@ -402,7 +402,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         Text(
           '$_interval',
           key: const ValueKey<String>('habit-dialog-interval'),
-          style: _bodyStyle(size: 12.5, color: t.ink),
+          style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink),
         ),
         _StepButton(
           key: const ValueKey<String>('habit-dialog-interval-plus'),
@@ -413,7 +413,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         ),
         Text(
           weekly ? l10n.commonUnitWeek : l10n.commonUnitDay,
-          style: _bodyStyle(size: 11.5, color: t.faint),
+          style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
         ),
       ],
     );
@@ -528,7 +528,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
               Text(
                 '$_freqTimes',
                 key: const ValueKey<String>('habit-dialog-frequency-times'),
-                style: _bodyStyle(size: 12.5, color: t.ink),
+                style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink),
               ),
               _StepButton(
                 key: const ValueKey<String>('habit-dialog-frequency-times-plus'),
@@ -539,7 +539,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
               ),
               Text(
                 _frequencyUnitLabel(l10n, unit),
-                style: _bodyStyle(size: 11.5, color: t.faint),
+                style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
               ),
             ],
           ),
@@ -594,7 +594,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
           Text(
             '$_targetCount',
             key: const ValueKey<String>('habit-dialog-target-count'),
-            style: _bodyStyle(size: 12.5, color: t.ink),
+            style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink),
           ),
           _StepButton(
             key: const ValueKey<String>('habit-dialog-target-count-plus'),
@@ -603,7 +603,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
                 ? null
                 : () => setState(() => _targetCount++),
           ),
-          Text(l10n.commonUnitTimes, style: _bodyStyle(size: 11.5, color: t.faint)),
+          Text(l10n.commonUnitTimes, style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint)),
         ],
       ],
     );
@@ -657,7 +657,7 @@ class _HabitDialog extends StatelessWidget {
               const SizedBox(height: SpacingTokens.microTight),
               Text(
                 l10n.dialogHabitCreateSubtitle,
-                style: _bodyStyle(size: 11.5, color: t.faint),
+                style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
               ),
               const SizedBox(height: SpacingTokens.md),
               Flexible(
@@ -731,7 +731,7 @@ class _ChoiceTile extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 label,
-                style: _bodyStyle(size: 11.5, color: foreground),
+                style: _bodyStyle(size: AppFonts.fs11_5, color: foreground),
               ),
             ),
           ),
@@ -773,7 +773,7 @@ class _StepButton extends StatelessWidget {
               child: Text(
                 label,
                 style: _bodyStyle(
-                  size: 12.5,
+                  size: AppFonts.fs12_5,
                   color: enabled ? t.ink : t.faint,
                 ),
               ),
@@ -804,7 +804,7 @@ class _DialogError extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: _bodyStyle(size: 12.5, color: t.accentInk),
+        style: _bodyStyle(size: AppFonts.fs12_5, color: t.accentInk),
       ),
     );
   }
@@ -926,7 +926,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 }
 
 /// 正文字体样式（`AppFonts.body` + 兜底族）。
-TextStyle _bodyStyle({double size = 12.5, required Color color}) {
+TextStyle _bodyStyle({double size = AppFonts.fs12_5, required Color color}) {
   return TextStyle(
     fontFamily: AppFonts.body,
     fontFamilyFallback: AppFonts.bodyFallback,

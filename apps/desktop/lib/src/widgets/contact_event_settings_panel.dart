@@ -35,7 +35,7 @@ class ContactEventSettingsPanel extends ConsumerWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 12.5,
+            fontSize: AppFonts.fs12_5,
             height: 1.5,
           ),
         ),
@@ -62,7 +62,7 @@ class ContactEventSettingsPanel extends ConsumerWidget {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 12.5,
+                    fontSize: AppFonts.fs12_5,
                   ),
                 ),
               );

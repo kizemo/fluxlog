@@ -71,7 +71,7 @@ class UnscheduledStrip extends ConsumerWidget {
             key: const ValueKey<String>('unscheduled-strip-title'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, color: t.meta),
+            style: TextStyle(fontSize: AppFonts.fs11_5, color: t.meta),
           ),
           const SizedBox(height: SpacingTokens.fine),
           Wrap(

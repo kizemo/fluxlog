@@ -177,7 +177,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(l10n.commonTitle, style: _bodyStyle(size: 11.5, color: t.faint)),
+          Text(l10n.commonTitle, style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint)),
           const SizedBox(height: SpacingTokens.xs),
           TextField(
             controller: _title,
@@ -189,7 +189,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
           const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogPoolDueHint,
-            style: _bodyStyle(size: 11.5, color: t.faint),
+            style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
           ),
           const SizedBox(height: SpacingTokens.xs),
           TextField(
@@ -204,7 +204,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
           const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogTodoEstLabel,
-            style: _bodyStyle(size: 11.5, color: t.faint),
+            style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
           ),
           const SizedBox(height: SpacingTokens.xs),
           Row(
@@ -239,7 +239,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
           const SizedBox(height: SpacingTokens.snug),
           Text(
             l10n.dialogTodoPriorityLabel,
-            style: _bodyStyle(size: 11.5, color: t.faint),
+            style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
           ),
           const SizedBox(height: SpacingTokens.xs),
           PriorityMarkPicker(
@@ -261,7 +261,7 @@ class _QuickTodoDialogState extends ConsumerState<QuickTodoDialog> {
               Expanded(
                 child: Text(
                   l10n.dialogTodoPullToday,
-                  style: _bodyStyle(size: 12.5, color: t.ink2),
+                  style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink2),
                 ),
               ),
             ],
@@ -373,7 +373,7 @@ class _PullFromPoolDialogState extends ConsumerState<PullFromPoolDialog> {
               padding: const EdgeInsets.symmetric(vertical: SpacingTokens.snug),
               child: Text(
                 l10n.dialogTodoPoolEmpty,
-                style: _bodyStyle(size: 12.5, color: t.faint),
+                style: _bodyStyle(size: AppFonts.fs12_5, color: t.faint),
               ),
             );
           }
@@ -470,7 +470,7 @@ class _PoolRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   todo.title,
-                  style: _bodyStyle(size: 12.5, color: t.ink),
+                  style: _bodyStyle(size: AppFonts.fs12_5, color: t.ink),
                 ),
                 if (meta.isNotEmpty) ...<Widget>[
                   const SizedBox(height: SpacingTokens.micro),
@@ -540,7 +540,7 @@ class _LedgerDialog extends StatelessWidget {
                 const SizedBox(height: SpacingTokens.microTight),
                 Text(
                   subtitle!,
-                  style: _bodyStyle(size: 11.5, color: t.faint),
+                  style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
                 ),
               ],
               const SizedBox(height: SpacingTokens.md),
@@ -572,7 +572,7 @@ class _DialogError extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: _bodyStyle(size: 12.5, color: t.accentInk),
+        style: _bodyStyle(size: AppFonts.fs12_5, color: t.accentInk),
       ),
     );
   }
@@ -696,7 +696,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 
 /// 正文字体样式（`AppFonts.body` + 兜底族）。
 TextStyle _bodyStyle({
-  double size = 12.5,
+  double size = AppFonts.fs12_5,
   required Color color,
 }) {
   return TextStyle(

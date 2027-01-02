@@ -897,7 +897,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
         style: TextStyle(
           fontFamily: AppFonts.mono,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 10.5,
+          fontSize: AppFonts.fs10_5,
           height: 1.4,
           color: t.meta,
         ),

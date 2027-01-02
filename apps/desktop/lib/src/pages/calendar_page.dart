@@ -165,7 +165,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 style: TextStyle(
                   fontFamily: AppFonts.body,
                   fontFamilyFallback: AppFonts.bodyFallback,
-                  fontSize: 12.5,
+                  fontSize: AppFonts.fs12_5,
                   color: t.accentInk,
                 ),
               ),

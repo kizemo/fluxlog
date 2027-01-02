@@ -191,7 +191,7 @@ class _RecurringRailPanelState extends ConsumerState<RecurringRailPanel> {
   }
 
   /// 一段灰色说明文字（空态提示、计数行）。
-  Widget _hint(String text, {double size = 11.5, Key? key}) {
+  Widget _hint(String text, {double size = AppFonts.fs11_5, Key? key}) {
     final ThemeTokens tokens = context.tokens;
     return Padding(
       key: key,
@@ -216,7 +216,7 @@ class _SectionTitle extends StatelessWidget {
         text,
         style: _bodyStyle(
           tokens,
-          size: 10.5,
+          size: AppFonts.fs10_5,
           color: tokens.meta,
           weight: FontWeight.w600,
         ),
@@ -276,7 +276,7 @@ class _RuleRow extends StatelessWidget {
                   timeText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _monoStyle(tokens, size: 11.5, color: tokens.ink2),
+                  style: _monoStyle(tokens, size: AppFonts.fs11_5, color: tokens.ink2),
                 ),
               ),
               const SizedBox(width: 4),
@@ -303,7 +303,7 @@ class _RuleRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: _bodyStyle(
                     tokens,
-                    size: 12.5,
+                    size: AppFonts.fs12_5,
                     color: active ? tokens.ink : tokens.meta,
                   ),
                 ),
@@ -393,7 +393,7 @@ class _RailError extends StatelessWidget {
     final ThemeTokens tokens = context.tokens;
     return Text(
       text,
-      style: _bodyStyle(tokens, size: 11.5, color: tokens.accentInk),
+      style: _bodyStyle(tokens, size: AppFonts.fs11_5, color: tokens.accentInk),
     );
   }
 }
@@ -404,7 +404,7 @@ class _RailError extends StatelessWidget {
 /// （纯函数拿不到 `BuildContext`，写死浅色常量会在深色档留下浅色字）。
 TextStyle _bodyStyle(
   ThemeTokens tokens, {
-  double size = 12.5,
+  double size = AppFonts.fs12_5,
   Color? color,
   FontWeight? weight,
 }) {

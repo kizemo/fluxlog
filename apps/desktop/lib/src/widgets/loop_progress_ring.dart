@@ -143,7 +143,7 @@ class LoopProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ThemeTokens tokens = context.tokens;
-    final labelSize = theme.textTheme.labelLarge?.fontSize ?? 11.5;
+    final labelSize = theme.textTheme.labelLarge?.fontSize ?? AppFonts.fs11_5;
     final entries = loopSegmentEntries(stats, l10n);
 
     return Container(
@@ -285,7 +285,7 @@ class LoopHintBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ThemeTokens tokens = context.tokens;
-    final labelSize = theme.textTheme.labelLarge?.fontSize ?? 11.5;
+    final labelSize = theme.textTheme.labelLarge?.fontSize ?? AppFonts.fs11_5;
     final accentColor = entry.gap ? tokens.accentInk : tokens.ink2;
     final headColor = entry.gap ? tokens.accentInk : tokens.meta;
 
@@ -572,7 +572,7 @@ class _SegmentState extends State<_Segment> {
                   textStyle: TextStyle(
                     fontFamily: AppFonts.mono,
                     fontFamilyFallback: AppFonts.monoFallback,
-                    fontSize: 10.5,
+                    fontSize: AppFonts.fs10_5,
                     color: tokens.faint,
                     letterSpacing: 0.2,
                   ),

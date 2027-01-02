@@ -450,7 +450,7 @@ class _GanttChartState extends State<GanttChart> {
               width: labelWidth,
               child: Text(
                 widget.headerLabel,
-                style: TextStyle(fontSize: 11.5, color: tokens.meta),
+                style: TextStyle(fontSize: AppFonts.fs11_5, color: tokens.meta),
               ),
             ),
             Expanded(
@@ -461,7 +461,7 @@ class _GanttChartState extends State<GanttChart> {
                 style: TextStyle(
                   fontFamily: AppFonts.mono,
                   fontFamilyFallback: AppFonts.monoFallback,
-                  fontSize: 11.5,
+                  fontSize: AppFonts.fs11_5,
                   color: tokens.meta,
                 ),
               ),
@@ -489,7 +489,7 @@ class _GanttChartState extends State<GanttChart> {
                             project.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, color: tokens.ink),
+                            style: TextStyle(fontSize: AppFonts.fs12_5, color: tokens.ink),
                           ),
                           if (project.unscheduledCount > 0)
                             Text(

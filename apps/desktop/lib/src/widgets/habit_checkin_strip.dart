@@ -190,7 +190,7 @@ class HabitCheckinStrip extends ConsumerWidget {
     final theme = Theme.of(context);
     final t = context.tokens;
     final base = theme.textTheme.labelSmall ?? const TextStyle();
-    final fontSize = base.fontSize ?? 12.5;
+    final fontSize = base.fontSize ?? AppFonts.fs12_5;
     return base.copyWith(
       color: t.faint,
       // `.08em` 换算成像素：Flutter 的 letterSpacing 是绝对像素，不随字号缩放。

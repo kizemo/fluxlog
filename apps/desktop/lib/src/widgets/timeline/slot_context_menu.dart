@@ -175,7 +175,7 @@ class _GroupHeader extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 12.5,
+          fontSize: AppFonts.fs12_5,
           letterSpacing: 0.6,
           color: t.meta,
         ),

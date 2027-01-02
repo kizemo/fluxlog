@@ -28,7 +28,7 @@ const double _navIconGap = 8;
 const double _navIconSize = 18;
 
 /// 导航文案字号 / 行高（导航行与「设置」行共用，保证两处文字同规格）。
-const double _navLabelFontSize = 14.5;
+const double _navLabelFontSize = AppFonts.fs14_5;
 const double _navLabelHeight = 1.35;
 
 /// 竖排活动指示条宽度（B135）。

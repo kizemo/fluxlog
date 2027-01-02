@@ -444,7 +444,7 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
                     WeekdayMask.weekdaysOf(mask).map(l10n.weekdayNameOf),
                   ),
                 },
-                style: _bodyStyle(size: 11.5, color: t.faint),
+                style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint),
               ),
             ],
           ),
@@ -693,7 +693,7 @@ class _WeekdayChip extends StatelessWidget {
             child: Text(
               label,
               style: _bodyStyle(
-                size: 11.5,
+                size: AppFonts.fs11_5,
                 color: selected
                     ? t.paper
                     : (enabled ? t.ink2 : t.faint),
@@ -755,7 +755,7 @@ class _RecurringDialog extends StatelessWidget {
               ),
               if (subtitle != null) ...<Widget>[
                 const SizedBox(height: SpacingTokens.microTight),
-                Text(subtitle!, style: _bodyStyle(size: 11.5, color: t.faint)),
+                Text(subtitle!, style: _bodyStyle(size: AppFonts.fs11_5, color: t.faint)),
               ],
               const SizedBox(height: SpacingTokens.md),
               // B90 起面板多了「起止日期 + 提醒勾选框」两段，窄屏/小窗会超出
@@ -788,7 +788,7 @@ class _DialogError extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: _bodyStyle(size: 12.5, color: t.accentInk),
+        style: _bodyStyle(size: AppFonts.fs12_5, color: t.accentInk),
       ),
     );
   }
@@ -1001,7 +1001,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
 }
 
 /// 正文字体样式（`AppFonts.body` + 兜底族）。
-TextStyle _bodyStyle({double size = 12.5, required Color color}) {
+TextStyle _bodyStyle({double size = AppFonts.fs12_5, required Color color}) {
   return TextStyle(
     fontFamily: AppFonts.body,
     fontFamilyFallback: AppFonts.bodyFallback,

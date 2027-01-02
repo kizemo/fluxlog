@@ -409,7 +409,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
-      style: _bodyStyle(tokens: t, size: 11.5, color: t.meta),
+      style: _bodyStyle(tokens: t, size: AppFonts.fs11_5, color: t.meta),
     );
   }
 
@@ -803,7 +803,7 @@ class _PoolHead extends StatelessWidget {
           ),
         ),
         const SizedBox(height: SpacingTokens.micro),
-        Text(subtitle, style: _monoStyle(tokens: t, size: 11.5, color: t.faint)),
+        Text(subtitle, style: _monoStyle(tokens: t, size: AppFonts.fs11_5, color: t.faint)),
       ],
     );
   }
@@ -1018,7 +1018,7 @@ class _TodoRowState extends State<_TodoRow> {
                 message: l10n.dialogPoolPickDue,
                 child: Text(
                   widget.todo.dueDate ?? '—',
-                  style: _monoStyle(tokens: t, size: 11.5, color: t.meta),
+                  style: _monoStyle(tokens: t, size: AppFonts.fs11_5, color: t.meta),
                 ),
               ),
             ),
@@ -1130,7 +1130,7 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Text(
         l10n.dialogPoolEmptyLong,
-        style: _bodyStyle(tokens: t, size: 12.5, color: t.faint),
+        style: _bodyStyle(tokens: t, size: AppFonts.fs12_5, color: t.faint),
       ),
     );
   }
@@ -1153,7 +1153,7 @@ class _ErrorBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.radius),
         border: Border.all(color: t.accent, width: 1),
       ),
-      child: Text(message, style: _bodyStyle(tokens: t, size: 12.5, color: t.accentInk)),
+      child: Text(message, style: _bodyStyle(tokens: t, size: AppFonts.fs12_5, color: t.accentInk)),
     );
   }
 }
@@ -1258,7 +1258,7 @@ InputDecoration _fieldDecoration({
 
   return InputDecoration(
     hintText: hint,
-    hintStyle: _bodyStyle(tokens: tokens, size: 12.5, color: tokens.faint),
+    hintStyle: _bodyStyle(tokens: tokens, size: AppFonts.fs12_5, color: tokens.faint),
     isDense: true,
     filled: true,
     fillColor: tokens.card,
@@ -1272,7 +1272,7 @@ InputDecoration _fieldDecoration({
 /// 正文字体样式（`AppFonts.body` + 兜底族）。
 TextStyle _bodyStyle({
   required ThemeTokens tokens,
-  double size = 12.5,
+  double size = AppFonts.fs12_5,
   Color? color,
 }) {
   return TextStyle(
@@ -1287,7 +1287,7 @@ TextStyle _bodyStyle({
 /// 数字字体样式（`AppFonts.mono` + `tabular-nums`）。
 TextStyle _monoStyle({
   required ThemeTokens tokens,
-  double size = 11.5,
+  double size = AppFonts.fs11_5,
   Color? color,
 }) {
   return TextStyle(
