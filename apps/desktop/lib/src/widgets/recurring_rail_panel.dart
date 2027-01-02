@@ -166,7 +166,7 @@ class _RecurringRailPanelState extends ConsumerState<RecurringRailPanel> {
         if (rows.isEmpty) {
           return <Widget>[
             _hint(l10n.dialogRecurringNone),
-            _hint(l10n.dialogRecurringNoneHint, size: 11),
+            _hint(l10n.dialogRecurringNoneHint, size: AppFonts.fs11),
           ];
         }
         return <Widget>[
@@ -182,7 +182,7 @@ class _RecurringRailPanelState extends ConsumerState<RecurringRailPanel> {
           // 今日实例，随「今日」段移除一并失效（需求 8）。
           _hint(
             l10n.dialogRecurringCount(rows.length),
-            size: 11,
+            size: AppFonts.fs11,
             key: const ValueKey<String>('recurring-rules-count'),
           ),
         ];
@@ -289,7 +289,7 @@ class _RuleRow extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _bodyStyle(tokens, size: 11, color: tokens.faint),
+                  style: _bodyStyle(tokens, size: AppFonts.fs11, color: tokens.faint),
                 ),
               ),
             ],
@@ -373,7 +373,7 @@ class _RuleAction extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
-              style: _bodyStyle(tokens, size: 11, color: foreground),
+              style: _bodyStyle(tokens, size: AppFonts.fs11, color: foreground),
             ),
           ),
         ),

@@ -203,7 +203,7 @@ class GoalBlueprintMatrix extends StatefulWidget {
   /// B13 第 2 条。**为什么不能走主题槽位**：`labelLarge.fontSize` 由
   /// `DensityProfile` 三档密度决定（12 / 12.5 / 13.5），而档位标签是本页的顶层
   /// 导航，需在三档密度下保持同一视觉权重 ⇒ 显式钉死 15。
-  static const double _tabFontSize = 15;
+  static const double _tabFontSize = AppFonts.fs15;
 
   /// 档位标签水平内边距（px）。
   ///

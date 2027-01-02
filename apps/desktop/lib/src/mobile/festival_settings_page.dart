@@ -20,6 +20,7 @@ import '../providers.dart';
 import '../providers_contacts.dart';
 import 'mobile_strings.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 移动端「节日设置」页。
 class MobileFestivalSettingsPage extends ConsumerWidget {
@@ -92,7 +93,7 @@ class MobileFestivalSettingsPage extends ConsumerWidget {
     }
     return Text(
       t.mobileFestivalNext(next),
-      style: const TextStyle(fontSize: 11),
+      style: const TextStyle(fontSize: AppFonts.fs11),
     );
   }
 

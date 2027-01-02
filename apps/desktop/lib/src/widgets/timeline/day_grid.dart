@@ -1039,7 +1039,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppFonts.fs11,
           color: t.ink2,
           // Task 53 · 诉求 3：完成态**不再**画删除线（用户原话「不要显示删除
           // 线」）。「已完成」已由前置勾选框（第一重）与四态底色（第二重）表达，

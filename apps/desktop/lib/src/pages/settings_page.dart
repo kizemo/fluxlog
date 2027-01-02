@@ -1398,7 +1398,7 @@ TextStyle _hintStyle(ThemeTokens tokens) => TextStyle(
 TextStyle _monoStyle(ThemeTokens tokens) => TextStyle(
       fontFamily: AppFonts.mono,
       fontFamilyFallback: AppFonts.bodyFallback,
-      fontSize: 11,
+      fontSize: AppFonts.fs11,
       height: 1.4,
       color: tokens.meta,
     );

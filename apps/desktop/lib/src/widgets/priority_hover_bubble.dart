@@ -359,7 +359,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 14,
+              fontSize: AppFonts.fs14,
               height: 1.3,
               fontWeight: FontWeight.w500,
               color: tokens.ink,
@@ -392,7 +392,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 11,
+              fontSize: AppFonts.fs11,
               height: 1.2,
               color: tokens.meta,
             ),
@@ -453,7 +453,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 14,
+                fontSize: AppFonts.fs14,
                 height: 1.3,
                 fontWeight: FontWeight.w500,
                 color: tokens.ink,
@@ -645,7 +645,7 @@ class _Keycap extends StatelessWidget {
         style: TextStyle(
           fontFamily: AppFonts.mono,
           fontFamilyFallback: AppFonts.monoFallback,
-          fontSize: 10,
+          fontSize: AppFonts.fs10,
           height: 1.2,
           color: tokens.meta,
         ),
@@ -711,7 +711,7 @@ class _DimensionChipState extends State<_DimensionChip> {
           // 文本通道当前无 spec 使用；族声明与 `PriorityMarks` 保持一致。
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 10,
+          fontSize: AppFonts.fs10,
           height: 1.1,
           fontWeight: widget.mark.emphasis,
           color: color,

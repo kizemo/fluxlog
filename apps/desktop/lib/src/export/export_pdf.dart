@@ -75,7 +75,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
   final List<pw.Widget> widgets = <pw.Widget>[
     pw.Text(
       document.title,
-      style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+      style: pw.TextStyle(fontSize: AppFonts.fs20, fontWeight: pw.FontWeight.bold),
     ),
     pw.SizedBox(height: SpacingTokens.fine),
     pw.Text(
@@ -87,7 +87,7 @@ List<pw.Widget> _buildBody(ExportDocument document) {
     widgets.add(
       pw.Text(
         section.heading,
-        style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
+        style: pw.TextStyle(fontSize: AppFonts.fs15, fontWeight: pw.FontWeight.bold),
       ),
     );
     widgets.add(pw.SizedBox(height: SpacingTokens.xs));

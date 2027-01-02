@@ -179,7 +179,7 @@ class _GhostButtonState extends State<_GhostButton> {
               ),
               child: Text(
                 widget.label,
-                style: TextStyle(fontSize: 14, color: t.ink),
+                style: TextStyle(fontSize: AppFonts.fs14, color: t.ink),
               ),
             ),
           ),
@@ -241,7 +241,7 @@ class _TitleButtonState extends State<_TitleButton> {
                   style: TextStyle(
                     fontFamily: AppFonts.mono,
                     fontFamilyFallback: AppFonts.monoFallback,
-                    fontSize: 11,
+                    fontSize: AppFonts.fs11,
                     color: t.faint,
                   ),
                 ),

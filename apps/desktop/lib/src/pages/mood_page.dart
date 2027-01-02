@@ -312,7 +312,7 @@ class _DimensionCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 11,
+              fontSize: AppFonts.fs11,
               height: 1.4,
               color: tokens.meta,
             ),
@@ -660,7 +660,7 @@ TextStyle _metaStyle(ThemeTokens tokens) => TextStyle(
 TextStyle _axisStyle(ThemeTokens tokens) => TextStyle(
   fontFamily: AppFonts.mono,
   fontFamilyFallback: AppFonts.bodyFallback,
-  fontSize: 10,
+  fontSize: AppFonts.fs10,
   height: 1.2,
   color: tokens.meta,
 );

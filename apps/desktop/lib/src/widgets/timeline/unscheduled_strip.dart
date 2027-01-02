@@ -30,6 +30,7 @@ import '../priority_hover_bubble.dart';
 import '../../theme/spacing_tokens.dart';
 import 'plan_item_detail_dialog.dart';
 import 'plan_item_detail_save.dart';
+import '../../theme/app_fonts.dart';
 
 /// 「未排期」带：只列还没有起止时间的条目，可拖进格子排期。
 class UnscheduledStrip extends ConsumerWidget {
@@ -215,7 +216,7 @@ class UnscheduledStrip extends ConsumerWidget {
               row.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: t.ink2),
+              style: TextStyle(fontSize: AppFonts.fs11, color: t.ink2),
             ),
           ),
           // 未分级与 `day_grid.dart` 同一条规矩：不画标记（不是画空标记）、
@@ -225,7 +226,7 @@ class UnscheduledStrip extends ConsumerWidget {
             const SizedBox(width: 4),
             Text(
               unsetLabel,
-              style: TextStyle(fontSize: 10, color: t.faint),
+              style: TextStyle(fontSize: AppFonts.fs10, color: t.faint),
             ),
           ],
         ],

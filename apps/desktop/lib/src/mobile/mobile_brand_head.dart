@@ -85,7 +85,7 @@ class MobileBrandHead extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.display,
                   fontFamilyFallback: AppFonts.displayFallback,
-                  fontSize: 18,
+                  fontSize: AppFonts.fs18,
                   height: 1.2,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.38,
@@ -100,7 +100,7 @@ class MobileBrandHead extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppFonts.mono,
                     fontFamilyFallback: AppFonts.monoFallback,
-                    fontSize: 11,
+                    fontSize: AppFonts.fs11,
                     height: 1.3,
                     letterSpacing: 0.77,
                     color: theme.colorScheme.onSurfaceVariant,

@@ -160,7 +160,7 @@ class TimeField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: TextStyle(fontSize: 10, color: meta)),
+        Text(label, style: TextStyle(fontSize: AppFonts.fs10, color: meta)),
         const SizedBox(height: SpacingTokens.micro),
         child,
       ],

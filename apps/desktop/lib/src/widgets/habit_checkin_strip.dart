@@ -240,7 +240,7 @@ class _HabitChipState extends State<_HabitChip> {
     final base = theme.textTheme.bodyMedium ?? const TextStyle();
     // `.hchip` 的 `font-size:14px` 取全应用正文基准（舒适档 15），
     // 不写死像素 —— 否则换密度档后芯片与正文脱节。
-    final fontSize = base.fontSize ?? 14;
+    final fontSize = base.fontSize ?? AppFonts.fs14;
     // `.hchip .mk{font-family:var(--f-mono); width:1.1em}`：给标记留固定
     // 1.1 字宽的槽，让 ✓ 与 ○ 的芯片左边缘完全对齐。
     final markSlot = fontSize * 1.1;

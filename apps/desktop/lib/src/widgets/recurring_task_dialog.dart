@@ -747,7 +747,7 @@ class _RecurringDialog extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.display,
                   fontFamilyFallback: AppFonts.displayFallback,
-                  fontSize: 15,
+                  fontSize: AppFonts.fs15,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
                   color: t.ink,

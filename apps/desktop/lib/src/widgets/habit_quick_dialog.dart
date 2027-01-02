@@ -648,7 +648,7 @@ class _HabitDialog extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.display,
                   fontFamilyFallback: AppFonts.displayFallback,
-                  fontSize: 15,
+                  fontSize: AppFonts.fs15,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
                   color: t.ink,
@@ -680,7 +680,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Text(text, style: _bodyStyle(size: 11, color: t.faint));
+    return Text(text, style: _bodyStyle(size: AppFonts.fs11, color: t.faint));
   }
 }
 

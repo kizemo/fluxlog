@@ -531,7 +531,7 @@ class _SegmentState extends State<_Segment> {
                       style: TextStyle(
                         fontFamily: AppFonts.mono,
                         fontFamilyFallback: AppFonts.monoFallback,
-                        fontSize: 15,
+                        fontSize: AppFonts.fs15,
                         fontWeight: FontWeight.w500,
                         color: accentColor,
                         fontFeatures: const <FontFeature>[

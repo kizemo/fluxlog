@@ -444,7 +444,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(title, style: TextStyle(fontSize: 10, color: t.meta)),
+        Text(title, style: TextStyle(fontSize: AppFonts.fs10, color: t.meta)),
         const SizedBox(height: SpacingTokens.xs),
         ChipRow(
           key: rowKey,
@@ -573,7 +573,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
       ),
       title: Text(
         l10n.timelineTaskDetailTitle,
-        style: TextStyle(fontSize: 16, color: t.ink),
+        style: TextStyle(fontSize: AppFonts.fs16, color: t.ink),
       ),
       scrollable: true,
       content: SizedBox(
@@ -584,12 +584,12 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
           children: <Widget>[
             // ① 标题：可编辑（Task 46 · W2 放开；写 `plan_item.title`）。
             //    未来日同样可改 —— 预排时本来就要能修订标题。
-            Text(l10n.commonTitle, style: TextStyle(fontSize: 10, color: t.meta)),
+            Text(l10n.commonTitle, style: TextStyle(fontSize: AppFonts.fs10, color: t.meta)),
             const SizedBox(height: SpacingTokens.micro),
             TextField(
               key: const ValueKey<String>('plan-detail-title'),
               controller: _title,
-              style: TextStyle(fontSize: 16, color: t.ink),
+              style: TextStyle(fontSize: AppFonts.fs16, color: t.ink),
               decoration: const InputDecoration(
                 isDense: true,
                 border: OutlineInputBorder(),
@@ -611,7 +611,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             ),
             const SizedBox(height: AppTokens.gapCard),
             // ③ 级别：复用既有四维标记选择器（两轴各自二选一 + 清除）。
-            Text(l10n.timelineLevelLabel, style: TextStyle(fontSize: 10, color: t.meta)),
+            Text(l10n.timelineLevelLabel, style: TextStyle(fontSize: AppFonts.fs10, color: t.meta)),
             const SizedBox(height: SpacingTokens.xs),
             PriorityMarkPicker(
               value: _quadrant,
@@ -666,7 +666,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             //    与「清除时刻」按钮已退场；**清除能力由 `TimeField` 自带的 ⊗
             //    承担**（起止双空 + 两个提醒勾选归零）。
             //    B95：起止皆空 ⇒ 显示「未排时段」空态，**不回落 09:00**。
-            Text(l10n.timelineStartLabel, style: TextStyle(fontSize: 10, color: t.meta)),
+            Text(l10n.timelineStartLabel, style: TextStyle(fontSize: AppFonts.fs10, color: t.meta)),
             const SizedBox(height: SpacingTokens.xs),
             TimeField(
               key: _kStartTime,
@@ -686,7 +686,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             // 「结束」可言；未排时段里先选开始，结束自动补一格，下拉随即出现。
             if (startMinute != null || endMinute != null) ...<Widget>[
               const SizedBox(height: SpacingTokens.snug),
-              Text(l10n.timelineEndLabel, style: TextStyle(fontSize: 10, color: t.meta)),
+              Text(l10n.timelineEndLabel, style: TextStyle(fontSize: AppFonts.fs10, color: t.meta)),
               const SizedBox(height: SpacingTokens.xs),
               TimeField(
                 key: _kEndTime,

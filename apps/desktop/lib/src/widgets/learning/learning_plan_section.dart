@@ -203,7 +203,7 @@ class _LearningPlanRow extends ConsumerWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 14,
+              fontSize: AppFonts.fs14,
               height: 1.5,
               fontWeight: FontWeight.w600,
               color: t.ink,
@@ -217,7 +217,7 @@ class _LearningPlanRow extends ConsumerWidget {
           style: TextStyle(
             fontFamily: AppFonts.mono,
             fontFamilyFallback: AppFonts.monoFallback,
-            fontSize: 11,
+            fontSize: AppFonts.fs11,
             height: 1.4,
             color: t.meta,
           ),

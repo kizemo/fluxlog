@@ -495,7 +495,7 @@ class _GanttChartState extends State<GanttChart> {
                             Text(
                               unscheduledLabel(project.unscheduledCount),
                               key: GanttChart.unscheduledKey(project.id),
-                              style: TextStyle(fontSize: 11, color: tokens.faint),
+                              style: TextStyle(fontSize: AppFonts.fs11, color: tokens.faint),
                             ),
                         ],
                       ),
@@ -647,7 +647,7 @@ class _GanttChartState extends State<GanttChart> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: AppFonts.fs10,
                       color: selected ? tokens.paper : tokens.accentInk,
                     ),
                   ),

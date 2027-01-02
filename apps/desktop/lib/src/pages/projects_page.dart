@@ -397,7 +397,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         Text(
           t.projectsTitle,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: AppFonts.fs16,
             fontWeight: FontWeight.w500,
             color: tokens.ink,
           ),
@@ -892,7 +892,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                   text: project.name,
                   keyPrefix: 'project-title',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppFonts.fs14,
                     fontWeight: FontWeight.w500,
                     color: tokens.ink,
                   ),
@@ -920,7 +920,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                 for (final String date in scheduledDates)
                   Text(
                     t.projectsScheduledOn.replaceAll('{date}', date),
-                    style: TextStyle(fontSize: 11, color: tokens.faint),
+                    style: TextStyle(fontSize: AppFonts.fs11, color: tokens.faint),
                   ),
               ],
             ),
@@ -1127,7 +1127,7 @@ class _MilestoneLine extends StatelessWidget {
                     Text(
                       localizations.projectsMilestoneOverdue,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFonts.fs11,
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
@@ -1136,7 +1136,7 @@ class _MilestoneLine extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       localizations.projectsTaskAchievedBadge,
-                      style: TextStyle(fontSize: 11, color: tokens.accentInk),
+                      style: TextStyle(fontSize: AppFonts.fs11, color: tokens.accentInk),
                     ),
                   ],
                 ],

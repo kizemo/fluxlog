@@ -591,7 +591,7 @@ class _Brand extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.display,
               fontFamilyFallback: AppFonts.displayFallback,
-              fontSize: 19,
+              fontSize: AppFonts.fs19,
               height: 1.25,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.38,

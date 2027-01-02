@@ -104,7 +104,7 @@ class SlotContextMenu extends StatelessWidget {
       ),
       title: Text(
         l10n.timelineSlotMenuTitle(formatMinute(startMinute)),
-        style: TextStyle(fontSize: 16, color: t.ink),
+        style: TextStyle(fontSize: AppFonts.fs16, color: t.ink),
       ),
       content: SizedBox(
         width: 360,

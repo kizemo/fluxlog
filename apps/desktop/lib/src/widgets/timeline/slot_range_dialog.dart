@@ -175,7 +175,7 @@ class _SlotRangeDialogState extends State<SlotRangeDialog> {
         ),
         title: Text(
           l10n.timelineRangeTitle(widget.date),
-          style: TextStyle(fontSize: 16, color: t.ink),
+          style: TextStyle(fontSize: AppFonts.fs16, color: t.ink),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -292,7 +292,7 @@ class _StepperRow extends StatelessWidget {
               Text(
                 ':',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppFonts.fs15,
                   letterSpacing: 0.4,
                   color: t.meta,
                   fontFeatures: const <FontFeature>[
@@ -379,7 +379,7 @@ class _FieldPicker extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppFonts.fs15,
             letterSpacing: 0.4,
             color: t.ink,
             fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

@@ -33,6 +33,7 @@ import '../providers_recurring.dart';
 import '../theme/app_tokens.dart';
 import 'recurring_task_dialog.dart';
 import '../theme/spacing_tokens.dart';
+import '../theme/app_fonts.dart';
 
 /// 待办池页的「循环任务」区块：列表 + 「添加」+ 逐条「编辑」。
 class RecurringTaskSection extends ConsumerWidget {
@@ -181,7 +182,7 @@ class _RecurringRow extends StatelessWidget {
                     '$time · ${l10n.dialogRecurringSummary(weekdayText, rule.durationMinutes, l10n.dialogRuleActiveOn)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: t.faint),
+                    style: TextStyle(fontSize: AppFonts.fs11, color: t.faint),
                   ),
                 ],
               ),

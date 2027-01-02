@@ -141,7 +141,7 @@ class _LearningTab extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.display,
               fontFamilyFallback: AppFonts.displayFallback,
-              fontSize: 15,
+              fontSize: AppFonts.fs15,
               color: active ? t.ink : t.meta,
               fontWeight: active ? FontWeight.w600 : FontWeight.w500,
             ),

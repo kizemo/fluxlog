@@ -103,7 +103,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 14,
+                fontSize: AppFonts.fs14,
                 height: 1.5,
                 fontWeight: FontWeight.w600,
                 color: t.ink,
@@ -115,7 +115,7 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 11,
+                fontSize: AppFonts.fs11,
                 height: 1.4,
                 color: t.meta,
               ),

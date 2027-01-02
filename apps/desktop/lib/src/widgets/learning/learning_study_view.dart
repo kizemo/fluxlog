@@ -255,7 +255,7 @@ TextStyle _bodyStyle(ThemeTokens t) => TextStyle(
 TextStyle _metaStyle(ThemeTokens t) => TextStyle(
   fontFamily: AppFonts.mono,
   fontFamilyFallback: AppFonts.monoFallback,
-  fontSize: 11,
+  fontSize: AppFonts.fs11,
   height: 1.4,
   color: t.meta,
 );
@@ -304,7 +304,7 @@ class _StudyProgressHeaderState extends State<_StudyProgressHeader> {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 14,
+                    fontSize: AppFonts.fs14,
                     height: 1.5,
                     fontWeight: FontWeight.w600,
                     color: t.ink,
@@ -391,7 +391,7 @@ class _StudyProgressHeaderState extends State<_StudyProgressHeader> {
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 14,
+                      fontSize: AppFonts.fs14,
                       height: 1.5,
                       fontWeight: FontWeight.w600,
                       color: t.ink,
@@ -459,7 +459,7 @@ class _StudyProgressHeaderState extends State<_StudyProgressHeader> {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.monoFallback,
-              fontSize: 11,
+              fontSize: AppFonts.fs11,
               height: 1.4,
               color: section.done ? t.meta : t.faint,
             ),
@@ -512,7 +512,7 @@ class _StudySectionCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 16,
+              fontSize: AppFonts.fs16,
               height: 1.4,
               fontWeight: FontWeight.w600,
               color: t.ink,

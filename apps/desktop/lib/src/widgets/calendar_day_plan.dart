@@ -56,7 +56,7 @@ class CalendarDayPlan extends ConsumerWidget {
           style: TextStyle(
             fontFamily: AppFonts.display,
             fontFamilyFallback: AppFonts.displayFallback,
-            fontSize: 16,
+            fontSize: AppFonts.fs16,
             fontWeight: FontWeight.w600,
             height: 1.25,
             color: t.ink,

@@ -1008,7 +1008,7 @@ class _RailHabitCheckin extends ConsumerWidget {
           data == null ? '' : habitProgressLabel(l10n, data),
           key: ValueKey<String>('today-habit-progress-${habit.id}'),
           style: _monoStyle(
-            size: 11,
+            size: AppFonts.fs11,
             color: done ? t.accent : t.meta,
             tokens: t,
           ),
@@ -1108,7 +1108,7 @@ class _TodayHabitMarks extends ConsumerWidget {
         children: <Widget>[
           Text(
             l10n.habitManagerCheckinToday,
-            style: _monoStyle(size: 11, color: t.faint, tokens: t),
+            style: _monoStyle(size: AppFonts.fs11, color: t.faint, tokens: t),
           ),
           const SizedBox(height: SpacingTokens.fine),
           Wrap(
@@ -1326,7 +1326,7 @@ class _StallHints extends ConsumerWidget {
                     child: Text(
                       l10n.todayStallDismiss,
                       style: _bodyStyle(
-                        size: 11,
+                        size: AppFonts.fs11,
                         color: tokens.faint,
                         tokens: tokens,
                       ),

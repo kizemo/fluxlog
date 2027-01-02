@@ -328,7 +328,7 @@ class HabitCompletionChart extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 11,
+                      fontSize: AppFonts.fs11,
                       height: 1.4,
                       color: t.ink2,
                     ),
@@ -342,7 +342,7 @@ class HabitCompletionChart extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppFonts.mono,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 10,
+                      fontSize: AppFonts.fs10,
                       height: 1.4,
                       color: t.faint,
                     ),
@@ -394,7 +394,7 @@ class HabitCompletionChart extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(fontSize: 11, height: 1.4),
+          style: const TextStyle(fontSize: AppFonts.fs11, height: 1.4),
         ),
       ],
     );
@@ -403,7 +403,7 @@ class HabitCompletionChart extends StatelessWidget {
   TextStyle _axisStyle(ThemeTokens t) => TextStyle(
         fontFamily: AppFonts.mono,
         fontFamilyFallback: AppFonts.bodyFallback,
-        fontSize: 10,
+        fontSize: AppFonts.fs10,
         height: 1.4,
         color: t.faint,
       );

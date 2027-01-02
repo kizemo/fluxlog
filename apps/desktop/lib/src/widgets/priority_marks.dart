@@ -225,7 +225,7 @@ Quadrant quadrantOf({required bool important, required bool urgent}) {
 /// （`quadrantQ1Label`…`quadrantQ4Label`，见 [_semanticLabelOf]）。
 class PriorityMarks extends StatelessWidget {
   /// 创建标记组；[quadrant] 为 null 时渲染成零尺寸占位（不占空隙）。
-  const PriorityMarks({required this.quadrant, this.size = 10, super.key});
+  const PriorityMarks({required this.quadrant, this.size = AppFonts.fs10, super.key});
 
   /// 要渲染的象限；null = 未分级。
   final Quadrant? quadrant;
@@ -444,7 +444,7 @@ class _MarkChip extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppFonts.body,
                     fontFamilyFallback: AppFonts.bodyFallback,
-                    fontSize: 10,
+                    fontSize: AppFonts.fs10,
                     height: 1.1,
                     fontWeight: mark.emphasis,
                     color: markColor,
@@ -458,7 +458,7 @@ class _MarkChip extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppFonts.body,
                   fontFamilyFallback: AppFonts.bodyFallback,
-                  fontSize: 11,
+                  fontSize: AppFonts.fs11,
                   height: 1.2,
                   color: ink,
                 ),
@@ -501,7 +501,7 @@ class _ClearChip extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 11,
+              fontSize: AppFonts.fs11,
               height: 1.2,
               color: enabled ? tokens.faint : tokens.hair,
             ),

@@ -715,7 +715,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontFamilyFallback: AppFonts.bodyFallback,
-              fontSize: 11,
+              fontSize: AppFonts.fs11,
               height: 1.4,
               color: done ? t.accent : t.meta,
             ),
@@ -761,7 +761,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontFamilyFallback: AppFonts.bodyFallback,
-            fontSize: 14,
+            fontSize: AppFonts.fs14,
             height: 1.5,
             color: t.ink,
           ),
@@ -783,7 +783,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 14,
+          fontSize: AppFonts.fs14,
           height: 1.5,
           color: t.ink,
           decoration: done ? TextDecoration.lineThrough : null,
@@ -881,7 +881,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
               style: TextStyle(
                 fontFamily: AppFonts.body,
                 fontFamilyFallback: AppFonts.bodyFallback,
-                fontSize: 11,
+                fontSize: AppFonts.fs11,
                 height: 1.4,
                 color: Theme.of(context).colorScheme.error,
               ),

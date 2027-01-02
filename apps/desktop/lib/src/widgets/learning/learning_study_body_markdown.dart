@@ -317,7 +317,7 @@ double _headingFontSize(int level) {
     return 22;
   }
   if (level == 2) {
-    return 18;
+    return AppFonts.fs18;
   }
   return 15.5;
 }
@@ -496,7 +496,7 @@ class LearningMarkdownView extends StatelessWidget {
                 child: _listRow(
                   marker: '·',
                   markerStyle: bulletItem.copyWith(
-                    fontSize: 15,
+                    fontSize: AppFonts.fs15,
                     height: 1.62,
                     fontWeight: FontWeight.w700,
                     color: t.ink,

@@ -92,7 +92,7 @@ class _LearningResourceSectionState
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 11,
+                      fontSize: AppFonts.fs11,
                       height: 1.4,
                       color: t.meta,
                     ),
@@ -356,7 +356,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontFamilyFallback: AppFonts.bodyFallback,
-                      fontSize: 15,
+                      fontSize: AppFonts.fs15,
                       height: 1.5,
                       fontWeight: FontWeight.w600,
                       color: t.ink,
@@ -384,7 +384,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                         style: TextStyle(
                           fontFamily: AppFonts.mono,
                           fontFamilyFallback: AppFonts.monoFallback,
-                          fontSize: 11,
+                          fontSize: AppFonts.fs11,
                           height: 1.4,
                           color: t.meta,
                         ),
@@ -403,7 +403,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
                       style: TextStyle(
                         fontFamily: AppFonts.body,
                         fontFamilyFallback: AppFonts.bodyFallback,
-                        fontSize: 11,
+                        fontSize: AppFonts.fs11,
                         height: 1.4,
                         color: t.accentInk,
                       ),
@@ -514,7 +514,7 @@ class _CategoryChip extends StatelessWidget {
         style: TextStyle(
           fontFamily: AppFonts.body,
           fontFamilyFallback: AppFonts.bodyFallback,
-          fontSize: 11,
+          fontSize: AppFonts.fs11,
           height: 1.4,
           color: t.ink2,
         ),

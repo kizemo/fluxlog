@@ -428,7 +428,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
         '${formatMinute(widget.startMinute)}–${formatMinute(widget.endMinute)}',
         key: const ValueKey<String>('slot-hover-card-time'),
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppFonts.fs11,
           height: 1.3,
           color: t.faint,
           fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
@@ -440,7 +440,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
         key: const ValueKey<String>('slot-hover-card-title'),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 14, height: 1.3, color: t.ink),
+        style: TextStyle(fontSize: AppFonts.fs14, height: 1.3, color: t.ink),
       ),
     ];
     final String? progressLabel = widget.progressLabel;

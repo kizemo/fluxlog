@@ -796,7 +796,7 @@ class _PoolHead extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.display,
             fontFamilyFallback: AppFonts.displayFallback,
-            fontSize: 24,
+            fontSize: AppFonts.fs24,
             fontWeight: FontWeight.w600,
             height: 1.2,
             color: t.ink,
@@ -982,7 +982,7 @@ class _TodoRowState extends State<_TodoRow> {
                   const SizedBox(width: 8),
                   Text(
                     widget.slottedLabel!,
-                    style: _bodyStyle(tokens: t, size: 11, color: t.meta),
+                    style: _bodyStyle(tokens: t, size: AppFonts.fs11, color: t.meta),
                   ),
                 ],
               ],

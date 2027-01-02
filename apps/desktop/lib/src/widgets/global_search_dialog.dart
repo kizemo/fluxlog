@@ -251,7 +251,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
                   style: TextStyle(
                     fontFamily: AppFonts.display,
                     fontFamilyFallback: AppFonts.displayFallback,
-                    fontSize: 15,
+                    fontSize: AppFonts.fs15,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
                     color: t.ink,
@@ -614,7 +614,7 @@ TextStyle _bodyStyle({
 }
 
 /// 数字/元信息字体样式（`AppFonts.mono` + `tabular-nums`）。
-TextStyle _monoStyle({double size = 11, required Color color}) {
+TextStyle _monoStyle({double size = AppFonts.fs11, required Color color}) {
   return TextStyle(
     fontFamily: AppFonts.mono,
     fontFamilyFallback: AppFonts.monoFallback,
