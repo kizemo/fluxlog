@@ -77,7 +77,7 @@ class MobileLearningTab extends ConsumerWidget {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileLearningTitle, style: theme.textTheme.titleLarge),
         Text(t.mobileLearningSubtitle, style: theme.textTheme.bodySmall),
@@ -432,7 +432,7 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.sm),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +484,7 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
             ),
             if (_result != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: SpacingTokens.sm),
                 child: Text(
                   _result!,
                   key: const ValueKey<String>('mobile-learning-sheet-result'),
@@ -493,7 +493,7 @@ class _LearningSectionsSheetState extends ConsumerState<_LearningSectionsSheet> 
               ),
             if (_error != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: SpacingTokens.sm),
                 child: Text(
                   _error!,
                   key: const ValueKey<String>('mobile-learning-sheet-error'),

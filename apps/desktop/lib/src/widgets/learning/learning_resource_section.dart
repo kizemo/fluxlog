@@ -79,7 +79,7 @@ class _LearningResourceSectionState
           children: <Widget>[
             Container(
               width: 168,
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: SpacingTokens.md),
               decoration: BoxDecoration(
                 border: Border(right: BorderSide(color: t.hairSoft)),
               ),
@@ -110,7 +110,7 @@ class _LearningResourceSectionState
                   for (final LearningCategoryData category in categories)
                     Padding(
                       // D-37-f ②：相邻分类标签之间插 4 间隔（首个标签「全部」之前不加）。
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: const EdgeInsets.only(top: SpacingTokens.xs),
                       child: _CategoryTab(
                         buttonKey: ValueKey<String>(
                           'learning-category-chip-${category.id}',

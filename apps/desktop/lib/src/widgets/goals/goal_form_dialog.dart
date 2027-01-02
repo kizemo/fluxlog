@@ -374,7 +374,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
                 title: Text(t.goalBlueprintFieldNote, style: fieldStyle),
                 // 去 M3 自带的上下分隔线与额外缩进，与相邻字段对齐。
                 tilePadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md),
-                childrenPadding: const EdgeInsets.only(bottom: 8),
+                childrenPadding: const EdgeInsets.only(bottom: SpacingTokens.sm),
                 shape: const Border(),
                 collapsedShape: const Border(),
                 children: <Widget>[noteField],

@@ -274,7 +274,7 @@ class SyncConflictList extends ConsumerWidget {
       children: <Widget>[
         for (final SyncConflictRow row in rows)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -1051,7 +1051,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       // 约束，保证留白与左对齐跟现在一致。
       return Padding(
         key: const ValueKey<String>('sync-page'),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -1073,7 +1073,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     }
     return Padding(
       key: const ValueKey<String>('sync-page'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1968,7 +1968,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
 
   Widget _card(ThemeData theme, String title, List<Widget> children) {
     return Card(
-      margin: const EdgeInsets.only(top: 12),
+      margin: const EdgeInsets.only(top: SpacingTokens.md),
       child: Padding(
         padding: const EdgeInsets.all(SpacingTokens.md),
         child: Column(

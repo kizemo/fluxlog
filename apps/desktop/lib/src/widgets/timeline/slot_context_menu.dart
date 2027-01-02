@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 右键菜单选出来的动作。
 sealed class SlotMenuChoice {
@@ -169,7 +170,7 @@ class _GroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Text(
         label,
         style: TextStyle(

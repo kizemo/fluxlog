@@ -5,6 +5,7 @@ import '../../l10n/l10n_scope.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/density_profile.dart';
 import '../../theme/theme_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 一条快捷键提示：一个或多个键帽 + 一句动作说明。
 @immutable
@@ -247,7 +248,7 @@ class KeyHintList extends StatelessWidget {
               children: <Widget>[
                 for (final String key in hint.keys)
                   Padding(
-                    padding: const EdgeInsets.only(right: 4),
+                    padding: const EdgeInsets.only(right: SpacingTokens.xs),
                     child: KeyCap(key),
                   ),
                 Expanded(

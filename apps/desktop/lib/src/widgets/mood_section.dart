@@ -334,7 +334,7 @@ class _MoodSectionState extends ConsumerState<MoodSection> {
               for (final period in MoodPeriod.values)
                 Padding(
                   key: ValueKey<String>('mood-group-${period.name}'),
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(top: SpacingTokens.xs),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[

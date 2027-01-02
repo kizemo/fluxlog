@@ -1295,7 +1295,7 @@ class _StallHints extends ConsumerWidget {
         for (final ProjectStall stall in visible)
           Padding(
             key: ValueKey<String>('loop-hint-stall-${stall.projectId}'),
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

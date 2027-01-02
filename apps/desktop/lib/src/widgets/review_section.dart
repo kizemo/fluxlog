@@ -570,7 +570,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
             children: [
               for (var index = 0; index < fields.length; index++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
                   child: TextField(
                     controller: _controllers[index],
                     minLines: 1,

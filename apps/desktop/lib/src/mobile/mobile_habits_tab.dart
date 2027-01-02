@@ -31,6 +31,7 @@ import '../providers.dart';
 import 'mobile_data.dart';
 import 'mobile_habit_sheet.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 习惯页：今日打卡 + 管理入口。
 class MobileHabitsTab extends ConsumerWidget {
@@ -65,7 +66,7 @@ class MobileHabitsTab extends ConsumerWidget {
         await ref.read(mobileHabitsProvider.future);
       },
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
         children: <Widget>[
           Row(
             children: <Widget>[

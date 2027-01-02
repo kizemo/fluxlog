@@ -67,7 +67,7 @@ class MobileTodayTab extends ConsumerWidget {
       // cacheExtent 之外就不再被 build，`find.text` 与 `ensureVisible` 全部落空。
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[

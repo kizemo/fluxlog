@@ -13,6 +13,7 @@ import '../providers_recurring.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'confirm_dialog.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 右轨「循环任务」面板：**只列规则**（需求 8 去掉了原「今日」实例段）。
 ///
@@ -210,7 +211,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Text(
         text,
         style: _bodyStyle(

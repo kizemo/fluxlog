@@ -149,7 +149,7 @@ class MobileRecurringSection extends ConsumerWidget {
     final bool active = rule.active == 1;
     return Card(
       key: ValueKey<String>('mobile-recurring-card-${rule.id}'),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: SpacingTokens.sm),
       child: SwitchListTile(
         key: ValueKey<String>('mobile-recurring-switch-${rule.id}'),
         value: active,

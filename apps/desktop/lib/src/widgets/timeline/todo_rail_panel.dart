@@ -305,7 +305,7 @@ class _DraggableEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
     final row = Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Row(
         children: <Widget>[
           Text('○', style: _monoStyle(size: 11.5, color: t.faint)),
@@ -397,7 +397,7 @@ class _ReadOnlyEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Row(
         children: <Widget>[
           Text('○', style: _monoStyle(size: 11.5, color: t.faint)),

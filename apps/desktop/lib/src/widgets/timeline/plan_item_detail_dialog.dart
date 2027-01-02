@@ -69,6 +69,7 @@ import '../priority_marks.dart';
 import '../time_field.dart';
 import 'slot_fill.dart';
 import 'slot_state.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 详情窗的提交结果。
 ///
@@ -637,7 +638,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             ),
             if (_future)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: SpacingTokens.xs),
                 child: Text(
                   l10n.timelineFutureDayBackfillBlocked,
                   key: const ValueKey<String>('plan-detail-note-locked'),
@@ -673,7 +674,7 @@ class _PlanItemDetailDialogState extends State<PlanItemDetailDialog> {
             ),
             if (startMinute == null)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: SpacingTokens.xs),
                 child: Text(
                   l10n.unscheduledStripTitle,
                   key: const ValueKey<String>('plan-detail-unscheduled'),

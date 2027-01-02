@@ -19,6 +19,7 @@ import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../providers_contacts.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 移动端「节日设置」页。
 class MobileFestivalSettingsPage extends ConsumerWidget {
@@ -41,7 +42,7 @@ class MobileFestivalSettingsPage extends ConsumerWidget {
           final String today = _today();
           return ListView(
             key: const ValueKey<String>('mobile-festival-list'),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
             children: <Widget>[
               Text(t.mobileFestivalSubtitle, style: theme.textTheme.bodySmall),
               const SizedBox(height: 12),

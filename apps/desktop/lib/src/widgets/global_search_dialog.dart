@@ -402,13 +402,13 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
     }
     final bool canToggle = totalCount > kGlobalSearchGroupPreviewCount;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
             child: Text(
               title,
               key: ValueKey<String>('global-search-group-$keySuffix'),

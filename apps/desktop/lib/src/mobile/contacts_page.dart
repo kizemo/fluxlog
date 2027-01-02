@@ -127,7 +127,7 @@ class _MobileContactsPageState extends ConsumerState<MobileContactsPage> {
       appBar: AppBar(title: Text(t.mobileContactsTitle)),
       body: ListView(
         key: const ValueKey<String>('mobile-contacts-list'),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
         children: <Widget>[
           Text(t.mobileContactsSubtitle, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
@@ -267,7 +267,7 @@ class _MobileContactRowState extends ConsumerState<_MobileContactRow> {
     final ThemeData theme = Theme.of(context);
     final ContactEvent event = widget.event;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: SpacingTokens.md),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         border: Border.all(color: theme.dividerColor),

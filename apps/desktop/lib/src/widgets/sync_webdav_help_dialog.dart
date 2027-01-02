@@ -105,7 +105,7 @@ class SyncWebDavHelpDialog extends ConsumerWidget {
   /// 三栏之一：一行圆点 + 说明（不用字符画，图标只允许单色 + 有文字伴生）。
   Widget _item(ThemeData theme, TextStyle? hint, String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

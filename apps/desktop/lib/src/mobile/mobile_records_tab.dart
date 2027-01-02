@@ -241,14 +241,14 @@ class _RecordsTabState extends ConsumerState<MobileRecordsTab> {
       child: ListView.builder(
         key: const ValueKey<String>('mobile-records-list'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
         itemCount: items.length,
         itemBuilder: (BuildContext context, int index) {
           final _RecordsRow item = items[index];
           return switch (item) {
             _HeaderRow(:final Widget child) => child,
             _DateHeaderRow(:final String date) => Padding(
-                padding: const EdgeInsets.only(top: 16, bottom: 4),
+                padding: const EdgeInsets.only(top: SpacingTokens.lg, bottom: SpacingTokens.xs),
                 child: Text(date, style: theme.textTheme.titleSmall),
               ),
             _EntryItemRow(:final PlanItemData entry) => MobileEntryRow(

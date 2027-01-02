@@ -68,7 +68,7 @@ class MobileTodoTab extends ConsumerWidget {
     return ListView(
       key: const ValueKey<String>('mobile-todo-list'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileTodoTitle, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
@@ -131,7 +131,7 @@ class MobileTodoTab extends ConsumerWidget {
     ];
     return Card(
       key: ValueKey<String>('mobile-todo-card-${todo.id}'),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: SpacingTokens.sm),
       child: ListTile(
         onTap: () => showMobileTodoDetailSheet(context, todo),
         onLongPress: () => showMobileTodoActions(context, ref, todo),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 import '../theme/density_profile.dart';
 import '../theme/motion_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 今日页各区块共用的卡片外壳。
 ///
@@ -100,7 +101,7 @@ class _SectionCardState extends State<SectionCard> {
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: t.hair, width: 1),

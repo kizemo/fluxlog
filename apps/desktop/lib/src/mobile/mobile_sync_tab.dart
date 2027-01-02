@@ -807,7 +807,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
     return ListView(
       key: const ValueKey<String>('mobile-sync-page'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileSyncTitle, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
@@ -856,7 +856,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
         for (final DiscoveredDevice device in _devices)
           Card(
             key: ValueKey<String>('mobile-sync-device-${device.deviceId}'),
-            margin: const EdgeInsets.only(top: 8),
+            margin: const EdgeInsets.only(top: SpacingTokens.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -969,7 +969,7 @@ class _MobileSyncTabState extends ConsumerState<MobileSyncTab> {
           for (final SyncPeerRow row in _peers)
             Card(
               key: ValueKey<String>('mobile-sync-peer-${row.id}'),
-              margin: const EdgeInsets.only(top: 8),
+              margin: const EdgeInsets.only(top: SpacingTokens.sm),
               child: ListTile(
                 onTap: () => setState(() => _selectedPeerId = row.id),
                 leading: Icon(

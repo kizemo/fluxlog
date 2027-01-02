@@ -296,7 +296,7 @@ class _DimensionCard extends StatelessWidget {
             children: <Widget>[
               for (var i = 1; i <= 5; i++)
                 Container(
-                  margin: const EdgeInsets.only(right: 4),
+                  margin: const EdgeInsets.only(right: SpacingTokens.xs),
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(

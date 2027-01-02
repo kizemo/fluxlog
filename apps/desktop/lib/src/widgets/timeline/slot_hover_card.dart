@@ -38,6 +38,7 @@ import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_tokens.dart';
 import 'slot_state.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 悬停浮窗的固定宽度。
 ///
@@ -503,7 +504,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
   /// 正文级信息行（详情 / 进展）：12.5px、`meta`、最多三行。
   Widget _metaLine(String keyValue, String text, ThemeTokens t) {
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: SpacingTokens.xs),
       child: Text(
         text,
         key: ValueKey<String>(keyValue),

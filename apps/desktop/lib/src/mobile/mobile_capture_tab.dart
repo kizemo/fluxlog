@@ -99,7 +99,7 @@ class _CaptureTabState extends ConsumerState<MobileCaptureTab> {
     final ThemeData theme = Theme.of(context);
     final PlanItemData? readBack = _readBack;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileCaptureTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 2),

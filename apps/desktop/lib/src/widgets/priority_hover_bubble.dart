@@ -38,6 +38,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import 'focus_ring.dart';
 import 'priority_marks.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 取当前 [AppLocalizations]；无 [L10nScope] 时回落中文档。
 ///
@@ -547,7 +548,7 @@ class _BubbleShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     final Widget pointer = Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: SpacingTokens.sm),
       child: CustomPaint(
         size: const Size(_kPointerWidth, 12),
         painter: _PointerPainter(

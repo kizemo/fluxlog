@@ -60,7 +60,7 @@ class UnscheduledStrip extends ConsumerWidget {
       key: const ValueKey<String>('unscheduled-strip'),
       // 上 8 下 8：带上面紧挨着 `_TodayHabitMarks` 之后的 `gapCard`，
       // 下面直接接方格；空列表时整条不渲染 ⇒ 这两处内距也不会出现。
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      padding: const EdgeInsets.only(top: SpacingTokens.sm, bottom: SpacingTokens.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

@@ -38,6 +38,7 @@ import '../providers.dart';
 import '../theme/app_tokens.dart';
 import 'mobile_data.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 一条复盘的编辑字段（标题 / 占位 / 图标）。
 class _ReviewField {
@@ -366,7 +367,7 @@ class _StandupBlock extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: SpacingTokens.xs),
                     child: Container(
                       width: 5,
                       height: 5,

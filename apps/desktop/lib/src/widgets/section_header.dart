@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 段头（标题 + 完成徽章 + 缺项高亮）。
 ///
@@ -73,9 +74,9 @@ class SectionHeader extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: SpacingTokens.md),
       child: Container(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: t.hair, width: 1)),
         ),

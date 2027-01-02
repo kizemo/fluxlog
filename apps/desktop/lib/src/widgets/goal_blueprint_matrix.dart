@@ -61,6 +61,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
 import 'goal_year_matrix.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 蓝图矩阵的一行（一个领域）。
 class GoalBlueprintRow {
@@ -474,7 +475,7 @@ class _GoalBlueprintMatrixState extends State<GoalBlueprintMatrix> {
         _tabStrip(tokens: tokens, tabStyle: tabStyle),
         if (_selected == GoalHorizon.short)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
             child: Text(
               widget.t.goalBlueprintShortTabNote,
               key: const ValueKey<String>('goal-blueprint-short-tab-note'),

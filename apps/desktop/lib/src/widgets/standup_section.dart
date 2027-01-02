@@ -9,6 +9,7 @@ import '../providers_p1.dart';
 import '../theme/app_tokens.dart';
 import 'priority_chips.dart';
 import 'section_card.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 站会三段视图（P1-2）：昨日亮点 / 今日优先 / 阻塞项。
 ///
@@ -126,7 +127,7 @@ class _Block extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: SpacingTokens.xs),
                     child: Container(
                       width: 5,
                       height: 5,

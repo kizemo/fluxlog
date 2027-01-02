@@ -38,6 +38,7 @@ import '../l10n/l10n_scope.dart';
 import '../providers.dart';
 import '../widgets/time_field.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 一行分节草稿（自带输入框控制器）。
 class _DraftSection {
@@ -322,7 +323,7 @@ class _MobileLearningMaterialSheetState
               const SizedBox(height: 4),
               for (int i = 0; i < _sections.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
                   child: Row(
                     children: <Widget>[
                       Expanded(

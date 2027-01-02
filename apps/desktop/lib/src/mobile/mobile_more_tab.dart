@@ -25,6 +25,7 @@ import 'mobile_recurring_tab.dart';
 import 'mobile_review_sheet.dart';
 import 'mobile_strings.dart';
 import 'mobile_update_sheet.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 「更多」tab。
 class MobileMoreTab extends StatefulWidget {
@@ -113,7 +114,7 @@ class _MobileMoreTabState extends State<MobileMoreTab> {
     return ListView(
       key: const ValueKey<String>('mobile-more-list'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.md, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(t.mobileMoreTitle, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),

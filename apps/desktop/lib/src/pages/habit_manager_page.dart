@@ -828,7 +828,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
           ),
           if (_unit != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: SpacingTokens.xs),
               child: Row(
                 children: <Widget>[
                   SizedBox(
@@ -863,7 +863,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
             )
           else
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: SpacingTokens.xs),
               child: TextButton(
                 key: ValueKey<String>(
                   'habit-manager-freq-save-${widget.habit.id}',

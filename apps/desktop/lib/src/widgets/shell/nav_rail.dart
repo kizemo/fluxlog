@@ -6,6 +6,7 @@ import '../../theme/app_tokens.dart';
 import '../../theme/density_profile.dart';
 import '../../theme/motion_tokens.dart';
 import 'key_bar.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 导航行内容左右内边距（B41）。
 ///
@@ -406,7 +407,7 @@ class _NavRailState extends State<NavRail> {
     // 位置在底注之上，仍是左栏最后一个可点元素。
     children.add(
       Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.only(top: SpacingTokens.sm, bottom: SpacingTokens.sm),
         child: _SettingsRow(
           label: t.shellNavSettings,
           onSelected: widget.onSelected,
@@ -464,7 +465,7 @@ class _NavRailState extends State<NavRail> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Padding(
-                  padding: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.only(right: SpacingTokens.md),
                   child: _Brand(t: t, showSubtitle: false, padded: false),
                 ),
                 for (int i = 0; i < items.length; i++)
@@ -480,7 +481,7 @@ class _NavRailState extends State<NavRail> {
                 // 「设置」沉底（Task 64 起沉底，B41 起为 Material 齿轮 + 文字）：
                 // 横排模式下挂在行末。
                 Padding(
-                  padding: const EdgeInsets.only(left: 8),
+                  padding: const EdgeInsets.only(left: SpacingTokens.sm),
                   child: _SettingsRow(
                     label: t.shellNavSettings,
                     onSelected: widget.onSelected,

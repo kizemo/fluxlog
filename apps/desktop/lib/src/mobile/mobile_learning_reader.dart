@@ -166,7 +166,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
     final String summary = (material.summary ?? '').trim();
     final String source = (material.sourceUrl ?? material.source ?? '').trim();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(
           material.title,
@@ -239,7 +239,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
     final List<_ReaderBlock> blocks = _parseMobileReaderBlocks(text);
     final _SectionPick pick = _pickMobileReaderSection(blocks, widget.sectionTitle);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.lg, SpacingTokens.xl),
       children: <Widget>[
         Text(
           material.title,
@@ -249,7 +249,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
         const SizedBox(height: 8),
         if (!pick.matched)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
             child: Text(
               t.mobileLearningReaderSectionMissing,
               key: const ValueKey<String>('mobile-learning-reader-missing-section'),
@@ -272,17 +272,17 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
           _ => theme.textTheme.titleSmall,
         };
         return Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
+          padding: const EdgeInsets.only(top: SpacingTokens.md, bottom: SpacingTokens.xs),
           child: Text(text, style: style),
         );
       case _ParagraphBlock(:final String text):
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
           child: Text(text, style: theme.textTheme.bodyMedium),
         );
       case _BulletBlock(:final String text, :final bool ordered):
         return Padding(
-          padding: const EdgeInsets.only(bottom: 4, left: 8),
+          padding: const EdgeInsets.only(bottom: SpacingTokens.xs, left: SpacingTokens.sm),
           child: Text(
             ordered ? text : '• $text',
             style: theme.textTheme.bodyMedium,
@@ -290,7 +290,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
         );
       case _QuoteBlock(:final String text):
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 8),
+          padding: const EdgeInsets.only(bottom: SpacingTokens.sm, left: SpacingTokens.sm),
           child: Text(
             text,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -301,7 +301,7 @@ class _MobileLearningReaderPageState extends ConsumerState<MobileLearningReaderP
       case _CodeBlock(:final String text):
         return Container(
           width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: const EdgeInsets.only(bottom: SpacingTokens.sm),
           padding: const EdgeInsets.all(SpacingTokens.sm),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
