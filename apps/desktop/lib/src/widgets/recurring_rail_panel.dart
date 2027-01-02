@@ -263,7 +263,7 @@ class _RuleRow extends StatelessWidget {
             ? formatMinuteOfDay(rule.startMinute)
             : '--:--';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -365,7 +365,7 @@ class _RuleAction extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Container(
             constraints: const BoxConstraints(minHeight: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.hairline),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(color: tokens.hairStrong, width: 1),

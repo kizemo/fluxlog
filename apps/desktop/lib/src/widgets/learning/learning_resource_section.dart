@@ -339,7 +339,7 @@ class _LearningMaterialCardState extends ConsumerState<_LearningMaterialCard> {
           border: Border.all(color: _hovered ? t.hair : t.hairSoft),
           borderRadius: BorderRadius.circular(AppTokens.radius),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -504,7 +504,7 @@ class _CategoryChip extends StatelessWidget {
     final ThemeTokens t = context.tokens;
     return Container(
       key: chipKey,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.micro),
       decoration: BoxDecoration(
         color: t.inkWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),

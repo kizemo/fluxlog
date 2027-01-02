@@ -21,6 +21,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_scope.dart';
 import '../services/app_update_service.dart';
 import 'mobile_strings.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 安卓升级专用方法通道名（与 Kotlin 侧逐字一致）。
 const String kAppUpdateChannelName = 'fluxlog/app_update';
@@ -165,7 +166,7 @@ class _MobileUpdateSheetState extends State<MobileUpdateSheet> {
     return SafeArea(
       child: Padding(
         key: const ValueKey<String>('mobile-update-sheet'),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.looseWide, 16, SpacingTokens.looseWide, SpacingTokens.looseWide),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

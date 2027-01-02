@@ -377,7 +377,7 @@ class _NavRailState extends State<NavRail> {
                 children: <Widget>[
                   for (final ShellNavItem item in items)
                     Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: SpacingTokens.fine),
                       child: _NavRow(
                         key: _rowKeyOf(item.id),
                         item: item,
@@ -416,7 +416,7 @@ class _NavRailState extends State<NavRail> {
     );
     return Container(
       width: NavRail.width,
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 12),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.snugWide, SpacingTokens.loose, SpacingTokens.snugWide, 12),
       decoration: BoxDecoration(
         // 原型 `linear-gradient(180deg,#F3F1EA 0%,var(--paper) 46%)`；
         // `#F3F1EA` 不在 token 里，用最近的下沉色 sunken 作起点，不新增颜色常量。
@@ -443,7 +443,7 @@ class _NavRailState extends State<NavRail> {
     final ThemeTokens tokens = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: SpacingTokens.snug),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -572,7 +572,7 @@ class _Brand extends StatelessWidget {
     final String title = t.language == AppLanguage.zh ? '知行日志' : t.appName;
     return Container(
       padding: padded
-          ? const EdgeInsets.only(left: 6, right: 6, bottom: 14)
+          ? const EdgeInsets.only(left: SpacingTokens.fine, right: SpacingTokens.fine, bottom: SpacingTokens.snugWide)
           : EdgeInsets.zero,
       decoration: padded
           ? BoxDecoration(

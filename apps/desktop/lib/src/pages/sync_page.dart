@@ -1903,7 +1903,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     final String conflicts = loading ? '—' : '${_conflicts.length}';
     return Wrap(
       spacing: SpacingTokens.sm,
-      runSpacing: 6,
+      runSpacing: SpacingTokens.fine,
       children: <Widget>[
         _overviewItem(
           keyName: 'sync-overview-device',

@@ -293,7 +293,7 @@ class _PriorityHoverBubbleState extends State<PriorityHoverBubble> {
     return Container(
       key: const ValueKey<String>('priority-hover-bubble'),
       width: kPriorityBubbleWidth,
-      padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, SpacingTokens.snugTight, 12, SpacingTokens.snug),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -732,7 +732,7 @@ class _DimensionChipState extends State<_DimensionChip> {
     final bool on = widget.selected;
     final Widget body = Container(
       constraints: const BoxConstraints(minHeight: 26),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: SpacingTokens.microTight),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fineTight, vertical: SpacingTokens.microTight),
       decoration: BoxDecoration(
         color: on ? tokens.ink : tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

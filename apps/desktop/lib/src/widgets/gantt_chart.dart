@@ -35,6 +35,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_fonts.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 甘特图里的一条任务块（项目下的一条里程碑）。
 @immutable
@@ -417,7 +418,7 @@ class _GanttChartState extends State<GanttChart> {
         GanttChart.visibleRange(widget.projects);
     if (base == null) {
       return Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.snugWide, horizontal: SpacingTokens.snug),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           border: Border.all(color: tokens.hairSoft, width: 1),

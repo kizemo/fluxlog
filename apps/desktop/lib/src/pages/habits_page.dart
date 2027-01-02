@@ -82,7 +82,7 @@ class HabitsPage extends ConsumerWidget {
             border: Border.all(color: t.hairStrong),
             borderRadius: BorderRadius.circular(AppTokens.radius),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: 12),
           child: habits.when(
             loading: () => const LinearProgressIndicator(),
             error: (Object error, StackTrace stack) => Text(

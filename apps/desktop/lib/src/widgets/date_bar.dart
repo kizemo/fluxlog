@@ -64,7 +64,7 @@ class DateBar extends ConsumerWidget {
     // `Flexible` + `FittedBox(scaleDown)` 吸收，任何档位都不出 `RenderFlex overflow`。
     // 整组用 `MainAxisAlignment.center` 居中，箭头因此始终贴着日期两侧。
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, SpacingTokens.snug, 12, SpacingTokens.snug),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: t.hair, width: 1)),
       ),
@@ -168,7 +168,7 @@ class _GhostButtonState extends State<_GhostButton> {
             borderRadius: BorderRadius.circular(AppTokens.radius),
             child: Container(
               constraints: const BoxConstraints(minWidth: 30, minHeight: 29),
-              padding: const EdgeInsets.symmetric(horizontal: 9),
+              padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fineWide),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -264,7 +264,7 @@ class _StateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: t.paper,
         borderRadius: BorderRadius.circular(3),

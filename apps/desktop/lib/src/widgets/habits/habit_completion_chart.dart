@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 // 自绘折线图（B41 初版 / B42-B2 改口径）。零新依赖：只用 `CustomPainter`。
 //
@@ -309,8 +310,8 @@ class HabitCompletionChart extends StatelessWidget {
         // 图例在**图的上方**（B42 / C3）：习惯名 + 分桶单位 + 达标图例。
         Wrap(
           key: const ValueKey<String>('habit-chart-legend'),
-          spacing: 14,
-          runSpacing: 6,
+          spacing: SpacingTokens.snugWide,
+          runSpacing: SpacingTokens.fine,
           children: <Widget>[
             for (final HabitChartSeries line in series)
               Row(

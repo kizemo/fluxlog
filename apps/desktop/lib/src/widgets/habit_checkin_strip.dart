@@ -158,7 +158,7 @@ class HabitCheckinStrip extends ConsumerWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.fromLTRB(24, 9, 24, 11),
+      padding: const EdgeInsets.fromLTRB(24, SpacingTokens.fineWide, 24, SpacingTokens.snugTight),
       decoration: BoxDecoration(
         color: t.dock,
         border: Border(top: BorderSide(color: t.hair, width: 1)),
@@ -170,7 +170,7 @@ class HabitCheckinStrip extends ConsumerWidget {
           // `.dock-h`：基线对齐、gap 10、可换行（窄屏 / 大字号下掉行，
           // 而不是把三段时间挤成一条）。
           Wrap(
-            spacing: 10,
+            spacing: SpacingTokens.snug,
             runSpacing: SpacingTokens.micro,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: head,
@@ -257,7 +257,7 @@ class _HabitChipState extends State<_HabitChip> {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Container(
             constraints: const BoxConstraints(minHeight: 30),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: SpacingTokens.microFine),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.microFine),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(

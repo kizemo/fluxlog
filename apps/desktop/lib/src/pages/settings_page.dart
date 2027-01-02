@@ -1215,7 +1215,7 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1267,7 +1267,7 @@ class _ChoiceChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: chipKey,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fineTight),
         decoration: BoxDecoration(
           color: selected ? tokens.ink : tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1310,7 +1310,7 @@ class _ActionButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Container(
         key: buttonKey,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.fineTight),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius),
           border: Border.all(color: tokens.hairStrong),

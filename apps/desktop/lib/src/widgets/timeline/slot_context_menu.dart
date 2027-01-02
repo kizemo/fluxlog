@@ -192,7 +192,7 @@ class _EmptyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.fine),
       child: Text(
         text,
         style: TextStyle(fontSize: 13, color: t.faint),
@@ -219,7 +219,7 @@ class _ChoiceTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: SpacingTokens.fineTight),
         child: Row(
           children: <Widget>[
             Icon(icon, size: 15, color: t.ink2),

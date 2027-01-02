@@ -205,8 +205,8 @@ class _GoalsWeekPageState extends ConsumerState<GoalsWeekPage> {
     final ThemeTokens tokens = context.tokens;
     return Container(
       key: const ValueKey<String>('goal-week-input-row'),
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      margin: const EdgeInsets.only(top: SpacingTokens.snug),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine),
       decoration: BoxDecoration(
         color: highlight ? tokens.inkWash : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),

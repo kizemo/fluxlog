@@ -471,7 +471,7 @@ class _GoalsYearPageState extends ConsumerState<GoalsYearPage> {
     final TextStyle? bodyStyle = _bodyStyle(context);
     final TextStyle? metaStyle = _metaStyle(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[

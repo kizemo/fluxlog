@@ -82,7 +82,7 @@ class SectionHeader extends StatelessWidget {
         ),
         child: hasGap
             ? Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.radius),
                   border: Border.all(color: t.accent, width: 2),

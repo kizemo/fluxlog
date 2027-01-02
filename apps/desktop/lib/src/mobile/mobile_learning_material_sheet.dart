@@ -396,8 +396,8 @@ class _MobileLearningMaterialSheetState
               ),
               const SizedBox(height: 4),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: SpacingTokens.fine,
+                runSpacing: SpacingTokens.fine,
                 children: <Widget>[
                   for (int weekday = 1; weekday <= 7; weekday++)
                     FilterChip(

@@ -110,7 +110,7 @@ class SyncWebDavHelpDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(top: 6, right: 6),
+            padding: const EdgeInsets.only(top: SpacingTokens.fine, right: SpacingTokens.fine),
             child: Icon(
               Icons.circle,
               size: 4,

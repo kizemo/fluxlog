@@ -151,7 +151,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
 
     return Container(
       key: ValueKey<String>('contact-event-row-${event.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: SpacingTokens.fine),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -245,7 +245,7 @@ class _ContactEventRowState extends ConsumerState<_ContactEventRow> {
                 },
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 28),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine),
                   visualDensity: VisualDensity.compact,
                   textStyle: small,
                   foregroundColor: ink.withValues(alpha: 0.7),

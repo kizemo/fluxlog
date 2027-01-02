@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 账页（B 版「墨径 · 账页流」正文卷）。
 ///
@@ -18,7 +19,7 @@ class LedgerPaper extends StatelessWidget {
   const LedgerPaper({
     required this.child,
     this.maxWidth = standardMaxWidth,
-    this.padding = const EdgeInsets.fromLTRB(26, 20, 26, 30),
+    this.padding = const EdgeInsets.fromLTRB(SpacingTokens.wide, SpacingTokens.looseWide, SpacingTokens.wide, SpacingTokens.wider),
     this.pinnedHeader,
     super.key,
   });

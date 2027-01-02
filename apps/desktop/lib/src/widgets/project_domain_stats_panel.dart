@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 
 import '../data/project_domain_stats.dart';
 import '../theme/app_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 项目领域分布面板：一行一个领域桶（标签 + 项目数 + 比例条）。
 ///
@@ -60,7 +61,7 @@ class ProjectDomainStatsPanel extends StatelessWidget {
     final ThemeTokens tokens = context.tokens;
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(SpacingTokens.snug),
       decoration: BoxDecoration(
         color: tokens.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -125,7 +126,7 @@ class _DomainStatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeTokens tokens = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

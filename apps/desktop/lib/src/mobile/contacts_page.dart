@@ -268,7 +268,7 @@ class _MobileContactRowState extends ConsumerState<_MobileContactRow> {
     final ContactEvent event = widget.event;
     return Container(
       margin: const EdgeInsets.only(bottom: SpacingTokens.md),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, SpacingTokens.snug, 12, 12),
       decoration: BoxDecoration(
         border: Border.all(color: theme.dividerColor),
         borderRadius: BorderRadius.circular(AppTokens.radius),

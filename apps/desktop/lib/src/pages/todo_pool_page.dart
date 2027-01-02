@@ -155,7 +155,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
     final t = context.tokens;
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(SpacingTokens.snug),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -336,7 +336,7 @@ class _TodoPoolPageState extends ConsumerState<TodoPoolPage> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.fineTight),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: t.hair)),
             ),
@@ -907,7 +907,7 @@ class _TodoRowState extends State<_TodoRow> {
     // 重要性 / 紧急性两个维度都从象限推导，不在页面里手写 q1..q4（C10）。
     final Quadrant? quadrant = widget.todo.quadrant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.fine),
       decoration: BoxDecoration(
         border: widget.last
             ? null
@@ -1122,7 +1122,7 @@ class _EmptyState extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: SpacingTokens.loose),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1147,7 +1147,7 @@ class _ErrorBanner extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1262,7 +1262,7 @@ InputDecoration _fieldDecoration({
     isDense: true,
     filled: true,
     fillColor: tokens.card,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: border(tokens.hairStrong),
     enabledBorder: border(tokens.hairStrong),
     focusedBorder: border(tokens.ink, width: 1.5),

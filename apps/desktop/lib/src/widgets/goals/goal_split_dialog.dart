@@ -275,7 +275,7 @@ class _GoalSplitDialogState extends State<_GoalSplitDialog> {
               Text(t.goalSplitDialogNote, style: text.labelSmall),
               if (_showEmptyRow)
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: SpacingTokens.fine),
                   child: Text(
                     t.goalSplitDialogEmptyRow,
                     style: text.labelSmall,

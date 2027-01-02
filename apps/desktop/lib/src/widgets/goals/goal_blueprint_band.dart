@@ -55,7 +55,7 @@ class GoalBlueprintBand extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            padding: const EdgeInsets.fromLTRB(SpacingTokens.looseWide, 16, SpacingTokens.looseWide, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -325,7 +325,7 @@ class GoalBlueprintFacetRail extends StatelessWidget {
     return Container(
       key: ValueKey<String>('goal-blueprint-facet-$serial'),
       margin: const EdgeInsets.only(bottom: SpacingTokens.micro),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: 4),
       decoration: active
           ? BoxDecoration(
               color: tokens.ink,

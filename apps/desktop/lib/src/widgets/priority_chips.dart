@@ -163,7 +163,7 @@ class _QuadrantCell extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           onTap: onPick,
           child: Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(SpacingTokens.snug),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               border: Border.all(

@@ -325,7 +325,7 @@ class _LearningPlanCard extends ConsumerWidget {
     // 计划表只有 material_id、没有计划名：标题沿用桌面同一口径（材料标题）。
     final String heading = title.isEmpty ? plan.materialId : title;
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: SpacingTokens.fine),
       child: InkWell(
         key: ValueKey<String>('mobile-learning-plan-${plan.id}'),
         borderRadius: BorderRadius.circular(AppTokens.radius),

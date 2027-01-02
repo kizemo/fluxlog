@@ -6,6 +6,7 @@ import '../data/quotes.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'marquee_line.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 日期条下方的一句中英对照警句（随机 + 刷新换句）。
 ///
@@ -116,7 +117,7 @@ class _QuoteBannerState extends State<QuoteBanner> {
     return Stack(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 36),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.widest),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

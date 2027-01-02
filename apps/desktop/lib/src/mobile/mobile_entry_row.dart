@@ -52,7 +52,7 @@ class MobileEntryRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppTokens.radius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: SpacingTokens.fine),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

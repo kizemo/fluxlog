@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import '../data/goal_store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/theme_tokens.dart';
+import '../theme/spacing_tokens.dart';
 
 /// 上月复盘块：逐条列出上月目标的「未完成原因」与「改进措施」。
 class GoalMonthReview extends StatefulWidget {
@@ -73,7 +74,7 @@ class _GoalMonthReviewState extends State<GoalMonthReview> {
       children: <Widget>[
         for (final GoalRow goal in widget.goals) ...<Widget>[
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

@@ -73,7 +73,7 @@ class ChipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 6,
+      spacing: SpacingTokens.fine,
       runSpacing: SpacingTokens.xs,
       children: [
         for (final option in options)
@@ -163,7 +163,7 @@ class _ChipButtonState extends State<_ChipButton> {
               borderRadius: BorderRadius.circular(AppTokens.radius),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 26),
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fineWide, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.radius),
                   border: Border.all(color: border, width: 1),

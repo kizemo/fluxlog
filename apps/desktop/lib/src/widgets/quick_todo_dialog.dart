@@ -357,7 +357,7 @@ class _PullFromPoolDialogState extends ConsumerState<PullFromPoolDialog> {
       subtitle: l10n.dialogTodoPullSubtitle(target),
       child: pool.when(
         loading: () => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 18),
+          padding: EdgeInsets.symmetric(vertical: SpacingTokens.loose),
           child: Center(
             child: SizedBox(
               width: 18,
@@ -370,7 +370,7 @@ class _PullFromPoolDialogState extends ConsumerState<PullFromPoolDialog> {
         data: (rows) {
           if (rows.isEmpty) {
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: SpacingTokens.snug),
               child: Text(
                 l10n.dialogTodoPoolEmpty,
                 style: _bodyStyle(size: 12.5, color: t.faint),
@@ -391,7 +391,7 @@ class _PullFromPoolDialogState extends ConsumerState<PullFromPoolDialog> {
                     children: <Widget>[
                       for (final Todo todo in rows)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
                           child: _PoolRow(
                             todo: todo,
                             busy: _pullingId != null,
@@ -454,7 +454,7 @@ class _PoolRow extends StatelessWidget {
         formatEstDuration(todo.estMinutes!, l10n),
     ].join(' · ');
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -520,7 +520,7 @@ class _LedgerDialog extends StatelessWidget {
       child: SizedBox(
         width: 480,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(SpacingTokens.loose),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -564,7 +564,7 @@ class _DialogError extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -687,7 +687,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
     isDense: true,
     filled: true,
     fillColor: tokens.card,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: border(tokens.hairStrong),
     enabledBorder: border(tokens.hairStrong),
     focusedBorder: border(tokens.ink, width: 1.5),

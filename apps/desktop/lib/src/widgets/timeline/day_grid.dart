@@ -438,7 +438,7 @@ class _DayGridState extends ConsumerState<DayGrid> {
               alignment: Alignment.centerRight,
               child: Padding(
                 // 右侧让出刻度长度（6px）+ 呼吸，数字不压在刻度上。
-                padding: const EdgeInsets.only(right: 10),
+                padding: const EdgeInsets.only(right: SpacingTokens.snug),
                 child: Text(
                   formatMinute(win.startMinute + row * 60),
                   key: ValueKey<String>('day-grid-hour-${win.startHour + row}'),

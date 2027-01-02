@@ -450,8 +450,8 @@ class _RecurringTaskDialogState extends ConsumerState<RecurringTaskDialog> {
           ),
           const SizedBox(height: 6),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: SpacingTokens.fine,
+            runSpacing: SpacingTokens.fine,
             children: <Widget>[
               for (var weekday = 1; weekday <= 7; weekday++)
                 _WeekdayChip(
@@ -635,7 +635,7 @@ class _DateField extends StatelessWidget {
                   onTap: enabled ? onClear : null,
                   borderRadius: BorderRadius.circular(AppTokens.radius),
                   child: Padding(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(SpacingTokens.fine),
                     child: Icon(Icons.close, size: 14, color: t.faint),
                   ),
                 ),
@@ -737,7 +737,7 @@ class _RecurringDialog extends StatelessWidget {
       child: SizedBox(
         width: 480,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(SpacingTokens.loose),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -780,7 +780,7 @@ class _DialogError extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -808,7 +808,7 @@ class _DialogNotice extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.sunken,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -993,7 +993,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
     isDense: true,
     filled: true,
     fillColor: tokens.card,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: border(tokens.hairStrong),
     enabledBorder: border(tokens.hairStrong),
     focusedBorder: border(tokens.ink, width: 1.5),

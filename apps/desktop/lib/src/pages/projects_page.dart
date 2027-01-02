@@ -1457,7 +1457,7 @@ class _TaskFormState extends State<_TaskForm> {
                     unawaited(_pick());
                   },
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug),
                     minimumSize: Size(minButtonWidth, fieldHeight),
                     maximumSize: Size(maxButtonWidth, fieldHeight),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1522,7 +1522,7 @@ class _ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color errorColor = Theme.of(context).colorScheme.error;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radius),
         border: Border.all(color: errorColor, width: 1),
@@ -1557,7 +1557,7 @@ InputDecoration _fieldDecoration(String hint) {
     hintText: hint,
     isDense: true,
     hintStyle: const TextStyle(fontSize: 12.5),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radius)),
   );
 }

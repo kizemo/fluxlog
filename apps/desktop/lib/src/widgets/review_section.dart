@@ -453,7 +453,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
     return Padding(
       padding: const EdgeInsets.only(top: SpacingTokens.micro),
       child: Wrap(
-        spacing: 10,
+        spacing: SpacingTokens.snug,
         runSpacing: SpacingTokens.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
@@ -524,7 +524,7 @@ class _ReviewSectionState extends ConsumerState<ReviewSection> {
         return Padding(
           padding: const EdgeInsets.only(top: SpacingTokens.micro),
           child: Wrap(
-            spacing: 10,
+            spacing: SpacingTokens.snug,
             runSpacing: SpacingTokens.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[

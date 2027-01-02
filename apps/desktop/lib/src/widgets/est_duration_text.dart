@@ -108,8 +108,8 @@ class EstUnitPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: SpacingTokens.fine,
+      runSpacing: SpacingTokens.fine,
       children: <Widget>[
         for (final EstUnit unit in EstUnit.values)
           _EstUnitChip(

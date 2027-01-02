@@ -481,7 +481,7 @@ class _SlotHoverCardState extends State<SlotHoverCard> {
     return Container(
       key: const ValueKey<String>('slot-hover-card'),
       width: kSlotHoverCardWidth,
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.snug, 8, SpacingTokens.snug, SpacingTokens.fineWide),
       decoration: BoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),

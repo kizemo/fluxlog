@@ -290,7 +290,7 @@ class _MobileReviewSheetState extends ConsumerState<MobileReviewSheet> {
             const SizedBox(height: 6),
             for (int index = 0; index < fields.length; index++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: SpacingTokens.snug),
                 child: TextField(
                   key: ValueKey<String>('mobile-review-field-$index'),
                   controller: _controllers[index],
@@ -351,7 +351,7 @@ class _StandupBlock extends StatelessWidget {
         ),
         if (entries.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(left: 18, top: SpacingTokens.micro),
+            padding: const EdgeInsets.only(left: SpacingTokens.loose, top: SpacingTokens.micro),
             child: Text(
               emptyHint,
               style: theme.textTheme.labelSmall?.copyWith(
@@ -395,7 +395,7 @@ class _StandupBlock extends StatelessWidget {
                   ),
                   if (_tagOf(entry, l10n) != null)
                     Padding(
-                      padding: const EdgeInsets.only(left: 6),
+                      padding: const EdgeInsets.only(left: SpacingTokens.fine),
                       child: _MiniTag(text: _tagOf(entry, l10n)!),
                     ),
                 ],
@@ -447,7 +447,7 @@ class _MiniTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.hairline),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.hairline),
       decoration: BoxDecoration(
         color: theme.colorScheme.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppTokens.radius),

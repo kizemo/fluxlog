@@ -796,7 +796,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
       if (i > 0) {
         blocks.add(
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: SpacingTokens.snug),
             child: Container(height: 1, color: tokens.hair),
           ),
         );
@@ -897,7 +897,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
     final AppLocalizations t = AppLocalizations.of(context);
     final String code = item.code;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: SpacingTokens.snug),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -969,7 +969,7 @@ class _GoalPositionPanelState extends ConsumerState<GoalPositionPanel> {
       decoration: const InputDecoration(
         isDense: true,
         border: OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       ),
     );
     final Widget anchored = SizedBox(key: _anchorKeys[item.code], child: field);
@@ -1030,7 +1030,7 @@ class _HintBubble extends StatelessWidget {
         child: Container(
           key: const ValueKey<String>('goal-position-hint-overlay'),
           width: _hintMaxWidth,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
           decoration: BoxDecoration(
             color: tokens.card,
             borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1147,7 +1147,7 @@ class _TagsBubble extends StatelessWidget {
           child: Container(
             key: const ValueKey<String>('goal-position-tags-overlay'),
             width: _tagsMaxWidth,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(SpacingTokens.snug),
             decoration: BoxDecoration(
               color: tokens.card,
               borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -1160,8 +1160,8 @@ class _TagsBubble extends StatelessWidget {
                 Text(t.goalPositionTagsTitle, style: chipStyle),
                 const SizedBox(height: 6),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: SpacingTokens.fine,
+                  runSpacing: SpacingTokens.fine,
                   children: <Widget>[
                     for (int i = 0; i < tags.length; i++)
                       _chip(i, tags[i], chipStyle),

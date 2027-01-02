@@ -257,8 +257,8 @@ class _GoalsMonthPageState extends ConsumerState<GoalsMonthPage> {
     final ThemeTokens tokens = context.tokens;
     return Container(
       key: const ValueKey<String>('goal-month-input-row'),
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      margin: const EdgeInsets.only(top: SpacingTokens.snug),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine),
       decoration: BoxDecoration(
         color: highlight ? tokens.inkWash : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -640,7 +640,7 @@ class _GoalsMonthPageState extends ConsumerState<GoalsMonthPage> {
     TextStyle? metaStyle,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[

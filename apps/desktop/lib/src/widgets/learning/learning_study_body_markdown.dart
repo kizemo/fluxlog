@@ -25,6 +25,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_scope.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 普通块与块之间的垂直间距（D-37-b：普通块之间下距 12）。
 const double _blockGap = 12;
@@ -540,7 +541,7 @@ class LearningMarkdownView extends StatelessWidget {
       case LearningMarkdownBlockKind.quote:
         final TextStyle quote = base.copyWith(height: 1.8, color: t.meta);
         return Container(
-          padding: const EdgeInsets.fromLTRB(_quoteContentLeft, 6, 10, 6),
+          padding: const EdgeInsets.fromLTRB(_quoteContentLeft, SpacingTokens.fine, SpacingTokens.snug, SpacingTokens.fine),
           decoration: BoxDecoration(
             color: t.sunken,
             border: Border(left: BorderSide(color: t.hair, width: 2)),

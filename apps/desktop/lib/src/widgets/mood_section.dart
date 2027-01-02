@@ -433,7 +433,7 @@ class _MoodGroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: SpacingTokens.micro),
+      padding: const EdgeInsets.only(top: SpacingTokens.snug, bottom: SpacingTokens.micro),
       child: Wrap(
         spacing: SpacingTokens.sm,
         runSpacing: SpacingTokens.micro,
@@ -486,7 +486,7 @@ class _MoodDimensionRow extends StatelessWidget {
         '${moodLegacyLabel(dimension, t)} ${rawScores[dimension] ?? t.moodUnrated}',
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

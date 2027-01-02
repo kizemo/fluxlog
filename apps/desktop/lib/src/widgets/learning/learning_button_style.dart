@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 学习页统一文字按钮样式（§14.12：只用既有 token / 字级，不引自定义色与大圆角）。
 ///
@@ -19,7 +20,7 @@ ButtonStyle learningTextButtonStyle(
     foregroundColor: active ? t.ink : t.ink2,
     backgroundColor: active ? t.inkWash : Colors.transparent,
     disabledForegroundColor: t.faint,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.fine),
     minimumSize: Size.zero,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     alignment: alignment,

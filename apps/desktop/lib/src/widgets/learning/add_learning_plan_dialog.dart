@@ -13,6 +13,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import '../time_field.dart';
 import 'learning_button_style.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 「加入学习计划」弹窗（`b19-plan` §14.9 M7）。
 ///
@@ -121,8 +122,8 @@ class _AddLearningPlanDialogState extends ConsumerState<AddLearningPlanDialog> {
             ),
             const SizedBox(height: 6),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: SpacingTokens.fine,
+              runSpacing: SpacingTokens.fine,
               children: <Widget>[
                 for (int iso = 1; iso <= 7; iso++)
                   TextButton(

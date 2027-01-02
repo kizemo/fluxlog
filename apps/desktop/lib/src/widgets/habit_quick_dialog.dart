@@ -342,8 +342,8 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         const SizedBox(height: 5),
         Wrap(
           key: const ValueKey<String>('habit-dialog-schedule'),
-          spacing: 6,
-          runSpacing: 6,
+          spacing: SpacingTokens.fine,
+          runSpacing: SpacingTokens.fine,
           children: <Widget>[
             _ChoiceTile(
               key: const ValueKey<String>('habit-dialog-schedule-daily'),
@@ -388,7 +388,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
     final int max = 7;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
+      spacing: SpacingTokens.fine,
       runSpacing: SpacingTokens.xs,
       children: <Widget>[
         Text(l10n.dialogHabitEvery, style: _bodyStyle(size: 11.5, color: t.faint)),
@@ -430,8 +430,8 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         const SizedBox(height: 5),
         Wrap(
           key: const ValueKey<String>('habit-dialog-weekdays'),
-          spacing: 6,
-          runSpacing: 6,
+          spacing: SpacingTokens.fine,
+          runSpacing: SpacingTokens.fine,
           children: <Widget>[
             for (var day = 1; day <= 7; day++)
               _ChoiceTile(
@@ -485,7 +485,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
         _SectionLabel(l10n.habitManagerFrequencyLabel),
         const SizedBox(height: 4),
         Wrap(
-          spacing: 6,
+          spacing: SpacingTokens.fine,
           runSpacing: SpacingTokens.xs,
           children: <Widget>[
             for (final HabitFrequencyUnit? option in <HabitFrequencyUnit?>[
@@ -515,7 +515,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
           const SizedBox(height: 4),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 6,
+            spacing: SpacingTokens.fine,
             runSpacing: SpacingTokens.xs,
             children: <Widget>[
               _StepButton(
@@ -564,7 +564,7 @@ class _HabitQuickDialogState extends ConsumerState<HabitQuickDialog> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
+      spacing: SpacingTokens.fine,
       runSpacing: SpacingTokens.xs,
       children: <Widget>[
         Row(
@@ -638,7 +638,7 @@ class _HabitDialog extends StatelessWidget {
       child: SizedBox(
         width: 480,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(SpacingTokens.loose),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -796,7 +796,7 @@ class _DialogError extends StatelessWidget {
     final t = context.tokens;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -918,7 +918,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
     isDense: true,
     filled: true,
     fillColor: tokens.card,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: border(tokens.hairStrong),
     enabledBorder: border(tokens.hairStrong),
     focusedBorder: border(tokens.ink, width: 1.5),

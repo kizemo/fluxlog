@@ -290,7 +290,7 @@ class LoopHintBar extends StatelessWidget {
     final headColor = entry.gap ? tokens.accentInk : tokens.meta;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.snug),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -489,7 +489,7 @@ class _SegmentState extends State<_Segment> {
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(AppTokens.radius),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(widget.leftPadding, 10, 12, 10),
+            padding: EdgeInsets.fromLTRB(widget.leftPadding, SpacingTokens.snug, 12, SpacingTokens.snug),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

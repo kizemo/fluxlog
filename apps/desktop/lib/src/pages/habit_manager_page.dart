@@ -269,7 +269,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
             border: Border.all(color: t.hairStrong),
             borderRadius: BorderRadius.circular(AppTokens.radius),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snugWide, vertical: 12),
           child: habits.when(
             loading: () => const LinearProgressIndicator(),
             error: (Object error, StackTrace stack) => Text(
@@ -319,7 +319,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         const SizedBox(height: 8),
         Wrap(
           spacing: SpacingTokens.sm,
-          runSpacing: 6,
+          runSpacing: SpacingTokens.fine,
           children: <Widget>[
             for (final int days in const <int>[7, 30, 90])
               ChoiceChip(
@@ -380,7 +380,7 @@ class _HabitManagerPageState extends ConsumerState<HabitManagerPage> {
         Wrap(
           key: const ValueKey<String>('habit-chart-habit-switch'),
           spacing: SpacingTokens.sm,
-          runSpacing: 6,
+          runSpacing: SpacingTokens.fine,
           children: <Widget>[
             for (final HabitData habit in rows)
               ChoiceChip(
@@ -767,7 +767,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
           ),
           decoration: const InputDecoration(
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            contentPadding: EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.fine),
             border: OutlineInputBorder(),
           ),
           onSubmitted: (_) => _commitName(l10n),
@@ -801,7 +801,7 @@ class _HabitManagerRowState extends ConsumerState<_HabitManagerRow> {
         children: <Widget>[
           Wrap(
             key: ValueKey<String>('habit-manager-freq-edit-${widget.habit.id}'),
-            spacing: 6,
+            spacing: SpacingTokens.fine,
             runSpacing: SpacingTokens.xs,
             children: <Widget>[
               for (final HabitFrequencyUnit? unit in <HabitFrequencyUnit?>[
@@ -1080,7 +1080,7 @@ class _HabitEditorDialogState extends State<_HabitEditorDialog> {
             ),
             const SizedBox(height: 4),
             Wrap(
-              spacing: 6,
+              spacing: SpacingTokens.fine,
               runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (final HabitFrequencyUnit? unit in <HabitFrequencyUnit?>[

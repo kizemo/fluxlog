@@ -241,7 +241,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
         child: SizedBox(
           width: 560,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(SpacingTokens.loose),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -462,7 +462,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
             ? l10n.contactEventTypeLabel(hit.detail!)
             : null;
     Widget row = Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
       child: Material(
         color: selected ? t.inkWash : t.card,
         borderRadius: BorderRadius.circular(AppTokens.radius),
@@ -471,7 +471,7 @@ class _GlobalSearchDialogState extends ConsumerState<GlobalSearchDialog> {
           borderRadius: BorderRadius.circular(AppTokens.radius),
           onTap: () => _select(hit),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radius),
               color: selected ? t.inkWash : null,
@@ -592,7 +592,7 @@ InputDecoration _fieldDecoration(String hint, ThemeTokens tokens) {
     isDense: true,
     filled: true,
     fillColor: tokens.card,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: SpacingTokens.snug),
     border: border(tokens.hairStrong),
     enabledBorder: border(tokens.hairStrong),
     focusedBorder: border(tokens.ink, width: 1.5),

@@ -237,7 +237,7 @@ class _TodoGroupHeader extends StatelessWidget {
     final ThemeTokens t = context.tokens;
     return Padding(
       key: ValueKey<String>('rail-todo-group-$date'),
-      padding: const EdgeInsets.only(top: 6, bottom: SpacingTokens.micro),
+      padding: const EdgeInsets.only(top: SpacingTokens.fine, bottom: SpacingTokens.micro),
       child: Text(
         date,
         maxLines: 1,

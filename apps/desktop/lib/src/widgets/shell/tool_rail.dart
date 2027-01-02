@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_tokens.dart';
 import '../../theme/density_profile.dart';
+import '../../theme/spacing_tokens.dart';
 
 /// 右工具轨的一块面板：标题 + 任意真实数据内容。
 ///
@@ -69,7 +70,7 @@ class ToolRail extends StatelessWidget {
     if (stacked) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
+        padding: const EdgeInsets.fromLTRB(16, SpacingTokens.loose, 16, SpacingTokens.wide),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -92,7 +93,7 @@ class ToolRail extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
+      padding: const EdgeInsets.fromLTRB(16, SpacingTokens.loose, 16, SpacingTokens.wide),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -225,7 +226,7 @@ class _RailPanelChromeState extends State<_RailPanelChrome> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+        padding: const EdgeInsets.fromLTRB(SpacingTokens.snugFine, 12, SpacingTokens.snugFine, 12),
         decoration: BoxDecoration(
           color: tokens.card,
           borderRadius: BorderRadius.circular(AppTokens.radius),

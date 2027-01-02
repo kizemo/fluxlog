@@ -432,7 +432,7 @@ class _DateTimeActionState extends State<_DateTimeAction> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 22),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
+                    const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.micro),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.radius),
                   border: Border.all(color: t.hairStrong, width: 1),
@@ -441,7 +441,7 @@ class _DateTimeActionState extends State<_DateTimeAction> {
                 // 可用宽度还长，`Row` 会直接 `RenderFlex overflowed`，
                 // 而折成两行只是变高，不丢字、不报错。
                 child: Wrap(
-                  spacing: 6,
+                  spacing: SpacingTokens.fine,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     Text(
@@ -906,7 +906,7 @@ class HabitOverviewPanel extends ConsumerWidget {
       children: <Widget>[
         for (final habit in habits)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: SpacingTokens.fine),
             // 打卡按钮**不进** `Draggable`：`timeline_day_grid_test` 用
             // `getCenter(overview-habit-<id>)` 当拖拽起点，按钮若在 Draggable
             // 内部会把中心点吃掉，习惯就拖不方格了。
@@ -1113,8 +1113,8 @@ class _TodayHabitMarks extends ConsumerWidget {
           const SizedBox(height: 6),
           Wrap(
             key: const ValueKey<String>('today-habit-marks'),
-            spacing: 6,
-            runSpacing: 6,
+            spacing: SpacingTokens.fine,
+            runSpacing: SpacingTokens.fine,
             children: <Widget>[
               for (final habit in done)
                 Container(
@@ -1591,7 +1591,7 @@ class _NoticeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: t.accentWash,
         borderRadius: BorderRadius.circular(AppTokens.radius),

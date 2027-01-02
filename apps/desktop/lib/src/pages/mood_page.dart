@@ -254,7 +254,7 @@ class _DimensionCard extends StatelessWidget {
     return Container(
       key: ValueKey<String>('mood-page-dim-${def.key}'),
       width: 190,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.snug, vertical: 8),
       decoration: BoxDecoration(
         color: tokens.paper,
         border: Border.all(color: tokens.hairStrong),
@@ -454,7 +454,7 @@ class _CurveLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       spacing: SpacingTokens.md,
-      runSpacing: 6,
+      runSpacing: SpacingTokens.fine,
       children: <Widget>[
         for (final MoodCurveSeries line in series)
           Row(

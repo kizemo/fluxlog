@@ -351,7 +351,7 @@ class _MobileRecurringCreateSheetState
             ),
             const SizedBox(height: 4),
             Wrap(
-              spacing: 6,
+              spacing: SpacingTokens.fine,
               runSpacing: SpacingTokens.xs,
               children: <Widget>[
                 for (int weekday = 1; weekday <= 7; weekday++)

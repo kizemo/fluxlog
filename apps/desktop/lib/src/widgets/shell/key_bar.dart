@@ -164,14 +164,14 @@ class KeyBar extends StatelessWidget {
         DensityProfile.comfortable.labelSize;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: SpacingTokens.fineTight),
       decoration: BoxDecoration(
         color: tokens.keybg,
         border: Border(top: BorderSide(color: tokens.hair)),
       ),
       child: Wrap(
-        spacing: 14,
-        runSpacing: 7,
+        spacing: SpacingTokens.snugWide,
+        runSpacing: SpacingTokens.fineTight,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           for (final ShellKeyHint hint in resolved)

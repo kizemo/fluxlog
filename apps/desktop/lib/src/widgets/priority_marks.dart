@@ -334,8 +334,8 @@ class PriorityMarkPicker extends StatelessWidget {
             fallback: tokens.meta,
           );
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: SpacingTokens.fine,
+      runSpacing: SpacingTokens.fine,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         _MarkChip(
@@ -423,7 +423,7 @@ class _MarkChip extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTokens.radius),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: SpacingTokens.micro),
+          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.fine, vertical: SpacingTokens.micro),
           decoration: BoxDecoration(
             color: selected ? tokens.sunken : tokens.card,
             borderRadius: BorderRadius.circular(AppTokens.radius),
